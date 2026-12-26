@@ -1,0 +1,42 @@
+---
+name: pcb-block
+description: Add a new part or circuit block (sensor, driver, regulator, MCU, interface) to boardc, with datasheet evidence, calculations and a planted fault. Use when a board needs a circuit that boardc/blocks does not have, or a part that is not in parts.toml.
+---
+
+# Add a part or a block
+
+A block is a function that adds parts, sizes them from the situation, and records its arithmetic. Put it in the board's own `board.py` first. Move it to
+`boardc/blocks` when a second board needs it.
+
+## The part
+
+In `parts.toml` beside `board.py`:
+
+```toml
+["TMP117AIDRVR"]
+symbol = "Sensor_Temperature:TMP117xxDRV"
+lcsc = "C2677534"
+seen = "memory"        # until boardc parts has compared it, or you have the datasheet page open
+about = "0.1 C I2C sensor, 1.8-5.5 V"
+```
+
+1. Open the datasheet. If you cannot, say so and leave `seen = "memory"`.
+2. Symbol and footprint from KiCad's libraries if they exist. If not, `easyeda2kicad` can convert JLCPCB's (`pip install easyeda2kicad`, it is AGPL and separate from
+   this project). Put the result in `lib/` beside `board.py`, compare every pin with the datasheet, and do not publish it: the drawings belong to EasyEDA.
+3. `boardc parts <board>` lays JLCPCB's pads over the footprint and compares the pin names. Read the differences it prints.
+
+## The block
+
+Copy the shape of a short one, such as `ldo` in `boardc/blocks/power.py`:
+
+- take voltages and currents as arguments, never as constants
+- `b.calc(...)` for every limit in the datasheet's recommended operating conditions, at the worst corner, with the page in `source`
+- `near=at(chip, pin, mm, weight, why=...)` for everything the datasheet's layout figure shows close together
+- `draws={rail: amps}` and `watts` for each part, so that the copper and heat solutions include it
+- pins of a flexible chip stay flexible: `mcu.need(...)` or `mcu.io(...)`
+- `b.note(...)` for what a reader of the schematic must know
+
+## Prove it
+
+A check that has never failed has not been tested. In `tests/`: build the block with one wrong input (too much current, wrong resistor, swapped pins) and assert that
+`b.problems()` or `expect` objects. Then with the right input, and that it passes.

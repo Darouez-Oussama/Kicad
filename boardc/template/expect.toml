@@ -1,0 +1,19 @@
+# What was asked for, as end-to-end tests. Write this from the request, before board.py, and name nothing in between.
+#
+# [[path]]
+# name = "Left encoder A reaches a timer"
+# from = "LEFT ENC:A"                  # connector by its value, pin by its printed label
+# to = "STM32G431CBT6:TIM?_CH[12]"     # * any text, ? a number, [12] a choice
+#
+# [[same]]                             # several paths must end on one peripheral
+# name = "Left encoder uses one timer"
+# of = ["Left encoder A reaches a timer", "Left encoder B reaches a timer"]
+# pattern = "(TIM\\d+)_CH"
+#
+# [[never]]                            # must not be connected
+# [[volts]]                            # pin = "LEFT ENC:5V", net = "+5V"
+
+[[path]]
+name = "Debugger clock"
+from = "SWD:CLK"
+to = "STM32G431CBT6:SYS_JTCK-SWCLK"

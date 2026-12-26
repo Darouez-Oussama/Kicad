@@ -1,4 +1,6 @@
-# The process
+# The process for a board drawn by hand
+
+A board described in `board.py` has the same steps, but the machine does most of them: see [how it works](how-it-works.md).
 
 Eight steps. Each one ends at a gate that somebody or something can actually check.
 

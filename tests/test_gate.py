@@ -1,6 +1,7 @@
 """The whole gate, on real KiCad. Each test plants a fault that kicad-cli alone
 passes with exit code 0, and requires the gate to stop it."""
 import contextlib
+import importlib.util
 import io
 import json
 import os
@@ -51,6 +52,7 @@ class Gate(unittest.TestCase):
         code, text = self.gate("check")
         self.assertEqual(code, 0, text)
 
+    @unittest.skipUnless(importlib.util.find_spec("pcbnew"), "redraws the board with KiCad's Python module, which this interpreter cannot import")
     def test_crossed_connector_that_kicad_passes(self):
         silent_failures.regenerate(self.dir, silent_failures.CROSSED)
         self.stopped(r"net SDA: SPLIT[\s\S]*ok    erc[\s\S]*ok    drc")

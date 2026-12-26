@@ -1,0 +1,209 @@
+"""The compiler driver: board.py in, KiCad project out, every stage checked before the next may start."""
+import hashlib
+import json
+import runpy
+import time
+from pathlib import Path
+
+from pcbgate import kicad
+
+from . import catalogue, gates, pcb, place, planes, route, rules, sch
+from .model import Board, DesignError  # noqa: F401
+from .sexp import kid, kids, parse
+
+
+class Stop(Exception):
+    """The board may not go further. The message says why."""
+
+
+def load(folder):
+    folder = Path(folder).resolve()
+    if folder.is_file():
+        folder = folder.parent
+    src = folder / "board.py"
+    if not src.exists():
+        raise Stop(f"no board.py in {folder}")
+    if (folder / "parts.toml").exists():
+        catalogue.add_file(folder / "parts.toml")
+    if (folder / "lib").is_dir():
+        from .model import add_library
+        add_library(folder / "lib")
+    ns = runpy.run_path(str(src))
+    boards = [v for v in ns.values() if isinstance(v, Board)]
+    if len(boards) != 1:
+        raise Stop(f"{src} must define exactly one Board, found {len(boards)}")
+    b = boards[0]
+    b.folder = folder
+    b.key = fingerprint(b)                            # before the placer fills in pins
+    return b
+
+
+def fingerprint(b):
+    """Changes when anything that placement depends on changes."""
+    parts = [(p.ref, p.footprint, sorted(p.labels.items()), sorted(p.pins.items()), p.edge, p.slide, p.fixed, p.gap, p.overhang, [(n.pin, n.ref, n.other, n.mm, n.weight) for n in p.near], sorted(p.draws.items())) for p in b.parts.values()]
+    nets = [(n.name, n.kind, n.amps, n.weight, n.mate) for n in b.nets.values()]
+    picks = [(c.ref, c.nets, len(c.options)) for c in b.choices]
+    return hashlib.sha256(json.dumps([b.size, parts, nets, picks, b.apart], default=str).encode()).hexdigest()[:16]
+
+
+def do_place(b, seconds, log, again=False):
+    """Candidates to route, best first. The saved placement is used alone while the design has not changed."""
+    path, key = b.folder / "placement.json", b.key
+    if path.exists() and not again:
+        data = json.loads(path.read_text())
+        if data["design"] == key:
+            place.apply(b, data)
+            clash = place.overlaps(b)
+            if clash:
+                raise Stop("placement.json has overlapping parts: " + "; ".join(clash[:5]) + ". Move them in KiCad and run `boardc adopt`, or search again with `boardc build --replace`")
+            log("placement: taken from placement.json, the design has not changed")
+            return [data]
+    return place.solve(b, seconds=seconds, log=log)
+
+
+def from_kicad(b):
+    """The placement as it is in the KiCad board now, with the pin plan of the last build. How many parts moved since."""
+    path = b.folder / "placement.json"
+    if not path.exists():
+        raise Stop("no placement.json: run `boardc build` first")
+    data = json.loads(path.read_text())
+    if data["design"] != b.key:
+        raise Stop("board.py has changed since the last build: run `boardc build` first")
+    tree = parse((b.folder / "kicad" / f"{b.name}.kicad_pcb").read_text(encoding="utf-8"))
+    n = 0
+    for f in kids(tree, "footprint"):
+        ref = next(p[2] for p in kids(f, "property") if p[1] == "Reference")
+        at = kid(f, "at")
+        new = [round(float(at[1]) - pcb.OX, 4), round(float(at[2]) - pcb.OY, 4), float(at[3]) % 360 if len(at) > 3 else 0.0]
+        if ref in data["parts"] and any(abs(u - v) > 1e-3 for u, v in zip(data["parts"][ref], new)):
+            data["parts"][ref] = new
+            n += 1
+    place.apply(b, data)
+    return data, n
+
+
+def save_placement(b, sol):
+    (b.folder / "placement.json").write_text(json.dumps({"design": b.key, **sol}, indent=1) + "\n")
+
+
+def prove(b, candidates, log, again=None, most=4, laps=3):
+    """A placement is accepted when it routes completely and the finished copper keeps every limit. Otherwise the next one is tried.
+
+    again(lap) searches for new candidates when all of these fail. Leaves the best one on the board and returns its faults."""
+    best = None
+    for lap in range(laps):
+        far = {id(s): _too_far(b, s) for s in candidates}
+        for sol in sorted(candidates, key=lambda s: far[id(s)] > 0)[:most]:           # stable: the cheapest first among equals
+            place.apply(b, sol)
+            left = do_route(b, log, extra=60 if again is None else 14)
+            faults = [f"{left} connections open"] if left else _faults(b, log)
+            score = (left, len(faults), len(b.routing["vias"]))
+            if best is None or score < best[0]:
+                best = (score, sol, b.routing, faults)
+            if not faults:
+                break
+            log("  not accepted: " + "; ".join(faults[:4]) + (f" and {len(faults) - 4} more" if len(faults) > 4 else ""))
+        if not best[3] or again is None or lap == laps - 1:
+            break
+        log("  searching new placements")
+        candidates = again(lap + 1)
+    place.apply(b, best[1])
+    b.routing = best[2]
+    save_placement(b, best[1])
+    return best[3]
+
+
+def _too_far(b, sol):
+    place.apply(b, sol)
+    return sum(r[2] > r[3] * 1.35 for r in place.near_report(b))
+
+
+def _faults(b, log):
+    """What another placement could cure: DRC, distances, voltage drop, return paths, lengths, heat."""
+    pro = write(b, lambda s: None)
+    checks, _ = gates.run(b, pro, layout_only=True)
+    return [f"{c.name}, {c.detail[:90]}" for c in checks if c.verdict == "fail"]
+
+
+def do_route(b, log, rounds=40, budget=200, extra=60):
+    rails = planes.choose(b)
+    masks, widths, dropped = planes.share(b, rails)
+    if rails:
+        log(f"inner power layer: {', '.join(masks) or 'none'}" + (f"; as tracks instead: {', '.join(dropped)}" if dropped else ""))
+    ny, nx = int(round(b.size[1] / route.G)) + 1, int(round(b.size[0] / route.G)) + 1
+    where = {"GND": True, **{r: planes.upsample(m, ny, nx, route.G) for r, m in masks.items()}}
+    classes = rules.compile_rules(b, where)
+    r = route.Router(b, classes, where)
+    left = r.run_all(rounds=rounds, log=log, budget=budget, extra=extra)
+    # The same signals that the return path check looks at, the fastest first.
+    fast = sorted((b.nets[w["net"]].edge_ns, x, y) for w in r.wires if w["kind"] in ("net", "leg") and b.nets[w["net"]].edge_ns and b.nets[w["net"]].kind != "switch" for x, y in w["vias"])
+    stitches = r.stitch(beside=[q[1:] for q in fast])
+    tracks, vias = r.result()
+    lim = b.stack.limits
+    vias += [route.Via("GND", x, y, lim["via"], lim["drill"], why) for x, y, why in stitches]
+    b.routing = dict(router=r, tracks=tracks, vias=vias, classes=classes, masks=masks, plane_width=widths, open=left)
+    return left
+
+
+def write(b, log):
+    """Schematic, board, project and rules. The board's net names come from KiCad's own netlist of the schematic."""
+    out = b.folder / "kicad"
+    out.mkdir(exist_ok=True)
+    where = sch.write(b, out)
+    pro = kicad.Project(out, b.name)
+    if not pro.file("pro").exists():
+        pro.file("pro").write_text(json.dumps({"meta": {"filename": f"{b.name}.kicad_pro", "version": 3}}))
+    netlist = kicad.read_netlist(pro)
+    names, pin_net = sch.verify(b, netlist)
+    log(f"schematic: {len(b.parts)} parts, {len(names)} nets, KiCad's netlist equals board.py")
+    r = b.routing
+    w = pcb.Writer(b, names, pin_net, where)
+    w.outline()
+    refs, legends, plate = w.plan_silk(r["vias"])
+    for p in b.parts.values():
+        w.footprint(p, refs[p.ref])
+    for text, x, y, a, size in legends:
+        w.text(text, x, y, a, size)
+    if plate:
+        w.text(plate[0], plate[1], plate[2], 0, plate[3])
+    for t in r["tracks"]:
+        w.track(t)
+    for v in r["vias"]:
+        w.via(v)
+    W, H = b.size
+    m = b.stack.limits["edge"] + 0.05
+    full = [(m, m), (W - m, m), (W - m, H - m), (m, H - m)]
+    for layer in b.layers:
+        role = b.stack.plane.get(layer)
+        if role == "power":
+            rings = [(planes.area(ring), rail, ring) for rail, mask in r["masks"].items() for ring in planes.outlines(mask)]
+            for i, (_, rail, ring) in enumerate(sorted(rings, key=lambda q: -q[0]), 1):      # an area inside another is smaller, so it must win
+                ring = [(min(max(x, m), W - m), min(max(y, m), H - m)) for x, y in ring]
+                w.zone(rail, layer, ring, f"{rail} area {i}", priority=i, clearance=0.2)
+        w.zone("GND", layer, full, f"GND {layer}", priority=0)
+    for z in b.pours:
+        w.zone(z["net"], z["layer"], z["points"], z.get("name", z["net"]), priority=20, solid=True)
+    w.write(pro.file("pcb"))
+    pro.file("pro").write_text(json.dumps(pcb.project(b, r["classes"], names), indent=2) + "\n")
+    pro.file("dru").write_text(pcb.design_rules(b, r["classes"], names))
+    b.net_names = names
+    b.unprinted = w.missing
+    return pro
+
+
+def build(folder, seconds=60, again=False, log=print):
+    t0 = time.time()
+    b = load(folder)
+    log(f"{b.title}: {len(b.parts)} parts, {len(b.nets)} nets, {len(b.calcs)} calculations, {b.size[0]:g} x {b.size[1]:g} mm, {len(b.layers)} layers")
+    bad = b.problems()
+    if bad:
+        raise Stop("the description does not hold together:\n  - " + "\n  - ".join(bad))
+    candidates = do_place(b, seconds, log, again)
+    bad = b.problems()
+    if bad:
+        raise Stop("after placement:\n  - " + "\n  - ".join(bad))
+    fresh = "design" not in candidates[0]              # a saved placement belongs to its owner: report its faults, do not move it
+    prove(b, candidates, log, (lambda lap: place.solve(b, seconds=seconds, log=log, lap=lap)) if fresh else None)
+    pro = write(b, log)
+    log(f"written to {pro.root} in {time.time() - t0:.0f} s")
+    return b, pro

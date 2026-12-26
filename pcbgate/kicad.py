@@ -237,9 +237,10 @@ def dead_rules(project):
             if clause[0] == "severity":
                 continue
             if clause[0] == "constraint":
-                if changed or not child(clause, "min"):
+                if changed or not (child(clause, "min") or child(clause, "max")):
                     continue
-                clause, changed = ["constraint", clause[1], ["min", "1000mm"]], True
+                limit = ["min", "1000mm"] if child(clause, "min") else ["max", "0.0001mm"]
+                clause, changed = ["constraint", clause[1], limit], True
             forced.append(clause)
         if not changed:
             return None

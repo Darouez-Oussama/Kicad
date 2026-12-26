@@ -1,0 +1,509 @@
+# Parts the blocks may choose from.
+#
+# seen: how the order code and figures were confirmed.
+#   jlc      JLCPCB's own part record was read (pads, pin names and package were compared with the KiCad footprint)
+#   web      an LCSC/JLCPCB listing or datasheet excerpt found by search
+#   memory   written from general knowledge: treat as a claim. `boardc parts` lists these, the release gate refuses them
+# Figures are worst case from the datasheet unless the name says typ.
+
+["AP63205WU-7"]
+symbol = "Regulator_Switching:AP63205WU"
+lcsc = "C2071056"
+maker = "Diodes Incorporated"
+seen = "jlc"
+about = "Buck, 3.8-32 V in, fixed 5 V, 2 A, 1.1 MHz, synchronous"
+vin = [3.8, 32.0]
+vout = 5.0
+amps = 2.0
+freq = 1.1e6
+ipeak = 2.5            # A, lowest peak limit (DS41326)
+theta = 89.0           # K/W junction to air (DS41326)
+
+["AP63203WU-7"]
+symbol = "Regulator_Switching:AP63203WU"
+lcsc = "C780769"
+maker = "Diodes Incorporated"
+seen = "jlc"
+about = "Buck, 3.8-32 V in, fixed 3.3 V, 2 A, 1.1 MHz, synchronous"
+vin = [3.8, 32.0]
+vout = 3.3
+amps = 2.0
+freq = 1.1e6
+ipeak = 2.5
+theta = 89.0
+
+["AP7361C-33E-13"]
+symbol = "Regulator_Linear:AP7361C-33E"
+lcsc = "C500795"
+maker = "Diodes Incorporated"
+seen = "jlc"
+about = "LDO 3.3 V, 1 A, 360 mV dropout at 1 A, SOT-223"
+vin = [2.2, 6.0]
+vout = 3.3
+amps = 1.0
+dropout = 0.36
+theta = 110.0          # K/W, minimum copper
+
+[AO4407A]
+symbol = "Transistor_FET:FDS9435A"       # same pinout: 1-3 source, 4 gate, 5-8 drain
+footprint = "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
+lcsc = "C16072"
+maker = "AOS"
+seen = "jlc"
+about = "P-channel MOSFET 30 V 12 A, 13 mohm at -10 V"
+vds = 30.0
+vgs = 25.0
+rds = 0.014
+theta = 75.0
+
+[SMBJ15A]
+symbol = "Device:D_Zener"
+footprint = "Diode_SMD:D_SMB"
+lcsc = "C2897625"
+maker = "Ruilon"
+seen = "jlc"
+about = "TVS 15 V standoff, 24.4 V clamp at 24.6 A, 600 W"
+standoff = 15.0
+clamp = 24.4
+
+[SMBJ33A]
+symbol = "Device:D_Zener"
+footprint = "Diode_SMD:D_SMB"
+lcsc = "C908804"
+maker = "Littelfuse compatible"
+seen = "jlc"
+about = "TVS 33 V standoff, 53.3 V clamp at 11.3 A, 600 W"
+standoff = 33.0
+clamp = 53.3
+
+["BZT52C12"]
+symbol = "Device:D_Zener"
+footprint = "Diode_SMD:D_SOD-123"
+lcsc = "C19077410"     # an order code written from memory here was a 3.3 V part: see LESSONS.md 30
+maker = "hongjiacheng"
+seen = "jlc"
+about = "Zener 12 V 500 mW, gate protection"
+
+[SS14]
+symbol = "Diode:SS14"
+footprint = "Diode_SMD:D_SMA"
+lcsc = "C2480"
+maker = "MDD"
+seen = "jlc"
+about = "Schottky 40 V 1 A, 0.55 V at 1 A"
+vf = 0.55
+amps = 1.0
+
+[SS36]
+symbol = "Diode:SS36"
+footprint = "Diode_SMD:D_SMA"
+lcsc = "C16015"
+maker = "MDD"
+seen = "jlc"
+about = "Schottky 60 V 3 A, 0.75 V at 3 A"
+vf = 0.75
+amps = 3.0
+
+[1N4148W]
+symbol = "Diode:1N4148W"
+footprint = "Diode_SMD:D_SOD-123"
+lcsc = "C81598"
+maker = "Semtech"
+seen = "jlc"
+about = "Signal diode 100 V"
+
+[fuses]                 # Littelfuse 451 series, 2410 size: rating -> order code
+"2" = "C99547"
+"5" = "C48467"
+
+["LED red 0603"]
+symbol = "Device:LED"
+footprint = "LED_SMD:LED_0603_1608Metric"
+lcsc = "C2286"
+mpn = "KT-0603R"
+maker = "Hubei KENTO"
+seen = "jlc"
+about = "Red LED, 2.0 V"
+vf = 2.0
+
+["LED green 0603"]
+symbol = "Device:LED"
+footprint = "LED_SMD:LED_0603_1608Metric"
+lcsc = "C12624"
+mpn = "KT-0603G"
+maker = "Hubei KENTO"
+seen = "jlc"
+about = "Green LED, 3.0 V"
+vf = 2.9
+
+[USBLC6-2SC6]
+symbol = "Power_Protection:USBLC6-2SC6"
+lcsc = "C2827654"
+maker = "ST compatible"
+seen = "jlc"
+about = "USB ESD array, 3.5 pF, flow-through"
+
+["TYPE-C-31-M-12"]
+symbol = "Connector:USB_C_Receptacle_USB2.0_16P"
+footprint = "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12"
+lcsc = "C165948"
+maker = "Korean Hroparts"
+seen = "jlc"
+about = "USB-C 2.0 receptacle, 16 pin, mid height"
+face = "S"
+overhang = 0.4
+
+["LAN8742AI-CZ-TR"]
+symbol = "Interface_Ethernet:LAN8742A"
+footprint = "Package_DFN_QFN:VQFN-24-1EP_4x4mm_P0.5mm_EP2.5x2.5mm"      # not _ThermalVias: its 0.2 mm holes cost extra
+lcsc = "C621425"
+maker = "Microchip"
+seen = "jlc"
+about = "10/100 PHY, RMII, 24-QFN, internal 1.2 V regulator"
+amps = 0.12            # datasheet table 5.1: 102 mA typical with magnetics at full traffic
+theta = 55.3
+
+[HR911105A]
+symbol = "Connector:RJ45_Hanrun_HR911105A_Horizontal"
+lcsc = "C12074"
+maker = "HANRUN"
+seen = "jlc"
+about = "RJ45 with 10/100 magnetics and two LEDs"
+face = "S"
+overhang = 0.5
+assemble = "hand"
+
+["X322512MSB4SI"]
+symbol = "Device:Crystal_GND24"
+footprint = "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm"
+lcsc = "C9002"
+maker = "YXC"
+seen = "jlc"
+about = "12 MHz 20 pF 10 ppm crystal"
+freq = 12e6
+cl = 20.0
+esr = 60.0
+c0 = 5.0
+
+["X322525MMB4SI"]
+symbol = "Device:Crystal_GND24"
+footprint = "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm"
+lcsc = "C70582"
+maker = "YXC"
+seen = "jlc"
+about = "25 MHz 10 pF 20 ppm crystal"
+freq = 25e6
+cl = 10.0
+esr = 40.0
+c0 = 5.0
+
+[STM32F407VGT6]
+symbol = "MCU_ST_STM32F4:STM32F407VGTx"
+lcsc = "C12345"
+maker = "ST"
+seen = "jlc"
+about = "Cortex-M4F 168 MHz, 1 MB, Ethernet, USB OTG, LQFP-100"
+gm_crit_max = 1.0      # mA/V, STM32F407 datasheet, HSE table
+amps = 0.15            # 168 MHz, peripherals on (memory: about 93 mA typ at 25 C plus I/O)
+theta = 43.0
+
+[STM32G431CBT6]
+symbol = "MCU_ST_STM32G4:STM32G431CBTx"
+lcsc = "C529355"
+maker = "ST"
+seen = "memory"
+about = "Cortex-M4F 170 MHz, 128 KB, FDCAN, USB, LQFP-48"
+gm_crit_max = 1.5      # mA/V, STM32G431 datasheet, HSE table
+amps = 0.08
+theta = 55.0
+
+[RP2040]
+symbol = "MCU_RaspberryPi:RP2040"
+lcsc = "C2040"
+maker = "Raspberry Pi"
+seen = "jlc"
+about = "Dual Cortex-M0+ 133 MHz, QFN-56 0.4 mm"
+amps = 0.10
+theta = 48.0
+
+[W25Q16JVSSIQ]
+symbol = "Memory_Flash:W25Q16JVSS"
+lcsc = "C82317"
+maker = "Winbond"
+seen = "jlc"
+about = "16 Mbit QSPI flash, SOIC-8 208 mil"
+amps = 0.025
+
+["ESP32-S3-WROOM-1-N8R2"]
+symbol = "RF_Module:ESP32-S3-WROOM-1"
+lcsc = "C2913204"
+maker = "Espressif"
+seen = "jlc"
+about = "Wi-Fi/BLE module, 8 MB flash, 2 MB PSRAM"
+amps = 0.5             # peaks while transmitting
+face = "N"
+
+[SN74LVC14ADR]
+symbol = "74xx:74HC14"
+footprint = "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm"
+lcsc = "C133541"
+maker = "TI"
+seen = "jlc"
+about = "Six Schmitt inverters, inputs accept 5.5 V at any supply"
+amps = 0.01
+
+[L298N]
+symbol = "Driver_Motor:L298N"
+lcsc = "C19922"
+maker = "ST"
+seen = "jlc"
+about = "Dual full bridge, 46 V, 2 A per bridge, Multiwatt15"
+vs = [4.8, 46.0]
+iss = 0.036
+is = 0.070             # quiescent from V_S
+drop_1a = 3.2          # total source + sink, maximum
+drop_2a = 4.9
+theta_jc = 3.0
+theta_ja = 35.0
+tj = 130.0
+assemble = "hand"
+
+[SN65HVD230DR]
+symbol = "Interface_CAN_LIN:SN65HVD230"
+lcsc = "C12084"
+maker = "TI"
+seen = "jlc"
+about = "3.3 V CAN transceiver, 1 Mbit/s"
+amps = 0.07
+
+[SP3485EN]
+symbol = "Interface_UART:SP3485EN"
+lcsc = "C8963"
+maker = "MaxLinear"
+seen = "jlc"
+about = "3.3 V RS-485 transceiver, 10 Mbit/s"
+amps = 0.06
+
+["KMR231GLFS"]
+symbol = "Switch:SW_Push_Shielded"
+footprint = "Button_Switch_SMD:SW_Push_1P1T-SH_NO_CK_KMR2xxG"      # the G in the name is a ground pin
+lcsc = "C99271"
+maker = "C&K"
+seen = "jlc"
+about = "Tactile switch 4.2 x 2.8 mm"
+
+["B4B-XH-A"]
+symbol = "Connector_Generic:Conn_01x04"
+footprint = "Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical"
+lcsc = "C144395"
+mpn = "B4B-XH-A(LF)(SN)"
+maker = "JST"
+seen = "jlc"
+about = "JST XH 4 pin, vertical"
+face = "S"
+assemble = "hand"
+
+["B2B-XH-A"]
+symbol = "Connector_Generic:Conn_01x02"
+footprint = "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical"
+lcsc = "C158012"
+mpn = "B2B-XH-A(LF)(SN)"
+maker = "JST"
+seen = "jlc"
+about = "JST XH 2 pin, vertical"
+face = "S"
+assemble = "hand"
+
+["SM04B-SRSS-TB"]
+symbol = "Connector_Generic_MountingPin:Conn_01x04_MountingPin"
+footprint = "Connector_JST:JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal"
+lcsc = "C160404"
+mpn = "SM04B-SRSS-TB(LF)(SN)"
+maker = "JST"
+seen = "jlc"
+about = "JST SH 4 pin (Qwiic / STEMMA QT)"
+face = "S"
+overhang = -0.6        # its mounting tabs reach the front of the body and need the copper-to-edge distance
+
+["MKDS 1,5/2-5,08"]
+symbol = "Connector:Screw_Terminal_01x02"
+footprint = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"
+lcsc = ""
+mpn = "1715721"
+maker = "Phoenix Contact"
+seen = "memory"
+about = "Screw terminal, 2 way, 5.08 mm, 13.5 A"
+face = "S"
+assemble = "hand"
+amps = 13.5
+
+["MKDS 1,5/3-5,08"]
+symbol = "Connector:Screw_Terminal_01x03"
+footprint = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal"
+lcsc = ""
+mpn = "1715734"
+maker = "Phoenix Contact"
+seen = "memory"
+about = "Screw terminal, 3 way, 5.08 mm, 13.5 A"
+face = "S"
+assemble = "hand"
+amps = 13.5
+
+["PZ254V-11-06P"]
+symbol = "Connector_Generic:Conn_01x06"
+footprint = "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical"
+lcsc = "C492405"
+maker = "XFCN"
+seen = "jlc"
+about = "Pin header 1x6, 2.54 mm"
+assemble = "hand"
+
+["PZ254V-11-03P"]
+symbol = "Connector_Generic:Conn_01x03"
+footprint = "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical"
+lcsc = "C2937625"
+maker = "XFCN"
+seen = "jlc"
+about = "Pin header 1x3, 2.54 mm"
+assemble = "hand"
+
+["FNR5040S4R7MT"]
+symbol = "Device:L"
+footprint = "Inductor_SMD:L_Changjiang_FNR5040S"
+lcsc = "C167963"
+maker = "cjiang"
+seen = "jlc"
+about = "4.7 uH 39 mohm shielded inductor, 5 x 5 x 4 mm"
+henry = 4.7e-6
+isat = 3.3             # the lower of the two ratings in the listing (3.3 A and 3.8 A)
+dcr = 0.039
+
+[BLM18AG601SN1D]
+symbol = "Device:FerriteBead_Small"
+footprint = "Inductor_SMD:L_0603_1608Metric"
+lcsc = "C19330"
+maker = "Murata"
+seen = "jlc"
+about = "Ferrite bead 600 ohm at 100 MHz, 500 mA, 0.38 ohm"
+amps = 0.5
+dcr = 0.38
+
+["PE2512FKF7W0R1L"]
+symbol = "Device:R"
+footprint = "Resistor_SMD:R_2512_6332Metric"
+lcsc = "C165700"
+maker = "Yageo"
+seen = "memory"
+about = "0.1 ohm 1 % 2 W 2512 current sense"
+watts = 2.0
+
+["RVT1V101M0607"]
+symbol = "Device:C_Polarized"
+footprint = "Capacitor_SMD:CP_Elec_6.3x7.7"
+lcsc = "C3339"
+maker = "HonorElec"
+seen = "jlc"
+about = "Aluminium electrolytic 100 uF 35 V, 6.3 x 7.7 mm"
+volts = 35.0
+farad = 100e-6
+
+# --- chip passives: value -> order code. JLCPCB "basic" parts where one exists (no feeder fee).
+[R0603]
+"0" = "C21189"
+"33" = "C23140"
+"49.9" = "C23185"
+"68" = "C27592"
+"100" = "C22775"
+"120" = "C22787"
+"220" = "C22962"
+"270" = "C22966"
+"330" = "C23138"
+"470" = "C23179"
+"680" = "C23228"
+"1k" = "C21190"
+"1.5k" = "C22843"
+"2.2k" = "C4190"
+"2.4k" = "C22940"
+"3.3k" = "C22978"
+"4.7k" = "C23162"
+"5.1k" = "C23186"
+"10k" = "C25804"
+"12k" = "C22790"
+"12.1k" = "C22864"
+"15k" = "C22809"
+"20k" = "C4184"
+"22k" = "C31850"
+"27" = "C25190"
+"33k" = "C4216"
+"39k" = "C23153"
+"47k" = "C25819"
+"56k" = "C23206"
+"100k" = "C25803"
+"510k" = "C23192"
+"1M" = "C22935"
+
+[R0603.seen]
+jlc = ["33", "49.9", "120", "220", "270", "680", "1k", "1.5k", "2.2k", "4.7k", "5.1k", "10k", "12.1k", "22k", "27", "1M"]
+
+[C0603]
+"12p" = "C38523"
+"15p" = "C1644"
+"22p" = "C1653"
+"30p" = "C1658"
+"47p" = "C1671"
+"100p" = "C14858"
+"470p" = "C1620"
+"1n" = "C1588"
+"4.7n" = "C53987"
+"10n" = "C57112"
+"100n" = "C14663"
+"1u" = "C15849"
+"2.2u" = "C23630"
+
+[C0603.volts]
+"12p" = 50
+"15p" = 50
+"22p" = 50
+"30p" = 50
+"47p" = 50
+"100p" = 50
+"470p" = 50
+"1n" = 50
+"4.7n" = 50
+"10n" = 50
+"100n" = 50
+"1u" = 50
+"2.2u" = 16
+
+[C0603.seen]
+jlc = ["12p", "30p", "100p", "470p", "10n", "100n", "1u", "2.2u"]
+
+[C0805]
+"100n" = "C28233"
+"1u" = "C28323"
+"2.2u" = "C377773"
+"4.7u" = "C1779"
+"10u" = "C15850"
+"22u" = "C45783"
+
+[C0805.volts]
+"100n" = 100
+"1u" = 50
+"2.2u" = 50
+"4.7u" = 25
+"10u" = 25
+"22u" = 25
+
+[C0805.seen]
+jlc = ["4.7u", "10u", "22u"]
+
+[C1206]
+"4.7u" = "C29823"
+"10u" = "C13585"
+
+[C1206.volts]
+"4.7u" = 50
+"10u" = 50
+
+[C1206.seen]
+jlc = ["10u"]

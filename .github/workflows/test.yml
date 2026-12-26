@@ -10,9 +10,26 @@ jobs:
       options: --user root
     steps:
       - uses: actions/checkout@v4
+      - name: Python packages
+        run: |
+          apt-get update -qq && apt-get install -y -qq python3-venv python3-pip git > /dev/null
+          python3 --version
+          python3 -m venv --system-site-packages /opt/env        # KiCad's pcbnew module lives in the system Python
+          /opt/env/bin/pip install -q -e .
       - name: Library tables, or ERC warns about every symbol
         run: |
           mkdir -p "$HOME/.config/kicad/10.0"
           cp /usr/share/kicad/template/sym-lib-table /usr/share/kicad/template/fp-lib-table "$HOME/.config/kicad/10.0/"
-      - run: python3 -m unittest discover -s tests -t .
-      - run: python3 -m pcbgate check examples/i2c-sensor
+      - name: Unit tests
+        run: /opt/env/bin/python -m unittest discover -s tests -t .
+      - name: The gate for boards drawn by hand
+        run: /opt/env/bin/pcbgate check examples/i2c-sensor
+      - name: A board from its description, from calculation to order folder
+        run: /opt/env/bin/boardc build examples/stm32g4-sensor --offline
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stm32g4-sensor
+          path: |
+            examples/stm32g4-sensor/report.html
+            examples/stm32g4-sensor/fab

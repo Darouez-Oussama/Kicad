@@ -1,0 +1,124 @@
+"""The verdict. Every check says pass, warn or fail with a number. A check that could not run is a failure."""
+from dataclasses import dataclass
+
+from pcbgate import kicad
+
+from . import calc, expect, physics, place
+
+
+@dataclass
+class Check:
+    area: str
+    name: str
+    verdict: str              # pass, warn, fail, info
+    detail: str
+    limit: str = ""
+
+
+def _accepted(board, kind, violations):
+    left, used = [], set()
+    for v in violations:
+        text = kicad.describe(v)
+        hit = next((i for i, a in enumerate(board.accepted) if a["check"] == kind and a["type"] == v["type"] and a["match"] in text + " "), None)
+        if hit is None:
+            left.append(text)
+        else:
+            used.add(hit)
+    stale = [f"accepted finding no longer exists: {a['type']} / {a['match']}" for i, a in enumerate(board.accepted) if a["check"] == kind and i not in used and not a["optional"]]
+    return left + stale, len(violations) - len(left)
+
+
+def _paper(board, netlist, add, out):
+    """What the layout cannot change: the request, walked through the netlist, and the calculations."""
+    data = expect.load(board.folder / "expect.toml")
+    if data is None:
+        add("Request", "expect.toml", False, "missing. Write the end-to-end wiring tests from the request, before trusting the design")
+    else:
+        for name, good, detail in expect.check(board, netlist, data):
+            add("Request", name, good, detail)
+    # --- the paper calculations
+    for c in board.calcs:
+        if c.verdict != "info":
+            lim = " to ".join(f"{v:.4g}" for v in (c.lo, c.hi) if v is not None)
+            out.append(Check(c.group, c.title, c.verdict, f"{c.value:.4g} {c.unit}", ("at least " if c.hi is None else "at most " if c.lo is None else "") + lim + f" {c.unit}"))
+
+
+def run(board, pro, log=print, rules=True, layout_only=False):
+    """All checks on the written project. Returns (checks, extras for the report). layout_only: those that another placement could change."""
+    out = []
+    add = lambda area, name, ok, detail, limit="", soft=False: out.append(Check(area, name, "pass" if ok else "warn" if soft else "fail", detail, limit))
+    # --- KiCad's own
+    netlist = None if layout_only else kicad.read_netlist(pro)
+    if not layout_only:
+        found, _ = kicad.erc(pro)
+        left, ok = _accepted(board, "erc", found)
+        add("KiCad", "Electrical rules", not left, "; ".join(left[:6]) or f"clean, {ok} accepted with a reason")
+    found, _ = kicad.drc(pro, save=True)
+    left, ok = _accepted(board, "drc", found)
+    add("KiCad", "Design rules, zones refilled, schematic parity", not left, "; ".join(left[:8]) or f"clean, {ok} accepted with a reason")
+    ignored, excluded = kicad.disabled_checks(pro)
+    hidden = sorted(ignored - kicad.DEFAULT_OFF)
+    add("KiCad", "No silenced checks", not hidden and not excluded, f"{len(hidden)} ignored, {excluded} excluded")
+    if rules and not layout_only:
+        dead, unproven = kicad.dead_rules(pro)
+        add("KiCad", "Custom rules proven to fire", not dead and not unproven, "dead: " + ", ".join(dead + unproven) if dead or unproven else "each rule was made impossible once, and KiCad objected")
+    if not layout_only:
+        _paper(board, netlist, add, out)
+    # --- placement
+    rows = place.near_report(board)
+    bad = [r for r in rows if r[2] > r[3] * 1.35]
+    add("Layout", "Parts beside the pins they serve", not bad, "; ".join(f"{a} is {d:.1f} mm from {z}, wanted {m:g}" for a, z, d, m, _ in bad[:6]) or f"{len(rows)} distances, worst {max((d / m for _, _, d, m, _ in rows), default=0):.0%} of its limit", "limit + 35 %")
+    if hasattr(board, "unprinted"):
+        add("Layout", "Every connector is named and labelled on the board", not board.unprinted, "no room for: " + "; ".join(board.unprinted) if board.unprinted else "names and pins printed", soft=True)
+    # --- the copper
+    cu = physics.Copper(pro.file("pcb"), origin=(50, 50))
+    want = list(board.layers)
+    add("Layout", "The file really has the ordered layers", cu.layers == want, f"{len(cu.layers)} copper layers: {', '.join(cu.layers)}", f"{len(want)}")
+    tall = sum(cu.t.values()) + sum(c.below_mm for c in board.stack.copper)
+    add("Layout", "Board thickness", 1.4 < tall < 1.75, f"{tall:.2f} mm from the stackup in the file", "1.6 mm nominal")
+    supply = physics.supplies(board, cu, board.net_names)
+    for r in supply:
+        if "error" in r:
+            add("Copper", f"{r['net']} supply path", False, r["error"])
+            continue
+        lim = r["budget"] or 0.05
+        add("Copper", f"{r['net']} voltage drop", r["drop"] <= lim, f"{r['drop'] * 1000:.1f} mV at {r['where']} with {r['amps']:.2g} A", f"{lim * 1000:.0f} mV")
+        if r["track"]:
+            rise, i, s = r["track"]
+            add("Copper", f"{r['net']} hottest track", rise <= max(20, r["dT"]) * 1.0, f"{rise:.1f} K in {s[6]:.2f} mm carrying {i:.2f} A near ({s[2]:.0f}, {s[3]:.0f})", f"{max(20, r['dT']):.0f} K")
+        if r["via"]:
+            i, v = r["via"]
+            top = calc.via_amps(v[3], 20)
+            add("Copper", f"{r['net']} busiest via", i <= top, f"{i:.2f} A at ({v[0]:.0f}, {v[1]:.0f})", f"{top:.2f} A for 20 K")
+    fast, pairs = physics.signals(board, cu, board.net_names)
+    for r in fast:
+        lim = max(1.6, r["critical"] / 12)
+        # A hop over a supply area returns through capacitors. That is harmless while the hop is electrically short.
+        hop = r["below"] if r["over"] and r["over"] != ["GND"] else 0.0
+        good = r["gap"] <= lim and not r["splits"] and hop <= r["critical"] / 2 and (not r["vias"] or r["via_gnd"] <= 3.0)
+        add("Signals", f"{r['net']} return path", good, f"longest stretch without a plane {r['gap']:.1f} mm" + (f", {r['below']:.0f} mm on the bottom over {' and '.join(r['over'])}" if r["below"] else "")
+            + (f", {r['vias']} vias, ground via {r['via_gnd']:.1f} mm away" if r["vias"] else ""), f"{lim:.1f} mm gap, one plane, {r['critical'] / 2:.0f} mm over a supply")
+        if r["max_mm"]:
+            add("Signals", f"{r['net']} length", r["length"] <= r["max_mm"], f"{r['length']:.0f} mm", f"{r['max_mm']:g} mm")
+    for p in pairs:
+        lim = calc.critical_mm(p["edge"] or 4) / 10                  # under 2 % of the edge: the halves still switch together
+        add("Signals", f"{p['pair']} skew, {p['where']}", p["skew"] <= lim, f"{p['a']:.1f} / {p['b']:.1f} mm, {p['skew']:.2f} mm = {p['ps']:.0f} ps", f"{lim:.1f} mm")
+    T, g = physics.heat(board, cu)
+    hot = max(((physics.local_rise(T, g, p), p) for p in board.parts.values()), key=lambda q: q[0])
+    add("Heat", "Board temperature above ambient", T.max() <= board.rise_limit, f"{T.max():.0f} K at the hottest spot, {hot[1].ref} sits on {hot[0]:.0f} K, average {T.mean():.0f} K", f"{board.rise_limit:g} K")
+    add("Heat", "The board rise assumed in the junction estimates", T.mean() <= board.board_rise, f"average {T.mean():.1f} K; set board_rise= in board.py if this is higher", f"{board.board_rise:g} K")
+    return out, dict(cu=cu, supply=supply, fast=fast, pairs=pairs, heat=(T, g), netlist=netlist)
+
+
+def summary(checks):
+    n = {v: sum(c.verdict == v for c in checks) for v in ("pass", "warn", "fail")}
+    return n
+
+
+def show(checks, log=print):
+    for c in checks:
+        if c.verdict in ("fail", "warn"):
+            log(f"  {c.verdict.upper():4}  {c.area}: {c.name}: {c.detail}" + (f"  [limit {c.limit}]" if c.limit else ""))
+    n = summary(checks)
+    log(f"{n['pass']} passed, {n['warn']} warnings, {n['fail']} failed")
+    return n["fail"] == 0

@@ -1,0 +1,135 @@
+"""Power entry, bucks and LDOs. Each block picks its own parts from the numbers and refuses when they do not close."""
+
+from .. import calc, catalogue
+from ..model import DesignError
+from .base import C, R, add, at, number
+
+
+def entry(b, out, v, amps, edge="W", slide=(), connector="MKDS 1,5/2-5,08", bulk="RVT1V101M0607", fuse=True):
+    """Screw terminal, fuse, reverse-polarity MOSFET, TVS and bulk capacitance. v = (min, max) of the source."""
+    b.group(f"Power entry {v[0]:g}-{v[1]:g} V", "Power")
+    raw, fused, gate = f"{out}_IN", f"{out}_F", f"{out}_GATE"
+    for tvs in ("SMBJ15A", "SMBJ33A"):
+        t = catalogue.part(tvs)
+        if t["standoff"] >= v[1]:
+            break
+    else:
+        raise DesignError(f"no TVS in the catalogue stands off {v[1]} V")
+    top = t["clamp"]
+    b.net(raw, kind="power", v=(v[0], top), amps=amps)
+    b.net(fused, kind="power", v=(v[0], top), amps=amps)
+    b.rail(out, (v[0], top), amps, drop=0.02 * v[0])
+    b.nets[out].work = v
+    j = add(b, "J", connector, {"1": raw, "2": "GND"}, edge=edge, slide=slide, labels={"1": "+", "2": "-"}, value=f"{out} IN")
+    b.calc(f"{connector} contact current", amps, "A", None, catalogue.part(connector)["amps"] * 0.7, "worst trunk current", "connector rating, 70 % used")
+    if fuse:
+        stock = {float(k): v for k, v in catalogue.table()["fuses"].items()}
+        rating = next((f for f in sorted(stock) if f * 0.75 >= amps), None)
+        if not rating:
+            raise DesignError(f"{amps} A needs a bigger fuse than the block knows")
+        f = b.part("F", "Device:Fuse", f"{rating:g}A fast 2410", "Fuse:Fuse_Littelfuse-NANO2-451_453",
+                   {"1": raw, "2": fused}, near=at(j, "1", 9, 2), mpn=f"0451{rating:03.0f}.MRL", maker="Littelfuse", lcsc=stock[rating])
+        f.seen = "jlc"
+        b.calc("Fuse loading", amps / rating, "", None, 0.75, "I / I_rated", "Littelfuse: run at 75 % or less at 25 C")
+        b.nets[raw].fuse = b.nets[fused].fuse = b.nets[out].fuse = rating
+        prot = f
+    else:
+        prot = j
+    q = catalogue.part("AO4407A")
+    m = add(b, "Q", "AO4407A", {"D": fused, "S": out, "G": gate}, near=at(prot, "2" if fuse else "1", 9, 2, mine="5"))
+    # The TVS stands behind the MOSFET. In front of it, a reversed source would drive it forward and blow the fuse that the MOSFET could have saved.
+    add(b, "D", t["mpn"], {"K": out, "A": "GND"}, near=at(m, "1", 7, 3, why="clamp close to the entry"))
+    b.calc("MOSFET voltage when a source is reversed onto charged capacitors", 2 * v[1], "V", None, q["vds"], "V_source + V_capacitors", q["about"])
+    R(b, "10k", gate, "GND", near=at(m, "4", 4, 3))
+    if top > 0.9 * q["vgs"]:
+        add(b, "D", "BZT52C12", {"K": out, "A": gate}, near=at(m, "3", 4, 3), value="12V")
+        b.note(f"Zener on the gate: the TVS lets {top:g} V through and the gate survives {q['vgs']:g} V.")
+    hot = q["rds"] * 1.5
+    b.calc("Reverse-polarity MOSFET heat", amps ** 2 * hot, "W", None, 0.8, "I^2 * R_DS(on) * 1.5 (hot)", q["about"])
+    b.calc("Reverse-polarity MOSFET junction", calc.junction(b.ambient[1] + b.board_rise, amps ** 2 * hot, q["theta"]), "C", None, 125,
+           "T_ambient + board rise + P * theta_JA", "AO4407A, 1 in^2 copper")
+    m.watts = amps ** 2 * hot
+    b.nets[raw].source, b.nets[fused].source, b.nets[out].source = (j.ref, "1"), (prot.ref, "2" if fuse else "1"), (m.ref, "S")
+    if fuse:
+        f.draws[raw] = amps
+    m.draws[fused] = amps
+    if bulk:
+        k = catalogue.part(bulk)
+        add(b, "C", bulk, {"1": out, "2": "GND"}, value="100u 35V", near=at(m, "1", 14, 2, why="bulk at the entry"))
+        b.calc("Bulk capacitor voltage", top, "V", None, k["volts"], "TVS clamp", k["about"])
+    b.note(f"Source {v[0]:g} to {v[1]:g} V, {amps:g} A. Surges are clamped at {top:g} V, so everything on {out} is rated above that.")
+    return out
+
+
+def buck(b, vin, out, amps, key="AP63205WU-7", inductor="FNR5040S4R7MT"):
+    """Synchronous buck with fixed output. Checks ripple, saturation, capacitor bias, heat and duty at both ends of the input."""
+    k, ind = catalogue.part(key), catalogue.part(inductor)
+    b.group(f"{k['vout']:g} V buck, {amps:g} A", "Power")
+    work = b.nets[vin].work or b.nets[vin].v
+    vo, sw, bst = k["vout"], f"SW_{out.strip('+')}", f"BST_{out.strip('+')}"
+    b.rail(out, (vo * 0.98, vo * 1.02), amps)
+    b.net(sw, kind="switch", v=(-1, b.nets[vin].v[1]), amps=amps, edge_ns=5, weight=2.0)
+    b.net(bst, kind="switch", v=(0, b.nets[vin].v[1] + 5), edge_ns=5)
+    u = add(b, "U", key, {"IN": vin, "EN": vin, "GND": "GND", "SW": sw, "BST": bst, "FB": out}, gap=0.3)
+    l = add(b, "L", inductor, {"1": sw, "2": out}, value="4.7u", near=at(u, "SW", 3.5, 8, why="short switch node"))
+    cin = C(b, "10u", vin, near=at(u, "IN", 2.2, 14, why="input loop"), size="1206" if b.nets[vin].v[1] > 16 else "0805")
+    C(b, "100n", vin, near=at(u, "IN", 2.0, 12, why="input loop"))
+    C(b, "100n", bst, sw, near=at(u, "BST", 3, 8))
+    outs = [C(b, "22u", out, near=at(l, "2", 3.5, 6, why="output loop")) for _ in range(2)]
+    b.nets[out].source, b.nets[sw].source = (l.ref, "2"), (u.ref, "SW")
+    l.draws[sw] = amps
+    b.calc(f"{key} input range, low", work[0], "V", max(k["vin"][0], vo * 1.15), None, "lowest source voltage", k["about"])
+    b.calc(f"{key} input range, surge", b.nets[vin].v[1], "V", None, k["vin"][1], "TVS clamp", k["about"])
+    b.calc(f"{key} output current", amps, "A", None, k["amps"] * 0.8, "sum of loads", "80 % of rating")
+    ceff = sum(number("22u") * calc.x7r_left(vo, 25, "0805") for _ in outs) * 0.8
+    r = calc.buck(work, vo, amps, k["freq"], ind["henry"] * 0.8, ceff)
+    b.calc("Inductor ripple", r["ripple"], "A", None, 0.45 * k["amps"], "Vo (1 - Vo/Vin) / (0.8 L f)", "20 to 45 % of rated current is usual")
+    b.calc("Inductor peak against saturation", r["peak"], "A", None, ind["isat"] * 0.9, "I + ripple / 2", ind["about"])
+    b.calc("Output ripple", r["vripple"] * 1000, "mV", None, 0.01 * vo * 1000, "dI (ESR + 1 / 8 f C)", "1 % of the output, capacitors at DC bias")
+    left = number("10u") * calc.x7r_left(work[1], 50 if cin.volts == 50 else 25, "1206" if cin.volts == 50 else "0805")
+    b.calc("Input capacitance left at bias", left * 1e6, "uF", 3.0, None, "C * (share left at V_in)", "X5R bias estimate; need 3 uF for the input loop")
+    eff = 0.88
+    loss = amps * vo * (1 / eff - 1)
+    u.watts, l.watts = loss - amps ** 2 * ind["dcr"], amps ** 2 * ind["dcr"]
+    b.calc(f"{key} junction", calc.junction(b.ambient[1] + b.board_rise, u.watts, k["theta"]), "C", None, 125,
+           "T_ambient + board rise + P * theta_JA, 88 % efficiency", "theta_JA is a catalogue figure")
+    u.draws[vin] = amps * vo / eff / work[0]
+    b.note(f"L = 4.7 uH: ripple {r['ripple']:.2f} A, peak {r['peak']:.2f} A. Duty {r['duty_max']:.0%} at the lowest input.")
+    return out
+
+
+def ldo(b, vin, out, amps, key="AP7361C-33E-13"):
+    k = catalogue.part(key)
+    b.group(f"{k['vout']:g} V LDO, {amps * 1000:.0f} mA", "Power")
+    lo, hi = b.nets[vin].v
+    b.rail(out, (k["vout"] * 0.98, k["vout"] * 1.02), amps)
+    u = add(b, "U", key, {"VI": vin, "GND": "GND", "VO": out})
+    C(b, "10u", vin, near=at(u, "1", 3, 5))
+    C(b, "10u", out, near=at(u, "2" if u.pins.get("2") == out else b.pin(u, "VO"), 3.5, 5))
+    b.nets[out].source = (u.ref, "VO")
+    w = calc.ldo_watts(hi, k["vout"], amps)
+    u.watts, u.draws[vin] = w, amps
+    b.calc(f"{key} headroom", lo - k["vout"] * 1.02, "V", k["dropout"] * max(amps / k["amps"], 0.3), None, "V_in(min) - V_out", k["about"])
+    b.calc(f"{key} input limit", hi, "V", None, k["vin"][1], "highest input", k["about"])
+    theta = min(k["theta"], 25 + calc.copper_theta(5.0))
+    b.calc(f"{key} junction", calc.junction(b.ambient[1] + b.board_rise, w, theta), "C", None, 125, "T_ambient + board rise + (Vin - Vout) I theta",
+           f"theta {theta:.0f} K/W: SOT-223 tab on at least 5 cm2 of copper")
+    return out
+
+
+def diode_or(b, out, sources, amps):
+    """Two supplies through Schottky diodes, for example a buck and USB. Neither can feed the other."""
+    b.group(f"{out} from " + " or ".join(sources), "Power")
+    k = catalogue.part("SS14")
+    lo = min(b.nets[s].v[0] for s in sources) - k["vf"] * 0.8
+    hi = max(b.nets[s].v[1] for s in sources) - 0.2
+    b.rail(out, (lo, hi), amps, drop=0.1)
+    for s in sources:
+        d = add(b, "D", "SS14", {"A": s, "K": out})
+        d.watts = 0
+        if s == sources[0]:                                  # a converter behind the diodes draws constant power, so less at a higher voltage
+            d.draws[s] = amps * lo / max(lo, (b.nets[s].work or b.nets[s].v)[0] - k["vf"])
+            b.nets[out].source = (d.ref, "K")
+            d.watts = k["vf"] * amps
+    b.calc(f"{out} OR diode current", amps, "A", None, k["amps"] * 0.8, "load current", k["about"])
+    return out

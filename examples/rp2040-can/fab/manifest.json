@@ -1,0 +1,22 @@
+{
+  "board": "rp2040-can",
+  "revision": "A",
+  "commit": "",
+  "made": "2026-12-26T18:36:05Z",
+  "kicad": "10.0.8",
+  "boardc": "0.1.0",
+  "verdict": {
+    "pass": 55,
+    "warn": 0,
+    "fail": 0
+  },
+  "sha256": {
+    "BRINGUP.md": "eaa9b2d11378e10eb96bd422c80c377a9a1c283c18ce1c34d96479f62d50dc21",
+    "ORDER.md": "ac37a3a1d3dd4f5ab56b84e81d2c468f5eb77b5dc7244a7b308d6be8d5bb523a",
+    "rp2040-can-bom-jlc.csv": "da40eed611cff4ce512604b43ed0f407509b7727eff826831a90246d12219f0f",
+    "rp2040-can-cpl-jlc.csv": "7b1f5cadf281dcb75e5bb0222b6378a3db098c9a446b47ad1260ed21e6c9c379",
+    "rp2040-can-revA-gerbers.zip": "3634798b471db9b7e6d46d3ec2c1ed278fb47553fe736e129ee0bb782c405f7f",
+    "rp2040-can-schematic.pdf": "eb1f2ce6ca9676938a155c99e0b405e26277a4722c02768ad8794a91496a05ad",
+    "rp2040-can-solder-by-hand.csv": "b9fd35128d99bca2e75ec88d6ae77eee1a143bada4d1c383fe62489a8f78b588"
+  }
+}

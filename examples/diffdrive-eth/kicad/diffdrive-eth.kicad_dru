@@ -1,0 +1,33 @@
+(version 1)
+# Written by boardc from the numbers in board.py. pcbgate proves each rule can fire.
+
+(rule "Power_1.5mm neck"
+	(condition "A.NetClass == 'Power_1.5mm'")
+	(constraint track_width (min 0.199mm)))
+
+(rule "Power_0.3mm neck"
+	(condition "A.NetClass == 'Power_0.3mm'")
+	(constraint track_width (min 0.199mm)))
+
+# 90 ohm pair: 0.239 mm tracks. Skew budget 2.5 mm is 17 ps.
+(rule "Pair_90R width"
+	(condition "A.NetClass == 'Pair_90R'")
+	(constraint track_width (min 0.149mm) (max 0.241mm)))
+
+# 100 ohm pair: 0.178 mm tracks. Skew budget 2.5 mm is 17 ps.
+(rule "Pair_100R width"
+	(condition "A.NetClass == 'Pair_100R'")
+	(constraint track_width (min 0.149mm) (max 0.180mm)))
+
+(rule "Power_0.5mm neck"
+	(condition "A.NetClass == 'Power_0.5mm'")
+	(constraint track_width (min 0.199mm)))
+
+(rule "Power_0.6mm neck"
+	(condition "A.NetClass == 'Power_0.6mm'")
+	(constraint track_width (min 0.199mm)))
+
+# Clocks: every millimetre is an antenna.
+(rule "Clock length"
+	(condition "A.NetName == '/MCU/HSE_IN' || A.NetName == '/MCU/HSE_OUT' || A.NetName == '/Ethernet/ETH_REFCLK_P' || A.NetName == 'ETH_REFCLK' || A.NetName == '/Ethernet/ETHX_IN' || A.NetName == '/Ethernet/ETHX_OUT'")
+	(constraint length (max 60mm)))

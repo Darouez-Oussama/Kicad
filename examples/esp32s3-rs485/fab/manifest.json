@@ -1,0 +1,22 @@
+{
+  "board": "esp32s3-rs485",
+  "revision": "A",
+  "commit": "",
+  "made": "2026-12-26T18:34:56Z",
+  "kicad": "10.0.8",
+  "boardc": "0.1.0",
+  "verdict": {
+    "pass": 61,
+    "warn": 0,
+    "fail": 0
+  },
+  "sha256": {
+    "BRINGUP.md": "5b7db4c7eeb2f4ce5ac5e6f84510a873dfb5c2555f7e22dc4fdcb377fde2fff9",
+    "ORDER.md": "6d4daf1a8fb303b931405cabd8566a21a509d53d832a2b1e074963d67d1b4ed1",
+    "esp32s3-rs485-bom-jlc.csv": "ea248e8834f959496069119cf39cd39f7202cba94307a4d30718b7d2edd8c5ad",
+    "esp32s3-rs485-cpl-jlc.csv": "9d07da2ffbcd95f13138927cf86cae80721f34c532aaa3c36707d0c4097fc84c",
+    "esp32s3-rs485-revA-gerbers.zip": "6fad0325f65839c26a2d4a3772f0e669e17ec14e6ffcb0bc412a47412878a73e",
+    "esp32s3-rs485-schematic.pdf": "90361a5088ac188119f204ecae39ef821baf9378e7463e7ff5530a555161333c",
+    "esp32s3-rs485-solder-by-hand.csv": "140e6e653e12d38c51cf7a18f50a628fb8b64483c16c32b2a6ddd1d61e44a5a3"
+  }
+}

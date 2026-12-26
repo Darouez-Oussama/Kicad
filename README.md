@@ -1,50 +1,26 @@
-# Designing PCBs with Claude, without ordering the mistakes
+# A board compiler for KiCad and JLCPCB, driven by Claude
 
-A process, a set of Claude Code skills and a small tool, for people who design KiCad boards with an AI and
-are not PCB experts. It was started by a firmware engineer, so it borrows from firmware:
-**write the test first, and never trust a test you have not seen fail.**
+You describe the situation. It does the arithmetic, picks the parts, chooses the MCU pins, places, routes, lets KiCad judge the result, solves
+the finished copper for voltage drop and heat, and writes the order folder.
 
-## The problem in one table
+> *"A card for differential drive control: two quadrature encoder inputs on timers in encoder mode, a timer for controlling the L298N,
+> with Ethernet and USB on the board."*
 
-We took a small working board, crossed SDA and SCL at the connector in both schematic and layout, and fitted
-a 47 Ω pull-up instead of 4.7 kΩ. Then we ran KiCad 10's own checks at their strictest:
+![The board made from that sentence](docs/img/diffdrive-eth.png)
 
-| | ERC | DRC | Schematic parity | `pcbgate` |
-|---|---|---|---|---|
-| Good board | pass | pass | pass | pass |
-| SDA and SCL crossed | **pass** | **pass** | **pass** | stopped |
-| 47 Ω pull-up | **pass** | **pass** | **pass** | stopped |
+That request became [30 lines](examples/diffdrive-eth/board.py), and the 30 lines became this board. Nobody placed a part, picked a pin or drew a track.
+[Its KiCad project](examples/diffdrive-eth/kicad), [order folder](examples/diffdrive-eth/fab) and [report](examples/diffdrive-eth/report.html) are in this repository.
 
-KiCad is not at fault. It checks that a design is consistent, and a design can be consistently wrong. An AI that
-draws the schematic, updates the board and reports "0 errors" will do exactly this, politely.
-[More silent failures, with the scripts to reproduce them.](docs/silent-failures.md)
-
-## The idea
-
-1. **Say what you want before drawing it.** `contract.toml` lists every net, value, rail and pinout, taken
-   from datasheets. Claude drafts it, you challenge it, and only then does a schematic exist.
-2. **One gate, and it fails closed.** `pcbgate check` compares the design with the contract, runs ERC, DRC and
-   parity, proves that each custom rule can fire, and refuses to run if a file is missing.
-3. **Break it on purpose.** `pcbgate mutate` plants mistakes, including ones the schematic and contract
-   *share*, and prints those that nothing would notice. That is your review list:
-
-   ```
-   Nothing automatic would notice these. A person must check each against the datasheet,
-   or add a [[calc]], [[i2c]] or [[decouple]] rule that does:
-     [ ] missing part: R3 deleted
-     [ ] swapped pins: J1.3 and J1.4 exchanged
-     [ ] wrong value: R3 10k -> 100
-     ...
-   ```
-4. **Some things only you can sign.** `pcbgate release` writes no Gerbers until a person has signed the pinouts,
-   connectors and footprints. If the design changes, those signatures lapse.
+It was started by a firmware engineer, so it works like firmware: the source is text, the build is repeatable, the tests come first, and a failed
+check stops the release.
 
 ## Start
 
-You need KiCad 10, Python 3.12 or newer, and git.
+You need KiCad 10 with its libraries, Python 3.12 or newer, and git.
 
 ```sh
-pipx install git+https://github.com/Darouez-Oussama/Kicad.git
+pip install git+https://github.com/Darouez-Oussama/Kicad.git
+boardc doctor
 ```
 
 In Claude Code:
@@ -54,45 +30,71 @@ In Claude Code:
 /plugin install pcb@kicad-process
 ```
 
-Then open an empty project folder and say *"start a new board"*. The skills follow the work:
+Then say what you need, in your own words. Claude asks about the few things that change the board (supply range, currents, connectors, size), writes two short
+files, and runs `boardc`. Without Claude: `boardc new boards/mine`, edit, `boardc build boards/mine`.
 
-| Skill | When |
+## The examples
+
+<!-- TABLE -->
+| Board | | Parts | Layers | Description | Checks passed |
+|---|---|---|---|---|---|
+| [diffdrive-eth](examples/diffdrive-eth) | STM32F407, L298N, two encoders, Ethernet, USB-C | 141 | 4 | 30 lines | 165 of 165 |
+| [esp32s3-rs485](examples/esp32s3-rs485) | ESP32-S3, RS-485, Qwiic, USB-C, 9-14.5 V or USB | 50 | 2 | 19 lines | 61 of 61 |
+| [rp2040-can](examples/rp2040-can) | RP2040, CAN, USB-C | 51 | 4 | 15 lines | 55 of 55 |
+| [stm32g4-sensor](examples/stm32g4-sensor) | STM32G431, four 0-10 V inputs, CAN, Qwiic | 64 | 2 | 16 lines | 68 of 68 |
+<!-- /TABLE -->
+
+A build takes one to five minutes on four cores, checks included. **None of these boards has been manufactured yet.** They pass everything described
+below, which is a great deal more than "DRC is clean", and still less than a measurement on the bench.
+
+## What is different here
+
+**Pins are chosen by the placement.** You ask for "an encoder" or "two PWM channels of one timer". The placer moves parts, turns them, and tries other
+timers, ADC inputs and buffer gates against one cost, until each interface leaves the chip on the side that faces its connector.
+It works for any STM32 in KiCad's library, and for RP2040 and ESP32-S3.
+
+**A placement is accepted only when its finished copper passes.** It is routed, written, and judged by KiCad and by the checks below. If a connection stays open
+or one limit is broken, the next placement is tried. The router takes seconds to a few minutes, so it can.
+
+**The copper is judged, not the plan.** The finished `.kicad_pcb` is read back and every supply is solved as a network of its real tracks, vias and pours.
+Here is the motor supply of the board above, and its temperature:
+
+| ![Voltage lost along the motor supply](docs/img/drop.png) | ![Board temperature](docs/img/heat.png) |
 |---|---|
-| `pcb-start` | Interview, requirements, datasheets, contract |
-| `pcb-build` | Every schematic or layout edit |
-| `pcb-review` | Before ordering, in a fresh session |
-| `pcb-bringup` | When boards arrive |
-| `pcb-retro` | Afterwards, to turn mistakes into guards |
+| <!-- DROP -->Voltage lost along VMOT: 5.1 mV at U1401.4 with 2.5 A. Dark is none, yellow is most<!-- /DROP --> | <!-- HEAT -->20 K above ambient at the warmest spot, with the L298N's own heat going into its heatsink<!-- /HEAT --> |
 
-To see the gate work first:
+**The request is a test.** [`expect.toml`](examples/diffdrive-eth/expect.toml) is written before the design and says what must reach what: "pin A of the left
+encoder connector reaches a timer channel". The check walks KiCad's own netlist through every resistor and buffer on the way.
 
-```sh
-git clone https://github.com/Darouez-Oussama/Kicad.git && cd Kicad
-python3 -m pcbgate check  examples/i2c-sensor
-python3 -m pcbgate mutate examples/i2c-sensor
-```
+**JLCPCB is a witness.** For every order code, their pads are laid over ours and their part name is read. That gives the right rotation for the CPL, and it catches
+the wrong part: while making these examples, an order code the AI remembered as a 12 V zener turned out to be a 3.3 V one with the same package.
 
-If KiCad is not on your PATH, set `KICAD_CLI`. For example: `export KICAD_CLI="flatpak run --command=kicad-cli org.kicad.KiCad"`.
+**A limit is never moved to make a board pass.** The first version of the example above failed three calculations. The 3.3 V regulator would have run at 143 °C, so it
+became a switching one. The encoder filters were too slow, so their capacitors changed.
 
 ## Read
 
-- [The process](docs/process.md): eight steps, who leads each, and what ends it
-- [Keep and drop](docs/keep-and-drop.md): which habits help an AI design boards, and which hurt
-- [contract.toml](docs/contract.md): every key and command
-- [Review checklist](docs/review-checklist.md): only what the tools cannot prove
-- [Lessons](LESSONS.md): each one tied to the thing that now stops it
-- [Prior art](docs/prior-art.md): what others built, and when to use theirs instead
-- [Running it in CI](docs/ci.md)
+- [Describing a board](docs/describe-a-board.md): `board.py`, blocks, commands
+- [How it works](docs/how-it-works.md): placement, routing, checks, and what it cannot do
+- [Keep and drop](docs/keep-and-drop.md): what a month of designing boards with an AI taught, with the evidence
+- [The arithmetic](docs/calculations.md) and its sources
+- [Lessons](LESSONS.md), each tied to the check that now stops it
+- [Prior art](docs/prior-art.md), and when to use it instead
+
+## Already have a board in KiCad?
+
+`pcbgate` checks boards that people draw. It compares them with a contract written from the datasheets, proves that each custom rule can fire, and breaks the design on
+purpose to list the mistakes that nothing would notice. In a small test board with SDA and SCL crossed and a 47 Ω pull-up, KiCad's ERC, DRC and parity all pass. `pcbgate`
+stops it. See [silent failures](docs/silent-failures.md), [the contract](docs/contract.md) and [the process](docs/process.md).
 
 ## What this does not promise
 
-It cannot promise that no board will ever fail. It removes a class of mistakes, and tells you which ones are
-left for you to look at. It does not simulate, does not judge signal integrity, EMC or heat, and does not know your cable.
-If the contract and the schematic share a wrong idea, only the rules you added and your own eyes will find it.
+It cannot promise that no board will ever fail. It removes many of the ways, and says which ones are left:
 
-The [example](examples/i2c-sensor) has never been built. Its LM75B data was written from memory by the AI that
-made it and has not been compared with the datasheet, so `release` refuses it. That is the process working.
+- It does not simulate switching noise, EMC, crosstalk or loop stability. It follows layout rules for them.
+- Two and four layers, parts on the top side, no mains, no lithium charging, no antennas other than certified modules.
+- A block is as good as its datasheet reading. Figures not yet confirmed are marked `seen = "memory"` in [`parts.toml`](boardc/parts.toml).
+- The first batch is a test. Order five, assemble two, and follow the bring-up sheet in the order folder: it says what each supply should read, where to
+  measure it, and which current limit to start with.
 
-![Render of the example board](docs/example-board.png)
-
-MIT licence. No warranty: you are responsible for what you order and power.
+MIT licence. No warranty: you are responsible for what you order and power. KiCad's libraries are CC-BY-SA 4.0 with an exception for designs that use them.

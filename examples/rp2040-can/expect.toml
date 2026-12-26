@@ -1,0 +1,39 @@
+[[path]]
+name = "USB D+ to the chip"
+from = "USB-C:D+"
+to = "RP2040:USB_DP"
+
+[[path]]
+name = "USB D- to the chip"
+from = "USB-C:D-"
+to = "RP2040:USB_DM"
+
+[[path]]
+name = "CAN high"
+from = "CAN:H"
+to = "SN65HVD230DR:CANH"
+
+[[path]]
+name = "CAN low"
+from = "CAN:L"
+to = "SN65HVD230DR:CANL"
+
+[[path]]
+name = "Transmit from a GPIO"
+from = "SN65HVD230DR:D"
+to = "RP2040:GPIO?"
+
+[[path]]
+name = "Receive into a GPIO"
+from = "SN65HVD230DR:R"
+to = "RP2040:GPIO?"
+
+[[path]]
+name = "Flash clock"
+from = "W25Q16JVSSIQ:CLK"
+to = "RP2040:QSPI_SCLK"
+
+[[path]]
+name = "Flash select"
+from = "W25Q16JVSSIQ:~{CS}"
+to = "RP2040:~{QSPI_SS}"

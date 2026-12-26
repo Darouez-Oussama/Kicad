@@ -1,0 +1,564 @@
+(kicad_sch
+	(version 20250114)
+	(generator "boardc")
+	(generator_version "10.0")
+	(uuid "28329a04-5976-5c76-9353-66085afc5623")
+	(paper "A4")
+	(title_block
+		(title "Differential drive controller")
+		(rev "A")
+		(company "")
+		(comment 1 "Generated from board.py by boardc. Edit board.py, not this drawing.")
+	)
+	(lib_symbols)
+	(text "Differential drive controller"
+		(exclude_from_sim no)
+		(at 25.4 25.4 0)
+		(effects
+			(font
+				(size 4 4)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "014cdee6-6d32-5b30-98a5-c50cf6c38680")
+	)
+	(sheet
+		(at 25.4 38.1)
+		(size 76.2 13.97)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 241 245 249 1)
+		)
+		(uuid "5cf1bfab-b42a-5133-b3d0-8dbf8ac5b191")
+		(property "Sheetname" "Mechanical"
+			(at 25.4 37.4 0)
+			(effects
+				(font
+					(size 1.8 1.8)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "diffdrive-eth-mechanical.kicad_sch"
+			(at 25.4 52.67 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "diffdrive-eth"
+				(path "/28329a04-5976-5c76-9353-66085afc5623"
+					(page "2")
+				)
+			)
+		)
+	)
+	(text "Mechanical"
+		(exclude_from_sim no)
+		(at 27.94 43.1 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "72df0c81-0942-5b08-b752-04b2449fa42f")
+	)
+	(sheet
+		(at 25.4 64.77)
+		(size 76.2 21.59)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 241 245 249 1)
+		)
+		(uuid "0c8c8957-7b69-5530-a734-3d1af44d106e")
+		(property "Sheetname" "Power"
+			(at 25.4 64.07 0)
+			(effects
+				(font
+					(size 1.8 1.8)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "diffdrive-eth-power.kicad_sch"
+			(at 25.4 86.96 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "diffdrive-eth"
+				(path "/28329a04-5976-5c76-9353-66085afc5623"
+					(page "3")
+				)
+			)
+		)
+	)
+	(text "Power entry 9-12.6 V"
+		(exclude_from_sim no)
+		(at 27.94 69.77 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "23f3791b-e067-5e48-b662-7ebd882daeb1")
+	)
+	(text "5 V buck, 0.3 A"
+		(exclude_from_sim no)
+		(at 27.94 72.77 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "baa1d232-0265-5e24-9774-fe36200b311d")
+	)
+	(text "VSYS from VMOT or VBUS"
+		(exclude_from_sim no)
+		(at 27.94 75.77 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "9e65ace4-5f40-5882-80f8-ce55096a38df")
+	)
+	(text "3.3 V buck, 0.45 A"
+		(exclude_from_sim no)
+		(at 27.94 78.77 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "002a41aa-e98d-5e3e-8291-26d09e8f2c5b")
+	)
+	(text "Test points"
+		(exclude_from_sim no)
+		(at 27.94 81.77 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "f098919c-1f6b-591b-b53b-a79447b1713b")
+	)
+	(sheet
+		(at 25.4 99.06)
+		(size 76.2 21.59)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 241 245 249 1)
+		)
+		(uuid "5f171d08-519f-5d60-a862-d91569dd972c")
+		(property "Sheetname" "MCU"
+			(at 25.4 98.36 0)
+			(effects
+				(font
+					(size 1.8 1.8)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "diffdrive-eth-mcu.kicad_sch"
+			(at 25.4 121.25 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "diffdrive-eth"
+				(path "/28329a04-5976-5c76-9353-66085afc5623"
+					(page "4")
+				)
+			)
+		)
+	)
+	(text "STM32F407VGT6"
+		(exclude_from_sim no)
+		(at 27.94 104.06 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "89745311-a3da-5ffb-8ee3-ed7c26b0a7c6")
+	)
+	(text "Reset and boot"
+		(exclude_from_sim no)
+		(at 27.94 107.06 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "0539b85d-6dbc-5f1f-9265-761246b6aa97")
+	)
+	(text "12 MHz crystal HSE"
+		(exclude_from_sim no)
+		(at 27.94 110.06 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "54cd53ff-2a3c-55a4-976a-cea5cf1bde94")
+	)
+	(text "SWD debug header"
+		(exclude_from_sim no)
+		(at 27.94 113.06 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "36e6c738-974b-53a2-b39a-2ddce265ff34")
+	)
+	(text "Status LEDs"
+		(exclude_from_sim no)
+		(at 27.94 116.06 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "92c8a39c-a8c7-5be1-9fb0-e6a258313de1")
+	)
+	(sheet
+		(at 25.4 133.35)
+		(size 76.2 13.97)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 241 245 249 1)
+		)
+		(uuid "4f6f54da-3cfd-5fa5-8fa7-9f2855bdea23")
+		(property "Sheetname" "Interfaces"
+			(at 25.4 132.65 0)
+			(effects
+				(font
+					(size 1.8 1.8)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "diffdrive-eth-interfaces.kicad_sch"
+			(at 25.4 147.92 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "diffdrive-eth"
+				(path "/28329a04-5976-5c76-9353-66085afc5623"
+					(page "5")
+				)
+			)
+		)
+	)
+	(text "USB-C device"
+		(exclude_from_sim no)
+		(at 27.94 138.35 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "a0cdc10f-54d0-516c-a9d2-94d9d57b60b7")
+	)
+	(sheet
+		(at 127 38.1)
+		(size 76.2 15.24)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 241 245 249 1)
+		)
+		(uuid "0f6c3075-6077-554d-a92a-5bc8f175b249")
+		(property "Sheetname" "Ethernet"
+			(at 127 37.4 0)
+			(effects
+				(font
+					(size 1.8 1.8)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "diffdrive-eth-ethernet.kicad_sch"
+			(at 127 53.94 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "diffdrive-eth"
+				(path "/28329a04-5976-5c76-9353-66085afc5623"
+					(page "6")
+				)
+			)
+		)
+	)
+	(text "10/100 Ethernet PHY"
+		(exclude_from_sim no)
+		(at 129.54 43.1 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "f19c0cec-7a1e-5686-89e8-5a7021bd68eb")
+	)
+	(text "25 MHz crystal ETHX"
+		(exclude_from_sim no)
+		(at 129.54 46.1 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "c6af9342-fd8a-52b9-86cf-dc1bd0b6b3c6")
+	)
+	(text "RJ45 and line termination"
+		(exclude_from_sim no)
+		(at 129.54 49.1 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "0c5c7d92-fe73-5939-b762-b59ca2e91f3e")
+	)
+	(sheet
+		(at 127 66.04)
+		(size 76.2 15.24)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 241 245 249 1)
+		)
+		(uuid "57e818d3-ec66-54f1-a0e5-2fe75dbea03e")
+		(property "Sheetname" "Motors"
+			(at 127 65.34 0)
+			(effects
+				(font
+					(size 1.8 1.8)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "diffdrive-eth-motors.kicad_sch"
+			(at 127 81.88 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "diffdrive-eth"
+				(path "/28329a04-5976-5c76-9353-66085afc5623"
+					(page "7")
+				)
+			)
+		)
+	)
+	(text "L298N dual H-bridge"
+		(exclude_from_sim no)
+		(at 129.54 71.04 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "d1692ab4-597e-5410-8a1f-0f26c03ebdfb")
+	)
+	(text "Left motor"
+		(exclude_from_sim no)
+		(at 129.54 74.04 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "acfb2953-7f77-5fcc-a506-b2b44ca3fed5")
+	)
+	(text "Right motor"
+		(exclude_from_sim no)
+		(at 129.54 77.04 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "39960548-2d4d-5aec-a134-3afa22b4d9f7")
+	)
+	(sheet
+		(at 127 93.98)
+		(size 76.2 15.24)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 241 245 249 1)
+		)
+		(uuid "da86605a-dae5-5331-ae9a-bff7dd30edee")
+		(property "Sheetname" "Encoders"
+			(at 127 93.28 0)
+			(effects
+				(font
+					(size 1.8 1.8)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "diffdrive-eth-encoders.kicad_sch"
+			(at 127 109.82 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "diffdrive-eth"
+				(path "/28329a04-5976-5c76-9353-66085afc5623"
+					(page "8")
+				)
+			)
+		)
+	)
+	(text "Schmitt-trigger inputs"
+		(exclude_from_sim no)
+		(at 129.54 98.98 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "3d2458b1-6ac3-5725-bf32-225e728a30a8")
+	)
+	(text "Left encoder"
+		(exclude_from_sim no)
+		(at 129.54 101.98 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "3e78d953-971a-5dc7-8733-36ec1c93e704")
+	)
+	(text "Right encoder"
+		(exclude_from_sim no)
+		(at 129.54 104.98 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "bc35638a-8847-57e0-a6e9-33da62346fe3")
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)
