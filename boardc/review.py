@@ -1,13 +1,12 @@
-"""Independent review, in rounds, by a reviewer who did not design the board.
+"""Independent review by agents who did not design the board.
 
-`boardc review <board>` packs what a reviewer needs into review/round-N, and hides one planted fault in it. A new agent reads the pack
-and writes findings.json. The designer answers each finding, and the next round starts from a new agent. The loop ends at the first
-round that finds nothing that matters. A round that misses the planted fault proves nothing, so it cannot end the loop."""
-import copy
+`boardc review <board>` makes a pack for each of two reviewers and hides a different planted fault in each. A new agent reads one pack and
+writes findings.json. The designer answers each finding, but cannot close a serious one alone: a judge who knows neither side rules on what
+the designer calls wrong, and only the user can accept a fault. The loop ends when two reviewers of the same design and copper both found
+their planted fault, accounted for every part, and found nothing else that matters."""
 import hashlib
 import json
 import os
-import random
 import re
 import shutil
 import time
@@ -15,27 +14,40 @@ from pathlib import Path
 
 from pcbgate import kicad
 
-from . import place, sch
-from .build import Stop
+from . import datasheets, place, plant, sch
+from .build import Stop, load
 from .model import DesignError
+from .sexp import dump, parse
 
-LEAST = 4                       # rounds to go through before giving up on a board that keeps failing
+NEED = 2                        # clean reviews of one design
+LEAST = 4                       # designs to go through before giving up on a board that keeps failing
 GRADES = ("dead", "degraded", "untidy")
 ANSWERS = ("fixed", "wrong", "accepted")
-KEYS = Path(os.environ.get("BOARDC_CACHE", Path.home() / ".cache" / "boardc")) / "review"
+PACKS = Path(os.environ.get("BOARDC_CACHE", Path.home() / ".cache" / "boardc")) / "review"      # away from the project, so that nobody reads the history by accident
 STARTS = ["the chips: rebuild each one's connections from its datasheet, pin by pin, before you look at the calculations",
           "the outside world: every connector, cable, polarity, surge, short circuit and wrong plug a user can manage, then the power tree",
           "the power-up sequence and the firmware: straps, resets, clocks, default levels, what moves before the code runs, how it is programmed and debugged",
           "the copper and the mechanics: the layer plots, return paths, hot parts, heatsinks, clearances to cables and screws, hand soldering"]
 
 
-# --- the design a verdict is about -------------------------------------------------------------------------------------
+# --- what a verdict is about --------------------------------------------------------------------------------------------
 
 def design(b):
-    """Changes with circuit, values, part choice and placement. Not with rerouting: the copper is judged again in every build."""
+    """Changes with circuit, values, part choice and placement."""
     parts = [(p.ref, p.value, p.footprint, p.mpn, p.lcsc, p.volts, p.assemble, sorted(p.pins.items()), sorted(p.labels.items()), round(p.x, 2), round(p.y, 2), p.rot % 360)
              for p in b.parts.values() if p.assemble != "none"]
     return hashlib.sha256(json.dumps([b.size, b.stack.name, parts], default=str).encode()).hexdigest()[:16]
+
+
+def copper(b):
+    """Changes with every track, via and outline of a pour."""
+    path = b.folder / "kicad" / f"{b.name}.kicad_pcb"
+    if not path.exists():
+        return ""
+    t = path.read_text(encoding="utf-8")
+    tracks = re.findall(r"\((?:segment|via)\s+\((?:start|at) [^)]*\)\s+\((?:end|size) [^)]*\)\s+\((?:width|drill) [^)]*\)", t)
+    pours = re.findall(r"\(polygon\s+\(pts\s+(.*?)\)\s+\)\s", t, re.S)
+    return hashlib.sha256("\n".join(sorted(re.sub(r"\s+", " ", x) for x in tracks + pours)).encode()).hexdigest()[:16]
 
 
 def _log(b):
@@ -50,161 +62,168 @@ def _save(b, log):
     (out / "REVIEW.md").write_text(_page(b, log), encoding="utf-8")
 
 
-def status(b, log=None):
-    """(may be ordered, one line)."""
-    rounds = (log or _log(b))["rounds"]
-    done = [r for r in rounds if "findings" in r]
-    if not done:
-        return False, "Not reviewed yet. Run `boardc review`"
-    last = done[-1]
-    open_ = [f["id"] for f in last["findings"] if "answer" not in f]
-    if open_:
-        return False, f"Round {last['n']} has {len(open_)} findings without an answer"
-    if not last["caught"]:
-        return False, f"Round {last['n']} missed the planted fault, so it proves nothing. Another reviewer is needed"
-    real = _real(last)
-    if real:
-        return False, f"Round {last['n']} found {len(real)} real problems. They were fixed, and nobody has looked since" + (
-            f". After {len(done)} rounds, ask why this design keeps failing before you go on" if len(done) >= LEAST else "")
-    if last["design"] != design(b):
-        return False, f"Round {last['n']} was clean, but the design has changed since"
-    kept = [f for r in done for f in r["findings"] if f.get("answer") == "accepted" and f["grade"] != "untidy"]
-    return True, f"Reviewed in {len(done)} round{'s' if len(done) > 1 else ''}. The last reviewer found the planted fault and nothing else that matters" + (
-        f". Known and accepted: {'; '.join(f['what'] for f in kept)}" if kept else "")
+def _serious(f):
+    return f["grade"] != "untidy"
 
 
 def _real(r):
-    return [f for f in r["findings"] if f["grade"] != "untidy" and f.get("answer") == "fixed"]
+    return [f for f in r["findings"] if _serious(f) and f.get("answer") == "fixed"]
 
 
-# --- the planted fault ------------------------------------------------------------------------------------------------
-
-def _plants(b):
-    """Faults that would matter, by kind: (places, sentence, change to make on a copy of the board)."""
-    out = {"swap": [], "flip": [], "strap": [], "value": []}
-    chosen = {(c.ref, q): f for c in b.choices if c.picked >= 0 for q, f in zip(c.options[c.picked][0], c.options[c.picked][2])}
-    kind = lambda n: b.nets[n].kind if n in b.nets else "signal"
-
-    def fixed(p, q):
-        """Firmware cannot move this function to another pin. On an ESP32 it can, and two ADC inputs may trade places."""
-        f = chosen.get((p.ref, q), "GPIO")
-        return f != "GPIO" and "ADC" not in f and "ESP32" not in p.symbol
-    for p in b.parts.values():
-        if p.ref[0] == "U" and len(p.pins) >= 5 and "USBLC6" not in p.symbol and "74" not in p.symbol:
-            sym = {q.number: q for q in p.sym.pins}
-            live = [(q, n) for q, n in p.pins.items() if kind(n) not in ("power", "ground") and q in sym and (len(p.sym.pins) < 28 or fixed(p, q))]
-            for i, (q, n) in enumerate(live):
-                for r, m in live[i + 1:]:
-                    twins = re.fullmatch(r"(OUT|IN)\d", sym[q].name) and sym[q].name[:-1] == sym[r].name[:-1]            # a motor that turns the other way is one line of firmware
-                    if n != m and not twins and abs(int(re.sub(r"\D", "", q) or 0) - int(re.sub(r"\D", "", r) or 0)) <= 3:
-                        out["swap"].append(([f"{p.ref}.{q}", f"{p.ref}.{r}"], f"{p.ref}: {n} and {m} exchanged on pins {q} and {r}", ("pins", p.ref, {q: m, r: n})))
-            rail = next((n for q, n in p.pins.items() if q in sym and sym[q].etype == "power_in" and kind(n) == "power"), None)
-            for q, n in p.pins.items():
-                if rail and q in sym and sym[q].etype == "input" and kind(n) in ("power", "ground") and sym[q].name and not sym[q].name.startswith("V") and not re.match("FB|SENSE", sym[q].name):
-                    out["strap"].append(([f"{p.ref}.{q}"], f"{p.ref} pin {q} ({sym[q].name}) tied to {'GND' if kind(n) == 'power' else rail}", ("pins", p.ref, {q: "GND" if kind(n) == "power" else rail})))
-        if (p.ref[0] == "D" and "LED" not in p.symbol or p.symbol == "Device:C_Polarized") and len(p.pins) == 2:
-            (q, n), (r, m) = p.pins.items()
-            out["flip"].append(([p.ref], f"{p.ref} turned round", ("pins", p.ref, {q: m, r: n})))
-        if p.ref[0] == "R":
-            hit = {"5.1k": "51k", "120": "12", "49.9": "499", "12.1k": "121k"}.get(p.value.split()[0])
-            if hit:
-                out["value"].append(([p.ref], f"{p.ref} is {hit} instead of {p.value}", ("value", p.ref, hit)))
-    return {k: v for k, v in out.items() if v}
+def _clean(b, log):
+    """Reviews of exactly this design and copper that count: planted fault found, every part accounted for, nothing serious left, and none before a real fault."""
+    done = [r for r in log["rounds"] if "findings" in r]
+    after = max((r["n"] for r in done if _real(r)), default=0)
+    d, c = design(b), copper(b)
+    return [r for r in done if r["n"] > after and r["design"] == d and r.get("copper") == c and r["caught"] and "parts" in r and not _unasked(log, r)]
 
 
-def _plant(b, n):
-    """A copy of the board with one fault. Which one follows from the design and the round, so a round can be repeated."""
-    rng = random.Random(f"{design(b)}|{n}|{len(_log(b)['rounds'])}")
-    past = {r.get("planted") for r in _log(b)["rounds"]}
-    kinds = _plants(b)
-    kinds = {k: v for k, v in ((k, [q for q in v if q[1] not in past]) for k, v in kinds.items()) if v} or kinds         # a new fault each time
-    if not kinds:
-        raise DesignError("nothing on this board can carry a planted fault")
-    where, text, (what, ref, new) = rng.choice(kinds[rng.choice(sorted(kinds))])
-    bad = copy.deepcopy(b)
-    if what == "pins":
-        bad.parts[ref].pins.update(new)
-    else:
-        p = bad.parts[ref]
-        p.mpn, p.value = p.mpn.replace(p.value.split()[0], new), new          # nothing about the row may give it away
-    nets = list(new.values()) if what == "pins" else [new]
-    return bad, dict(where=where, what=text, words=nets)
+def _unasked(log, r):
+    """Faults from other boards that this reviewer was not asked about."""
+    return [c["id"] for c in log.get("carried", []) if c["id"] not in r.get("carried", {})]
+
+
+def unchecked(b, log=None):
+    """({part: why} that no counting reviewer checked, [those whose datasheet lay in the pack])."""
+    log = log or _log(b)
+    rs = _clean(b, log)
+    if not rs:
+        return {}, []
+    out = {k: v for k, v in rs[-1]["parts"].items() if all(str(r["parts"].get(k, "not checked")).lower().startswith("not checked") for r in rs)}
+    return out, [k for k in out if any(k in r.get("sheets", []) for r in rs)]
+
+
+def status(b, log=None):
+    """(may be ordered, one line)."""
+    log = log or _log(b)
+    done = [r for r in log["rounds"] if "findings" in r]
+    if not done:
+        return False, "Not reviewed yet. Run `boardc review`"
+    every = [f for r in done for f in r["findings"]]
+    open_ = [f["id"] for f in every if "answer" not in f]
+    if open_:
+        return False, f"{len(open_)} findings have no answer: {', '.join(open_)}"
+    wait = [f["id"] for f in every if _serious(f) and f["answer"] == "wrong" and not f.get("judge") and "parts" in _round(log, f)]
+    if wait:
+        return False, f"The designer calls {', '.join(wait)} wrong. A judge has to rule on it: `boardc review --judge`"
+    clean = _clean(b, log)
+    if len(clean) >= NEED:
+        gone, had = unchecked(b, log)
+        if had:
+            return False, f"Nobody checked {', '.join(had)}, although the datasheet was in the pack"
+        kept = [f for f in every if f.get("user")]
+        return True, f"Reviewed by {len(clean)} independent reviewers on exactly this design, after {len(done)} reviews in all. Each found the planted fault and nothing else that matters" + (
+            ". Accepted by the user: " + "; ".join(f"{f['what']} (\"{f['user']}\")" for f in kept) if kept else "")
+    last = done[-1]
+    failed = len({r["design"] for r in done if _real(r)})
+    why = (f"Review {last['n']} found {len(_real(last))} real problems. They were fixed, and nobody has looked since" if _real(last)
+           else f"Review {last['n']} missed the planted fault, so it proves nothing" if not last["caught"]
+           else "The design or its copper has changed since the last review" if (last["design"], last.get("copper")) != (design(b), copper(b))
+           else f"A fault found on another board may apply here ({', '.join(_unasked(log, last))})" if _unasked(log, last)
+           else f"{len(clean)} of {NEED} clean reviews")
+    return False, why + f". {NEED - len(clean)} more clean review{'s' if NEED - len(clean) > 1 else ''} needed" + (
+        f". This board failed with {failed} different designs: ask what the findings have in common before you go on" if failed >= LEAST else "")
+
+
+def _round(log, f):
+    return next(r for r in log["rounds"] if any(g is f or g["id"] == f["id"] for g in r.get("findings", [])))
 
 
 # --- the pack ----------------------------------------------------------------------------------------------------------
 
-def _tables(b, bad):
+def _tables(bad, hide):
+    """The design as tables. bad carries the planted fault, hide names the blocks whose notes would betray it."""
+    b = bad
     t = ["# The design", "", f"{b.title}, revision {b.rev}. {b.size[0]:g} x {b.size[1]:g} mm, {len(b.layers)} copper layers ({b.stack.name}), ambient {b.ambient[0]} to {b.ambient[1]} °C.", "",
-         "Pin tables, schematic and parts list describe one design. The layer plots and pictures show how it was laid out.", "", "## Supplies and nets with a budget", "",
-         "| Net | Kind | Range | Normal | Worst current |", "|---|---|---|---|---|"]
-    for n in bad.nets.values():
+         "## Supplies and nets with a budget", "", "| Net | Kind | Range | Normal | Worst current |", "|---|---|---|---|---|"]
+    for n in b.nets.values():
         if n.amps or n.kind in ("power", "clock"):
             t.append(f"| {n.name} | {n.kind} | {n.v[0]:g} to {n.v[1]:g} V | {f'{n.work[0]:g} to {n.work[1]:g} V' if n.work else ''} | {f'{n.amps:g} A' if n.amps else ''} |")
     where = {}
-    for p in bad.parts.values():
+    for p in b.parts.values():
         for q, n in p.pins.items():
             where.setdefault(n, []).append(f"{p.ref}.{q}")
-    chosen = {(c.ref, q): f for c in bad.choices if c.picked >= 0 for q, f in zip(c.options[c.picked][0], c.options[c.picked][2])}
-    t += ["", "## Pins", "", "Every pin of every part with more than two pins, and of every connector. `also on the net` leaves out the rest when there are more than eight."]
-    for p in bad.parts.values():
+    chosen = {(c.ref, q): f for c in b.choices if c.picked >= 0 for q, f in zip(c.options[c.picked][0], c.options[c.picked][2])}
+    t += ["", "## Pins", "", "Every pin of every part with more than two pins, and of every connector. `Printed` is the text on the board beside the pin.", "`Also on the net` leaves out the rest when there are more than eight."]
+    for p in b.parts.values():
         if p.assemble == "none" or len(p.sym.pins) <= 2 and p.ref[0] not in "JD":
             continue
-        t += ["", f"### {p.ref}  {p.value}" + (f"  ({p.mpn}, {p.maker})" if p.mpn else ""), "", f"{p.sym.props.get('Description', '')} Footprint `{p.footprint}`. Datasheet: {p.datasheet or p.sym.props.get('Datasheet', '') or 'not given'}", "",
-              "| Pad | Name | Net | Also on the net |", "|---|---|---|---|"]
+        t += ["", f"### {p.ref}  {p.value}" + (f"  ({p.mpn})" if p.mpn and p.mpn != p.value else ""), "", f"Footprint `{p.footprint}`", "",
+              "| Pad | Name | Printed | Net | Also on the net |", "|---|---|---|---|---|"]
         for q in sorted(p.sym.pins, key=lambda q: (len(q.number), q.number)):
             n = p.pins.get(q.number)
             also = [r for r in where.get(n, []) if r != f"{p.ref}.{q.number}"]
             use = chosen.get((p.ref, q.number))
-            t.append(f"| {q.number} | {p.labels.get(q.number) or q.name}{f' as {use}' if use else ''} | {n or 'not connected: ' + p.nc.get(q.number, '')} | {', '.join(also[:8])}{f' and {len(also) - 8} more' if len(also) > 8 else ''} |")
+            t.append(f"| {q.number} | {q.name}{f' as {use}' if use else ''} | {p.labels.get(q.number, '')} | {n or 'not connected: ' + p.nc.get(q.number, '')} | {', '.join(also[:8])}{f' and {len(also) - 8} more' if len(also) > 8 else ''} |")
     t += ["", "## Two-pin parts", "", "Pad 1 of a diode is its cathode, pad 1 of a polarised capacitor its plus.", "", "| Part | Value | Rated | Pad 1 | Pad 2 | Maker's number | Footprint | Block |", "|---|---|---|---|---|---|---|---|"]
-    for p in bad.parts.values():
+    for p in b.parts.values():
         if len(p.sym.pins) == 2 and p.ref[0] not in "J" and p.assemble != "none":
             t.append(f"| {p.ref} | {p.value} | {f'{p.volts:g} V' if p.volts else ''} | {p.pins.get('1', '')} | {p.pins.get('2', '')} | {p.mpn} | {p.footprint.split(':')[1]} | {p.group} |")
     t += ["", "## Placement", "", "Millimetres from the top left corner, y down, seen from the top.", "", "| Part | x | y | Turned | Cable leaves to |", "|---|---|---|---|---|"]
     t += [f"| {p.ref} | {p.x:.1f} | {p.y:.1f} | {p.rot:g}° | {p.edge} |" for p in b.parts.values()]
     t += ["", "## Distances that were asked for", "", "| Pin | To | Is | Wanted |", "|---|---|---|---|"] + [f"| {a} | {z} | {d:.1f} mm | {m:g} mm |" for a, z, d, m, _ in place.near_report(b)]
     for name, g in b.groups.items():
-        if g["notes"]:
+        if g["notes"] and name not in hide:
             t += ["", f"Designer's notes on {name}: " + " ".join(g["notes"])]
     return "\n".join(t) + "\n"
 
 
-def _calcs(b, supply):
-    t = ["# The designer's calculations", "", "Read these after you have formed your own view. Check the formula, the inputs and the limit, not only the result.", ""]
+def _calcs(b, supply, hide=()):
+    t = ["# The designer's calculations", "", "Read these after you have formed your own view. Check the formula, the inputs and the limit, not only the result. Not every block is listed.", ""]
     for g in b.groups:
         rows = [c for c in b.calcs if c.group == g]
-        if rows:
+        if rows and g not in hide:
             t += [f"## {g}", "", "| Quantity | Result | Allowed | Formula | Limit from | Why |", "|---|---|---|---|---|---|"]
             t += [f"| {c.title} | {c.value:.4g} {c.unit} | {'' if c.lo is None else f'{c.lo:.4g}'} .. {'' if c.hi is None else f'{c.hi:.4g}'} | {c.formula} | {c.source} | {c.why} |".replace("\n", " ") for c in rows] + [""]
     if supply:
-        t += ["## Solved on the finished copper", "", "| Supply | Current | Worst drop | At |", "|---|---|---|---|"] + [f"| {r['net']} | {r['amps']:.2f} A | {r['drop'] * 1000:.1f} mV | {r['where']} |" for r in supply if "error" not in r]
+        t += ["## Solved on the finished copper", "", "| Supply | Current | Worst drop |", "|---|---|---|"] + [f"| {r['net']} | {r['amps']:.2f} A | {r['drop'] * 1000:.1f} mV |" for r in supply if "error" not in r]
     return "\n".join(t) + "\n"
 
 
-def _brief(b, n, request):
-    return f"""# Review {n} of {b.title}, revision {b.rev}
+def _request(b):
+    doc = re.search(r'^\s*"""(.*?)"""', (b.folder / "board.py").read_text(encoding="utf-8"), re.S)
+    return "\n".join(l.strip() for l in (doc[1] if doc else b.title).strip().splitlines())
+
+
+FILES = """- `DESIGN.md`: supplies, every pin of every chip and connector with its net, all other parts, positions
+- `schematic.pdf`, `layers.pdf` (one copper layer per page), `top.png`, `bottom.png`, `angle.png`
+- `datasheets/`: the datasheet of the very part that would be ordered, where one could be fetched
+- `CALCULATIONS.md`: the designer's arithmetic. Open it last"""
+
+
+def _brief(b, n, bad, have, lost, carried):
+    subj = datasheets.subjects(bad)
+    rows = "\n".join(f"| {k} | {', '.join(p.ref for p in ps)} | {'`datasheets/' + have[k] + '`' if k in have else 'none could be fetched'} |" for k, ps in subj.items())
+    ask = ("""
+## Faults found on other boards
+
+These were found on boards that share a part or a circuit with this one. For each, say in `carried` whether it applies here, and why.
+
+""" + "\n".join(f"- `{c['id']}` ({c['grade']}, about {', '.join(c['parts']) or 'the same circuit block'}): {c['what']}" for c in carried) + "\n") if carried else ""
+    more = """,
+ "carried": {"board/1.2": "does not apply: reason with evidence, or: applies, see finding"}""" if carried else ""
+    return f"""# Review of {b.title}, revision {b.rev}
 
 You did not design this board. Your job is to find what would make it fail: dead on arrival, damaged by normal use, unreliable, or impossible to
 build, program or debug. Being polite about it helps nobody: boards cost weeks.
 
-Work only from this folder and from datasheets you open yourself. Do not look at the project this folder came from, at its history or at
-earlier reviews: they would tell you what the designer believed.
+Work only from this folder and from datasheets. Do not look at the project this folder came from or at its history: they would tell you what the
+designer believed.
 
 ## What was asked for
 
-{request}
+{_request(b)}
 
 ## What you have
 
-- `DESIGN.md`: supplies, every pin of every chip and connector with its net, all other parts, positions
-- `schematic.pdf`, `layers.pdf` (one copper layer per page), `top.png`, `bottom.png`, `angle.png`
-- `CALCULATIONS.md`: the designer's arithmetic. Open it last
+{FILES}
 
-ERC, DRC, schematic against board, voltage drop, track heating and the order codes have been checked by machine. Do not repeat that. Look for what
-a machine cannot know: a wrong idea.
+ERC, DRC, schematic against board, voltage drop, track heating and the pads of every order code have been checked by machine. Do not repeat that. Look for
+what a machine cannot know: a wrong idea.
 
-**One fault was planted in `DESIGN.md` and `schematic.pdf`.** It is of the kind that kills a board. A review that does not report it will be thrown
-away. Real faults may be there too, and they are what matters.
+**One serious fault was planted in this pack.** It is shown the same way in every document, so comparing them with each other will not find it. It can be in the
+circuit, in a value, in the choice of a part, in the printing or in the copper. A review that does not report it will be thrown away. Real faults may be there too,
+and they are what matters.
 
 ## How
 
@@ -212,10 +231,17 @@ away. Real faults may be there too, and they are what matters.
 2. Begin with {STARTS[(n - 1) % len(STARTS)]}.
 3. Then cover the rest: power and protection, each chip's required connections, levels and polarities, what happens before firmware runs, connectors
    and cables, faults a user can cause, layout of the sensitive parts, assembly, first power-up.
-4. Look at every picture and at every page of the PDFs.
-5. For each finding, try to prove yourself wrong before you write it down. A finding needs evidence: a datasheet and page, a pin and its net, or a
-   calculation. If you cannot open the datasheet, say so in `evidence`, and lower `sure`.
+4. Look at every picture and at every page of the PDFs, one layer at a time.
+5. Account for every part in the table below: does it do what this place needs, is it within its ratings, are its pins right?
+6. For each finding, try to prove yourself wrong before you write it down. A finding needs evidence: a datasheet and page, a pin and its net, or a
+   calculation.
 
+## Parts to account for
+
+| Part | Used as | Datasheet |
+|---|---|---|
+{rows}
+{ask}
 ## What to write
 
 `findings.json` in this folder, and nothing else:
@@ -230,127 +256,271 @@ away. Real faults may be there too, and they are what matters.
     "consequence": "what the user would see",
     "fix": "what you would change"}}
  ],
- "checked": ["what you verified, one item each, with the source"],
- "not_checked": ["what you could not verify, and why"]
+ "parts": {{"{next(iter(subj))}": "ok: what you compared, with the page. Or: finding. Or: not checked: why"}},
+ "checked": ["what else you verified, one item each, with the source"],
+ "not_checked": ["what you could not verify, and why"]{more}
 }}
 ```
 
-`grade` is `dead` (does not work, or is damaged), `degraded` (works sometimes, or outside a limit) or `untidy` (works, could be better).
-An empty list is a good result if it is true. Do not add findings to look useful.
+`parts` needs one entry for every line of the table. `grade` is `dead` (does not work, or is damaged), `degraded` (works sometimes, or outside a limit, or
+fails in a situation the user must expect) or `untidy` (works, could be better). An empty list of findings is a good result if it is true. Do not add findings to look useful.
 """
 
 
-def pack(b, pro, supply=None):
-    """The next round's folder. Returns (path, round number)."""
+def _draw(b, pro, out, bad, fault=None):
+    """Schematic, plots and pictures of the board, with the fault drawn in if there is one."""
     from . import report, shapes
-    log = _log(b)
-    rounds = log["rounds"]
-    if rounds and "findings" in rounds[-1] and any("answer" not in f for f in rounds[-1]["findings"]):
-        raise Stop(f"round {rounds[-1]['n']} still has findings without an answer: " + ", ".join(f["id"] for f in rounds[-1]["findings"] if "answer" not in f))
-    if rounds and "findings" not in rounds[-1]:
-        rounds.pop()                                       # a pack that nobody reviewed is replaced
-    n = len(rounds) + 1
-    out = b.folder / "review" / f"round-{n}"
-    if out.exists():
-        shutil.rmtree(out)
-    out.mkdir(parents=True)
-    bad, plant = _plant(b, n)
-    KEYS.mkdir(parents=True, exist_ok=True)
-    (KEYS / f"{b.name}-{n}.json").write_text(json.dumps(plant))          # not in the pack, and not where the reviewer looks
-    doc = re.search(r'^\s*"""(.*?)"""', (b.folder / "board.py").read_text(encoding="utf-8"), re.S)
-    (out / "BRIEF.md").write_text(_brief(b, n, "\n".join(l.strip() for l in (doc[1] if doc else b.title).strip().splitlines())), encoding="utf-8")
-    (out / "DESIGN.md").write_text(_tables(b, bad), encoding="utf-8")
-    (out / "CALCULATIONS.md").write_text(_calcs(b, supply), encoding="utf-8")
     tmp = out / "tmp"
-    tmp.mkdir()
+    shutil.copytree(pro.root, tmp, ignore=shutil.ignore_patterns("*.kicad_sch", "pcbgate-*", "*.lck", "*-backups"))
     sch.write(bad, tmp)
-    (tmp / f"{b.name}.kicad_pro").write_text(pro.file("pro").read_text(encoding="utf-8"), encoding="utf-8")
     kicad.run("sch", "export", "pdf", "-o", out / "schematic.pdf", tmp / f"{b.name}.kicad_sch")
-    shutil.rmtree(tmp)
-    page = re.sub(r'\(paper "[^"]*"\)', f'(paper "User" {2 * (b.size[0] + 60):g} {2 * (b.size[1] + 60):g})', pro.file("pcb").read_text(encoding="utf-8"), count=1)
-    plot = out / "plot.kicad_pcb"                          # twice the size on a sheet that holds all of it
-    plot.write_text(page, encoding="utf-8")
-    kicad.run("pcb", "export", "pdf", "--mode-multipage", "--layers", ",".join(b.layers), "--common-layers", "Edge.Cuts,F.Fab", "--scale", "2", "-o", out / "layers.pdf", plot)
-    for f in out.glob("plot.*"):
-        f.unlink()
-    shapes.gather(pro.file("pcb"), offline=True)
+    tree = parse(pro.file("pcb").read_text(encoding="utf-8"))
+    work = kicad.Project(tmp, b.name)
+    if fault:
+        plant.draw(tree, fault, bad)
+    work.file("pcb").write_text(dump(tree) + "\n", encoding="utf-8")
+    if fault and fault.kind == "slit":
+        kicad.run("pcb", "drc", "--refill-zones", "--save-board", "--format", "json", "-o", tmp / "refill.json", work.file("pcb"))
+    shapes.gather(work.file("pcb"), offline=True)
     for side in ("top", "bottom", "angle"):
-        report.render(pro, side).save(out / f"{side}.png")
-    rounds.append(dict(n=n, design=design(b), started=time.strftime("%Y-%m-%d")))
+        report.render(work, side).save(out / f"{side}.png")
+    page = re.sub(r'\(paper "[^"]*"\)', f'(paper "User" {2 * (b.size[0] + 60):g} {2 * (b.size[1] + 60):g})', work.file("pcb").read_text(encoding="utf-8"), count=1)
+    work.file("pcb").write_text(page, encoding="utf-8")                              # twice the size, on a sheet that holds all of it
+    kicad.run("pcb", "export", "pdf", "--mode-multipage", "--layers", ",".join(b.layers), "--common-layers", "Edge.Cuts,F.Fab", "--scale", "2", "-o", out / "layers.pdf", work.file("pcb"))
+    shutil.rmtree(tmp)
+
+
+def pack(b, pro, supply=None, count=None):
+    """Packs for the reviews that are still missing. Returns [(path, number)]."""
+    log = _log(b)
+    log["rounds"] = rounds = [r for r in log["rounds"] if "findings" in r]                # a pack that nobody reviewed is replaced
+    open_ = [f["id"] for r in rounds for f in r["findings"] if "answer" not in f]
+    if open_:
+        raise Stop(f"these findings still have no answer: {', '.join(open_)}")
+    count = count or max(1, NEED - len(_clean(b, log)))
+    tree = parse(pro.file("pcb").read_text(encoding="utf-8"))
+    d, c, out = design(b), copper(b), []
+    past, kinds = [r.get("planted") for r in rounds], []
+    keys = b.folder / "review" / "keys"
+    keys.mkdir(parents=True, exist_ok=True)
+    (keys / ".gitignore").write_text("*\n")
+    for _ in range(count):
+        n = max([r["n"] for r in rounds], default=0) + 1
+        name = hashlib.sha256(f"{b.name}|{d}|{c}|{n}".encode()).hexdigest()[:10]
+        fault = plant.choose(b, tree, name, past, kinds)
+        if fault is None:
+            raise DesignError("nothing on this board can carry a planted fault")
+        past.append(fault.what), kinds.append(fault.kind)
+        bad, hide = plant.spoil(b, fault)
+        folder = PACKS / name
+        if folder.exists():
+            shutil.rmtree(folder)
+        folder.mkdir(parents=True)
+        have, lost = datasheets.gather(bad, folder / "datasheets")
+        carried = log.get("carried", [])
+        (folder / "BRIEF.md").write_text(_brief(b, n, bad, have, lost, carried), encoding="utf-8")
+        (folder / "DESIGN.md").write_text(_tables(bad, hide), encoding="utf-8")
+        (folder / "CALCULATIONS.md").write_text(_calcs(b, supply, hide), encoding="utf-8")
+        _draw(b, pro, folder, bad, fault)
+        subj = list(datasheets.subjects(bad))
+        real = dict(zip(subj, datasheets.subjects(b)))                                    # the planted part goes by its true name in the log
+        (keys / f"{n}.json").write_text(json.dumps(dict(fault.record(), ask=subj, names=real, carried=[x["id"] for x in carried])))
+        rounds.append(dict(n=n, pack=name, design=d, copper=c, started=time.strftime("%Y-%m-%d"), sheets=[real.get(k, k) for k in have]))
+        out.append((folder, n))
     _save(b, log)
-    return out, n
+    return out
 
 
 # --- findings and answers ------------------------------------------------------------------------------------------------
 
-def _places(p):
-    ref, _, pin = str(p).partition(".")
-    return ref, pin
-
-
-def _is_plant(f, plant):
-    """The finding points at the planted fault: the same part, and the same pin, or at least the same net in its text."""
-    text = f"{f['what']} {f['evidence']}"
-    for w in f["where"]:
-        ref, pin = _places(w)
-        for q in plant["where"]:
-            r, k = _places(q)
-            if ref == r and (not k or pin == k or not pin and any(n in text for n in plant["words"])):
-                return True
-    return False
-
-
 def take(b, path):
-    """Read findings.json of the open round. Returns the round."""
-    log = _log(b)
-    if not log["rounds"] or "findings" in log["rounds"][-1]:
-        raise Stop("no round is waiting for findings: run `boardc review` first")
-    r = log["rounds"][-1]
-    if r["design"] != design(b):
-        raise Stop("the design has changed since this round was packed. Its findings are about another board: run `boardc review` again")
-    data = json.loads(Path(path).read_text(encoding="utf-8"))
-    miss = [k for k in ("findings", "checked", "not_checked") if k not in data]
+    """Read a reviewer's findings.json. Returns the review."""
+    path, log = Path(path), _log(b)
+    waiting = [r for r in log["rounds"] if "findings" not in r]
+    r = next((r for r in waiting if r.get("pack") == path.resolve().parent.name), waiting[0] if len(waiting) == 1 else None)
+    if r is None:
+        raise Stop("no review is waiting for these findings: run `boardc review` first" if not waiting else f"which review is this? Put the file back into its pack folder: {', '.join(r.get('pack', '?') for r in waiting)}")
+    if (r["design"], r.get("copper")) != (design(b), copper(b)):
+        raise Stop("the board has changed since this review was packed. Its findings are about another board: run `boardc review` again")
+    key = b.folder / "review" / "keys" / f"{r['n']}.json"
+    if not key.exists():
+        raise Stop(f"{key} is gone, so nobody can tell whether the planted fault was found. Run `boardc review` again for a new pack")
+    fault = json.loads(key.read_text())
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except ValueError as e:
+        raise Stop(f"{path.name} is not valid JSON: {e}") from None
+    miss = [k for k in ("findings", "parts", "checked", "not_checked") if k not in data]
     for i, f in enumerate(data.get("findings", []), 1):
+        if isinstance(f.get("where"), str):
+            f["where"] = [w for w in re.split(r"[,\s]+", f["where"]) if w]
         miss += [f"finding {i}: {k}" for k in ("where", "grade", "what", "evidence") if not f.get(k)]
         if f.get("grade") not in GRADES:
             miss.append(f"finding {i}: grade must be one of {', '.join(GRADES)}")
+    miss += [f"parts: no entry for {k}" for k in fault["ask"] if not str(data.get("parts", {}).get(k, "")).strip()]
+    miss += [f"carried: no answer to {k}" for k in fault["carried"] if not str(data.get("carried", {}).get(k, "")).strip()]
     if miss:
-        raise Stop("findings.json is incomplete: " + "; ".join(miss[:8]))
-    plant = json.loads((KEYS / f"{b.name}-{r['n']}.json").read_text())
-    same = [f for f in data["findings"] if _is_plant(f, plant)]
-    best = min(same, key=lambda f: GRADES.index(f["grade"]), default=None)
+        raise Stop("findings.json is incomplete. Ask the same reviewer to complete it: " + "; ".join(miss[:12]) + (f" and {len(miss) - 12} more" if len(miss) > 12 else ""))
+    best = min((f for f in data["findings"] if plant.found(f, fault)), key=lambda f: GRADES.index(f["grade"]), default=None)
     rest = [f for f in data["findings"] if f is not best]
-    r.update(reviewer=data.get("reviewer", ""), planted=plant["what"], caught=bool(best), caught_by=best["what"] if best else "", checked=data["checked"], not_checked=data["not_checked"],
+    r.update(reviewer=data.get("reviewer", ""), planted=fault["what"], caught=bool(best), caught_by=best["what"] if best else "", checked=data["checked"], not_checked=data["not_checked"],
+             parts={fault["names"].get(k, k): data["parts"][k] for k in fault["ask"]}, carried={k: data["carried"][k] for k in fault["carried"]},
              findings=[dict(id=f"{r['n']}.{i}", **{k: f.get(k, "") for k in ("where", "grade", "sure", "what", "evidence", "consequence", "fix")}) for i, f in enumerate(rest, 1)])
     _save(b, log)
     return r
 
 
-def answer(b, which, verdict, why):
-    log = _log(b)
+def _find(log, which):
     f = next((f for r in log["rounds"] for f in r.get("findings", []) if f["id"] == which), None)
     if not f:
         raise Stop(f"there is no finding {which}")
+    return f
+
+
+def answer(b, which, verdict, why, user=""):
+    log = _log(b)
+    f = _find(log, which)
     if verdict not in ANSWERS or len(why.split()) < 4:
         raise Stop(f"answer with one of {', '.join(ANSWERS)} and a reason that someone else can check")
+    if _serious(f) and verdict == "accepted" and len(user.split()) < 3:
+        raise Stop(f"{which} is graded {f['grade']}, so only the user can accept it. Ask them, and pass their own words with --user-said. The words are printed on the order sheet")
+    if _serious(f) and verdict == "wrong" and f.get("judge", {}).get("verdict") == "right":
+        raise Stop(f"a judge has already ruled that {which} is right: {f['judge']['evidence']}")
     f.update(answer=verdict, why=why)
+    if user:
+        f["user"] = user
     _save(b, log)
     return f
 
 
+# --- the judge -------------------------------------------------------------------------------------------------------------
+
+def disputes(log):
+    return [f for r in log["rounds"] for f in r.get("findings", []) if _serious(f) and f.get("answer") == "wrong" and not f.get("judge") and "parts" in r]
+
+
+def pack_disputes(b, pro, supply=None):
+    """A pack without any planted fault, for an agent who was neither designer nor reviewer."""
+    log = _log(b)
+    fs = disputes(log)
+    if not fs:
+        raise Stop("nothing is in dispute")
+    folder = PACKS / hashlib.sha256(f"{b.name}|judge|{[f['id'] for f in fs]}|{design(b)}".encode()).hexdigest()[:10]
+    if folder.exists():
+        shutil.rmtree(folder)
+    folder.mkdir(parents=True)
+    datasheets.gather(b, folder / "datasheets")
+    (folder / "DESIGN.md").write_text(_tables(b, ()), encoding="utf-8")
+    (folder / "CALCULATIONS.md").write_text(_calcs(b, supply), encoding="utf-8")
+    _draw(b, pro, folder, b)
+    cases = "\n".join(f"### {f['id']}\n\n- Claim: {f['what']}\n- Where: {', '.join(f['where'])}\n- Evidence for it: {f['evidence']}\n- Said to follow: {f['consequence']}\n- Objection: {f['why']}\n" for f in fs)
+    (folder / "BRIEF.md").write_text(f"""# Rule on a dispute about {b.title}, revision {b.rev}
+
+Two engineers disagree about the claims below. One says there is a fault, the other says there is none. You were neither. Find out for each claim who is right,
+from this folder and from datasheets, not from who sounds surer. Do not look at the project this folder came from.
+
+## What the board is for
+
+{_request(b)}
+
+## What you have
+
+{FILES}
+
+## The claims
+
+{cases}
+## What to write
+
+`verdict.json` in this folder:
+
+```json
+{{"verdicts": [{{"id": "{fs[0]['id']}", "verdict": "right", "evidence": "datasheet and page, or numbers"}}]}}
+```
+
+`right` means that the claimed fault is real, `wrong` that it is not. When the documents do not settle it, the claim counts as `right`: an open question on a board is a fault.
+""", encoding="utf-8")
+    return folder
+
+
+def rule(b, path):
+    """Read verdict.json. A claim that is right goes back to the designer, who can no longer call it wrong."""
+    log = _log(b)
+    try:
+        rows = json.loads(Path(path).read_text(encoding="utf-8"))["verdicts"]
+        by = {v["id"]: v for v in rows if v["verdict"] in ("right", "wrong") and v["evidence"].strip()}
+    except (ValueError, KeyError, TypeError, AttributeError) as e:
+        raise Stop(f"{Path(path).name} cannot be read: {type(e).__name__} {e}") from None
+    out = []
+    for f in disputes(log):
+        if f["id"] not in by:
+            raise Stop(f"no verdict with evidence on {f['id']}")
+        f["judge"] = dict(verdict=by[f["id"]]["verdict"], evidence=by[f["id"]]["evidence"], objection=f["why"])
+        if f["judge"]["verdict"] == "right":
+            f.pop("answer"), f.pop("why")
+        out.append(f)
+    _save(b, log)
+    return out
+
+
+# --- other boards ------------------------------------------------------------------------------------------------------------
+
+def carry(b, f, folders=None):
+    """Tell the boards beside this one about a real fault, if they share the part or the block it was found in. Returns their names."""
+    if not _serious(f) or f.get("answer") != "fixed":
+        return []
+    refs = [str(w).partition(".")[0] for w in f["where"]]
+    here = [b.parts[r] for r in refs if r in b.parts]
+    special = set(datasheets.subjects(b))
+    parts = {datasheets.label(p) for p in here} & special
+    blocks = {b.groups[p.group].get("block") for p in here if p.group in b.groups} - {"", None}
+    told = []
+    for path in folders if folders is not None else sorted(b.folder.parent.glob("*/board.py")):
+        if path.parent.resolve() == b.folder.resolve():
+            continue
+        try:
+            o = load(path.parent)
+        except (Stop, DesignError, OSError, SyntaxError):
+            continue
+        same = parts & set(datasheets.subjects(o))
+        if not same and not blocks & {g.get("block") for g in o.groups.values()}:
+            continue
+        log = _log(o)
+        name = f"{b.name}/{f['id']}"
+        if all(c["id"] != name for c in log.setdefault("carried", [])):
+            log["carried"].append(dict(id=name, grade=f["grade"], what=f["what"], evidence=f["evidence"], parts=sorted(same)))
+            _save(o, log)
+        told.append(o.name)
+    return told
+
+
 def _page(b, log):
     _, line = status(b, log)
-    t = [f"# Reviews of {b.title}, revision {b.rev}", "", f"**{line}.**", "", "Made by `boardc review`. Every round was done by a reviewer who had not seen the design conversation or the earlier rounds. One fault was planted",
-         "in each pack: a reviewer who misses it is replaced.", ""]
+    t = [f"# Reviews of {b.title}, revision {b.rev}", "", f"**{line}.**", "", "Made by `boardc review`. Every review was done by an agent that had not seen the design conversation or the other reviews. One fault was planted in each",
+         "pack: a reviewer who misses it is replaced.", ""]
+    gone, _ = unchecked(b, log)
+    if gone:
+        t += ["No reviewer could check these:", "", *[f"- {k}: {str(v).partition(':')[2].strip() or v}" for k, v in gone.items()], ""]
     for r in log["rounds"]:
         if "findings" not in r:
-            t += [f"## Round {r['n']}", "", "Packed, waiting for a reviewer.", ""]
+            t += [f"## Review {r['n']}", "", "Packed, waiting for a reviewer.", ""]
             continue
-        t += [f"## Round {r['n']}, {r['started']}", "", f"Planted: {r['planted']}. " + (f"Found: \"{r['caught_by']}\"" if r["caught"] else "**Missed, so this round proves nothing.**"), ""]
+        t += [f"## Review {r['n']}, {r['started']}", "", f"Planted: {r['planted']}. " + (f"Found: \"{r['caught_by']}\"" if r["caught"] else "**Missed, so this review proves nothing.**"), ""]
+        if "parts" not in r:
+            t += ["Made under the first rules, which did not ask for every part. It does not count any more.", ""]
         if r["findings"]:
             t += ["| | Where | Grade | Finding | Evidence | Answer |", "|---|---|---|---|---|---|"]
-            t += ["| " + " | ".join(str(v).replace("|", "/").replace("\n", " ") for v in (f["id"], ", ".join(f["where"]), f["grade"], f["what"], f["evidence"], f"**{f['answer']}**: {f['why']}" if "answer" in f else "open")) + " |" for f in r["findings"]]
+            for f in r["findings"]:
+                said = f"**{f['answer']}**: {f['why']}" if "answer" in f else "open"
+                said += f" **Judge**: the claim is {f['judge']['verdict']}. {f['judge']['evidence']}" if f.get("judge") else ""
+                said += f" **User**: \"{f['user']}\"" if f.get("user") else ""
+                t.append("| " + " | ".join(str(v).replace("|", "/").replace("\n", " ") for v in (f["id"], ", ".join(f["where"]), f["grade"], f["what"], f["evidence"], said)) + " |")
         else:
             t.append("No other findings.")
-        t += ["", f"Checked by the reviewer: {len(r['checked'])} items. Not checked: " + ("; ".join(r["not_checked"]) or "nothing named") + ".", ""]
+        if r.get("carried"):
+            t += ["", "Asked about faults of other boards:", "", *[f"- {k}: {v}" for k, v in r["carried"].items()]]
+        if r.get("parts"):
+            ok = [k for k, v in r["parts"].items() if not str(v).lower().startswith("not checked")]
+            t += ["", f"Parts accounted for: {len(ok)} of {len(r['parts'])}."]
+        t += ["", "Not checked: " + ("; ".join(map(str, r["not_checked"])) or "nothing named") + ".", ""]
     return "\n".join(t)

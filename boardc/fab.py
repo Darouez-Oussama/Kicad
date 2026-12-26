@@ -131,7 +131,8 @@ def export(board, pro, checks, lock, commit="", extra=None, log=print):
 def _reviewed(board):
     from . import review
     good, line = review.status(board)
-    return ("> " if good else "> **Do not order yet.** ") + line + "."
+    gone, _ = review.unchecked(board)
+    return ("> " if good else "> **Do not order yet.** ") + line + "." + (f" No reviewer could check {', '.join(gone)}: compare these with a datasheet or the part itself." if gone else "")
 
 
 def stamp(board):
@@ -139,7 +140,7 @@ def stamp(board):
     path = board.folder / "fab" / "ORDER.md"
     if path.exists():
         t = path.read_text(encoding="utf-8").split("\n")
-        at = next((i for i, l in enumerate(t) if l.startswith("> ") and ("Reviewed in" in l or "Do not order yet" in l)), None)
+        at = next((i for i, l in enumerate(t) if l.startswith("> ") and ("Reviewed " in l or "Do not order yet" in l)), None)
         if at is not None:
             t[at] = _reviewed(board)
             path.write_text("\n".join(t), encoding="utf-8")

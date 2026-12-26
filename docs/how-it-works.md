@@ -64,28 +64,34 @@ A placement you adopted from KiCad is yours: its faults are reported and nothing
 
 A check that cannot run counts as a failure.
 
-## Review, in rounds, by strangers
+## Review by strangers
 
 Everything above checks a board against rules. None of it notices a wrong idea that the board follows perfectly. So [`review.py`](../boardc/review.py) runs a loop:
 
 ```
-boardc review ─► pack, with one planted fault ─► a new agent ─► findings.json ─► answers ─► fix, build ─┐
-      ▲                                                                                                 │
-      └────────────────────────── a real problem was found, or the planted fault was missed ────────────┘
+boardc review ─► two packs, a different fault planted in each ─► two new agents ─► findings ─► answers ─► fix, build ─┐
+      ▲                                                                                                               │
+      └────────────── a real fault was found, or a planted one was missed, or a part was not accounted for ───────────┘
 ```
 
-- The reviewer is a new agent each time. It gets the request, pin tables, schematic, copper plots and pictures. It does not get the design conversation, the earlier
-  rounds or the project folder, because those would tell it what the designer believed.
-- The pack contains one planted fault that would kill the board: two pins exchanged, a diode turned round, an enable pin on the wrong level, a resistor ten times too
-  large. It is made on a copy, before the schematic is drawn. A round that misses it proves nothing.
-- Each finding needs evidence and gets an answer: `fixed`, `wrong` with the evidence, or `accepted` by the user. Reviewers invent faults too.
-- The loop ends at the first round that finds the planted fault and nothing that matters, which can be the first. A board that keeps failing goes through at least four
-  rounds before anyone gives up on it, and then the question is what the findings have in common.
-- A change to the circuit, a part or the placement voids the result. A reroute does not: the copper is judged again in every build.
+- The reviewers are new agents each time. They get the request, pin tables, schematic, copper plots, pictures, and the datasheet of every part by its order code. They
+  do not get the design conversation, other reviews or the project folder, because those would tell them what the designer believed.
+- Each pack contains one planted fault: a part turned round, a value wrong by ten, a part that fits the pads and does something else, two labels exchanged, or a cut
+  through the ground plane under a fast signal. [`plant.py`](../boardc/plant.py) draws it into every document, so comparing them with each other does not find it.
+- Every part needs an answer. What nobody could check is printed on the order sheet.
+- The designer cannot close a serious finding alone. If they call it wrong, a neutral agent rules on it. Only the user can accept a fault, and their words are printed
+  on the order sheet, where they will notice words they never said. The tool cannot check who typed them.
+- The loop ends when two reviewers of exactly this design and this copper found nothing that matters. After four failed designs the question is what the findings have in
+  common.
+- A real fault is passed on to the boards beside this one that share the part or the circuit block. Their next reviewers are asked about it.
 
-What it is worth: the four example boards had passed every automatic check, 353 of them, when the first reviewers came. They found analog inputs above the absolute maximum
-of the chip, an Ethernet PHY released from reset too early, a crystal without start-up margin, a bus that a chip in reset could block, and a motor bridge without protection
-against a shorted lead. Each one is now fixed in the block that every board uses, and has a test. A round takes an agent four to eight minutes and 170,000 to 320,000 tokens.
+What it is worth: the four example boards had passed every automatic check, 353 of them, when the first reviewers came. In 12 reviews they found 15 faults that matter:
+analog inputs above the absolute maximum of the chip, an Ethernet PHY released from reset too early, a crystal without start-up margin, a bus that a chip in reset could
+block, and a motor bridge without protection against a shorted lead. Each one is now fixed in the block that every board uses, and has a test.
+
+Those reviews also showed what was wrong with the first version of this loop. A single reviewer found 10 of the 14 faults that were already there. The fault was planted in
+the schematic only, and all 12 reviewers noticed that the copper disagreed. The designer could call a finding wrong without anyone asking. That is why the rules are as they
+are now. A review takes an agent four to eight minutes and about 200,000 tokens.
 
 It is still a reading by a language model. It finds more than the designer finds in their own work, and it does not replace the first five boards on a bench.
 

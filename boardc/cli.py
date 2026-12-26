@@ -92,20 +92,26 @@ def cmd_check(a):
 
 
 def cmd_review(a):
-    """The next round of the independent review, or what a reviewer found, or the designer's answers."""
+    """The packs for the next reviewers, what they found, the designer's answers, and the judge."""
     from pcbgate import kicad
 
     from . import physics, review, sch
     b = build.load(a.board)
     build.from_kicad(b)
     if a.answer:
-        f = review.answer(b, *a.answer)
+        f = review.answer(b, *a.answer, user=a.user_said or "")
         print(f"{f['id']} {f['answer']}: {f['why']}")
+        told = review.carry(b, f)
+        if told:
+            print(f"  the same part or circuit is on {', '.join(told)}. The next reviewers there are asked whether the fault applies")
     elif a.findings:
         r = review.take(b, a.findings)
-        print(f"round {r['n']}: planted fault ({r['planted']}) " + (f"found, as \"{r['caught_by']}\"" if r["caught"] else "MISSED: this round proves nothing, use another reviewer"))
+        print(f"review {r['n']}: planted fault ({r['planted']}) " + (f"found, as \"{r['caught_by']}\"" if r["caught"] else "MISSED: this review proves nothing, use another reviewer"))
         for f in r["findings"]:
             print(f"  {f['id']}  {f['grade']:8} {', '.join(f['where'])}: {f['what']}\n        {f['evidence']}")
+    elif a.verdict:
+        for f in review.rule(b, a.verdict):
+            print(f"{f['id']}: the claim is {f['judge']['verdict']}. {f['judge']['evidence']}" + ("\n  It needs a real answer now" if f["judge"]["verdict"] == "right" else ""))
     elif not a.status:
         good, line = review.status(b)
         if good and not a.again:
@@ -113,10 +119,17 @@ def cmd_review(a):
             return 0
         pro = kicad.Project(b.folder / "kicad", b.name)
         b.net_names, _ = sch.verify(b, kicad.read_netlist(pro))
-        path, n = review.pack(b, pro, physics.supplies(b, physics.Copper(pro.file("pcb"), origin=(50, 50)), b.net_names))
-        print(f"round {n}: {path}\nStart a new agent, without this conversation, with only this:\n\n"
-              f"  Review the circuit board in {path}. Start with BRIEF.md and do what it says. Do not open files outside this folder, except datasheets.\n\n"
-              f"then: boardc review {a.board} --findings {path / 'findings.json'}")
+        supply = physics.supplies(b, physics.Copper(pro.file("pcb"), origin=(50, 50)), b.net_names)
+        ask = "{} the circuit board in {}. Start with BRIEF.md and do what it says. Do not open files outside this folder, except datasheets."
+        if a.judge:
+            path = review.pack_disputes(b, pro, supply)
+            print("Start one new agent, without this conversation, with only this:\n\n  " + ask.format("Rule on a dispute about", path) + f"\n\nthen: boardc review {a.board} --verdict {path / 'verdict.json'}")
+            return 0
+        packs = review.pack(b, pro, supply, 1 if a.again and good else None)
+        print(f"{len(packs)} review{'s' if len(packs) > 1 else ''}. Start a new agent for each, at the same time, without this conversation, with only its own line:\n")
+        for path, n in packs:
+            print("  " + ask.format("Review", path))
+        print("\nthen, for each:\n\n" + "\n".join(f"  boardc review {a.board} --findings {path / 'findings.json'}" for path, _ in packs))
         fab.stamp(b)
         return 0
     fab.stamp(b)
@@ -221,9 +234,11 @@ def main(argv=None):
         (["--easyeda-models"], dict(**flag, help="detailed 3D models from JLCPCB through easyeda2kicad, where KiCad has none. For your own use: EasyEDA owns them")),
         (["--force-fab"], dict(**flag, help="write fab/ although checks failed, marked as such")))
     add("check", cmd_check, "judge the KiCad files as they are, for example after hand routing", (["--fast"], flag))
-    add("review", cmd_review, "independent review: pack the next round, read findings, answer them",
+    add("review", cmd_review, "independent review: packs for two new reviewers, their findings, your answers",
         (["--findings"], dict(metavar="FILE", help="read a reviewer's findings.json")), (["--answer"], dict(nargs=3, metavar=("ID", "fixed|wrong|accepted", "WHY"), help="answer one finding")),
-        (["--status"], dict(**flag, help="may this board be ordered?")), (["--again"], dict(**flag, help="another round although the last one was clean")))
+        (["--user-said"], dict(metavar="WORDS", help="with accepted: the user's own words. Only the user may accept a serious fault")), (["--judge"], dict(**flag, help="pack what the designer calls wrong for a neutral agent")),
+        (["--verdict"], dict(metavar="FILE", help="read the judge's verdict.json")),
+        (["--status"], dict(**flag, help="may this board be ordered?")), (["--again"], dict(**flag, help="one more review although the board is through")))
     add("parts", cmd_parts, "compare every order code with JLCPCB's record", (["--shared"], dict(**flag, help=argparse.SUPPRESS)))
     add("pins", cmd_pins, "C header of the pin plan")
     add("adopt", cmd_adopt, "keep part positions you changed in KiCad")

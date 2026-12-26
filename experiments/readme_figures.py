@@ -20,7 +20,7 @@ WHAT = {"diffdrive-eth": "STM32F407, L298N, two encoders, Ethernet, USB-C", "esp
 
 def main():
     OUT.mkdir(exist_ok=True)
-    rows = ["| Board | | Parts | Layers | Description | Checks passed | Review rounds |", "|---|---|---|---|---|---|---|"]
+    rows = ["| Board | | Parts | Layers | Description | Checks passed | Reviews |", "|---|---|---|---|---|---|---|"]
     for name, what in WHAT.items():
         b = build.load(ROOT / "examples" / name)
         build.from_kicad(b)
@@ -30,7 +30,7 @@ def main():
         im.save(OUT / f"{name}.png", optimize=True)
         v = json.loads((b.folder / "fab" / "manifest.json").read_text())["verdict"]
         lines = len([l for l in (b.folder / "board.py").read_text().splitlines() if l.strip()])
-        rows.append(f"| [{name}](examples/{name}) | {what} | {len(b.parts)} | {len(b.layers)} | {lines} lines | {v['pass']} of {sum(v.values())} | {len(json.loads((b.folder / 'review' / 'log.json').read_text())['rounds'])} |")
+        rows.append(f"| [{name}](examples/{name}) | {what} | {len(b.parts)} | {len(b.layers)} | {lines} lines | {v['pass']} of {sum(v.values())} | {sum('findings' in r for r in json.loads((b.folder / 'review' / 'log.json').read_text())['rounds'])} |")
         if name == "diffdrive-eth":
             cu = physics.Copper(pro.file("pcb"))
             names = {n: next((k for k in cu.pads if k == n or k.endswith("/" + n)), n) for n in b.nets}

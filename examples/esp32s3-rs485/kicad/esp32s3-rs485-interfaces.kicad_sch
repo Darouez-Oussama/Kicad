@@ -5009,7 +5009,7 @@
 	)
 	(rectangle
 		(start 175.26 11.43)
-		(end 332.74 146.05)
+		(end 332.74 144.78)
 		(stroke
 			(width 0.15)
 			(type dash)
@@ -6998,7 +6998,7 @@
 			)
 		)
 	)
-	(text "The TVS takes ESD and surges on the cable. It does not make the terminal safe for a steady 24 V: the transceiver is\ndestroyed above its bus rating.\nIn a surge the TVS lets up to 26 V through and the bus pins stand 16 V. 10 ohm in each line limits what is left (TI\nTHVD1400, figure 8-5).\nDE is pulled low: the board listens until firmware takes the bus. Up to 500 kbit/s."
+	(text "The TVS takes ESD and surges on the cable. A steady voltage above 12 V on a bus wire still burns it.\nIn a surge the TVS lets up to 26 V through and the bus pins stand 16 V. 10 ohm in each line limits what is left (TI\nTHVD1400, figure 8-5).\nDE is pulled low: the board listens until firmware takes the bus. Up to 500 kbit/s."
 		(exclude_from_sim no)
 		(at 179.9628 129.19 0)
 		(effects

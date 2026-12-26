@@ -6,101 +6,283 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from boardc import build, library, review, shapes
+from boardc import build, datasheets, library, place, plant, review, shapes
+from boardc.sexp import kid, kids, parse
 
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def finding(where, grade="dead", what="wrong"):
-    return dict(where=where, grade=grade, sure="high", what=what, evidence="datasheet p. 1", consequence="", fix="")
+def finding(where, grade="dead", what="wrong", **kw):
+    return dict(where=where, grade=grade, sure="high", what=what, evidence="datasheet p. 1", consequence="", fix="", **kw)
+
+
+def example(name, folder):
+    b = build.load(ROOT / "examples" / name)
+    place.apply(b, json.loads((b.folder / "placement.json").read_text()))
+    b.folder = Path(folder)
+    return b
 
 
 class Loop(unittest.TestCase):
-    """The loop around a reviewer, with the pack itself left out."""
+    """The rules around a reviewer, with the pack itself left out."""
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        self.b = build.load(ROOT / "examples" / "stm32g4-sensor")
-        data = json.loads((self.b.folder / "placement.json").read_text())
-        from boardc import place
-        place.apply(self.b, data)
-        self.b.folder = Path(self.tmp.name)
-        p = mock.patch.object(review, "KEYS", Path(self.tmp.name) / "keys")
-        p.start()
-        self.addCleanup(p.stop)
+        self.b = example("stm32g4-sensor", self.tmp.name)
+        self.names = list(datasheets.subjects(self.b))
 
-    def round(self, findings, plant=("U1.5",), found=True):
+    def open(self, sheets=()):
+        """What pack() leaves in the log and in keys/."""
         log = review._log(self.b)
-        n = len(log["rounds"]) + 1
-        log["rounds"].append(dict(n=n, design=review.design(self.b), started="today"))
+        n = max([r["n"] for r in log["rounds"]], default=0) + 1
+        carried = [c["id"] for c in log.get("carried", [])]
+        log["rounds"].append(dict(n=n, pack=f"p{n}", design=review.design(self.b), copper=review.copper(self.b), started="today", sheets=list(sheets)))
         review._save(self.b, log)
-        review.KEYS.mkdir(exist_ok=True)
-        (review.KEYS / f"{self.b.name}-{n}.json").write_text(json.dumps(dict(where=list(plant), what="planted", words=["NET"])))
-        f = Path(self.tmp.name) / "findings.json"
-        f.write_text(json.dumps(dict(findings=findings + ([finding([plant[0]], what="the planted one")] if found else []), checked=["all"], not_checked=[])))
-        return review.take(self.b, f)
+        keys = Path(self.tmp.name) / "review" / "keys"
+        keys.mkdir(exist_ok=True)
+        (keys / f"{n}.json").write_text(json.dumps(dict(kind="turned", where=["D201"], what="D201 turned round", words=["D201"], ask=self.names, names={}, carried=carried)))
+        return n, carried
+
+    def write(self, n, findings, found=True, parts=None, carried=None):
+        folder = Path(self.tmp.name) / f"p{n}"
+        folder.mkdir(exist_ok=True)
+        f = folder / "findings.json"
+        f.write_text(json.dumps(dict(findings=findings + ([finding(["D201"], what="the TVS is reversed")] if found else []), parts=parts if parts is not None else {k: "ok: p. 1" for k in self.names},
+                                     checked=["all"], not_checked=[], carried=carried or {})))
+        return f
+
+    def review(self, findings=(), found=True, parts=None, sheets=()):
+        n, carried = self.open(sheets)
+        return review.take(self.b, self.write(n, list(findings), found, parts, {c: "does not apply: checked" for c in carried}))
 
     def test_no_review_no_order(self):
         self.assertFalse(review.status(self.b)[0])
 
-    def test_first_clean_round_ends_the_loop(self):
-        r = self.round([])
-        self.assertTrue(r["caught"])
-        self.assertEqual(r["findings"], [])
+    def test_two_clean_reviews_end_the_loop(self):
+        self.review()
+        good, line = review.status(self.b)
+        self.assertFalse(good, "one reviewer misses about three faults in ten")
+        self.assertIn("1 of 2", line)
+        self.review()
         self.assertTrue(review.status(self.b)[0])
 
     def test_a_round_that_misses_the_planted_fault_proves_nothing(self):
-        self.round([], found=False)
-        good, line = review.status(self.b)
-        self.assertFalse(good)
-        self.assertIn("missed the planted fault", line)
+        self.review()
+        self.review(found=False)
+        self.assertFalse(review.status(self.b)[0])
+        self.review()
+        self.assertTrue(review.status(self.b)[0])
 
-    def test_a_real_problem_needs_another_round(self):
-        self.round([finding(["R9"], what="too small")])
-        self.assertIn("without an answer", review.status(self.b)[1])
+    def test_a_real_problem_starts_the_count_again(self):
+        self.review()
+        self.review([finding(["R801"], what="too small")])
+        self.assertIn("no answer", review.status(self.b)[1])
         with self.assertRaises(build.Stop):
-            review.answer(self.b, "1.1", "fixed", "done")                      # a reason must say something
-        review.answer(self.b, "1.1", "fixed", "R9 is now 10k as the datasheet asks")
+            review.answer(self.b, "2.1", "fixed", "done")                      # a reason must say something
+        review.answer(self.b, "2.1", "fixed", "R801 is now 22k as the datasheet asks")
+        self.review()
+        self.assertFalse(review.status(self.b)[0])
+        self.review()
+        self.assertTrue(review.status(self.b)[0])
+
+    def test_the_designer_cannot_call_a_serious_finding_wrong_alone(self):
+        self.review()
+        self.review([finding(["U401.10"], what="30 V kills the chip")])
+        review.answer(self.b, "2.1", "wrong", "I think that this is fine")
         good, line = review.status(self.b)
         self.assertFalse(good)
-        self.assertIn("nobody has looked since", line)
-        self.round([])
+        self.assertIn("judge", line)
+        v = Path(self.tmp.name) / "verdict.json"
+        v.write_text(json.dumps(dict(verdicts=[dict(id="2.1", verdict="right", evidence="table 14: 4.0 V")])))
+        review.rule(self.b, v)
+        self.assertIn("no answer", review.status(self.b)[1])                   # it is open again
+        with self.assertRaises(build.Stop):
+            review.answer(self.b, "2.1", "wrong", "I still think that it is fine")
+        review.answer(self.b, "2.1", "fixed", "a clamp now holds the pin below 4 V")
+        self.assertFalse(review.status(self.b)[0])
+
+    def test_a_finding_that_the_judge_dismisses_does_not_count(self):
+        self.review()
+        self.review([finding(["U401.10"])])
+        review.answer(self.b, "2.1", "wrong", "the pin stands 5 V, table 14")
+        v = Path(self.tmp.name) / "verdict.json"
+        v.write_text(json.dumps(dict(verdicts=[dict(id="2.1", verdict="wrong", evidence="table 14: FT pins stand VDD + 4 V")])))
+        review.rule(self.b, v)
         self.assertTrue(review.status(self.b)[0])
 
-    def test_a_mistaken_or_untidy_finding_does_not_start_another_round(self):
-        self.round([finding(["R9"]), finding(["R8"], "untidy")])
-        review.answer(self.b, "1.1", "wrong", "the datasheet allows 1k to 100k, page 12")
-        review.answer(self.b, "1.2", "fixed", "moved the label next to the part")
+    def test_only_the_user_accepts_a_serious_fault(self):
+        self.review()
+        self.review([finding(["J201"], "degraded", "no protection against 24 V")])
+        with self.assertRaises(build.Stop):
+            review.answer(self.b, "2.1", "accepted", "we can live with this one")
+        review.answer(self.b, "2.1", "accepted", "24 V is never on this machine", user="yes, there is no 24 V near it")
+        good, line = review.status(self.b)
+        self.assertTrue(good)
+        self.assertIn("there is no 24 V near it", line)                        # in the open, where the user reads it
+
+    def test_untidy_findings_stay_with_the_designer(self):
+        self.review([finding(["R801"], "untidy")])
+        self.review()
+        review.answer(self.b, "1.1", "accepted", "it costs more than it gives")
         self.assertTrue(review.status(self.b)[0])
 
-    def test_changing_the_design_ends_the_validity(self):
-        self.round([])
-        r = next(p for p in self.b.parts.values() if p.ref[0] == "R")
-        r.value = "123"
+    def test_every_part_needs_an_answer(self):
+        n, _ = self.open()
+        with self.assertRaises(build.Stop) as e:
+            review.take(self.b, self.write(n, [], parts={self.names[0]: "ok"}))
+        self.assertIn("complete it", str(e.exception))
+
+    def test_a_review_that_checked_nothing_is_no_review(self):
+        nothing = {k: "not checked: no time" for k in self.names}
+        self.review(parts=nothing, sheets=self.names), self.review(parts=nothing, sheets=self.names)
+        good, line = review.status(self.b)
+        self.assertFalse(good)
+        self.assertIn("although the datasheet was in the pack", line)
+
+    def test_what_nobody_could_check_is_said_aloud(self):
+        parts = {k: "ok: p. 2" for k in self.names} | {self.names[0]: "not checked: no datasheet"}
+        self.review(parts=parts), self.review(parts=parts)
+        self.assertTrue(review.status(self.b)[0])
+        self.assertEqual(list(review.unchecked(self.b)[0]), [self.names[0]])
+        self.assertIn("No reviewer could check these", (Path(self.tmp.name) / "review" / "REVIEW.md").read_text())
+
+    def test_changing_the_design_or_a_track_ends_the_validity(self):
+        pcb = Path(self.tmp.name) / "kicad" / f"{self.b.name}.kicad_pcb"
+        pcb.parent.mkdir()
+        track = "(segment\n\t(start 1 1)\n\t(end 2 {})\n\t(width 0.2)\n)"
+        pcb.write_text(track.format(2))
+        self.review(), self.review()
+        self.assertTrue(review.status(self.b)[0])
+        pcb.write_text(track.format(3))
+        self.assertIn("changed since", review.status(self.b)[1])
+        pcb.write_text(track.format(2))
+        next(p for p in self.b.parts.values() if p.ref[0] == "R").value = "123"
         self.assertIn("changed since", review.status(self.b)[1])
 
-    def test_four_failing_rounds_ask_for_a_deeper_look(self):
+    def test_four_failing_designs_ask_for_a_deeper_look(self):
+        r = next(p for p in self.b.parts.values() if p.ref[0] == "R")
         for n in range(1, 5):
-            self.assertNotIn("keeps failing", review.status(self.b)[1])
-            self.round([finding(["R9"])])
+            self.assertNotIn("in common", review.status(self.b)[1])
+            self.review([finding(["R801"])])
             review.answer(self.b, f"{n}.1", "fixed", "changed the value as proposed there")
-        self.assertIn("keeps failing", review.status(self.b)[1])
+            r.value = f"{n}k"
+        self.assertIn("in common", review.status(self.b)[1])
 
-    def test_a_real_finding_on_the_same_chip_is_not_taken_for_the_planted_one(self):
-        plant = dict(where=["U1.5"], words=["NET"])
-        self.assertTrue(review._is_plant(finding(["U1.5"]), plant))
-        self.assertTrue(review._is_plant(finding(["U1"], what="NET is on the wrong pin"), plant))
-        self.assertFalse(review._is_plant(finding(["U1"], what="the pad has no vias"), plant))
-        self.assertFalse(review._is_plant(finding(["U1.6"]), plant))
+    def test_awkward_answers_of_a_reviewer(self):
+        n, _ = self.open()
+        self.assertTrue(review.take(self.b, self.write(n, [finding("D201", what="the TVS is reversed")], found=False))["caught"])        # a string instead of a list
+        n, _ = self.open()
+        (Path(self.tmp.name) / "review" / "keys" / f"{n}.json").unlink()
+        with self.assertRaises(build.Stop):
+            review.take(self.b, self.write(n, []))
+        bad = self.write(n, [])
+        bad.write_text("{ not json")
+        with self.assertRaises(build.Stop):
+            review.take(self.b, bad)
 
-    def test_planting_leaves_the_real_board_alone(self):
+    def test_a_real_fault_is_carried_to_boards_with_the_same_part(self):
+        with tempfile.TemporaryDirectory() as other:
+            o = example("rp2040-can", other)
+            self.review([finding(["D1001"], what="the TVS lets through more than the transceiver stands")])
+            f = review.answer(self.b, "1.1", "fixed", "a transceiver that stands 36 V")
+            with mock.patch.object(review, "load", lambda folder: o):
+                told = review.carry(self.b, f, [Path(other) / "board.py"])
+            self.assertEqual(told, ["rp2040-can"])
+            asked = review._log(o)["carried"]
+            self.assertEqual((asked[0]["id"], asked[0]["parts"]), ("stm32g4-sensor/1.1", ["PSM712-LF-T7"]))
+
+    def test_a_clean_review_that_was_not_asked_about_another_board_is_not_enough(self):
+        self.review(), self.review()
+        log = review._log(self.b)
+        log["carried"] = [dict(id="other/1.1", grade="dead", what="x", evidence="y", parts=[])]
+        review._save(self.b, log)
+        self.assertIn("another board may apply here", review.status(self.b)[1])
+        self.review(), self.review()
+        self.assertTrue(review.status(self.b)[0])
+
+
+class Plant(unittest.TestCase):
+    """A planted fault must look the same everywhere, or finding it proves nothing."""
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.b = example("stm32g4-sensor", cls.tmp.name)
+        cls.text = (ROOT / "examples" / "stm32g4-sensor" / "kicad" / "stm32g4-sensor.kicad_pcb").read_text(encoding="utf-8")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def pick(self, kind):
+        return next(f for f in plant.candidates(self.b, parse(self.text)) if f.kind == kind)
+
+    @staticmethod
+    def pads(tree, ref):
+        """Net and place on the board of each pad."""
+        f = next(f for f in kids(tree, "footprint") if any(p[1] == "Reference" and p[2] == ref for p in kids(f, "property")))
+        at = [float(v) for v in kid(f, "at")[1:]]
+        out = {}
+        for p in kids(f, "pad"):
+            q = kid(p, "at")
+            x, y = place.turn(float(q[1]), float(q[2]), at[2] if len(at) > 2 else 0)
+            out[p[1]] = (kid(p, "net")[-1], round(at[0] + x, 3), round(at[1] + y, 3))
+        return out
+
+    def test_real_board_stays_as_it_is(self):
         before = review.design(self.b)
-        kinds = review._plants(self.b)
-        self.assertGreaterEqual(len(kinds), 3)
-        for n in range(1, 9):
-            bad, plant = review._plant(self.b, n)
-            self.assertNotEqual(review.design(bad), before, plant)
+        for f in plant.candidates(self.b, parse(self.text)):
+            plant.spoil(self.b, f)
         self.assertEqual(review.design(self.b), before)
+
+    def test_a_turned_part_agrees_with_the_copper(self):
+        f, tree = self.pick("turned"), parse(self.text)
+        ref = f.where[0]
+        before = self.pads(tree, ref)
+        bad, _ = plant.spoil(self.b, f)
+        plant.draw(tree, f, bad)
+        after = self.pads(tree, ref)
+        self.assertEqual({v for v in before.values()}, {v for v in after.values()})        # each net is still at the same place, so every track ends where it did
+        self.assertEqual(before["1"], after["2"])
+        self.assertEqual(bad.parts[ref].pins["1"], self.b.parts[ref].pins["2"])
+
+    def test_exchanged_labels_are_exchanged_on_the_board_too(self):
+        f, tree = self.pick("legend"), parse(self.text)
+        bad, _ = plant.spoil(self.b, f)
+        old = {(t[1], *kid(t, "at")[1:3]) for t in kids(tree, "gr_text")}
+        plant.draw(tree, f, bad)
+        new = {(t[1], *kid(t, "at")[1:3]) for t in kids(tree, "gr_text")}
+        self.assertEqual({t[0] for t in old - new}, set(f.words))
+        self.assertEqual(len(new - old), 2)
+
+    def test_a_wrong_value_or_part_leaves_no_trace_of_the_right_one(self):
+        for kind in ("value", "part"):
+            for f in (f for f in plant.candidates(self.b) if f.kind == kind):
+                bad, hide = plant.spoil(self.b, f)
+                old, new = self.b.parts[f.where[0]], bad.parts[f.where[0]]
+                row = [l for l in review._tables(bad, hide).splitlines() if l.startswith((f"| {old.ref} |", f"### {old.ref} "))]
+                self.assertTrue(any(new.value in l for l in row), f.what)
+                self.assertNotIn(old.group, [l[3:] for l in review._calcs(bad, None, hide).splitlines() if l.startswith("## ")])
+                if kind == "part":
+                    self.assertNotIn(old.mpn, " ".join(row), f.what)
+
+    def test_a_finding_must_be_about_the_fault(self):
+        turned = dict(kind="turned", where=["D201"], words=["D201"])
+        self.assertTrue(plant.found(finding(["D201"], what="the TVS is reversed"), turned))
+        self.assertFalse(plant.found(finding(["D201"], what="clamps too high for the regulator"), turned))
+        self.assertFalse(plant.found(finding(["D202"], what="reversed"), turned))
+        slit = dict(kind="slit", where=["USB_DP", "USB_DM"], words=["USB_DP", "USB_DM", "USB"])
+        self.assertTrue(plant.found(finding(["In1.Cu"], what="the ground plane is split under the USB pair"), slit))
+        self.assertFalse(plant.found(finding(["J1"], what="USB has no fuse"), slit))
+        part = dict(kind="part", where=["U301"], words=["AP63205WU-7"])
+        self.assertTrue(plant.found(finding(["U301.6"], what="AP63205WU-7 gives 5 V on the 3.3 V supply"), part))
+        self.assertFalse(plant.found(finding(["U301"], what="input capacitor too far away"), part))
+
+    def test_two_reviewers_get_different_kinds(self):
+        tree = parse(self.text)
+        for key in "abcdefgh":
+            one = plant.choose(self.b, tree, key)
+            two = plant.choose(self.b, tree, key + "2", [one.what], [one.kind])
+            self.assertNotEqual(one.kind, two.kind)
 
 
 class Bodies(unittest.TestCase):
@@ -126,6 +308,22 @@ class Bodies(unittest.TestCase):
             got = shapes.align([(n, x + 5, y - 3) for n, x, y in theirs], ours)
             self.assertEqual(got[0], q)
             self.assertLess(got[3], 1e-9)
+
+    def test_a_dead_server_does_not_hold_up_the_build(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(shapes, "CACHE", Path(d)), mock.patch.object(shapes.library, "share", lambda: Path("/nowhere")), \
+                mock.patch.object(shapes.urllib.request, "urlopen", side_effect=shapes.urllib.error.URLError("timed out")) as ask:
+            _, lost = shapes.gather(ROOT / "examples/diffdrive-eth/kicad/diffdrive-eth.kicad_pcb", "10.0.8")
+            self.assertGreater(len(lost), 20)
+            self.assertLess(ask.call_count, 10)
+
+    def test_a_users_own_body_survives_a_build(self):
+        with tempfile.TemporaryDirectory() as d:
+            b = example("rp2040-can", d)
+            mine = Path(d) / "3d" / "clip.step"
+            mine.parent.mkdir()
+            mine.write_text("mine")
+            shapes.choose(b, Path(d))
+            self.assertTrue(mine.exists())
 
     def test_examples_name_only_bodies_that_exist(self):
         """The board file points into 3d/ for the bodies KiCad lacks, and never at EasyEDA's."""

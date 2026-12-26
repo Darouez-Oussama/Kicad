@@ -14,6 +14,7 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from . import library
@@ -86,8 +87,9 @@ def choose(board, folder, easyeda=False, log=print):
     """Put the bodies that KiCad's library lacks into <folder>/3d. Returns {footprint: model node for the board file}."""
     out, note = {}, []
     here = folder / "3d"
-    if here.exists():
-        shutil.rmtree(here)
+    shutil.rmtree(here / "easyeda", ignore_errors=True)
+    for name in DRAWN:                                                  # only what this module wrote: other files in there are the user's
+        (here / f"{name.split(':')[1]}.wrl").unlink(missing_ok=True)
     for name in dict.fromkeys(p.footprint for p in board.parts.values()):
         short = name.split(":")[1]
         own = next((board.folder / "3d" / f"{short}{e}" for e in (".step", ".stp", ".wrl") if (board.folder / "3d" / f"{short}{e}").exists()), None) if board.folder else None
@@ -182,27 +184,33 @@ def gather(pcb, version="master", offline=False):
     for var, rel in re.findall(r'\(model\s+"\$\{(KICAD\d*_3DMODEL_DIR)\}/([^"]+)"', pcb.read_text(encoding="utf-8")):
         want.setdefault(rel, var)
     installed = [Path(os.environ[v]) for v in set(want.values()) if os.environ.get(v)] + [library.share() / "3dmodels"]
-    lost = []
-    for rel in sorted(want):
+    lost, dead = [], []
+
+    def one(rel):
         to = CACHE / rel
         if to.exists():
-            continue
+            return
         to.parent.mkdir(parents=True, exist_ok=True)
         have = next((d / rel for d in installed if (d / rel).exists()), None)
         if have:
             shutil.copy(have, to)
-        elif offline or not _download(rel, to, version):
+        elif offline or len(dead) > 2 or not _download(rel, to, version, dead):       # three failures in a row of the network, not of a file: stop asking
             lost.append(rel)
-    return {v: CACHE for v in set(want.values())}, lost
+    with ThreadPoolExecutor(6) as pool:
+        list(pool.map(one, sorted(want)))
+    return {v: CACHE for v in set(want.values())}, sorted(lost)
 
 
-def _download(rel, to, version):
+def _download(rel, to, version, dead):
     for tag in dict.fromkeys((version, "master")):
         try:
-            with urllib.request.urlopen(SERVER.format(tag, urllib.parse.quote(rel)), timeout=60) as r:
+            with urllib.request.urlopen(SERVER.format(tag, urllib.parse.quote(rel)), timeout=20) as r:
                 data = r.read()
-        except (urllib.error.URLError, OSError):
+        except urllib.error.HTTPError:                           # the server answers, it just has no such file
             continue
+        except OSError:
+            dead.append(rel)
+            return False
         if data[:12] == b"ISO-10303-21":                     # a STEP file, not an error page
             part = to.with_suffix(".part")
             part.write_bytes(data)

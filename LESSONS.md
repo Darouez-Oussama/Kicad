@@ -58,3 +58,8 @@ Lessons 15 to 36 come from about a month of generated boards. The details are in
 | 48 | A diode's leakage, or the pull-up of D+ through the ESD array, charges an open USB port. A host that finds voltage there does not switch on. | test:test_an_open_usb_port_is_empty |
 | 49 | Solder mask is no insulation under a metal connector shell. | test:test_nothing_but_ground_under_a_metal_shell |
 | 50 | A shorted motor lead takes a path that the current sensor does not see. A capacitor's voltage was checked, its ripple current was not. | test:test_motor_bridge_survives_its_surroundings |
+| 51 | A fault that was drawn into the schematic but not into the copper was found by all 12 reviewers, because two papers disagreed. A test must look like the real thing. | test:test_a_turned_part_agrees_with_the_copper |
+| 52 | One clean review is weak evidence: the first reviewers found 10 of 14 faults that were there. | test:test_two_clean_reviews_end_the_loop |
+| 53 | Whoever made the fault must not be the one who dismisses it. | test:test_the_designer_cannot_call_a_serious_finding_wrong_alone |
+| 54 | "Not checked" was written in every review and read by nobody. | test:test_what_nobody_could_check_is_said_aloud |
+| 55 | A fault was fixed on the RS-485 board and left on two CAN boards, because fixing it would have reopened their reviews. A process must not reward silence. | test:test_a_real_fault_is_carried_to_boards_with_the_same_part |

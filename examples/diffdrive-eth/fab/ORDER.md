@@ -1,6 +1,6 @@
 # Ordering Differential drive controller, rev A
 
-> Reviewed in 3 rounds. The last reviewer found the planted fault and nothing else that matters.
+> **Do not order yet.** The design or its copper has changed since the last review. 2 more clean reviews needed.
 
 Upload `diffdrive-eth-revA-gerbers.zip` at jlcpcb.com, then set:
 

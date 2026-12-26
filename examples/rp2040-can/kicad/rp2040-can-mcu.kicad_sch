@@ -3318,105 +3318,66 @@
 			)
 		)
 	)
-	(wire
-		(pts
-			(xy 83.82 48.26)
-			(xy 88.9 48.26)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "2c347513-1ae2-59b1-bf28-bd226f2429dd")
-	)
-	(global_label "CAN_RX"
-		(shape bidirectional)
-		(at 88.9 48.26 0)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "1b3f7dd5-7617-5f62-b22e-ac8dbceadcad")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 88.9 48.26 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
+	(no_connect
+		(at 83.82 48.26)
+		(uuid "6207f6f6-4142-5e23-95dd-d0a29f01cb24")
 	)
 	(no_connect
 		(at 83.82 50.8)
-		(uuid "a1c97b90-57a4-5d37-b8f2-d03b6091f1ea")
+		(uuid "3ab8bb6a-0853-58bf-9073-3f0c4e43ca72")
 	)
 	(no_connect
 		(at 83.82 53.34)
+		(uuid "a1c97b90-57a4-5d37-b8f2-d03b6091f1ea")
+	)
+	(no_connect
+		(at 83.82 55.88)
 		(uuid "27363ae4-b6a4-5d1e-9184-90f5922fabc0")
+	)
+	(no_connect
+		(at 83.82 58.42)
+		(uuid "9de61b13-1cd9-5575-934d-db0b65c6466b")
+	)
+	(no_connect
+		(at 83.82 60.96)
+		(uuid "d345db19-974d-54a6-943e-1c6ddc48282f")
+	)
+	(no_connect
+		(at 83.82 63.5)
+		(uuid "be2aca63-7298-5f6b-a335-2ecaeaa66ce9")
+	)
+	(no_connect
+		(at 83.82 66.04)
+		(uuid "97a31d14-ede9-502d-9ca4-c84bb4e386b2")
+	)
+	(no_connect
+		(at 83.82 68.58)
+		(uuid "c9ff8992-9f36-5c69-b1fd-a5bf07569435")
 	)
 	(wire
 		(pts
-			(xy 83.82 55.88)
-			(xy 88.9 55.88)
+			(xy 83.82 71.12)
+			(xy 88.9 71.12)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "0b2cde87-1dae-5560-a859-f898d73afd31")
+		(uuid "413a96b7-bf02-58b7-ba78-d842b3db0199")
 	)
-	(global_label "CAN_TX"
-		(shape bidirectional)
-		(at 88.9 55.88 0)
-		(fields_autoplaced yes)
+	(label "LED_BUS"
+		(at 88.9 71.12 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
-		(uuid "e5fa4c1d-de7b-5007-99db-f272ae25ad1e")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 88.9 55.88 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(no_connect
-		(at 83.82 58.42)
-		(uuid "be2aca63-7298-5f6b-a335-2ecaeaa66ce9")
-	)
-	(no_connect
-		(at 83.82 60.96)
-		(uuid "97a31d14-ede9-502d-9ca4-c84bb4e386b2")
-	)
-	(no_connect
-		(at 83.82 63.5)
-		(uuid "c9ff8992-9f36-5c69-b1fd-a5bf07569435")
-	)
-	(no_connect
-		(at 83.82 66.04)
-		(uuid "6272ca1b-1da0-59a0-ba2a-0aee9b229d7f")
-	)
-	(no_connect
-		(at 83.82 68.58)
-		(uuid "09744998-6caa-5245-a7ab-d62ccdbf1e4a")
-	)
-	(no_connect
-		(at 83.82 71.12)
-		(uuid "9ef356d9-7647-5599-8d47-29caedf5fd0c")
+		(uuid "ef531570-4cf3-53b8-a85e-5fe148ade85c")
 	)
 	(no_connect
 		(at 83.82 73.66)
-		(uuid "c3cd8799-9561-50ec-8c92-7da5ff5e6145")
+		(uuid "9ef356d9-7647-5599-8d47-29caedf5fd0c")
 	)
 	(wire
 		(pts
@@ -3427,25 +3388,64 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "2121af24-5c22-5bf6-a92a-f6d72e4f38e6")
+		(uuid "4d104b77-cfb1-56b5-8317-6582bc59dc88")
 	)
-	(label "LED_BUS"
+	(global_label "CAN_RX"
+		(shape bidirectional)
 		(at 88.9 76.2 0)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify left)
 		)
-		(uuid "ee9bf153-5e48-5b4f-b5a3-8e47233e45bf")
+		(uuid "278ebae9-db0b-5ed9-a620-adf3b7efc405")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 88.9 76.2 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 	)
 	(no_connect
 		(at 83.82 78.74)
-		(uuid "2868eef9-284a-5580-b549-a3b5bf112aa5")
+		(uuid "d60652c7-0725-5cb2-8c0d-d9a88dc772a0")
 	)
-	(no_connect
-		(at 83.82 81.28)
-		(uuid "26eb7163-a87b-5001-85bc-13b513bc34c7")
+	(wire
+		(pts
+			(xy 83.82 81.28)
+			(xy 88.9 81.28)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "139bc3a9-ec0b-51d0-b3b2-5e9c9430d18e")
+	)
+	(global_label "CAN_TX"
+		(shape bidirectional)
+		(at 88.9 81.28 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "89ce293c-1067-5181-97f7-baf87e531f04")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 88.9 81.28 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 	)
 	(no_connect
 		(at 83.82 83.82)

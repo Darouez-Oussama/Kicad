@@ -218,6 +218,134 @@
      "why": "Nobody asked for CAN terminals that stand the supply voltage, and the reviewer grades it untidy. The schematic says what the TVS does not cover."
     }
    ]
+  },
+  {
+   "n": 4,
+   "pack": "c675e37c8c",
+   "design": "6d2debe45fb8c89a",
+   "copper": "39566fff85cbdfb2",
+   "started": "2026-12-26",
+   "sheets": [
+    "0451001.MRL",
+    "AO4407A",
+    "SMBJ15A",
+    "BZT52C12",
+    "AP63203WU-7",
+    "FNR5040S4R7MT",
+    "STM32G431CBT6",
+    "KMR231GLFS",
+    "ABM8-272-T3",
+    "PZ254V-11-06P",
+    "BAT54S,215",
+    "SN65HVD233DR",
+    "PSM712-LF-T7",
+    "PZ254V-11-02P",
+    "SM04B-SRSS-TB(LF)(SN)",
+    "KT-0603G"
+   ]
+  },
+  {
+   "n": 5,
+   "pack": "243e82aeb1",
+   "design": "6d2debe45fb8c89a",
+   "copper": "39566fff85cbdfb2",
+   "started": "2026-12-26",
+   "sheets": [
+    "0451001.MRL",
+    "AO4407A",
+    "SMBJ15A",
+    "BZT52C12",
+    "AP63203WU-7",
+    "FNR5040S4R7MT",
+    "STM32G431CBT6",
+    "KMR231GLFS",
+    "ABM8-272-T3",
+    "PZ254V-11-06P",
+    "BAT54S,215",
+    "SN65HVD233DR",
+    "PSM712-LF-T7",
+    "PZ254V-11-02P",
+    "SM04B-SRSS-TB(LF)(SN)",
+    "KT-0603G"
+   ]
+  }
+ ],
+ "carried": [
+  {
+   "id": "diffdrive-eth/1.1",
+   "grade": "degraded",
+   "what": "The PHY reset hangs on the MCU's NRST net, which rises a few milliseconds after the supply, although the LAN8742A must be held in reset for at least 25 ms after its supplies are good.",
+   "evidence": "Microchip LAN8742A datasheet DS00001989A page 109, table 5-11: t_purstd = 25 ms minimum, and nRST 'must not be deasserted before t_purstd'. The STM32F407 datasheet DS8626 Rev 12 releases NRST 0.5 to 3.0 ms (T_RSTTEMPO, page 86) after V_DD passes 1.72 V typical. C701 (100 nF) then charges through the 30 to 50 k internal pull-up (table 51, page 121). Slowest case, ignoring the PHY's own pull-up: 50 k x 100 nF x ln(3.3 / (3.3 - 1.9)) = 4.3 ms. That is about 7.3 ms after power-on reset, or less than 6 ms after 3.0 V is reached (buck soft-start is 4 ms). No GPIO of the MCU reaches U1101.15.",
+   "parts": []
+  },
+  {
+   "id": "diffdrive-eth/1.2",
+   "grade": "degraded",
+   "what": "PA10, a receive pin that the ROM bootloader listens on, is left floating, and PB11, another one, sits at an undefined level, so 'hold BOOT, tap RESET' for USB DFU can lock onto the wrong interface.",
+   "evidence": "ST AN2606 Rev 71 page 50: keep the RX pins of unused bootloader interfaces at a known level; 'Leaving these pins floating during the detection phase can result in activation of unused interfaces'. Tables 74 and 76 (pages 166 and 170) list PA10 (USART1_RX) as input with no pull. DESIGN.md has U601.69 PA10 not connected, and it lies between PA9 and PA11 (USB D-). PB11 (USART3_RX) gets the bootloader's 30 to 50 k pull-up, but goes to the PHY's TXEN, which has an internal pull-down of about 50 uA (LAN8742A datasheet). That gives about 1.3 to 2.1 V, between V_IL 0.99 V and V_IH 2.31 V. Not proved on hardware. Also, the note 'answers on USB (DFU) and UART' is not usable: no bootloader UART pair reaches a connector.",
+   "parts": [
+    "KMR231GLFS"
+   ]
+  },
+  {
+   "id": "diffdrive-eth/2.1",
+   "grade": "degraded",
+   "what": "Nothing in hardware limits the motor current: the only fuse (5 A) is above what one L298N bridge survives (2 A DC, 3 A for 100 ms), and a motor lead shorted to GND does not flow through the sense resistor, so firmware cannot see it either.",
+   "evidence": "L298 datasheet DS0218 rev 5 page 3: 2 A DC, 2.5 A repetitive, 3 A non-repetitive (100 ms) per channel; the features list overtemperature protection but no current limit. Page 9: overcurrent protection has to be made from the sense voltage by switching the enable low. R1501/R1601 sit between the lower emitters (pins 1 and 15) and GND, so they carry bridge current but not OUT-to-GND fault current. F201 is one 5 A fast fuse for both bridges. The design is budgeted for 1 A per motor; a stall current is not stated anywhere.",
+   "parts": [
+    "1715721"
+   ]
+  },
+  {
+   "id": "diffdrive-eth/2.2",
+   "grade": "degraded",
+   "what": "The two small 100 uF electrolytics carry the PWM ripple of both motors, probably two to four times their ripple rating, and the calculations check only their voltage.",
+   "evidence": "PWM is on the enables, so in the off time the motor current returns to VMOT through the upper Schottkys: supply current swings +I to -I, and both channels are on TIM8 and therefore in phase. My calculation at 8 kHz, 1 A per motor, duty 50 to 80 %, battery loop 0.08 to 0.15 ohm and 0.5 to 1 uH, capacitor ESR 0.5 to 0.8 ohm (assumed) gives 0.22 to 0.46 A RMS in each capacitor. A search result for the LCSC listing of VT1V101M0607 (same maker and size) says 87 mA at 120 Hz. I could not open the maker's datasheet, so rating and ESR are not proven.",
+   "parts": []
+  },
+  {
+   "id": "esp32s3-rs485/1.2",
+   "grade": "degraded",
+   "what": "The RS-485 field cable goes straight from the screw terminal to the transceiver with no surge or ESD protection, and the plain SP3485 is only a 2 kV part.",
+   "evidence": "DESIGN.md: RS485_A holds only U701.6, J701.1, R703.1 and R704.2; RS485_B only U701.7, J701.2, R703.2 and R705.1. There is no TVS and no series resistance. The SP3485 is listed at +/-2 kV human body model (search extracts of a copy of the MaxLinear datasheet and of components101; the PDF was blocked, and some listings of other makers' SP3485 parts claim 15 kV). By contrast the VIN and USB connectors each have a clamp.",
+   "parts": [
+    "1715734"
+   ]
+  },
+  {
+   "id": "esp32s3-rs485/3.2",
+   "grade": "degraded",
+   "what": "The RS-485 TVS clamps above what the transceiver's bus pins survive and nothing limits the current that is left, although the design notes say that the TVS takes the surges on the cable.",
+   "evidence": "THVD1400 datasheet SLLSF78B p.4: A and B absolute maximum +/-16 V. SM712-type TVS: 13.3 V minimum breakdown, 26 V at 17 A (8/20 us) on the +12 V side; these figures come from a web search summary of the Littelfuse and Semtech SM712 data, the ProTek PSM712 datasheet could not be opened. THVD1400 p.19 figure 8-5 and table 8-1 put a 10 ohm pulse-proof resistor in A and in B behind the same type of TVS, and p.20 guideline 7 asks for them when the TVS clamps above the bus rating. U701.6 and U701.7 go to J701 and D701 with no resistor. Also p.20 guideline 3: do not make the transient leave the signal path to reach the TVS; on the board A reaches D701.1 by a branch of about 7 mm by way of R703. ESD alone is covered: the chip has +/-12 kV contact protection of its own (p.4).",
+   "parts": [
+    "1715734",
+    "PSM712-LF-T7"
+   ]
+  },
+  {
+   "id": "rp2040-can/1.1",
+   "grade": "degraded",
+   "what": "CAN_TX has no pull-up, so while the RP2040 is in reset, in BOOTSEL, blank or not yet configured, its default GPIO pull-down holds the transceiver's D input at or near a dominant level.",
+   "evidence": "RP2040 bank 0 pads reset with pull-down enabled (PADS_BANK0 PDE reset value 1; pull-down given as 50 to 80 k, one Raspberry Pi forum report measured about 21 k). SN65HVD230 datasheet SLOS346: D has only about 100 k to VCC inside, VIL max 0.8 V, VIH min 2.0 V, low = dominant, and TI says the internal bias is weak and to use an external 1 k to 10 k resistor. Divider: 3.3 V x 50/150 = 1.10 V, x 80/180 = 1.47 V (undefined band), x 21/121 = 0.57 V (valid dominant). U701.8 is fixed to GND through R701, so the driver is always enabled. From memory, not checked: this part has no TXD dominant time-out. Read through web search excerpts, not the opened PDFs.",
+   "parts": [
+    "SN65HVD233DR"
+   ]
+  },
+  {
+   "id": "rp2040-can/1.2",
+   "grade": "degraded",
+   "what": "The 120 ohm bus termination is soldered permanently across CANH/CANL with no jumper or switch.",
+   "evidence": "DESIGN.md: R702 pad 1 = CAN_H, pad 2 = CAN_L, no series link. A CAN bus already has 120 ohm at both ends (60 ohm). Adding this adapter gives 120/3 = 40 ohm, below the 60 ohm load the SN65HVD230 driver is specified with and below the roughly 45 to 50 ohm minimum of ISO 11898-2 (ISO figure from memory).",
+   "parts": []
+  },
+  {
+   "id": "rp2040-can/1.3",
+   "grade": "degraded",
+   "what": "The crystal is outside what the cited Raspberry Pi guide allows for: 80 ohm ESR and 20 pF load, where the guide's 1 k series resistor goes with 50 ohm maximum ESR and 10 pF load.",
+   "evidence": "Hardware design with RP2040, crystal section (search excerpt): ABM8-272-T3, max ESR 50 ohm, CL 10 pF, 15 pF capacitors, 1 k series; other crystals must be tested over temperature. X322512MSB4SI (C9002): 20 pF, ESR 80 ohm in the JLCPCB listing. Needed gain goes as ESR x (CL + C0)^2: with C0 = 3 pF, 1.6 x (23/13)^2 = 5 times the guide's crystal. Against myself: an older version of the guide used an 18 pF crystal with 27 pF capacitors and 1 k, which leaves about 2 times. The load capacitance itself is right (30/2 + 4 = 19 pF).",
+   "parts": [
+    "ABM8-272-T3"
+   ]
   }
  ]
 }

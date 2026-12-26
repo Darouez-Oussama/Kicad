@@ -1,5 +1,6 @@
 """The board as data: parts, nets, currents, and every calculation that justified them."""
 import re
+import sys
 from collections import OrderedDict
 from dataclasses import dataclass, field
 
@@ -151,6 +152,16 @@ def eng(x, unit=""):
     return f"{x:.3g}{unit}"
 
 
+def _block():
+    """The function in boardc.blocks that is at work, so that a fault found in it can be traced to other boards."""
+    f, name = sys._getframe(2), ""
+    while f:
+        if f.f_globals.get("__name__", "").startswith("boardc.blocks"):
+            name = f.f_code.co_name
+        f = f.f_back
+    return name
+
+
 class Board:
     def __init__(self, name, size, stackup="JLC04161H-7628", title="", rev="A", ambient=(0, 40), corner=2.0,
                  holes="M3", company="", rise_limit=45.0, board_rise=15.0):
@@ -177,7 +188,7 @@ class Board:
     def group(self, title, sheet=None):
         """Parts that follow belong to this functional block."""
         if title not in self.groups:
-            self.groups[title] = {"sheet": sheet or title, "notes": [], "index": len(self.groups) + 1}
+            self.groups[title] = {"sheet": sheet or title, "notes": [], "index": len(self.groups) + 1, "block": _block()}
         self._group = title
         return title
 

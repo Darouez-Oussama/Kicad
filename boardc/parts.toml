@@ -83,6 +83,7 @@ lcsc = "C32677"
 maker = "ProTek"
 seen = "jlc"
 about = "TVS for two bus lines, -7 V and +12 V standoff, 75 pF"
+lets = 26.0            # volts at 17 A, 8/20 us
 
 [SMBJ33A]
 symbol = "Device:D_Zener"
@@ -319,6 +320,15 @@ theta_ja = 35.0
 tj = 130.0
 assemble = "hand"
 
+[SN65HVD233DR]
+symbol = "Interface_CAN_LIN:SN65HVD233"
+lcsc = "C61643"
+maker = "Texas Instruments"
+seen = "jlc"
+about = "3.3 V CAN transceiver, 1 Mbit/s, bus pins stand +-36 V"
+amps = 0.07
+bus = 36.0
+
 [SN65HVD230DR]
 symbol = "Interface_CAN_LIN:SN65HVD230"
 lcsc = "C12084"
@@ -334,6 +344,7 @@ maker = "Texas Instruments"
 seen = "jlc"
 about = "RS-485 transceiver, 500 kbit/s, 3-5.5 V, idle bus reads high without bias, bus pins +-16 V and 12 kV contact"
 amps = 0.06
+bus = 16.0
 
 [SP3485EN]
 symbol = "Interface_UART:SP3485EN"

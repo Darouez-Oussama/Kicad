@@ -1135,6 +1135,22 @@
   "rot": 0,
   "worst": 0.075
  },
+ "C61643|SOIC-8_3.9x4.9mm_P1.27mm": {
+  "dx": 0.0,
+  "dy": 0.0,
+  "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+  "kind": "Extended Part",
+  "maker": "TI(\u5fb7\u5dde\u4eea\u5668)",
+  "mpn": "SN65HVD233DR",
+  "names_differ": [],
+  "note": "",
+  "ok": true,
+  "on": "2026-12-26",
+  "package": "SOIC-8_L5.0-W4.0-P1.27-LS6.0-BL",
+  "pads": 8,
+  "rot": 270,
+  "worst": 0.23
+ },
  "C621425|VQFN-24-1EP_4x4mm_P0.5mm_EP2.5x2.5mm": {
   "dx": 0.0,
   "dy": -0.0,

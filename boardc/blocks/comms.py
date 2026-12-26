@@ -135,7 +135,7 @@ def ethernet(b, mcu, vdd, edge="S", slide=(), sheet="Ethernet"):
 def _bus_guard(b, j, a, z, mm=9, weight=4):
     """Both bus lines clamped at the terminal. The same part suits RS-485 and 3.3 V CAN: it leaves -7 to +12 V alone."""
     add(b, "D", "PSM712-LF-T7", {"1": a, "2": z, "3": "GND"}, near=[at(j, "1", mm, weight, why="surge protection at the terminal"), at(j, "2", mm, weight, mine="2")], value="PSM712")
-    b.note("The TVS takes ESD and surges on the cable. It does not make the terminal safe for a steady 24 V: the transceiver is destroyed above its bus rating.")
+    b.note("The TVS takes ESD and surges on the cable. A steady voltage above 12 V on a bus wire still burns it.")
 
 
 def _terminator(b, j, a, z, name):
@@ -150,19 +150,21 @@ def _terminator(b, j, a, z, name):
 def can(b, mcu, vdd, tx="CAN_TX", rx="CAN_RX", edge="W", slide=(), terminate=True, instances=("CAN1", "CAN2", "FDCAN1", "FDCAN2"), sheet="Interfaces", name="CAN"):
     """3.3 V CAN transceiver to a screw terminal, with surge protection and a termination that a jumper switches on."""
     b.group("CAN bus", sheet)
-    k = catalogue.part("SN65HVD230DR")
+    k = catalogue.part("SN65HVD233DR")
     b.pair(f"{name}_H", f"{name}_L", 120, edge_ns=25, weight=1.2)
     for n in (f"{name}_H", f"{name}_L"):
         b.nets[n].v = (-2, 7)
-    u = add(b, "U", "SN65HVD230DR", {"D": tx, "R": rx, "VCC": vdd, "GND": "GND", "CANH": f"{name}_H", "CANL": f"{name}_L", "Rs": f"{name}_RS"}, nc={"Vref": "reference output, unused"},
+    u = add(b, "U", "SN65HVD233DR", {"D": tx, "R": rx, "VCC": vdd, "GND": "GND", "CANH": f"{name}_H", "CANL": f"{name}_L", "Rs": f"{name}_RS", "LBK": "GND"},
             draws={vdd: k["amps"]})
     C(b, "100n", vdd, near=at(u, "3", 2.6, 8))
     R(b, "10k", f"{name}_RS", "GND", near=at(u, "8", 5, 3))
     R(b, "10k", vdd, tx, near=at(u, "1", 8, 2, mine="2"))
-    b.note("10 k holds TX at the recessive level while the controller is in reset. The transceiver's own 100 k is too weak (TI SN65HVD230, layout guidelines), and a "
+    b.note("10 k holds TX at the recessive level while the controller is in reset. The transceiver's own pull-up is too weak (TI SN65HVD23x, layout guidelines), and a "
            "chip that pulls its pins down in reset would block the whole bus.")
     j = add(b, "J", "MKDS 1,5/3-5,08", {"1": f"{name}_H", "2": f"{name}_L", "3": "GND"}, edge=edge, slide=slide, labels={"1": "H", "2": "L", "3": "GND"}, value="CAN")
     _bus_guard(b, j, f"{name}_H", f"{name}_L")
+    lets = catalogue.part("PSM712-LF-T7")["lets"]
+    b.calc("Surge that the TVS lets through to the bus pins", lets, "V", None, k["bus"], "clamping voltage at 17 A", k["about"], why="so no resistors are needed between them, which would cost bus level")
     if terminate:
         _terminator(b, j, f"{name}_H", f"{name}_L", name)
         b.calc("CAN termination heat", 3.0 ** 2 / 120, "W", None, 0.08, "V_diff^2 / R at 3 V", "0603 is rated 0.1 W")

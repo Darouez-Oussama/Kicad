@@ -124,6 +124,17 @@ class Reviewed(unittest.TestCase):
             self.assertFalse(any(p.ref[0] == "R" and set(p.pins.values()) == set(lines) for p in b.parts.values()), "120 ohm fixed across the bus")
             self.assertTrue(any(p.ref.startswith("JP") for p, _ in b.on(f"{name}_TERM")))
 
+    def test_surge_left_by_the_tvs_does_not_reach_a_weaker_pin(self):
+        """Found on the RS-485 board and at first not carried to the CAN boards, which had the same TVS in front of a weaker transceiver."""
+        from boardc import catalogue
+        from boardc.blocks import can, rs485
+        for block, line in ((can, "CAN_H"), (rs485, "RS485_A")):
+            b, m = self.g4()
+            u, _ = block(b, m, "+3V3")
+            direct = u.ref in [p.ref for p, _ in b.on(line)]
+            k = catalogue.part(u.mpn)
+            self.assertTrue(not direct or catalogue.part("PSM712-LF-T7")["lets"] <= k["bus"], u.mpn)
+
     def test_rs485_idle_level_is_above_the_receiver_threshold(self):
         from boardc.blocks import rs485
         b, m = self.g4()

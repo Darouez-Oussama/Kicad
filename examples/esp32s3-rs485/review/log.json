@@ -336,6 +336,101 @@
      "why": "USB is used to program the board, not while the radio range matters. The antenna clearance itself is free of copper."
     }
    ]
+  },
+  {
+   "n": 5,
+   "pack": "6a964976c9",
+   "design": "3d8084d27c1e749c",
+   "copper": "8d517e8cda59c8ce",
+   "started": "2026-12-26",
+   "sheets": [
+    "0451001.MRL",
+    "AO4407A",
+    "SMBJ15A",
+    "BZT52C12",
+    "SS14",
+    "AP63203WU-7",
+    "FNR5040S4R7MT",
+    "ESP32-S3-WROOM-1-N8R2",
+    "KMR231GLFS",
+    "TYPE-C-31-M-12",
+    "USBLC6-2SC6",
+    "THVD1400DR",
+    "PSM712-LF-T7",
+    "PZ254V-11-02P",
+    "SM04B-SRSS-TB(LF)(SN)",
+    "KT-0603G"
+   ]
+  },
+  {
+   "n": 6,
+   "pack": "a6477ad76e",
+   "design": "3d8084d27c1e749c",
+   "copper": "8d517e8cda59c8ce",
+   "started": "2026-12-26",
+   "sheets": [
+    "0451001.MRL",
+    "AO4407A",
+    "SMBJ15A",
+    "BZT52C12",
+    "SS14",
+    "AP63203WU-7",
+    "FNR5040S4R7MT",
+    "ESP32-S3-WROOM-1-N8R2",
+    "KMR231GLFS",
+    "TYPE-C-31-M-12",
+    "USBLC6-2SC6",
+    "THVD1400DR",
+    "PSM712-LF-T7",
+    "PZ254V-11-02P",
+    "SM04B-SRSS-TB(LF)(SN)",
+    "KT-0603G"
+   ]
+  }
+ ],
+ "carried": [
+  {
+   "id": "diffdrive-eth/1.2",
+   "grade": "degraded",
+   "what": "PA10, a receive pin that the ROM bootloader listens on, is left floating, and PB11, another one, sits at an undefined level, so 'hold BOOT, tap RESET' for USB DFU can lock onto the wrong interface.",
+   "evidence": "ST AN2606 Rev 71 page 50: keep the RX pins of unused bootloader interfaces at a known level; 'Leaving these pins floating during the detection phase can result in activation of unused interfaces'. Tables 74 and 76 (pages 166 and 170) list PA10 (USART1_RX) as input with no pull. DESIGN.md has U601.69 PA10 not connected, and it lies between PA9 and PA11 (USB D-). PB11 (USART3_RX) gets the bootloader's 30 to 50 k pull-up, but goes to the PHY's TXEN, which has an internal pull-down of about 50 uA (LAN8742A datasheet). That gives about 1.3 to 2.1 V, between V_IL 0.99 V and V_IH 2.31 V. Not proved on hardware. Also, the note 'answers on USB (DFU) and UART' is not usable: no bootloader UART pair reaches a connector.",
+   "parts": [
+    "KMR231GLFS"
+   ]
+  },
+  {
+   "id": "diffdrive-eth/2.1",
+   "grade": "degraded",
+   "what": "Nothing in hardware limits the motor current: the only fuse (5 A) is above what one L298N bridge survives (2 A DC, 3 A for 100 ms), and a motor lead shorted to GND does not flow through the sense resistor, so firmware cannot see it either.",
+   "evidence": "L298 datasheet DS0218 rev 5 page 3: 2 A DC, 2.5 A repetitive, 3 A non-repetitive (100 ms) per channel; the features list overtemperature protection but no current limit. Page 9: overcurrent protection has to be made from the sense voltage by switching the enable low. R1501/R1601 sit between the lower emitters (pins 1 and 15) and GND, so they carry bridge current but not OUT-to-GND fault current. F201 is one 5 A fast fuse for both bridges. The design is budgeted for 1 A per motor; a stall current is not stated anywhere.",
+   "parts": [
+    "1715721"
+   ]
+  },
+  {
+   "id": "diffdrive-eth/2.2",
+   "grade": "degraded",
+   "what": "The two small 100 uF electrolytics carry the PWM ripple of both motors, probably two to four times their ripple rating, and the calculations check only their voltage.",
+   "evidence": "PWM is on the enables, so in the off time the motor current returns to VMOT through the upper Schottkys: supply current swings +I to -I, and both channels are on TIM8 and therefore in phase. My calculation at 8 kHz, 1 A per motor, duty 50 to 80 %, battery loop 0.08 to 0.15 ohm and 0.5 to 1 uH, capacitor ESR 0.5 to 0.8 ohm (assumed) gives 0.22 to 0.46 A RMS in each capacitor. A search result for the LCSC listing of VT1V101M0607 (same maker and size) says 87 mA at 120 Hz. I could not open the maker's datasheet, so rating and ESR are not proven.",
+   "parts": []
+  },
+  {
+   "id": "stm32g4-sensor/1.1",
+   "grade": "dead",
+   "what": "The four inputs do not survive 30 V within the ratings of the MCU: there is only a 22k/10k divider and no clamp, so 30 V tries to put 9.4 V on ADC pins rated 4.0 V (PA2, PA3, PB0) and 7.3 V (PB11).",
+   "evidence": "30 V x 10k / 32k = 9.375 V. DS12589 Rev 6 p. 52-54: PA2, PA3, PB0 are TT_a, PB11 is FT_a. Table 14 p. 69: TT_xx maximum 4.0 V, FT_xxx maximum min(VDD, VDDA) + 4.0 V = 7.3 V, or 4.0 V with the board off. Table 15 p. 70: injected current on FT and TT pins is -5/0 mA, and note 3 says positive injection is not possible on these I/Os. CALCULATIONS.md allows 1.2 mA against '5 mA injected current per pin, so no clamp diode is needed'; that 5 mA is only for negative current, the positive limit is 0. The 4.0 V limit is reached at 12.8 V on the terminal, so a 14.5 V supply wire on an input (4.53 V at the pin) is already outside.",
+   "parts": [
+    "1715734"
+   ]
+  },
+  {
+   "id": "stm32g4-sensor/1.2",
+   "grade": "degraded",
+   "what": "The 120 ohm termination is always connected: there is no jumper, switch or solder bridge, so the node is only correct at one of the two ends of a bus.",
+   "evidence": "R1002 is directly across CAN_H and CAN_L (DESIGN.md two-pin parts, schematic.pdf page 6). Three such nodes load the bus with 40 ohm, four with 30 ohm; high-speed CAN uses two terminations, 60 ohm. Medium because the request does not say where on the bus the node sits.",
+   "parts": [
+    "1715734"
+   ]
   }
  ]
 }

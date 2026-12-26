@@ -169,6 +169,116 @@
      "why": "The stub is about 4 mm, far below what matters at CAN speed, and the clamp still sits at the terminal. The reviewer grades it untidy."
     }
    ]
+  },
+  {
+   "n": 3,
+   "pack": "452f84cb08",
+   "design": "255a586f50cefb6d",
+   "copper": "797bc47443ed8a6d",
+   "started": "2026-12-26",
+   "sheets": [
+    "AP7361C-33E-13",
+    "RP2040",
+    "W25Q16JVSSIQ",
+    "KMR231GLFS",
+    "ABM8-272-T3",
+    "PZ254V-11-03P",
+    "TYPE-C-31-M-12",
+    "USBLC6-2SC6",
+    "SN65HVD233DR",
+    "PSM712-LF-T7",
+    "PZ254V-11-02P",
+    "KT-0603G"
+   ]
+  },
+  {
+   "n": 4,
+   "pack": "85c84663d2",
+   "design": "255a586f50cefb6d",
+   "copper": "797bc47443ed8a6d",
+   "started": "2026-12-26",
+   "sheets": [
+    "AP7361C-33E-13",
+    "RP2040",
+    "W25Q16JVSSIQ",
+    "KMR231GLFS",
+    "ABM8-272-T3",
+    "PZ254V-11-03P",
+    "TYPE-C-31-M-12",
+    "USBLC6-2SC6",
+    "SN65HVD233DR",
+    "PSM712-LF-T7",
+    "PZ254V-11-02P",
+    "KT-0603G"
+   ]
+  }
+ ],
+ "carried": [
+  {
+   "id": "diffdrive-eth/1.2",
+   "grade": "degraded",
+   "what": "PA10, a receive pin that the ROM bootloader listens on, is left floating, and PB11, another one, sits at an undefined level, so 'hold BOOT, tap RESET' for USB DFU can lock onto the wrong interface.",
+   "evidence": "ST AN2606 Rev 71 page 50: keep the RX pins of unused bootloader interfaces at a known level; 'Leaving these pins floating during the detection phase can result in activation of unused interfaces'. Tables 74 and 76 (pages 166 and 170) list PA10 (USART1_RX) as input with no pull. DESIGN.md has U601.69 PA10 not connected, and it lies between PA9 and PA11 (USB D-). PB11 (USART3_RX) gets the bootloader's 30 to 50 k pull-up, but goes to the PHY's TXEN, which has an internal pull-down of about 50 uA (LAN8742A datasheet). That gives about 1.3 to 2.1 V, between V_IL 0.99 V and V_IH 2.31 V. Not proved on hardware. Also, the note 'answers on USB (DFU) and UART' is not usable: no bootloader UART pair reaches a connector.",
+   "parts": [
+    "KMR231GLFS"
+   ]
+  },
+  {
+   "id": "esp32s3-rs485/1.2",
+   "grade": "degraded",
+   "what": "The RS-485 field cable goes straight from the screw terminal to the transceiver with no surge or ESD protection, and the plain SP3485 is only a 2 kV part.",
+   "evidence": "DESIGN.md: RS485_A holds only U701.6, J701.1, R703.1 and R704.2; RS485_B only U701.7, J701.2, R703.2 and R705.1. There is no TVS and no series resistance. The SP3485 is listed at +/-2 kV human body model (search extracts of a copy of the MaxLinear datasheet and of components101; the PDF was blocked, and some listings of other makers' SP3485 parts claim 15 kV). By contrast the VIN and USB connectors each have a clamp.",
+   "parts": [
+    "1715734"
+   ]
+  },
+  {
+   "id": "esp32s3-rs485/2.1",
+   "grade": "degraded",
+   "what": "While the board runs from VIN, the reverse leakage of Schottky D302 charges the open VBUS pin and nothing discharges it, so a USB-C host that checks for an empty VBUS may refuse to connect.",
+   "evidence": "VSYS is about 14 V at 14.5 V in, 35 % of the SS14's 40 V. Vishay SS12-SS16 datasheet (88746) page 3 fig. 4, read off the curve: about 4 uA typical at 25 C and about 0.13 mA at 75 C; page 2 allows 0.2 mA at 25 C and 6 mA at 100 C at rated voltage. The only parts from VBUS to GND are C601 and U601 (USBLC6-2: 150 nA max at 5.25 V, breakdown from 6 V at 1 mA), so VBUS floats up to several volts. A USB-C source must see VBUS below vSafe0V (0.8 V) before it turns VBUS on. TI TPS25821 datasheet, OUT - DISCHARGE table: 800 mV 'not discharged' threshold and a bleed of only 90 to 250 kohm with no sink attached; 15 uA into 150 kohm is 2.3 V. Limits: the leakage of the fitted MDD part was not checked, the vSafe0V rule comes from search results and not from the USB specification, and hosts with an active discharge will not show the problem.",
+   "parts": [
+    "TYPE-C-31-M-12",
+    "USBLC6-2SC6"
+   ]
+  },
+  {
+   "id": "esp32s3-rs485/3.1",
+   "grade": "degraded",
+   "what": "When the board runs from VIN, the ESP32-S3's D+ pull-up feeds VBUS through the steering diode inside U601 and holds VBUS near 1.9 V, above the 0.8 V below which a USB-C source is allowed to switch its 5 V on.",
+   "evidence": "USBLC6-2 datasheet DS4260 p.1 diagram and p.5 figure 5: a diode runs from each I/O pin to the VBUS pin; here pin 5 is on VBUS. ESP32-S3 datasheet v2.2 p.17-18: GPIO20 has USB_PU at reset and after reset. ESP32-S3 TRM v1.8 p.1257: the pull-up is 2.2 k (or 1.1 k). With R301 = 4.7 k the only load: (3.3 - 0.55) x 4.7 / (4.7 + 2.2) = 1.87 V, and 2.07 V with the designer's own 0.13 mA of D302 leakage. CALCULATIONS.md finds 0.611 V against the 0.8 V limit, but counts the D302 leakage only. ST AN5225 p.36: a source must measure vSafe0V, 'for certification purposes, vSafe0V must be checked'; FUSB303 datasheet p.9: vSafe0V threshold 0.8 V maximum. The USB Type-C specification itself was not opened. Counter-evidence: some source ports discharge VBUS actively while unattached (TPS65994AE), and USB-A to C cables are not affected, so the effect depends on the computer.",
+   "parts": [
+    "TYPE-C-31-M-12",
+    "USBLC6-2SC6"
+   ]
+  },
+  {
+   "id": "esp32s3-rs485/3.2",
+   "grade": "degraded",
+   "what": "The RS-485 TVS clamps above what the transceiver's bus pins survive and nothing limits the current that is left, although the design notes say that the TVS takes the surges on the cable.",
+   "evidence": "THVD1400 datasheet SLLSF78B p.4: A and B absolute maximum +/-16 V. SM712-type TVS: 13.3 V minimum breakdown, 26 V at 17 A (8/20 us) on the +12 V side; these figures come from a web search summary of the Littelfuse and Semtech SM712 data, the ProTek PSM712 datasheet could not be opened. THVD1400 p.19 figure 8-5 and table 8-1 put a 10 ohm pulse-proof resistor in A and in B behind the same type of TVS, and p.20 guideline 7 asks for them when the TVS clamps above the bus rating. U701.6 and U701.7 go to J701 and D701 with no resistor. Also p.20 guideline 3: do not make the transient leave the signal path to reach the TVS; on the board A reaches D701.1 by a branch of about 7 mm by way of R703. ESD alone is covered: the chip has +/-12 kV contact protection of its own (p.4).",
+   "parts": [
+    "1715734",
+    "PSM712-LF-T7"
+   ]
+  },
+  {
+   "id": "stm32g4-sensor/1.1",
+   "grade": "dead",
+   "what": "The four inputs do not survive 30 V within the ratings of the MCU: there is only a 22k/10k divider and no clamp, so 30 V tries to put 9.4 V on ADC pins rated 4.0 V (PA2, PA3, PB0) and 7.3 V (PB11).",
+   "evidence": "30 V x 10k / 32k = 9.375 V. DS12589 Rev 6 p. 52-54: PA2, PA3, PB0 are TT_a, PB11 is FT_a. Table 14 p. 69: TT_xx maximum 4.0 V, FT_xxx maximum min(VDD, VDDA) + 4.0 V = 7.3 V, or 4.0 V with the board off. Table 15 p. 70: injected current on FT and TT pins is -5/0 mA, and note 3 says positive injection is not possible on these I/Os. CALCULATIONS.md allows 1.2 mA against '5 mA injected current per pin, so no clamp diode is needed'; that 5 mA is only for negative current, the positive limit is 0. The 4.0 V limit is reached at 12.8 V on the terminal, so a 14.5 V supply wire on an input (4.53 V at the pin) is already outside.",
+   "parts": [
+    "1715734"
+   ]
+  },
+  {
+   "id": "stm32g4-sensor/1.2",
+   "grade": "degraded",
+   "what": "The 120 ohm termination is always connected: there is no jumper, switch or solder bridge, so the node is only correct at one of the two ends of a bus.",
+   "evidence": "R1002 is directly across CAN_H and CAN_L (DESIGN.md two-pin parts, schematic.pdf page 6). Three such nodes load the bus with 40 ohm, four with 30 ohm; high-speed CAN uses two terminations, 60 ohm. Medium because the request does not say where on the bus the node sits.",
+   "parts": [
+    "1715734"
+   ]
   }
  ]
 }

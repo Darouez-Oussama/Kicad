@@ -201,6 +201,114 @@
     "Motor stall current, encoder supply current and cable lengths: the request does not give them. The 2 A fuses and the 1 A motor budget are the designer's assumptions"
    ],
    "findings": []
+  },
+  {
+   "n": 4,
+   "pack": "9f067443d4",
+   "design": "45d4ab739037b5ed",
+   "copper": "9455f9678fd7209f",
+   "started": "2026-12-26",
+   "sheets": [
+    "0451005.MRL",
+    "AO4407A",
+    "SMBJ15A",
+    "BZT52C12",
+    "RVT1V101M0607",
+    "AP63205WU-7",
+    "FNR5040S4R7MT",
+    "SS14",
+    "AP63203WU-7",
+    "STM32F407VGT6",
+    "KMR231GLFS",
+    "ABM8-272-T3",
+    "PZ254V-11-06P",
+    "TYPE-C-31-M-12",
+    "USBLC6-2SC6",
+    "LAN8742AI-CZ-TR",
+    "X322525MMB4SI",
+    "HR911105A",
+    "L298N",
+    "0466002.NRHF",
+    "SS36",
+    "PE2512FKF7W0R1L",
+    "SN74LVC14ADR",
+    "B4B-XH-A(LF)(SN)",
+    "KT-0603G",
+    "KT-0603R"
+   ]
+  },
+  {
+   "n": 5,
+   "pack": "9172e892dc",
+   "design": "45d4ab739037b5ed",
+   "copper": "9455f9678fd7209f",
+   "started": "2026-12-26",
+   "sheets": [
+    "0451005.MRL",
+    "AO4407A",
+    "SMBJ15A",
+    "BZT52C12",
+    "RVT1V101M0607",
+    "AP63205WU-7",
+    "FNR5040S4R7MT",
+    "SS14",
+    "AP63203WU-7",
+    "STM32F407VGT6",
+    "KMR231GLFS",
+    "ABM8-272-T3",
+    "PZ254V-11-06P",
+    "TYPE-C-31-M-12",
+    "USBLC6-2SC6",
+    "LAN8742AI-CZ-TR",
+    "X322525MMB4SI",
+    "HR911105A",
+    "EEHZA1V101P",
+    "0466002.NRHF",
+    "SS36",
+    "PE2512FKF7W0R1L",
+    "SN74LVC14ADR",
+    "B4B-XH-A(LF)(SN)",
+    "KT-0603G"
+   ]
+  }
+ ],
+ "carried": [
+  {
+   "id": "esp32s3-rs485/2.1",
+   "grade": "degraded",
+   "what": "While the board runs from VIN, the reverse leakage of Schottky D302 charges the open VBUS pin and nothing discharges it, so a USB-C host that checks for an empty VBUS may refuse to connect.",
+   "evidence": "VSYS is about 14 V at 14.5 V in, 35 % of the SS14's 40 V. Vishay SS12-SS16 datasheet (88746) page 3 fig. 4, read off the curve: about 4 uA typical at 25 C and about 0.13 mA at 75 C; page 2 allows 0.2 mA at 25 C and 6 mA at 100 C at rated voltage. The only parts from VBUS to GND are C601 and U601 (USBLC6-2: 150 nA max at 5.25 V, breakdown from 6 V at 1 mA), so VBUS floats up to several volts. A USB-C source must see VBUS below vSafe0V (0.8 V) before it turns VBUS on. TI TPS25821 datasheet, OUT - DISCHARGE table: 800 mV 'not discharged' threshold and a bleed of only 90 to 250 kohm with no sink attached; 15 uA into 150 kohm is 2.3 V. Limits: the leakage of the fitted MDD part was not checked, the vSafe0V rule comes from search results and not from the USB specification, and hosts with an active discharge will not show the problem.",
+   "parts": [
+    "SS14",
+    "TYPE-C-31-M-12",
+    "USBLC6-2SC6"
+   ]
+  },
+  {
+   "id": "esp32s3-rs485/3.1",
+   "grade": "degraded",
+   "what": "When the board runs from VIN, the ESP32-S3's D+ pull-up feeds VBUS through the steering diode inside U601 and holds VBUS near 1.9 V, above the 0.8 V below which a USB-C source is allowed to switch its 5 V on.",
+   "evidence": "USBLC6-2 datasheet DS4260 p.1 diagram and p.5 figure 5: a diode runs from each I/O pin to the VBUS pin; here pin 5 is on VBUS. ESP32-S3 datasheet v2.2 p.17-18: GPIO20 has USB_PU at reset and after reset. ESP32-S3 TRM v1.8 p.1257: the pull-up is 2.2 k (or 1.1 k). With R301 = 4.7 k the only load: (3.3 - 0.55) x 4.7 / (4.7 + 2.2) = 1.87 V, and 2.07 V with the designer's own 0.13 mA of D302 leakage. CALCULATIONS.md finds 0.611 V against the 0.8 V limit, but counts the D302 leakage only. ST AN5225 p.36: a source must measure vSafe0V, 'for certification purposes, vSafe0V must be checked'; FUSB303 datasheet p.9: vSafe0V threshold 0.8 V maximum. The USB Type-C specification itself was not opened. Counter-evidence: some source ports discharge VBUS actively while unattached (TPS65994AE), and USB-A to C cables are not affected, so the effect depends on the computer.",
+   "parts": [
+    "TYPE-C-31-M-12",
+    "USBLC6-2SC6"
+   ]
+  },
+  {
+   "id": "rp2040-can/1.3",
+   "grade": "degraded",
+   "what": "The crystal is outside what the cited Raspberry Pi guide allows for: 80 ohm ESR and 20 pF load, where the guide's 1 k series resistor goes with 50 ohm maximum ESR and 10 pF load.",
+   "evidence": "Hardware design with RP2040, crystal section (search excerpt): ABM8-272-T3, max ESR 50 ohm, CL 10 pF, 15 pF capacitors, 1 k series; other crystals must be tested over temperature. X322512MSB4SI (C9002): 20 pF, ESR 80 ohm in the JLCPCB listing. Needed gain goes as ESR x (CL + C0)^2: with C0 = 3 pF, 1.6 x (23/13)^2 = 5 times the guide's crystal. Against myself: an older version of the guide used an 18 pF crystal with 27 pF capacitors and 1 k, which leaves about 2 times. The load capacitance itself is right (30/2 + 4 = 19 pF).",
+   "parts": [
+    "ABM8-272-T3"
+   ]
+  },
+  {
+   "id": "stm32g4-sensor/1.1",
+   "grade": "dead",
+   "what": "The four inputs do not survive 30 V within the ratings of the MCU: there is only a 22k/10k divider and no clamp, so 30 V tries to put 9.4 V on ADC pins rated 4.0 V (PA2, PA3, PB0) and 7.3 V (PB11).",
+   "evidence": "30 V x 10k / 32k = 9.375 V. DS12589 Rev 6 p. 52-54: PA2, PA3, PB0 are TT_a, PB11 is FT_a. Table 14 p. 69: TT_xx maximum 4.0 V, FT_xxx maximum min(VDD, VDDA) + 4.0 V = 7.3 V, or 4.0 V with the board off. Table 15 p. 70: injected current on FT and TT pins is -5/0 mA, and note 3 says positive injection is not possible on these I/Os. CALCULATIONS.md allows 1.2 mA against '5 mA injected current per pin, so no clamp diode is needed'; that 5 mA is only for negative current, the positive limit is 0. The 4.0 V limit is reached at 12.8 V on the terminal, so a 14.5 V supply wire on an input (4.53 V at the pin) is already outside.",
+   "parts": []
   }
  ]
 }

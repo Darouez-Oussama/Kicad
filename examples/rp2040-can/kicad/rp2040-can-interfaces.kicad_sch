@@ -1791,7 +1791,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Interface_CAN_LIN:SN65HVD230"
+		(symbol "Interface_CAN_LIN:SN65HVD233"
 			(pin_names
 				(offset 1.016)
 			)
@@ -1811,7 +1811,7 @@
 					(justify right)
 				)
 			)
-			(property "Value" "SN65HVD230"
+			(property "Value" "SN65HVD233"
 				(at -2.54 7.62 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1833,7 +1833,7 @@
 					)
 				)
 			)
-			(property "Datasheet" "http://www.ti.com/lit/ds/symlink/sn65hvd230.pdf"
+			(property "Datasheet" "http://www.ti.com/lit/ds/symlink/sn65hvd234.pdf"
 				(at -2.54 10.16 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1844,7 +1844,7 @@
 					)
 				)
 			)
-			(property "Description" "CAN Bus Transceivers, 3.3V, 1Mbps, Low-Power capabilities, SOIC-8"
+			(property "Description" "CAN Bus Transceiver, 3.3V, 1Mbps, Loopback feature, SOIC-8"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1855,7 +1855,7 @@
 					)
 				)
 			)
-			(property "ki_keywords" "can transeiver ti low-power"
+			(property "ki_keywords" "can transeiver ti"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1877,7 +1877,7 @@
 					)
 				)
 			)
-			(symbol "SN65HVD230_0_1"
+			(symbol "SN65HVD233_0_1"
 				(rectangle
 					(start -7.62 5.08)
 					(end 7.62 -7.62)
@@ -1890,7 +1890,7 @@
 					)
 				)
 			)
-			(symbol "SN65HVD230_1_1"
+			(symbol "SN65HVD233_1_1"
 				(pin input line
 					(at -10.16 2.54 0)
 					(length 2.54)
@@ -1963,10 +1963,10 @@
 						)
 					)
 				)
-				(pin output line
+				(pin input line
 					(at -10.16 -2.54 0)
 					(length 2.54)
-					(name "Vref"
+					(name "LBK"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -4584,7 +4584,7 @@
 	)
 	(rectangle
 		(start 149.86 11.43)
-		(end 290.83 109.22)
+		(end 290.83 107.95)
 		(stroke
 			(width 0.15)
 			(type dash)
@@ -4596,7 +4596,7 @@
 		(uuid "8efd4cce-cb0c-5975-83e7-e94be9674e43")
 	)
 	(symbol
-		(lib_id "Interface_CAN_LIN:SN65HVD230")
+		(lib_id "Interface_CAN_LIN:SN65HVD233")
 		(at 181.61 38.1 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -4613,7 +4613,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "SN65HVD230DR"
+		(property "Value" "SN65HVD233DR"
 			(at 173.49 29.32 0)
 			(effects
 				(font
@@ -4631,7 +4631,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/sn65hvd230.pdf"
+		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/sn65hvd234.pdf"
 			(at 181.61 38.1 0)
 			(hide yes)
 			(effects
@@ -4640,7 +4640,7 @@
 				)
 			)
 		)
-		(property "Description" "CAN Bus Transceivers, 3.3V, 1Mbps, Low-Power capabilities, SOIC-8"
+		(property "Description" "CAN Bus Transceiver, 3.3V, 1Mbps, Loopback feature, SOIC-8"
 			(at 181.61 38.1 0)
 			(hide yes)
 			(effects
@@ -4649,7 +4649,7 @@
 				)
 			)
 		)
-		(property "MPN" "SN65HVD230DR"
+		(property "MPN" "SN65HVD233DR"
 			(at 181.61 38.1 0)
 			(hide yes)
 			(effects
@@ -4658,7 +4658,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "TI"
+		(property "Manufacturer" "Texas Instruments"
 			(at 181.61 38.1 0)
 			(hide yes)
 			(effects
@@ -4667,7 +4667,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C12084"
+		(property "LCSC" "C61643"
 			(at 181.61 38.1 0)
 			(hide yes)
 			(effects
@@ -4773,9 +4773,73 @@
 			)
 		)
 	)
-	(no_connect
-		(at 171.45 40.64)
-		(uuid "ec50104f-1bcc-5521-85f9-3b866d97a39d")
+	(wire
+		(pts
+			(xy 171.45 40.64)
+			(xy 168.91 40.64)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "422c1dd4-1c37-54d5-8eca-4c90226cae8d")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 168.91 40.64 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "0de29c6b-83bd-50bd-a8bf-66f32cef1929")
+		(property "Reference" "#PWR5070"
+			(at 168.91 40.64 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 165.51 40.64 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 168.91 40.64 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 168.91 40.64 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "81c5d218-cd3c-5591-bed2-df14d810c346")
+		)
+		(instances
+			(project "rp2040-can"
+				(path "/ec6c915d-fc48-5e1f-bdec-bb4c1b7f0b23/65f0a00c-2e02-5385-8977-ed0a879eb152"
+					(reference "#PWR5070")
+					(unit 1)
+				)
+			)
+		)
 	)
 	(wire
 		(pts
@@ -4786,31 +4850,10 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "26736296-9cc2-59af-bd3c-a2dcab7cbb19")
+		(uuid "a3eeea75-2451-5584-847b-c5f44fbe897c")
 	)
 	(label "CAN_L"
 		(at 196.85 40.64 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "50396a65-1ab4-5a97-abb0-230894a034cb")
-	)
-	(wire
-		(pts
-			(xy 191.77 38.1)
-			(xy 196.85 38.1)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a3eeea75-2451-5584-847b-c5f44fbe897c")
-	)
-	(label "CAN_H"
-		(at 196.85 38.1 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -4821,6 +4864,27 @@
 	)
 	(wire
 		(pts
+			(xy 191.77 38.1)
+			(xy 196.85 38.1)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f7b2c105-7195-5f45-bbf7-f5a2f55aee8d")
+	)
+	(label "CAN_H"
+		(at 196.85 38.1 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "6a64e93c-39c8-5984-8c6a-99b309bf2f43")
+	)
+	(wire
+		(pts
 			(xy 171.45 43.18)
 			(xy 166.37 43.18)
 		)
@@ -4828,7 +4892,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "f7b2c105-7195-5f45-bbf7-f5a2f55aee8d")
+		(uuid "5c7b2fb9-eed5-5106-87a0-b711336d0483")
 	)
 	(label "CAN_RS"
 		(at 166.37 43.18 180)
@@ -4838,7 +4902,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "6a64e93c-39c8-5984-8c6a-99b309bf2f43")
+		(uuid "a56acf38-dbb0-5792-b16d-74656686e0b2")
 	)
 	(wire
 		(pts
@@ -4849,7 +4913,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "5c7b2fb9-eed5-5106-87a0-b711336d0483")
+		(uuid "b2d13735-e8e7-5030-92db-9386b152debb")
 	)
 	(symbol
 		(lib_id "power:+3V3")
@@ -4859,8 +4923,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "e8563f7d-8a9d-5778-8d4f-74a255dee775")
-		(property "Reference" "#PWR5077"
+		(uuid "3698f1c6-a9b3-5df7-b348-fae71796b947")
+		(property "Reference" "#PWR5079"
 			(at 181.61 27.94 0)
 			(hide yes)
 			(effects
@@ -4896,12 +4960,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "de6eddaa-69ce-5979-af2d-1669b709450b")
+			(uuid "6533c4fb-fc7a-5137-aff0-9fccc03a8121")
 		)
 		(instances
 			(project "rp2040-can"
 				(path "/ec6c915d-fc48-5e1f-bdec-bb4c1b7f0b23/65f0a00c-2e02-5385-8977-ed0a879eb152"
-					(reference "#PWR5077")
+					(reference "#PWR5079")
 					(unit 1)
 				)
 			)
@@ -4916,7 +4980,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "cd25a8a3-e989-5b97-b40c-5e60062549a6")
+		(uuid "49068982-0861-561e-8fd5-4150f7050539")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -4926,8 +4990,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "8ac8746d-52d6-5078-bf88-d47100e805ed")
-		(property "Reference" "#PWR5080"
+		(uuid "f01acc90-93bf-5c87-a49d-e3035162d060")
+		(property "Reference" "#PWR5082"
 			(at 181.61 50.8 0)
 			(hide yes)
 			(effects
@@ -4963,12 +5027,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "c7664604-9d83-5c5a-ba29-4a915a073679")
+			(uuid "61134683-712b-5af4-8c37-adb900d3418f")
 		)
 		(instances
 			(project "rp2040-can"
 				(path "/ec6c915d-fc48-5e1f-bdec-bb4c1b7f0b23/65f0a00c-2e02-5385-8977-ed0a879eb152"
-					(reference "#PWR5080")
+					(reference "#PWR5082")
 					(unit 1)
 				)
 			)
@@ -5082,31 +5146,10 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "48c65512-56a4-50d6-b69b-e3b42384ac7d")
+		(uuid "d0f97d8f-e8a9-5278-a609-66b283acb148")
 	)
 	(label "CAN_H"
 		(at 218.44 22.86 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "5b790d24-0bcb-51c9-8328-e6fa316c5140")
-	)
-	(wire
-		(pts
-			(xy 223.52 25.4)
-			(xy 218.44 25.4)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "d0f97d8f-e8a9-5278-a609-66b283acb148")
-	)
-	(label "CAN_L"
-		(at 218.44 25.4 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5117,6 +5160,27 @@
 	)
 	(wire
 		(pts
+			(xy 223.52 25.4)
+			(xy 218.44 25.4)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8fa1b6ac-b052-5c40-9720-6d2258d07dba")
+	)
+	(label "CAN_L"
+		(at 218.44 25.4 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "3d2195cf-0604-5761-9672-2ba7e9e17c1f")
+	)
+	(wire
+		(pts
 			(xy 223.52 27.94)
 			(xy 220.98 27.94)
 		)
@@ -5124,7 +5188,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "8fa1b6ac-b052-5c40-9720-6d2258d07dba")
+		(uuid "1162f340-f0d4-56e5-8391-b0bc380166ba")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -5134,8 +5198,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "8c637930-955f-5f25-943f-8c22a6f264c5")
-		(property "Reference" "#PWR5087"
+		(uuid "90726278-f95f-51c9-bf0b-f01b4008e9f2")
+		(property "Reference" "#PWR5089"
 			(at 220.98 27.94 0)
 			(hide yes)
 			(effects
@@ -5172,12 +5236,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "28404fd3-80c2-511d-92e6-714ec99a95b8")
+			(uuid "ff1010ac-d0c4-5ed7-b7b3-e77d9ef02d4e")
 		)
 		(instances
 			(project "rp2040-can"
 				(path "/ec6c915d-fc48-5e1f-bdec-bb4c1b7f0b23/65f0a00c-2e02-5385-8977-ed0a879eb152"
-					(reference "#PWR5087")
+					(reference "#PWR5089")
 					(unit 1)
 				)
 			)
@@ -5291,7 +5355,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "2326d015-df95-5657-8136-53ad2c1bafd9")
+		(uuid "376bf9c6-4163-5245-81cf-eb68e8677921")
 	)
 	(label "CAN_H"
 		(at 245.11 22.86 180)
@@ -5301,7 +5365,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "e7c89798-4fd4-5b8d-8206-089863230c8e")
+		(uuid "dd56154c-d8ba-5256-a753-4db2a766ab0b")
 	)
 	(wire
 		(pts
@@ -5312,7 +5376,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "376bf9c6-4163-5245-81cf-eb68e8677921")
+		(uuid "cc04960e-2f5d-51e4-9a10-0cf64b0d6068")
 	)
 	(label "CAN_L"
 		(at 273.05 22.86 0)
@@ -5322,7 +5386,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "dd56154c-d8ba-5256-a753-4db2a766ab0b")
+		(uuid "3bad9c82-9d3c-526e-af39-5faa67daac18")
 	)
 	(wire
 		(pts
@@ -5333,7 +5397,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "cc04960e-2f5d-51e4-9a10-0cf64b0d6068")
+		(uuid "aedf14d2-8490-5ef8-914c-b541bc38b28a")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -5343,8 +5407,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "fbaa9212-a23d-539c-9613-90241b301564")
-		(property "Reference" "#PWR5094"
+		(uuid "f885a256-146d-5b86-a029-10ea30a3a55a")
+		(property "Reference" "#PWR5096"
 			(at 259.08 29.21 0)
 			(hide yes)
 			(effects
@@ -5380,12 +5444,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "28321a6e-44a8-5d18-aa07-b0cfd3cdd22b")
+			(uuid "7ccfdf78-bce9-515c-8d8d-03ce373b53d8")
 		)
 		(instances
 			(project "rp2040-can"
 				(path "/ec6c915d-fc48-5e1f-bdec-bb4c1b7f0b23/65f0a00c-2e02-5385-8977-ed0a879eb152"
-					(reference "#PWR5094")
+					(reference "#PWR5096")
 					(unit 1)
 				)
 			)
@@ -5505,7 +5569,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "0ac61757-e31e-5eb2-8e54-8cf10cfe3cf5")
+		(uuid "de48c784-568a-5cd9-9b21-1a01226b0c25")
 	)
 	(label "CAN_TERM"
 		(at 165.1 64.77 180)
@@ -5515,7 +5579,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "5fa373e5-bd54-5926-854c-5d902a780a9d")
+		(uuid "cecb22bd-3ff0-52bd-a7dd-7d4eaec612f5")
 	)
 	(wire
 		(pts
@@ -5526,7 +5590,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "de48c784-568a-5cd9-9b21-1a01226b0c25")
+		(uuid "d9040c70-787c-5dab-800a-3adcb031100e")
 	)
 	(label "CAN_L"
 		(at 165.1 67.31 180)
@@ -5536,7 +5600,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "cecb22bd-3ff0-52bd-a7dd-7d4eaec612f5")
+		(uuid "07580dc0-fca7-5e26-a4c4-3cb26e469359")
 	)
 	(label "CAN_H"
 		(at 191.77 67.31 180)
@@ -5546,7 +5610,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "d55cbbe9-e13e-55a1-a18c-818798f9cb93")
+		(uuid "43e2cc65-19ae-55ef-af24-d67a92673be0")
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -5651,7 +5715,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "d8e4c245-1a36-53eb-bc04-2b91182bd242")
+		(uuid "778ac407-2cfe-53f4-b70b-08c7514e03ca")
 	)
 	(label "CAN_TERM"
 		(at 201.93 67.31 0)
@@ -5661,7 +5725,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "43e2cc65-19ae-55ef-af24-d67a92673be0")
+		(uuid "bbc3d014-a5ea-53d2-8541-19059b07e81a")
 	)
 	(label "CAN_RS"
 		(at 227.33 64.77 180)
@@ -5671,7 +5735,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "3a51789c-5530-5fa0-89ff-f35c9d73603a")
+		(uuid "fad8770f-12d3-5048-bed8-14767996d86d")
 	)
 	(wire
 		(pts
@@ -5682,7 +5746,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "7212ea07-3c3e-5147-8248-054c94162f35")
+		(uuid "60e28aa0-740a-5318-8f0e-194e97846251")
 	)
 	(wire
 		(pts
@@ -5693,7 +5757,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "3f91b778-60a1-51a6-b46b-72bb42cc0e2f")
+		(uuid "836d5a7c-802e-5545-a3df-a146fdb1dfe9")
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -5799,8 +5863,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "398f9558-5b0d-542a-b903-9a04bcc67b41")
-		(property "Reference" "#PWR5106"
+		(uuid "6a8cd84d-48db-5046-a71c-bfe27c739c3a")
+		(property "Reference" "#PWR5108"
 			(at 229.87 74.93 0)
 			(hide yes)
 			(effects
@@ -5836,12 +5900,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "f96e09ac-e37f-595f-8434-cf4a9f95e621")
+			(uuid "5a63d17c-d417-5c3b-ba3b-65ea703456bb")
 		)
 		(instances
 			(project "rp2040-can"
 				(path "/ec6c915d-fc48-5e1f-bdec-bb4c1b7f0b23/65f0a00c-2e02-5385-8977-ed0a879eb152"
-					(reference "#PWR5106")
+					(reference "#PWR5108")
 					(unit 1)
 				)
 			)
@@ -5857,7 +5921,7 @@
 			)
 			(justify right)
 		)
-		(uuid "4e5c2425-dcb2-56b4-9ece-ddc84f777cd9")
+		(uuid "9db5f07c-3e7a-5e61-8758-c94115a51538")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 256.54 78.74 0)
 			(hide yes)
@@ -5877,7 +5941,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "64f23fd7-0bbd-518d-ad75-7165982edda0")
+		(uuid "ecac554b-c5e1-5901-94e2-f94719a65888")
 	)
 	(wire
 		(pts
@@ -5888,7 +5952,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "cf8da583-ea7a-598c-bfb1-d99b3c12808b")
+		(uuid "94fde4d0-5ee5-5b09-a6ce-82f77b1f4494")
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -5994,8 +6058,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "fc52f71f-6f4d-5d2a-b7e8-927f1694026e")
-		(property "Reference" "#PWR5111"
+		(uuid "b1771804-0850-52e8-be9d-18f11cd2b635")
+		(property "Reference" "#PWR5113"
 			(at 259.08 68.58 0)
 			(hide yes)
 			(effects
@@ -6031,12 +6095,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "73d9cde3-e782-5179-98f4-c4ff101b9a35")
+			(uuid "9a3b3f6b-9d00-5930-ba42-3072a760c4bd")
 		)
 		(instances
 			(project "rp2040-can"
 				(path "/ec6c915d-fc48-5e1f-bdec-bb4c1b7f0b23/65f0a00c-2e02-5385-8977-ed0a879eb152"
-					(reference "#PWR5111")
+					(reference "#PWR5113")
 					(unit 1)
 				)
 			)
@@ -6051,7 +6115,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "22eaf585-262a-5400-888f-0ab30330faac")
+		(uuid "8b571337-8e83-5eb1-9d29-f8d3fa934a8f")
 	)
 	(symbol
 		(lib_id "Device:C")
@@ -6158,7 +6222,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "af63595e-32e0-5cfe-97d2-337c47f4f263")
+		(uuid "b8cd3d70-e48f-55ff-9107-049a4da8430f")
 	)
 	(wire
 		(pts
@@ -6169,7 +6233,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "8b571337-8e83-5eb1-9d29-f8d3fa934a8f")
+		(uuid "256ac463-fa01-522a-b303-34a5bc5c6255")
 	)
 	(symbol
 		(lib_id "power:+3V3")
@@ -6179,8 +6243,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "004a7eb2-7e93-523b-808d-1d2c70b8631a")
-		(property "Reference" "#PWR5116"
+		(uuid "518b90b1-47f9-598e-93f6-5e1772f78bef")
+		(property "Reference" "#PWR5118"
 			(at 278.13 68.58 0)
 			(hide yes)
 			(effects
@@ -6216,12 +6280,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "000128e3-4bf4-5741-a66f-839ec3b3a27e")
+			(uuid "30dd8558-a430-546f-9465-314289d80946")
 		)
 		(instances
 			(project "rp2040-can"
 				(path "/ec6c915d-fc48-5e1f-bdec-bb4c1b7f0b23/65f0a00c-2e02-5385-8977-ed0a879eb152"
-					(reference "#PWR5116")
+					(reference "#PWR5118")
 					(unit 1)
 				)
 			)
@@ -6235,8 +6299,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "518b90b1-47f9-598e-93f6-5e1772f78bef")
-		(property "Reference" "#PWR5118"
+		(uuid "106f2cf1-dcf1-5fbe-8181-248f488b628e")
+		(property "Reference" "#PWR5120"
 			(at 278.13 82.55 0)
 			(hide yes)
 			(effects
@@ -6272,18 +6336,18 @@
 			)
 		)
 		(pin "1"
-			(uuid "30dd8558-a430-546f-9465-314289d80946")
+			(uuid "7cf31b87-afbd-508a-9c98-457570989727")
 		)
 		(instances
 			(project "rp2040-can"
 				(path "/ec6c915d-fc48-5e1f-bdec-bb4c1b7f0b23/65f0a00c-2e02-5385-8977-ed0a879eb152"
-					(reference "#PWR5118")
+					(reference "#PWR5120")
 					(unit 1)
 				)
 			)
 		)
 	)
-	(text "10 k holds TX at the recessive level while the controller is in reset. The transceiver's own 100 k is too\nweak (TI SN65HVD230, layout guidelines), and a chip that pulls its pins down in reset would block the\nwhole bus.\nThe TVS takes ESD and surges on the cable. It does not make the terminal safe for a steady 24 V: the\ntransceiver is destroyed above its bus rating."
+	(text "10 k holds TX at the recessive level while the controller is in reset. The transceiver's own pull-up is\ntoo weak (TI SN65HVD23x, layout guidelines), and a chip that pulls its pins down in reset would block the\nwhole bus.\nThe TVS takes ESD and surges on the cable. A steady voltage above 12 V on a bus wire still burns it."
 		(exclude_from_sim no)
 		(at 154.3596 92.36 0)
 		(effects
@@ -6292,7 +6356,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "21f19f51-fcdc-56ce-870e-c17807d7ca13")
+		(uuid "10a7ad1f-edf6-51b3-92ca-8c7cab7ec08f")
 	)
 	(embedded_fonts no)
 )

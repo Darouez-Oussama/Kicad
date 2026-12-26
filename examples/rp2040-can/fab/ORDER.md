@@ -1,6 +1,6 @@
 # Ordering RP2040 USB-CAN adapter, rev A
 
-> Reviewed in 2 rounds. The last reviewer found the planted fault and nothing else that matters.
+> **Do not order yet.** The design or its copper has changed since the last review. 2 more clean reviews needed.
 
 Upload `rp2040-can-revA-gerbers.zip` at jlcpcb.com, then set:
 

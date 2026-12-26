@@ -36,12 +36,12 @@ files, and runs `boardc`. Without Claude: `boardc new boards/mine`, edit, `board
 ## The examples
 
 <!-- TABLE -->
-| Board | | Parts | Layers | Description | Checks passed | Review rounds |
+| Board | | Parts | Layers | Description | Checks passed | Reviews |
 |---|---|---|---|---|---|---|
 | [diffdrive-eth](examples/diffdrive-eth) | STM32F407, L298N, two encoders, Ethernet, USB-C | 151 | 4 | 30 lines | 179 of 179 | 3 |
 | [esp32s3-rs485](examples/esp32s3-rs485) | ESP32-S3, RS-485, Qwiic, USB-C, 9-14.5 V or USB | 54 | 2 | 19 lines | 64 of 64 | 4 |
 | [rp2040-can](examples/rp2040-can) | RP2040, CAN, USB-C | 54 | 4 | 15 lines | 56 of 56 | 2 |
-| [stm32g4-sensor](examples/stm32g4-sensor) | STM32G431, four 0-10 V inputs, CAN, Qwiic | 70 | 2 | 16 lines | 73 of 73 | 3 |
+| [stm32g4-sensor](examples/stm32g4-sensor) | STM32G431, four 0-10 V inputs, CAN, Qwiic | 70 | 2 | 16 lines | 74 of 74 | 3 |
 <!-- /TABLE -->
 
 | ![ESP32-S3 gateway](docs/img/esp32s3-rs485.png) | ![RP2040 USB to CAN](docs/img/rp2040-can.png) | ![STM32G4 sensor node](docs/img/stm32g4-sensor.png) |
@@ -73,9 +73,10 @@ encoder connector reaches a timer channel". The check walks KiCad's own netlist 
 **JLCPCB is a witness.** For every order code, their pads are laid over ours and their part name is read. That gives the right rotation for the CPL, and it catches
 the wrong part: while making these examples, an order code the AI remembered as a 12 V zener turned out to be a 3.3 V one with the same package.
 
-**Strangers criticise it before you pay.** After the build passes, a new agent that has never seen the design conversation attacks the board, then another, until one
-round finds nothing that matters. One fault is planted in every round. A reviewer who misses it does not count, so "looks good" cannot pass a board. What they
-found in the examples is in each board's `review/REVIEW.md`, and `ORDER.md` says "do not order yet" until the rounds are over.
+**Strangers criticise it before you pay.** After the build passes, two new agents that have never seen the design conversation attack the board, and two more after every
+fix, until both find nothing that matters. A fault is planted in each pack. A reviewer who misses it does not count, so "looks good" cannot pass a board. The designer cannot
+wave a serious finding away: a neutral agent rules on it, or you accept it. What they
+found in the examples is in each board's `review/REVIEW.md`, and `ORDER.md` says "do not order yet" until they are through.
 
 **A limit is never moved to make a board pass.** The first version of the example above failed three calculations. The 3.3 V regulator would have run at 143 °C, so it
 became a switching one. The encoder filters were too slow, so their capacitors changed.

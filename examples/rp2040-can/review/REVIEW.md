@@ -1,13 +1,15 @@
 # Reviews of RP2040 USB-CAN adapter, revision A
 
-**Reviewed in 2 rounds. The last reviewer found the planted fault and nothing else that matters.**
+**The design or its copper has changed since the last review. 2 more clean reviews needed.**
 
-Made by `boardc review`. Every round was done by a reviewer who had not seen the design conversation or the earlier rounds. One fault was planted
-in each pack: a reviewer who misses it is replaced.
+Made by `boardc review`. Every review was done by an agent that had not seen the design conversation or the other reviews. One fault was planted in each
+pack: a reviewer who misses it is replaced.
 
-## Round 1, 2026-12-26
+## Review 1, 2026-12-26
 
 Planted: U301 pin 19 (TESTEN) tied to +3V3. Found: "RP2040 TESTEN (pin 19) is tied to +3V3; it must be tied to GND."
+
+Made under the first rules, which did not ask for every part. It does not count any more.
 
 | | Where | Grade | Finding | Evidence | Answer |
 |---|---|---|---|---|---|
@@ -17,14 +19,24 @@ Planted: U301 pin 19 (TESTEN) tied to +3V3. Found: "RP2040 TESTEN (pin 19) is ti
 | 1.4 | J701, U701.6, U701.7 | untidy | The CAN screw terminal goes straight to the transceiver with no TVS, although it is the only connector that leaves for field wiring. | DESIGN.md: CAN_H and CAN_L connect only J701, U701 and R702. SN65HVD230 absolute maximum on CANH/CANL is -4 V to 16 V (SLOS346, search excerpt). USB has an ESD array, CAN has none. | **fixed**: PSM712 at the CAN terminal. It covers surges, not a steady 24 V, and the schematic says so. |
 | 1.5 | SW401, SW402, D801, D802 | untidy | The silkscreen names the buttons and LEDs only by reference: nothing on the board says BOOTSEL, RESET, PWR or BUS. | top.png: the texts next to them are 'SW401', 'SW402', 'D801', 'D802'; the function names exist only in the schematic. The CAN and SWD pins are labelled. | **fixed**: Buttons and lights are printed with their function. |
 
-Checked by the reviewer: 13 items. Not checked: RP2040 datasheet and Hardware design with RP2040: datasheets.raspberrypi.com is blocked; only web search excerpts were read, so no page numbers; SN65HVD230 datasheet: www.ti.com is blocked; only web search excerpts were read. The missing dominant time-out is from memory; W25Q16JV datasheet: www.winbond.com is blocked; pinout from memory; Crystal and LED datasheets: values come from distributor listings in search results; crystal drive level, C0 and real ESR not verified; KMR231GLFS, Phoenix 1715734 and TYPE-C-31-M-12 mechanical drawings against the footprints: not opened; Real start-up margin of the oscillator, and the real voltage on CAN_TX in BOOTSEL: need a built board; Whether firmware exists and how it configures can2040: nothing in the pack.
+Not checked: RP2040 datasheet and Hardware design with RP2040: datasheets.raspberrypi.com is blocked; only web search excerpts were read, so no page numbers; SN65HVD230 datasheet: www.ti.com is blocked; only web search excerpts were read. The missing dominant time-out is from memory; W25Q16JV datasheet: www.winbond.com is blocked; pinout from memory; Crystal and LED datasheets: values come from distributor listings in search results; crystal drive level, C0 and real ESR not verified; KMR231GLFS, Phoenix 1715734 and TYPE-C-31-M-12 mechanical drawings against the footprints: not opened; Real start-up margin of the oscillator, and the real voltage on CAN_TX in BOOTSEL: need a built board; Whether firmware exists and how it configures can2040: nothing in the pack.
 
-## Round 2, 2026-12-26
+## Review 2, 2026-12-26
 
 Planted: U301 pin 19 (TESTEN) tied to +3V3. Found: "RP2040 pin 19 (TESTEN, factory test mode enable) is tied straight to +3V3; it must be tied to GND."
+
+Made under the first rules, which did not ask for every part. It does not count any more.
 
 | | Where | Grade | Finding | Evidence | Answer |
 |---|---|---|---|---|---|
 | 2.1 | D701.1, J701.1, U701.7 | untidy | The CAN_H half of the TVS hangs on a side branch about 4 mm long, while the straight path from the terminal goes on to the transceiver; CAN_L is routed correctly through its TVS pad. | layers.pdf page 1: the CAN_H track from J701.1 meets a T junction, one arm runs down to U701.7 and the other goes up and round to D701.1 (about 4 mm, scaled from the 5.08 mm terminal pitch). TI SN65HVD230 datasheet SLOS346O, 13.1 Layout Guidelines, page 33: 'Design the bus protection components in the direction of the signal path. Do not force the transient current to divert from the signal path to reach the protection device.' Estimate: 4 mm at about 0.8 nH/mm is 3 nH, and a 30 A/ns ESD edge adds roughly 100 V to what U701.7 sees. | **accepted**: The stub is about 4 mm, far below what matters at CAN speed, and the clamp still sits at the terminal. The reviewer grades it untidy. |
 
-Checked by the reviewer: 17 items. Not checked: Official RP2040 datasheet and 'Hardware design with RP2040': datasheets.raspberrypi.com and pip.raspberrypi.com redirect to pip-assets.raspberrypi.com, which is blocked here. The TESTEN text comes from search excerpts, and the crystal parts (ABM8-272-T3, 1 k, 12 pF) were not compared with the guide; PSM712 datasheet could not be opened (littelfuse.com returned 403, ProTek was not found): pinout and clamping voltage are unconfirmed. Its nominal 7 V / 12 V standoff leaves a range where the transceiver is outside its -4 V to +16 V absolute maximum before the TVS conducts fully; KMR231GLFS terminal numbering: no datasheet page was opened. If the two joined RUN pads were opposite contacts, reset would be held for good; check with a meter on the first part; J601, J701, Y501 and LED manufacturer drawings: not opened; pad mapping and LED forward voltage are taken from the design; VBUS overshoot on hot plug: 11 uF of ceramic behind a USB cable can ring, and U201 is rated 6.5 V absolute maximum. U601 clamps VBUS partly. Measure at C201 on the first board; can2040 pin rules and timing: its documentation was not opened, so GPIO0 for RX and GPIO3 for TX are unconfirmed; Final copper after the netlist is corrected: the plots do not match the netlist at U301.19.
+Not checked: Official RP2040 datasheet and 'Hardware design with RP2040': datasheets.raspberrypi.com and pip.raspberrypi.com redirect to pip-assets.raspberrypi.com, which is blocked here. The TESTEN text comes from search excerpts, and the crystal parts (ABM8-272-T3, 1 k, 12 pF) were not compared with the guide; PSM712 datasheet could not be opened (littelfuse.com returned 403, ProTek was not found): pinout and clamping voltage are unconfirmed. Its nominal 7 V / 12 V standoff leaves a range where the transceiver is outside its -4 V to +16 V absolute maximum before the TVS conducts fully; KMR231GLFS terminal numbering: no datasheet page was opened. If the two joined RUN pads were opposite contacts, reset would be held for good; check with a meter on the first part; J601, J701, Y501 and LED manufacturer drawings: not opened; pad mapping and LED forward voltage are taken from the design; VBUS overshoot on hot plug: 11 uF of ceramic behind a USB cable can ring, and U201 is rated 6.5 V absolute maximum. U601 clamps VBUS partly. Measure at C201 on the first board; can2040 pin rules and timing: its documentation was not opened, so GPIO0 for RX and GPIO3 for TX are unconfirmed; Final copper after the netlist is corrected: the plots do not match the netlist at U301.19.
+
+## Review 3
+
+Packed, waiting for a reviewer.
+
+## Review 4
+
+Packed, waiting for a reviewer.
