@@ -1,0 +1,333 @@
+"""The board as data: parts, nets, currents, and every calculation that justified them."""
+import re
+from collections import OrderedDict
+from dataclasses import dataclass, field
+
+from . import library
+
+
+class DesignError(Exception):
+    """The description contradicts itself, or leaves something undecided."""
+
+
+@dataclass
+class Net:
+    name: str
+    kind: str = "signal"        # signal, power, ground, switch, clock, analog
+    v: tuple = (0.0, 3.3)       # lowest and highest voltage in normal use or surge
+    amps: float = 0.0           # worst continuous current through the trunk
+    dT: float = 10.0            # allowed copper temperature rise, K
+    drop: float = 0.0           # allowed voltage drop, V (0 = not budgeted)
+    z0: float = 0.0
+    zdiff: float = 0.0
+    mate: str = ""              # the other half of a differential pair
+    edge_ns: float = 0.0        # fastest edge, 0 = slow
+    max_mm: float = 0.0
+    layers: tuple = ()          # restrict routing, for example ("F.Cu",)
+    source: tuple = ()          # (ref, pin name) that feeds a rail
+    weight: float = 1.0         # placement importance
+    cls: str = ""               # net class, filled by rules.py
+    work: tuple = ()            # voltage range in normal use, when v includes surges
+    fuse: float = 0.0           # rating of the fuse that protects this copper, A
+
+    def __str__(self):
+        return self.name
+
+
+@dataclass
+class Near:
+    """'my pin must sit within mm of that pin'. weight is relative to one millimetre of ordinary track.
+
+    other may be "@NET": whichever pin of that part ends up carrying the net."""
+    pin: str
+    ref: str
+    other: str
+    mm: float = 2.5
+    weight: float = 8.0
+    why: str = ""
+
+
+@dataclass
+class Part:
+    ref: str
+    symbol: str
+    value: str
+    footprint: str
+    pins: dict                       # pad number -> net name
+    group: str = ""
+    lcsc: str = ""
+    mpn: str = ""
+    maker: str = ""
+    datasheet: str = ""
+    assemble: str = "jlc"            # jlc, hand, none
+    nc: dict = field(default_factory=dict)       # pad number -> reason
+    draws: dict = field(default_factory=dict)    # net -> amps drawn from it
+    watts: float = 0.0
+    heatsink: bool = False           # its heat leaves through a bolted heatsink, not through the board
+    near: list = field(default_factory=list)
+    fixed: tuple = ()                # x, y, rotation
+    edge: str = ""                   # N, E, S, W
+    slide: tuple = ()                # wanted range along that edge, mm
+    face: str = ""                   # footprint side where the cable enters: N, E, S, W
+    overhang: float = 0.0            # mm the body sticks out of the board
+    gap: float = 0.0                 # extra clear ring for escape routing
+    rots: tuple = (0, 90, 180, 270)
+    labels: dict = field(default_factory=dict)   # pad number -> silkscreen text
+    tol: float = 0.0
+    note: str = ""
+    x: float = 0.0
+    y: float = 0.0
+    rot: float = 0.0
+    seen: str = "memory"             # evidence for the order code, see parts.toml
+    volts: float = 0.0               # capacitor rating
+
+    @property
+    def sym(self):
+        return library.symbol(self.symbol, library_paths())
+
+    @property
+    def fp(self):
+        return library.footprint(self.footprint, library_paths())
+
+
+@dataclass
+class Calc:
+    group: str
+    title: str
+    value: float
+    unit: str
+    lo: float
+    hi: float
+    formula: str
+    source: str
+    why: str = ""
+    level: str = "fail"              # what a miss means: fail or warn
+
+    @property
+    def ok(self):
+        e = 1e-9 * max(1, abs(self.value))
+        return (self.lo is None or self.value >= self.lo - e) and (self.hi is None or self.value <= self.hi + e)
+
+    @property
+    def verdict(self):
+        return "info" if self.lo is None and self.hi is None else "pass" if self.ok else self.level
+
+
+@dataclass
+class Choice:
+    """A wiring decision left to the placer: which pins carry these nets.
+
+    options is a list of (pins, resources, label). Two choices may not use the same pin or resource."""
+    ref: str
+    nets: list
+    options: list
+    name: str
+    picked: int = -1
+
+
+_EXTRA = []
+
+
+def library_paths():
+    return tuple(_EXTRA)
+
+
+def add_library(path):
+    if str(path) not in _EXTRA:
+        _EXTRA.append(str(path))
+
+
+SI = {"p": 1e-12, "n": 1e-9, "u": 1e-6, "m": 1e-3, "k": 1e3, "M": 1e6}
+
+
+def eng(x, unit=""):
+    """4700 -> '4.7k'"""
+    if x == 0:
+        return f"0{unit}"
+    for p, m in (("M", 1e6), ("k", 1e3), ("", 1), ("m", 1e-3), ("u", 1e-6), ("n", 1e-9), ("p", 1e-12)):
+        if abs(x) >= m * 0.9999:
+            return f"{x / m:.4g}{p}{unit}"
+    return f"{x:.3g}{unit}"
+
+
+class Board:
+    def __init__(self, name, size, stackup="JLC04161H-7628", title="", rev="A", ambient=(0, 40), corner=2.0,
+                 holes="M3", company="", rise_limit=45.0):
+        from . import jlc
+        self.name, self.size, self.title, self.rev = name, tuple(map(float, size)), title or name, rev
+        self.stack = jlc.STACKUPS[stackup]
+        self.ambient, self.corner, self.company, self.rise_limit = ambient, corner, company, rise_limit
+        self.parts, self.nets, self.groups = OrderedDict(), OrderedDict(), OrderedDict()
+        self.calcs, self.choices, self.apart, self.silk, self.keepouts = [], [], [], [], []
+        self.pours = []                  # extra copper areas: dict(net, layer, points)
+        self.after_placement = []        # called once the pins are known
+        self.accepted = []               # KiCad findings that are right to ignore, each with a reason
+        self._group, self._count = "", {}
+        self.net("GND", kind="ground", v=(0, 0))
+        self.accept("drc", "silk_over_copper", "", "ink on a pad: the Gerber export removes ink over every solder mask opening", optional=True)
+        if holes:
+            self._mounting(holes)
+
+    @property
+    def layers(self):
+        return self.stack.layers
+
+    # --- groups, nets ------------------------------------------------------
+    def group(self, title, sheet=None):
+        """Parts that follow belong to this functional block."""
+        if title not in self.groups:
+            self.groups[title] = {"sheet": sheet or title, "notes": [], "index": len(self.groups) + 1}
+        self._group = title
+        return title
+
+    def note(self, text):
+        self.groups[self._group]["notes"].append(text)
+
+    def net(self, name, **kw):
+        name = str(name)
+        n = self.nets.get(name)
+        if n is None:
+            n = self.nets[name] = Net(name)
+            if name == "GND":
+                n.kind = "ground"
+        for k, v in kw.items():
+            if not hasattr(n, k):
+                raise DesignError(f"net {name}: no property {k!r}")
+            setattr(n, k, v)
+        return n
+
+    def rail(self, name, v, amps, source=(), drop=None, dT=10.0):
+        """A supply. v is (min, max). drop defaults to 2 % of the lowest voltage."""
+        return self.net(name, kind="power", v=tuple(v), amps=amps, source=tuple(source), dT=dT,
+                        drop=drop if drop is not None else 0.02 * v[0])
+
+    def pair(self, p, n, zdiff=0.0, **kw):
+        a, b = self.net(p, zdiff=zdiff, mate=str(n), **kw), self.net(n, zdiff=zdiff, mate=str(p), **kw)
+        return a, b
+
+    # --- parts -------------------------------------------------------------
+    def _ref(self, prefix):
+        if re.search(r"\d", prefix):
+            return prefix
+        g = self.groups[self._group]["index"] if self._group else 0
+        k = (prefix, g)
+        self._count[k] = self._count.get(k, 0) + 1
+        return f"{prefix}{g * 100 + self._count[k]}"
+
+    def part(self, ref, symbol, value, footprint=None, pins=None, nc=(), near=(), draws=None, labels=None, **kw):
+        ref = self._ref(ref)
+        if ref in self.parts:
+            raise DesignError(f"{ref} is defined twice")
+        sym = library.symbol(symbol, library_paths())
+        fp = footprint or sym.props.get("Footprint")
+        if not fp:
+            raise DesignError(f"{ref}: {symbol} names no footprint, so give one")
+        p = Part(ref, symbol, str(value), fp, {}, self._group, **kw)
+        p.datasheet = p.datasheet or sym.props.get("Datasheet", "")
+        for key, net in (pins or {}).items():
+            self.connect(p, key, net)
+        for key in nc:
+            why = nc[key] if isinstance(nc, dict) else "not used"
+            for n in self.pin_numbers(p, key):
+                if n in p.pins:
+                    raise DesignError(f"{ref}.{n} is both connected and marked unused")
+                p.nc[n] = why
+        for net, amps in (draws or {}).items():
+            p.draws[str(net)] = amps
+        for item in ([near] if isinstance(near, Near) else near):
+            p.near.append(item if isinstance(item, Near) else Near(*item))
+        for key, text in (labels or {}).items():
+            p.labels[self.pin_numbers(p, key)[0]] = text
+        pads = {q.number for q in p.fp.pads if q.number}
+        missing = {q.number for q in sym.pins} - pads
+        if missing:
+            raise DesignError(f"{ref}: footprint {fp} has no pad {sorted(missing)[:6]} that {symbol} needs")
+        if p.edge and p.overhang >= 0:
+            self.accept("drc", "silk_edge_clearance", f" of {ref} on", "printed outline of a connector that overhangs the edge: the fab cuts the ink, nothing else", optional=True)
+        self.parts[ref] = p
+        return p
+
+    def choose(self, ref, nets, options, name):
+        """Leave a wiring decision to the placer. options: (pads, resources, labels)."""
+        nets = [self.net(n).name for n in nets]
+        self.choices.append(Choice(ref, nets, options, name))
+
+    @staticmethod
+    def pin_numbers(p, key):
+        key = str(key)
+        hit = [q.number for q in p.sym.pins if q.name == key] or [q.number for q in p.sym.pins if q.number == key]
+        if not hit:
+            names = ", ".join(f"{q.number}={q.name}" for q in p.sym.pins)
+            raise DesignError(f"{p.ref}: no pin {key!r} on {p.symbol}. It has {names[:900]}")
+        return list(dict.fromkeys(hit))
+
+    def connect(self, p, key, net):
+        name = self.net(net).name
+        for n in self.pin_numbers(p, key):
+            if p.pins.get(n, name) != name:
+                raise DesignError(f"{p.ref}.{n} is on both {p.pins[n]} and {name}")
+            p.pins[n] = name
+
+    def pin(self, p, key):
+        return self.pin_numbers(p, key)[0]
+
+    def on(self, net):
+        """Every (part, pad number) of a net."""
+        net = str(net)
+        return [(p, n) for p in self.parts.values() for n, m in p.pins.items() if m == net]
+
+    def _mounting(self, kind):
+        d = {"M3": 3.2, "M2.5": 2.7, "M2": 2.2}[kind]
+        lib = f"MountingHole:MountingHole_{d}mm_{kind}_Pad_Via" if kind != "M2" else "MountingHole:MountingHole_2.2mm_M2_Pad_Via"
+        self.group("Mechanical")
+        inset = {"M3": 4.0, "M2.5": 3.6, "M2": 3.0}[kind]
+        w, h = self.size
+        for x, y in ((inset, inset), (w - inset, inset), (inset, h - inset), (w - inset, h - inset)):
+            self.part("H", "Mechanical:MountingHole_Pad", kind, lib, {"1": "GND"}, fixed=(x, y, 0), assemble="none")
+
+    def accept(self, check, kind, match, why, optional=False):
+        """Let one KiCad finding through. check: erc or drc. It must match something, or the gate complains (unless optional)."""
+        if not why.strip():
+            raise DesignError("an accepted finding needs a reason")
+        self.accepted.append(dict(check=check, type=kind, match=match, why=why, optional=optional))
+
+    # --- calculations --------------------------------------------------------
+    def calc(self, title, value, unit="", lo=None, hi=None, formula="", source="", why="", level="fail"):
+        """Record a number, what it may be, and where that limit comes from. Returns the number."""
+        self.calcs.append(Calc(self._group, title, float(value), unit, lo, hi, formula, source, why, level))
+        return value
+
+    # --- consistency -----------------------------------------------------------
+    def problems(self):
+        out = []
+        waiting = {c.ref for c in self.choices if c.picked < 0}      # pins still to be chosen by the placer
+        for p in self.parts.values():
+            if p.ref in waiting:
+                continue
+            open_ = [q for q in p.sym.pins if q.number not in p.pins and q.number not in p.nc and q.etype != "no_connect"]
+            if open_:
+                out.append(f"{p.ref} ({p.value}): undecided pins " + ", ".join(f"{q.number}={q.name}" for q in open_[:12]))
+            for n in p.near:
+                if n.ref not in self.parts:
+                    out.append(f"{p.ref}: near unknown part {n.ref}")
+        count = {}
+        for p in self.parts.values():
+            for n in set(p.pins.items()):
+                count.setdefault(n[1], []).append(f"{p.ref}.{n[0]}")
+        for c in self.choices:
+            if c.picked < 0:
+                for n in c.nets:
+                    count.setdefault(n, []).append(c.ref)
+        out += [f"net {n}: only one pin, {v[0]}" for n, v in count.items() if len(v) == 1]
+        out += [f"net {n}: declared but nothing is connected" for n in self.nets if n not in count and n != "GND"]
+        used = {}
+        for p in self.parts.values():
+            for net, a in p.draws.items():
+                used[net] = used.get(net, 0) + a
+        for net, a in used.items():
+            n = self.nets.get(net)
+            if n and n.kind == "power" and n.amps and a > n.amps * 1.0001:
+                out.append(f"rail {net}: parts draw {a:.3g} A but it is sized for {n.amps:.3g} A")
+        out += [f"calculation failed: {c.title} = {c.value:.4g} {c.unit}, allowed {c.lo} to {c.hi}. {c.why}"
+                for c in self.calcs if c.verdict == "fail"]
+        return out

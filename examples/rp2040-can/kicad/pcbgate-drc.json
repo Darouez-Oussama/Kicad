@@ -1,0 +1,153 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-26T17:41:29",
+    "ignored_checks": [
+        {
+            "description": "Footprint has no courtyard defined",
+            "key": "missing_courtyard"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "key": "track_not_centered_on_via"
+        },
+        {
+            "description": "Tuning profile track geometries",
+            "key": "tuning_profile_track_geometries"
+        },
+        {
+            "description": "Footprint doesn't match symbol's footprint filters",
+            "key": "footprint_filters_mismatch"
+        },
+        {
+            "description": "Footprint component type doesn't match footprint pads",
+            "key": "footprint_type_mismatch"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.8",
+    "schematic_parity": [],
+    "source": "rp2040-can.kicad_pcb",
+    "unconnected_items": [],
+    "violations": [
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Segment on Edge.Cuts",
+                    "pos": {
+                        "x": 50.0,
+                        "y": 88.0
+                    },
+                    "uuid": "611eacbb-a08e-51a4-8d10-c7bf99219422"
+                },
+                {
+                    "description": "Segment of J601 on F.Silkscreen",
+                    "pos": {
+                        "x": 51.25,
+                        "y": 71.4
+                    },
+                    "uuid": "6a92f41b-6e93-5822-9452-8aa842eca2b6"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Segment on Edge.Cuts",
+                    "pos": {
+                        "x": 50.0,
+                        "y": 88.0
+                    },
+                    "uuid": "611eacbb-a08e-51a4-8d10-c7bf99219422"
+                },
+                {
+                    "description": "Segment of J601 on F.Silkscreen",
+                    "pos": {
+                        "x": 51.25,
+                        "y": 80.8
+                    },
+                    "uuid": "b4ac4dab-c170-565b-8642-9257eb345515"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Segment on Edge.Cuts",
+                    "pos": {
+                        "x": 112.0,
+                        "y": 52.0
+                    },
+                    "uuid": "b32d4599-a14d-5fa0-869e-dfc753a5d124"
+                },
+                {
+                    "description": "Segment of J701 on F.Silkscreen",
+                    "pos": {
+                        "x": 112.12,
+                        "y": 77.46
+                    },
+                    "uuid": "6fa4e605-10cf-4920-9ca3-f51dc0aabe3c"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Segment on Edge.Cuts",
+                    "pos": {
+                        "x": 112.0,
+                        "y": 52.0
+                    },
+                    "uuid": "b32d4599-a14d-5fa0-869e-dfc753a5d124"
+                },
+                {
+                    "description": "Segment of J701 on F.Silkscreen",
+                    "pos": {
+                        "x": 102.08,
+                        "y": 61.98
+                    },
+                    "uuid": "5f9e562a-c97c-424d-ae1e-b205951a4381"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Polygon of U401 on F.Silkscreen",
+                    "pos": {
+                        "x": 79.19,
+                        "y": 83.5
+                    },
+                    "uuid": "90951b79-91c0-44ac-8fa9-61af4f6a2024"
+                },
+                {
+                    "description": "Pad 2 [/MCU/QSPI_SS] of R401 on F.Cu",
+                    "pos": {
+                        "x": 79.475,
+                        "y": 84.5
+                    },
+                    "uuid": "7bc5a1fb-cbb6-4e6e-94f3-9c7419ef1398"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        }
+    ]
+}

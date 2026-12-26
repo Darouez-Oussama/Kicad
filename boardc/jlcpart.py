@@ -1,0 +1,194 @@
+"""JLCPCB's own record of a part, used as an independent witness.
+
+For an order code, JLCPCB places the EasyEDA footprint of that code. If its pads, laid over the KiCad footprint, land on the pads
+with the same numbers, then the package, the pin order and the rotation are right. This module measures that, and keeps only
+the result. The downloaded records are copyrighted by EasyEDA, so they stay in a cache on your machine and out of git."""
+import json
+import math
+import os
+import re
+import time
+import urllib.request
+from collections import defaultdict
+from pathlib import Path
+
+from . import library
+
+UNIT = 0.254                    # EasyEDA draws in units of 10 mil
+URL = "https://easyeda.com/api/products/{}/components?version=6.4.19.5"
+CACHE = Path(os.environ.get("BOARDC_CACHE", Path.home() / ".cache" / "boardc")) / "easyeda"
+SHARED = Path(__file__).with_name("jlc.lock.json")
+CATHODE, ANODE = {"K", "C", "CATHODE", "-", "NEG", "CATH", "KA"}, {"A", "ANODE", "+", "POS"}
+
+
+def fetch(code, wait=0.4):
+    """The raw record, from the cache or from EasyEDA. Raises OSError when neither works."""
+    path = CACHE / f"{code}.json"
+    if path.exists():
+        return json.loads(path.read_text(encoding="utf-8"))
+    req = urllib.request.Request(URL.format(code), headers={"User-Agent": "boardc", "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        data = json.loads(r.read().decode("utf-8"))
+    time.sleep(wait)                                    # be a polite guest
+    if not data.get("success", True) or not data.get("result"):
+        raise OSError(f"EasyEDA has no record of {code}")
+    CACHE.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data["result"]), encoding="utf-8")
+    return data["result"]
+
+
+def read(rec):
+    """pads [(number, x, y)], pin names {number: name}, facts. Millimetres from JLCPCB's placement origin, y down."""
+    d = rec["packageDetail"]["dataStr"]
+    hx, hy = float(d["head"]["x"]), float(d["head"]["y"])
+    pads = []
+    for s in d["shape"]:
+        if s.startswith("PAD~"):
+            f = s.split("~")
+            pads.append((f[8], (float(f[2]) - hx) * UNIT, (float(f[3]) - hy) * UNIT))
+    names, spot, tri = {}, {}, None
+    for s in rec.get("dataStr", {}).get("shape", []):
+        if s.startswith("P~"):
+            seg = s.split("^^")
+            try:
+                f = seg[0].split("~")
+                names[f[3]] = seg[3].split("~")[4].strip()
+                spot[f[3]] = (float(f[4]), float(f[5]))
+            except (IndexError, ValueError):
+                pass
+        elif s.startswith("PT~") and tri is None:
+            nums = re.findall(r"-?\d+\.?\d*", s.split("~")[1])
+            if len(nums) == 6:
+                v = list(map(float, nums))
+                tri = [(v[0], v[1]), (v[2], v[3]), (v[4], v[5])]
+    if tri and len(spot) == 2 and not any(n.upper() in CATHODE | ANODE for n in names.values()):
+        # a diode drawn without names: the tip of the triangle points at the cathode
+        for i in range(3):
+            a, b = [tri[j] for j in range(3) if j != i]
+            if abs(a[0] - b[0]) < 1e-6 or abs(a[1] - b[1]) < 1e-6:
+                cat = min(spot, key=lambda n: math.dist(spot[n], tri[i]))
+                names = {n: "K" if n == cat else "A" for n in spot}
+    para = rec.get("dataStr", {}).get("head", {}).get("c_para", {})
+    facts = dict(mpn=para.get("Manufacturer Part", rec.get("title", "")), maker=para.get("Manufacturer", ""), package=para.get("package", rec["packageDetail"].get("title", "")),
+                 kind=para.get("JLCPCB Part Class", ""))
+    return pads, names, facts
+
+
+def spin(x, y, deg):
+    c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+    return x * c + y * s, -x * s + y * c
+
+
+def measure(rec, footprint, pins, polar):
+    """Lay JLCPCB's pads over the KiCad footprint.
+
+    pins: {number: name} of the KiCad symbol. polar: the part has a polarity. Returns a dictionary of facts."""
+    fp = library.footprint(footprint, _extra())
+    theirs, names, facts = read(rec)
+    ours = defaultdict(list)
+    for p in fp.pads:
+        if p.number and p.kind != "np_thru_hole":
+            ours[p.number].append((p.x, p.y))
+    mid = lambda L: (sum(q[0] for q in L) / len(L), sum(q[1] for q in L) / len(L))
+    K = {n: mid(v) for n, v in ours.items()}
+    E = defaultdict(list)
+    for n, x, y in theirs:
+        E[n].append((x, y))
+    E = {n: mid(v) for n, v in E.items() if n}
+    note = ""
+    if polar and len(K) == 2 and len(E) == 2:           # pad 1 of KiCad is the cathode of a diode and the plus of a capacitor
+        want = {n: pins.get(n, "").upper() for n in K}
+        k_cat = next((n for n, v in want.items() if v in CATHODE), None)
+        e_cat = next((n for n, v in names.items() if v.upper() in CATHODE and n in E), None) or next((next(m for m in E if m != n) for n, v in names.items() if v.upper() in ANODE and n in E), None)
+        if k_cat and e_cat:
+            k_other, e_other = next(n for n in K if n != k_cat), next(n for n in E if n != e_cat)
+            E = {k_cat: E[e_cat], k_other: E[e_other]}
+        elif k_cat:
+            note = "polarity not stated in JLCPCB's record: look at the preview"
+    common = [n for n in K if n in E]
+    byshape = set(K) != set(E)
+    best = None
+    if not byshape:
+        for th in (0, 90, 180, 270):
+            R = {n: spin(*E[n], th) for n in common}
+            t = tuple(sum(K[n][i] - R[n][i] for n in common) / len(common) for i in (0, 1))
+            err = max(math.dist((R[n][0] + t[0], R[n][1] + t[1]), K[n]) for n in common)
+            if best is None or err < best[0] - 1e-6:
+                best = (err, th, t)
+    else:                                                # numbering differs: fit the pattern itself
+        A, B = [q for v in ours.values() for q in v], [(x, y) for _, x, y in theirs]
+        ca = mid(A)
+        for th in (0, 90, 180, 270):
+            R = [spin(*q, th) for q in B]
+            cb = mid(R)
+            t = (ca[0] - cb[0], ca[1] - cb[1])
+            err = max(min(math.dist((x + t[0], y + t[1]), a) for a in A) for x, y in R)
+            if best is None or err < best[0] - 1e-6:
+                best = (err, th, t)
+        note = (note + " pads are numbered differently, matched by position").strip()
+    # do the pin names agree?
+    clean = lambda s: re.sub(r"[^A-Z0-9+\-]", "", re.sub(r"~\{|\}|_\{", "", s.upper()))
+    odd = []
+    if len(K) > 2 and not byshape:
+        for n in common:
+            a, b = clean(pins.get(n, "")), clean(names.get(n, ""))
+            if a and b and a != n and b != n and not (a in b or b in a or _alike(a, b)):
+                odd.append(f"{n}: {pins.get(n)} / {names.get(n)}")
+    pitch = min((math.dist(p, q) for i, p in enumerate(K.values()) for q in list(K.values())[i + 1:]), default=1)
+    ok = best[0] < max(0.35, pitch * 0.45) and not ("polarity" in note)
+    return dict(**facts, footprint=footprint, rot=best[1], dx=round(best[2][0], 3), dy=round(best[2][1], 3), worst=round(best[0], 3), pads=len(E), ok=ok, note=note, names_differ=odd[:12])
+
+
+def _alike(a, b):
+    same = [{"GND", "VSS", "VSSA", "EP", "AGND", "DGND", "PAD", "EXP", "GNDA"}, {"VCC", "VDD", "VDDA", "V+", "VS", "VIN", "IN", "VI", "VDD33"}, {"VOUT", "OUT", "VO"}, {"D", "DRAIN"}, {"S", "SOURCE"},
+            {"G", "GATE"}, {"BST", "BOOT", "CB"}, {"ADJ", "GND"}]
+    return any(a in g and b in g for g in same)
+
+
+def _extra():
+    from .model import library_paths
+    return library_paths()
+
+
+def lock(folder=None):
+    """Measured facts: ours, then the project's own on top. Key: order code | footprint."""
+    out = json.loads(SHARED.read_text()) if SHARED.exists() else {}
+    if folder and (Path(folder) / "jlc.lock.json").exists():
+        out.update(json.loads((Path(folder) / "jlc.lock.json").read_text()))
+    return out
+
+
+def key(p):
+    return f"{p.lcsc}|{p.footprint.split(':')[1]}"
+
+
+def is_polar(p):
+    return p.ref[0] == "D" or p.symbol in ("Device:C_Polarized", "Device:D_Zener") or "LED" in p.ref
+
+
+def survey(board, log=print, shared=False):
+    """Measure every part of a board that has an order code. Returns the lock, and writes it to the project."""
+    path = SHARED if shared else board.folder / "jlc.lock.json"
+    known, mine = lock(board.folder), json.loads(path.read_text()) if path.exists() else {}
+    seen = set()
+    for p in board.parts.values():
+        if not p.lcsc or p.assemble == "none" or key(p) in seen:
+            continue
+        seen.add(key(p))
+        if key(p) in known:
+            continue
+        try:
+            rec = fetch(p.lcsc)
+        except OSError as e:
+            log(f"  {p.lcsc} ({p.value}): not measured, {e}")
+            continue
+        try:
+            m = measure(rec, p.footprint, {q.number: q.name for q in p.sym.pins}, is_polar(p))
+        except (KeyError, ValueError, IndexError, TypeError) as e:
+            log(f"  {p.lcsc} ({p.value}): record not understood, {type(e).__name__} {e}")
+            continue
+        m["on"] = time.strftime("%Y-%m-%d")
+        mine[key(p)] = known[key(p)] = m
+        log(f"  {p.lcsc} {m['mpn']}: {'ok' if m['ok'] else 'CHECK'}, turn {m['rot']}, worst pad {m['worst']} mm {m['note']}" + (f", names differ {m['names_differ'][:4]}" if m["names_differ"] else ""))
+    path.write_text(json.dumps(mine, indent=1, sort_keys=True) + "\n")
+    return known

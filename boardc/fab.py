@@ -1,0 +1,152 @@
+"""The order folder for JLCPCB: Gerbers, drill, BOM, CPL and a page that says what to click and what to look at."""
+import csv
+import hashlib
+import json
+import math
+import shutil
+import time
+import zipfile
+from collections import OrderedDict, defaultdict
+
+from pcbgate import kicad
+
+from . import __version__, jlcpart
+from .place import pad_xy, turn
+
+# Turn of JLCPCB's part against KiCad's footprint, by package family. A guess for parts that were never measured.
+FAMILY = [("SOT-223", 180), ("SOT-23-6", 270), ("SOT-23", 270), ("TSOT-23", 270), ("LQFP", 270), ("TQFP", 270), ("SOIC", 270), ("TSSOP", 270), ("SSOP", 270), ("QFN", 270), ("DFN", 270), ("CP_Elec", 180)]
+
+
+def positions(board, lock):
+    """{ref: (x, y, rotation, evidence)} in JLCPCB's terms: millimetres from the lower left corner, y up."""
+    out = {}
+    H = board.size[1]
+    for p in board.parts.values():
+        if p.assemble == "none":
+            continue
+        m = lock.get(jlcpart.key(p)) if p.lcsc else None
+        if m:
+            dx, dy = turn(m["dx"], m["dy"], p.rot)
+            out[p.ref] = (p.x + dx, H - (p.y + dy), (p.rot + m["rot"]) % 360, "measured" if m["ok"] else "doubtful")
+        else:
+            th = next((r for k, r in FAMILY if p.footprint.split(":")[1].startswith(k)), 0)
+            pads = [(q.x, q.y) for q in p.fp.pads if q.number]
+            cx, cy = (min(a for a, _ in pads) + max(a for a, _ in pads)) / 2, (min(b for _, b in pads) + max(b for _, b in pads)) / 2
+            dx, dy = turn(cx, cy, p.rot)
+            out[p.ref] = (p.x + dx, H - (p.y + dy), (p.rot + th) % 360, "guessed")
+    return out
+
+
+def replay(board, pos, lock):
+    """JLCPCB's preview, offline: put their pads where the CPL says and see which of our pads they hit. Needs the cached records."""
+    bad, n = [], 0
+    H = board.size[1]
+    for ref, (x, y, rot, how) in pos.items():
+        p = board.parts[ref]
+        if how != "measured" or not (jlcpart.CACHE / f"{p.lcsc}.json").exists():
+            continue
+        pads, names, _ = jlcpart.read(jlcpart.fetch(p.lcsc))
+        ours = [(num, *c) for num in {q.number for q in p.fp.pads if q.number} for c in pad_xy(p, num)]
+        n += 1
+        same_numbers = {a[0] for a in pads} == {o[0] for o in ours}
+        for num, px, py in pads:
+            u, v = jlcpart.spin(px, py, rot)
+            at = (x + u, H - y + v)
+            hit = min(ours, key=lambda o: math.dist(at, o[1:]))
+            # two-pin parts with a polarity may be numbered the other way round on purpose: measure() mapped them by pin name
+            if math.dist(at, hit[1:]) > 0.6 or (same_numbers and hit[0] != num and not jlcpart.is_polar(p) and len(ours) > 2):
+                bad.append(f"{ref} pad {num} lands {math.dist(at, hit[1:]):.2f} mm from pad {hit[0]}")
+                break
+    return n, bad
+
+
+def bom(board):
+    """One line per order code. JLCPCB leaves a code that appears twice unconfirmed."""
+    rows = OrderedDict()
+    for p in sorted(board.parts.values(), key=lambda p: (p.ref.rstrip("0123456789"), p.ref)):
+        if p.assemble == "jlc":
+            k = p.lcsc or f"?{p.value}|{p.footprint}"
+            rows.setdefault(k, []).append(p)
+    return rows
+
+
+def export(board, pro, checks, lock, commit="", log=print):
+    """Writes fab/. The caller decides whether the board has earned it."""
+    out = board.folder / "fab"
+    if out.exists():
+        shutil.rmtree(out)
+    g = out / "gerbers"
+    g.mkdir(parents=True)
+    pcb, sch = pro.file("pcb"), pro.file("sch")
+    layers = [*board.layers, "F.Mask", "B.Mask", "F.Paste", "B.Paste", "F.SilkS", "B.SilkS", "Edge.Cuts"]
+    kicad.run("pcb", "export", "gerbers", "--layers", ",".join(layers), "--subtract-soldermask", "--use-drill-file-origin", "--precision", "6", "-o", f"{g}/", pcb)
+    kicad.run("pcb", "export", "drill", "--format", "excellon", "--drill-origin", "plot", "--excellon-separate-th", "--excellon-units", "mm", "--generate-map", "--map-format", "gerberx2", "-o", f"{g}/", pcb)
+    made = [f for f in g.iterdir() if f.suffix != ".gbrjob"]
+    plotted = [f for f in made if f.suffix[:2] == ".g" and "drl" not in f.name]
+    if len(plotted) < len(layers):
+        raise kicad.GateError(f"{len(plotted)} Gerber files for {len(layers)} layers")
+    archive = out / f"{board.name}-rev{board.rev}-gerbers.zip"
+    with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as z:
+        for f in sorted(made):
+            if "drl_map" not in f.name:
+                z.write(f, f.name)
+    rows = bom(board)
+    with open(out / f"{board.name}-bom-jlc.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["Comment", "Designator", "Footprint", "JLCPCB Part #"])
+        for code, ps in rows.items():
+            w.writerow([ps[0].value if ps[0].ref[0] in "RCL" else ps[0].mpn or ps[0].value, ",".join(p.ref for p in ps), ps[0].footprint.split(":")[1], ps[0].lcsc])
+    pos = positions(board, lock)
+    with open(out / f"{board.name}-cpl-jlc.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
+        for ref, (x, y, r, _) in pos.items():
+            if board.parts[ref].assemble == "jlc":
+                w.writerow([ref, f"{x:.4f}mm", f"{y:.4f}mm", "Top", f"{r:g}"])
+    with open(out / f"{board.name}-solder-by-hand.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["Designator", "Part", "Order code", "Maker", "Footprint"])
+        for p in board.parts.values():
+            if p.assemble == "hand":
+                w.writerow([p.ref, p.mpn, p.lcsc, p.maker, p.footprint.split(":")[1]])
+    kicad.run("sch", "export", "pdf", "-o", out / f"{board.name}-schematic.pdf", sch)
+    n, bad = replay(board, pos, lock)
+    guessed = sorted(r for r, q in pos.items() if q[3] != "measured" and board.parts[r].assemble == "jlc")
+    order_page(board, out, rows, lock, n, bad, guessed, checks, commit)
+    files = {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(out.iterdir()) if f.is_file()}
+    (out / "manifest.json").write_text(json.dumps(dict(board=board.name, revision=board.rev, commit=commit, made=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), kicad=kicad.run("version"),
+                                                       boardc=__version__, verdict={v: sum(c.verdict == v for c in checks) for v in ("pass", "warn", "fail")}, sha256=files), indent=2) + "\n")
+    log(f"fab/: {len(plotted)} Gerbers, {len(rows)} BOM lines, {sum(len(r) for r in rows.values())} placements; {n} replayed on JLCPCB's own footprints, {len(bad)} wrong, {len(guessed)} rotations guessed")
+    return bad, guessed
+
+
+def order_page(board, out, rows, lock, n, bad, guessed, checks, commit):
+    lim, s = board.stack.limits, board.stack
+    extended = [ps[0] for c, ps in rows.items() if lock.get(jlcpart.key(ps[0]), {}).get("kind", "").startswith("Ext")]
+    basic = [ps[0] for c, ps in rows.items() if lock.get(jlcpart.key(ps[0]), {}).get("kind", "").startswith("Basic")]
+    hand = [p for p in board.parts.values() if p.assemble == "hand"]
+    unknown = [ps[0] for ps in rows.values() if jlcpart.key(ps[0]) not in lock]
+    fails = [c for c in checks if c.verdict == "fail"]
+    W, H = board.size
+    t = [f"# Ordering {board.title}, rev {board.rev}", ""]
+    if fails:
+        t += ["> **Do not order.** These checks failed:", *[f"> - {c.area}: {c.name}: {c.detail}" for c in fails], ""]
+    t += [f"Upload `{board.name}-rev{board.rev}-gerbers.zip` at jlcpcb.com, then set:", "", "| Field | Value | Why |", "|---|---|---|",
+          f"| Layers | {len(board.layers)} | |", f"| Dimensions | {W:g} x {H:g} mm | the page should read the same from the Gerbers |", "| PCB thickness | 1.6 mm | the stackup was calculated for it |",
+          "| Outer copper | 1 oz | track widths were calculated for it |",
+          *([f"| Specify stackup | {s.name} | impedances were solved on this one: another prepreg changes them |"] if len(board.layers) > 2 else []),
+          f"| Min via hole / pad | {lim['drill']:g} / {lim['via']:g} mm | smaller holes cost extra and none are used |",
+          f"| Surface finish | {'ENIG' if len(board.layers) > 2 else 'HASL lead-free'} | {'flat pads for the 0.5 mm pitch parts' if len(board.layers) > 2 else 'cheapest that solders well at this pitch'} |",
+          "| Via covering | Tented | |", "| Confirm production file | Yes | a person looks before it is etched |", "", "Limits used in this design, to compare with JLCPCB's capability page today:", "", f"> {lim['jlc']}", "",
+          "## Assembly", "", f"Top side. Upload `{board.name}-bom-jlc.csv` and `{board.name}-cpl-jlc.csv`.", "",
+          f"- {len(rows)} order codes, {sum(len(r) for r in rows.values())} placements: {len(basic)} basic, {len(extended)} extended" + (f", {len(unknown)} not looked up" if unknown else "") + ". Extended parts add a loading fee each.",
+          f"- {n} placements were replayed on JLCPCB's own footprints: " + ("all land on the right pads." if not bad else "**these do not: " + "; ".join(bad[:8]) + "**"), "",
+          "In their preview, check pin 1 and polarity of these. " + ("Nothing to add: all were measured." if not guessed else "Their rotation is a guess by package family, because JLCPCB's record was not available when this was built:"), ""]
+    t += [f"- [ ] {r} ({board.parts[r].value})" for r in guessed]
+    look = [p for p in board.parts.values() if p.assemble == "jlc" and p.ref not in guessed and (jlcpart.is_polar(p) or len(p.pins) > 2)]
+    t += ["", "Measured, but still worth one look because a mistake here is expensive:", "", "- [ ] " + ", ".join(p.ref for p in look)]
+    if hand:
+        t += ["", "## Solder by hand", "", "Through-hole parts, left out of the assembly files to save the manual-soldering fee. Buy them separately (`" + f"{board.name}-solder-by-hand.csv`).", "",
+              *[f"- {p.ref}: {p.mpn} {f'({p.lcsc})' if p.lcsc else ''}" for p in hand]]
+    t += ["", "Order five boards and assemble two. The first batch is a test.", "", f"Built by boardc {__version__}" + (f" from commit {commit[:12]}." if commit else " from uncommitted files.")]
+    (out / "ORDER.md").write_text("\n".join(t) + "\n", encoding="utf-8")

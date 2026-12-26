@@ -2,8 +2,12 @@ __pycache__/
 *.egg-info/
 build/
 fab/
+!examples/*/fab/
 *.kicad_prl
 *.lck
 fp-info-cache
 *-backups/
 .pcbgate-*/
+.venv/
+.history/
+*.lib-table.bak

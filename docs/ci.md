@@ -1,6 +1,6 @@
 # Continuous integration
 
-Copy [pcb.yml](../skills/pcb-start/assets/pcb.yml) to `.github/workflows/` in a board's repository.
+Copy [pcb.yml](../skills/pcb-by-hand/assets/pcb.yml) to `.github/workflows/` in a board's repository.
 Every push then runs `pcbgate check` in KiCad's official container.
 
 The library table step matters. On a machine where KiCad has never been started, ERC warns that the configuration

@@ -1,0 +1,109 @@
+# Describing a board
+
+`board.py` is ordinary Python that creates one `Board`. It says what the board does and under which conditions. Positions, pins, widths and
+routes are results.
+
+```python
+from boardc import Board
+from boardc.blocks import buck, encoder, entry, l298, stm32, Schmitt
+
+b = Board("diffdrive", size=(92, 74), stackup="JLC04161H-7628", ambient=(0, 40))
+vm  = entry(b, "VMOT", v=(9.0, 12.6), amps=2.8, edge="W")    # terminal, fuse, TVS, reverse polarity
+v5  = buck(b, vm, "+5V", amps=0.3)
+v33 = buck(b, vm, "+3V3", amps=0.45, key="AP63203WU-7")
+mcu = stm32(b, "STM32F407VGT6", v33, vcap=("VCAP_1", "VCAP_2"))
+l298(b, mcu, vm, v5, amps=1.0, edge="N")
+buf = Schmitt(b, v33)
+encoder(b, mcu, buf, "LEFT", v5, edge="S")
+```
+
+## Board
+
+| Argument | Meaning |
+|---|---|
+| `size` | millimetres, width and height |
+| `stackup` | `JLC04161H-7628`, `JLC04161H-3313` (4 layers) or `JLC2-1.6` (2 layers) |
+| `ambient` | lowest and highest air temperature round the board |
+| `holes` | `M3`, `M2.5`, `M2` or `None` |
+| `rise_limit` | hottest spot allowed above ambient, K |
+
+## Blocks
+
+| Block | Gives you | Decides by itself |
+|---|---|---|
+| `entry(b, out, v, amps, edge)` | screw terminal, fuse, TVS, reverse-polarity MOSFET, bulk capacitor | TVS voltage, fuse rating, whether the gate needs a zener |
+| `buck(b, vin, out, amps, key)` | synchronous buck, 5 V or 3.3 V | checks ripple, saturation, capacitor bias, duty, junction |
+| `ldo(b, vin, out, amps)` | 3.3 V linear regulator | refuses when headroom or heat do not close |
+| `diode_or(b, out, sources, amps)` | two supplies, neither feeding the other | |
+| `stm32(b, key, vdd, ...)` | capacitor per supply pin, analogue filter, crystal, reset, boot, SWD | load capacitors, oscillator margin |
+| `rp2040(b, vdd)`, `esp32s3(b, vdd)` | the same for those families | |
+| `usb_c`, `ethernet`, `can`, `rs485`, `qwiic` | from the chip to the connector | impedances, terminations, pull-ups, straps |
+| `l298`, `encoder`, `Schmitt` | motor bridge, quadrature input, buffer | heatsink, filter, which gate and which timer |
+| `analog_in` | two 0-10 V inputs that survive 30 V | divider corners, filter, fault current |
+| `led`, `test_points` | | LED resistor |
+
+Parts without a block: `b.part(ref, symbol, value, footprint, pins, nc=..., near=..., draws=..., watts=...)`, or `add(b, ref, key, pins)` for something in
+`parts.toml`. Every pin must be connected or listed in `nc`. The build stops on a forgotten one.
+
+## Pins you do not choose
+
+```python
+mcu.encoder("left", "ENC_A", "ENC_B")          # CH1 and CH2 of one timer that has an encoder interface
+mcu.pwm("motors", ["PWM_L", "PWM_R"])          # channels of one timer, so they share a frequency
+mcu.adc(["CURRENT_L", "CURRENT_R"])
+mcu.uart("console", "TX", "RX")
+mcu.io("LED", "DIR_L", "DIR_R")                # any free pin
+mcu.need("x", {"NET": "TIM{n}_CH3"}, (2, 5))   # anything else
+mcu.fix({"PA13": "SWDIO"})                     # it must be this one
+```
+
+The placer tries them against the positions of the parts. The table of functions comes from KiCad's symbol, which for STM32 is made from ST's CubeMX data.
+`boardc pins <board>` prints the result as a C header.
+
+## Telling the layout what matters
+
+| Say | With |
+|---|---|
+| this capacitor belongs to that pin | `near=at(chip, "VDD", 2.5, 8, why="...")`, or `at(chip, "@NET", ...)` for a pin that is still being chosen |
+| this connector is on that edge | `edge="N"`, `slide=(10, 80)`, `overhang=0.4`, `face="S"` (side of the footprint where the cable enters) |
+| exactly here | `fixed=(x, y, rotation)` |
+| leave room round this chip | `gap=1.0` |
+| keep these apart | `b.apart.append(("U1", "U7", 25, 1.0))` |
+| what a net carries | `b.net(name, kind=, v=, amps=, dT=, edge_ns=, z0=, max_mm=, layers=)`, `b.rail(...)`, `b.pair(p, n, 90)` |
+
+`kind` is `signal`, `power`, `ground`, `switch`, `clock` or `analog`. `amps` sets the width. `edge_ns` decides whether length, impedance and return path matter.
+
+## Numbers
+
+```python
+b.calc("LED current", 2.1, "mA", lo=0.3, hi=8, formula="(V - Vf) / R", source="datasheet p. 3", why="...")
+```
+
+Outside its limits the build stops, unless you pass `level="warn"`. The formula, limit and source appear in the report and must be enough for someone else to check.
+
+## expect.toml
+
+End-to-end tests, written from the request and before `board.py`:
+
+```toml
+[[path]]
+name = "Left encoder A reaches a timer"
+from = "LEFT ENC:A"
+to = "STM32F407VGT6:TIM?_CH[12]"
+```
+
+The check walks KiCad's own netlist from pin to pin through resistors, fuses, buffers and ESD arrays. `[[same]]`, `[[never]]` and `[[volts]]` are in
+[the flagship's file](../examples/diffdrive-eth/expect.toml).
+
+## Commands
+
+| | |
+|---|---|
+| `boardc new DIR` | template |
+| `boardc calc DIR` | arithmetic and consistency, in seconds |
+| `boardc build DIR` | everything. `--seconds 90` searches longer, `--replace` looks for a new placement |
+| `boardc check DIR` | judge the KiCad files as they are, after you routed by hand |
+| `boardc adopt DIR` | keep positions you changed in KiCad, then build again |
+| `boardc parts DIR` | compare order codes with JLCPCB's records |
+| `boardc pins DIR` | C header |
+| `boardc doctor` | is everything installed? |

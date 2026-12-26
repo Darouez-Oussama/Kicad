@@ -1,0 +1,132 @@
+# End-to-end wiring tests. Written from the request: "2 quadrature encoder inputs on timers in encoder mode, a timer for
+# controlling the L298N, with ethernet and usb on the board". They do not mention any part between the two ends.
+
+[[path]]
+name = "Left encoder A reaches a timer"
+from = "LEFT ENC:A"
+to = "STM32F407VGT6:TIM?_CH[12]"
+
+[[path]]
+name = "Left encoder B reaches a timer"
+from = "LEFT ENC:B"
+to = "STM32F407VGT6:TIM?_CH[12]"
+
+[[same]]
+name = "Left encoder uses one timer"
+of = ["Left encoder A reaches a timer", "Left encoder B reaches a timer"]
+pattern = "(TIM(?:1|2|3|4|5|8))_CH"       # only these have an encoder interface
+
+[[path]]
+name = "Right encoder A reaches a timer"
+from = "RIGHT ENC:A"
+to = "STM32F407VGT6:TIM?_CH[12]"
+
+[[path]]
+name = "Right encoder B reaches a timer"
+from = "RIGHT ENC:B"
+to = "STM32F407VGT6:TIM?_CH[12]"
+
+[[same]]
+name = "Right encoder uses one timer"
+of = ["Right encoder A reaches a timer", "Right encoder B reaches a timer"]
+pattern = "(TIM(?:1|2|3|4|5|8))_CH"
+
+[[path]]
+name = "Left speed is a PWM"
+from = "L298N:EnA"
+to = "STM32F407VGT6:TIM?_CH?"
+
+[[path]]
+name = "Right speed is a PWM"
+from = "L298N:EnB"
+to = "STM32F407VGT6:TIM?_CH?"
+
+[[same]]
+name = "Both speeds share one timer"
+of = ["Left speed is a PWM", "Right speed is a PWM"]
+pattern = "(TIM\\d+)_CH"
+
+[[path]]
+name = "Left motor plus"
+from = "LEFT MOTOR:M+"
+to = "L298N:OUT1"
+
+[[path]]
+name = "Right motor plus"
+from = "RIGHT MOTOR:M+"
+to = "L298N:OUT3"
+
+[[path]]
+name = "Left motor current is measured"
+from = "L298N:SENSE_A"
+to = "STM32F407VGT6:ADC1_IN?"
+
+[[path]]
+name = "Right motor current is measured"
+from = "L298N:SENSE_B"
+to = "STM32F407VGT6:ADC1_IN?"
+
+[[path]]
+name = "USB D+"
+from = "USB-C:D+"
+to = "STM32F407VGT6:USB_OTG_FS_DP"
+
+[[path]]
+name = "USB D-"
+from = "USB-C:D-"
+to = "STM32F407VGT6:USB_OTG_FS_DM"
+
+[[path]]
+name = "Ethernet transmit +"
+from = "ETHERNET:TD+"
+to = "LAN8742AI-CZ-TR:TXP"
+
+[[path]]
+name = "Ethernet transmit -"
+from = "ETHERNET:TD-"
+to = "LAN8742AI-CZ-TR:TXN"
+
+[[path]]
+name = "Ethernet receive +"
+from = "ETHERNET:RD+"
+to = "LAN8742AI-CZ-TR:RXP"
+
+[[path]]
+name = "Ethernet receive -"
+from = "ETHERNET:RD-"
+to = "LAN8742AI-CZ-TR:RXN"
+
+[[path]]
+name = "50 MHz reaches the MAC"
+from = "LAN8742AI-CZ-TR:~{INT}/REFCLKO"
+to = "STM32F407VGT6:ETH_REF_CLK"
+
+[[path]]
+name = "PHY RXD0 to MAC RXD0"
+from = "LAN8742AI-CZ-TR:RXD0/MODE0"
+to = "STM32F407VGT6:ETH_RXD0"
+
+[[path]]
+name = "PHY RXD1 to MAC RXD1"
+from = "LAN8742AI-CZ-TR:RXD1/MODE1"
+to = "STM32F407VGT6:ETH_RXD1"
+
+[[path]]
+name = "MAC TXD0 to PHY TXD0"
+from = "LAN8742AI-CZ-TR:TXD0"
+to = "STM32F407VGT6:ETH_TXD0"
+
+[[path]]
+name = "MAC TXD1 to PHY TXD1"
+from = "LAN8742AI-CZ-TR:TXD1"
+to = "STM32F407VGT6:ETH_TXD1"
+
+[[never]]
+name = "Motor voltage never reaches a logic pin"
+from = "L298N:OUT1"
+to = "STM32F407VGT6:*"
+
+[[volts]]
+name = "Encoders get 5 V"
+pin = "LEFT ENC:5V"
+net = "+5V"

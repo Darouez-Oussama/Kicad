@@ -1,0 +1,49 @@
+[[path]]
+name = "Input 1 to the converter"
+from = "AIN1/AIN2:AIN1"
+to = "STM32G431CBT6:ADC1_IN?"
+
+[[path]]
+name = "Input 2 to the converter"
+from = "AIN1/AIN2:AIN2"
+to = "STM32G431CBT6:ADC1_IN?"
+
+[[path]]
+name = "Input 3 to the converter"
+from = "AIN3/AIN4:AIN3"
+to = "STM32G431CBT6:ADC1_IN?"
+
+[[path]]
+name = "Input 4 to the converter"
+from = "AIN3/AIN4:AIN4"
+to = "STM32G431CBT6:ADC1_IN?"
+
+[[path]]
+name = "CAN high"
+from = "CAN:H"
+to = "SN65HVD230DR:CANH"
+
+[[path]]
+name = "CAN low"
+from = "CAN:L"
+to = "SN65HVD230DR:CANL"
+
+[[path]]
+name = "Transmit comes from the CAN controller"
+from = "SN65HVD230DR:D"
+to = "STM32G431CBT6:FDCAN1_TX"
+
+[[path]]
+name = "Receive goes to the CAN controller"
+from = "SN65HVD230DR:R"
+to = "STM32G431CBT6:FDCAN1_RX"
+
+[[path]]
+name = "I2C data"
+from = "QWIIC:SDA"
+to = "STM32G431CBT6:I2C?_SDA"
+
+[[path]]
+name = "I2C clock"
+from = "QWIIC:SCL"
+to = "STM32G431CBT6:I2C?_SCL"

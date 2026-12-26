@@ -3,15 +3,20 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "pcbgate"
+name = "boardc"
 version = "0.1.0"
-description = "A fail-closed gate between a KiCad project and a PCB order"
+description = "A board compiler for KiCad and JLCPCB, and a fail-closed gate for boards drawn by hand"
 readme = "README.md"
 requires-python = ">=3.12"
 license = { text = "MIT" }
+dependencies = ["numpy>=2", "scipy>=1.13", "numba>=0.61", "pillow>=10"]
 
 [project.scripts]
+boardc = "boardc.cli:main"
 pcbgate = "pcbgate.cli:main"
 
 [tool.setuptools]
-packages = ["pcbgate"]
+packages = ["boardc", "boardc.blocks", "pcbgate"]
+
+[tool.setuptools.package-data]
+boardc = ["parts.toml", "jlc.lock.json", "template/*"]

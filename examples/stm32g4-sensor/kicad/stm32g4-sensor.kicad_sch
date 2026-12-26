@@ -1,0 +1,390 @@
+(kicad_sch
+	(version 20250114)
+	(generator "boardc")
+	(generator_version "10.0")
+	(uuid "1725b5d2-6b54-50f4-84e2-cbf4bc5875b0")
+	(paper "A4")
+	(title_block
+		(title "CAN sensor node")
+		(rev "A")
+		(company "")
+		(comment 1 "Generated from board.py by boardc. Edit board.py, not this drawing.")
+	)
+	(lib_symbols)
+	(text "CAN sensor node"
+		(exclude_from_sim no)
+		(at 25.4 25.4 0)
+		(effects
+			(font
+				(size 4 4)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "b1f25140-fb7e-502b-b6b5-d9d5d5338f7b")
+	)
+	(sheet
+		(at 25.4 38.1)
+		(size 76.2 13.97)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 241 245 249 1)
+		)
+		(uuid "77f44f55-f13c-52d3-9953-be05beab6d08")
+		(property "Sheetname" "Mechanical"
+			(at 25.4 37.4 0)
+			(effects
+				(font
+					(size 1.8 1.8)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "stm32g4-sensor-mechanical.kicad_sch"
+			(at 25.4 52.67 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "stm32g4-sensor"
+				(path "/1725b5d2-6b54-50f4-84e2-cbf4bc5875b0"
+					(page "2")
+				)
+			)
+		)
+	)
+	(text "Mechanical"
+		(exclude_from_sim no)
+		(at 27.94 43.1 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "916f1956-2821-54af-833c-84de43ec6ef4")
+	)
+	(sheet
+		(at 25.4 64.77)
+		(size 76.2 15.24)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 241 245 249 1)
+		)
+		(uuid "8a77a3fa-27e1-5e92-8fed-6bae98ed9fdd")
+		(property "Sheetname" "Power"
+			(at 25.4 64.07 0)
+			(effects
+				(font
+					(size 1.8 1.8)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "stm32g4-sensor-power.kicad_sch"
+			(at 25.4 80.61 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "stm32g4-sensor"
+				(path "/1725b5d2-6b54-50f4-84e2-cbf4bc5875b0"
+					(page "3")
+				)
+			)
+		)
+	)
+	(text "Power entry 9-14.5 V"
+		(exclude_from_sim no)
+		(at 27.94 69.77 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "ec6f20c2-bf1e-5061-81b7-689f2c97650b")
+	)
+	(text "3.3 V buck, 0.35 A"
+		(exclude_from_sim no)
+		(at 27.94 72.77 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "07abb130-c3c8-5d03-835f-89de0fe5536c")
+	)
+	(text "Test points"
+		(exclude_from_sim no)
+		(at 27.94 75.77 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "119e4495-d055-5b0c-95e2-4aa1f7377075")
+	)
+	(sheet
+		(at 25.4 92.71)
+		(size 76.2 21.59)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 241 245 249 1)
+		)
+		(uuid "a22c0dd2-e640-5a9c-8aed-2bbba6a5a78f")
+		(property "Sheetname" "MCU"
+			(at 25.4 92.01 0)
+			(effects
+				(font
+					(size 1.8 1.8)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "stm32g4-sensor-mcu.kicad_sch"
+			(at 25.4 114.9 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "stm32g4-sensor"
+				(path "/1725b5d2-6b54-50f4-84e2-cbf4bc5875b0"
+					(page "4")
+				)
+			)
+		)
+	)
+	(text "STM32G431CBT6"
+		(exclude_from_sim no)
+		(at 27.94 97.71 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "7b28c5bb-7046-536f-90da-fd95ffe51370")
+	)
+	(text "Reset and boot"
+		(exclude_from_sim no)
+		(at 27.94 100.71 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "cb79c171-7783-507f-a312-db1ab084cbed")
+	)
+	(text "12 MHz crystal HSE"
+		(exclude_from_sim no)
+		(at 27.94 103.71 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "c20b867e-9bc2-55b6-a793-7531a7ab6f02")
+	)
+	(text "SWD debug header"
+		(exclude_from_sim no)
+		(at 27.94 106.71 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "feb3619b-76a7-5098-ab8b-b2f32f89aba1")
+	)
+	(text "Status LEDs"
+		(exclude_from_sim no)
+		(at 27.94 109.71 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "3c5a83cc-ecb0-537b-a8e7-d1cabbf87415")
+	)
+	(sheet
+		(at 25.4 127)
+		(size 76.2 13.97)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 241 245 249 1)
+		)
+		(uuid "aebfb896-7c02-528e-948d-add5f88e69bb")
+		(property "Sheetname" "Inputs"
+			(at 25.4 126.3 0)
+			(effects
+				(font
+					(size 1.8 1.8)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "stm32g4-sensor-inputs.kicad_sch"
+			(at 25.4 141.57 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "stm32g4-sensor"
+				(path "/1725b5d2-6b54-50f4-84e2-cbf4bc5875b0"
+					(page "5")
+				)
+			)
+		)
+	)
+	(text "Analog inputs AIN1 AIN2"
+		(exclude_from_sim no)
+		(at 27.94 132 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "ea2d31e8-b197-50b9-b38e-6d7cca0fd145")
+	)
+	(text "Analog inputs AIN3 AIN4"
+		(exclude_from_sim no)
+		(at 27.94 135 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "7fc41231-2d60-5974-97e5-fd14fd067926")
+	)
+	(sheet
+		(at 127 38.1)
+		(size 76.2 13.97)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 241 245 249 1)
+		)
+		(uuid "67b99d57-c6bc-56bd-aba7-55931fcc9b97")
+		(property "Sheetname" "Interfaces"
+			(at 127 37.4 0)
+			(effects
+				(font
+					(size 1.8 1.8)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "stm32g4-sensor-interfaces.kicad_sch"
+			(at 127 52.67 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "stm32g4-sensor"
+				(path "/1725b5d2-6b54-50f4-84e2-cbf4bc5875b0"
+					(page "6")
+				)
+			)
+		)
+	)
+	(text "CAN bus"
+		(exclude_from_sim no)
+		(at 129.54 43.1 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "837b8e00-2fe7-55b7-b105-dcf9c0a096db")
+	)
+	(text "I2C connector (Qwiic)"
+		(exclude_from_sim no)
+		(at 129.54 46.1 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "c976ddde-e657-5542-ad8b-afa4dda01f75")
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)

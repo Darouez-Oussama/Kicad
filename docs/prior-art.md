@@ -19,7 +19,21 @@ Research points the same way. [HWE-Bench](https://arxiv.org/abs/2603.18102), [PC
 [CircuitLM](https://arxiv.org/abs/2601.04505) all check generated circuits against datasheet or library data instead of
 trusting the model. We know these from search summaries and have not read the papers in full.
 
+Routers and part tools, which this project does not include but knows about:
+
+| Project | Licence | Relation to this one |
+|---|---|---|
+| [easyeda2kicad.py](https://github.com/uPesy/easyeda2kicad.py) | AGPL-3.0 | Converts JLCPCB's symbols and footprints for KiCad. Use it, installed separately, for a part KiCad does not have. `boardc parts` reads the same public records for a different purpose: as an independent witness that a footprint, its pin 1 and its rotation are right |
+| [Freerouting](https://github.com/freerouting/freerouting) | GPL-3.0 | The usual open autorouter. Stronger on boards with many layers, slower, and it does not know currents or planes |
+| [KiCadRoutingTools](https://github.com/drandyhaas/KiCadRoutingTools) | MIT | Fast A* router and helpers for KiCad 9 and 10 |
+| [JLCKicadTools](https://github.com/matthewlai/JLCKicadTools) | see repository | A table of rotations by package name. Measuring each part replaces the table |
+
 ## What is added here
+
+- The MCU's pins, timers and buffer gates chosen by the placer, together with the positions
+- A placement accepted only after it has been routed
+- The finished copper read back and solved for voltage drop, current and heat, in an open tool, on every build
+- End-to-end wiring tests written from the request
 
 - Intent, KiCad's checks and human sign-off in one gate that treats "could not check" as failure
 - Mutation testing of the design, *including mistakes shared by the schematic and the contract*, to produce the human review list

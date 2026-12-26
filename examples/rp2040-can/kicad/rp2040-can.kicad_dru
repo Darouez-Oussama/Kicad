@@ -1,0 +1,16 @@
+(version 1)
+# Written by boardc from the numbers in board.py. pcbgate proves each rule can fire.
+
+(rule "Power_0.3mm neck"
+	(condition "A.NetClass == 'Power_0.3mm'")
+	(constraint track_width (min 0.199mm)))
+
+# 90 ohm pair: 0.239 mm tracks. Skew budget 2.5 mm is 17 ps.
+(rule "Pair_90R width"
+	(condition "A.NetClass == 'Pair_90R'")
+	(constraint track_width (min 0.149mm) (max 0.241mm)))
+
+# Clocks: every millimetre is an antenna.
+(rule "Clock length"
+	(condition "A.NetName == '/MCU/QSPI_SCLK' || A.NetName == '/MCU/XTAL_IN' || A.NetName == '/MCU/XTAL_OUT' || A.NetName == '/MCU/XTAL_X'")
+	(constraint length (max 25mm)))

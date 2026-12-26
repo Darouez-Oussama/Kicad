@@ -1,0 +1,303 @@
+(kicad_sch
+	(version 20250114)
+	(generator "boardc")
+	(generator_version "10.0")
+	(uuid "ec6c915d-fc48-5e1f-bdec-bb4c1b7f0b23")
+	(paper "A4")
+	(title_block
+		(title "RP2040 USB-CAN adapter")
+		(rev "A")
+		(company "")
+		(comment 1 "Generated from board.py by boardc. Edit board.py, not this drawing.")
+	)
+	(lib_symbols)
+	(text "RP2040 USB-CAN adapter"
+		(exclude_from_sim no)
+		(at 25.4 25.4 0)
+		(effects
+			(font
+				(size 4 4)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "d03590a0-0ded-58bd-97fc-23c3ce2fcb62")
+	)
+	(sheet
+		(at 25.4 38.1)
+		(size 76.2 13.97)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 241 245 249 1)
+		)
+		(uuid "99922708-28a7-59d8-8bfb-2d3ff0d5beff")
+		(property "Sheetname" "Mechanical"
+			(at 25.4 37.4 0)
+			(effects
+				(font
+					(size 1.8 1.8)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "rp2040-can-mechanical.kicad_sch"
+			(at 25.4 52.67 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "rp2040-can"
+				(path "/ec6c915d-fc48-5e1f-bdec-bb4c1b7f0b23"
+					(page "2")
+				)
+			)
+		)
+	)
+	(text "Mechanical"
+		(exclude_from_sim no)
+		(at 27.94 43.1 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "46673244-453e-5693-a8f5-f9a9d9537390")
+	)
+	(sheet
+		(at 25.4 64.77)
+		(size 76.2 13.97)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 241 245 249 1)
+		)
+		(uuid "1544ef72-5b97-58b4-ac67-d7c07de8fb27")
+		(property "Sheetname" "Power"
+			(at 25.4 64.07 0)
+			(effects
+				(font
+					(size 1.8 1.8)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "rp2040-can-power.kicad_sch"
+			(at 25.4 79.34 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "rp2040-can"
+				(path "/ec6c915d-fc48-5e1f-bdec-bb4c1b7f0b23"
+					(page "3")
+				)
+			)
+		)
+	)
+	(text "3.3 V LDO, 220 mA"
+		(exclude_from_sim no)
+		(at 27.94 69.77 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "ced32206-04d5-554d-bbe6-62cffd266018")
+	)
+	(text "Test points"
+		(exclude_from_sim no)
+		(at 27.94 72.77 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "16dc1238-7b02-5d77-84e6-ba50843b3255")
+	)
+	(sheet
+		(at 25.4 91.44)
+		(size 76.2 17.78)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 241 245 249 1)
+		)
+		(uuid "4a8a1a07-32c1-5d6c-82b0-16f76e0692ed")
+		(property "Sheetname" "MCU"
+			(at 25.4 90.74 0)
+			(effects
+				(font
+					(size 1.8 1.8)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "rp2040-can-mcu.kicad_sch"
+			(at 25.4 109.82 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "rp2040-can"
+				(path "/ec6c915d-fc48-5e1f-bdec-bb4c1b7f0b23"
+					(page "4")
+				)
+			)
+		)
+	)
+	(text "RP2040"
+		(exclude_from_sim no)
+		(at 27.94 96.44 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "9167669c-c85e-5cb2-826a-c49d3866186a")
+	)
+	(text "QSPI flash and BOOTSEL"
+		(exclude_from_sim no)
+		(at 27.94 99.44 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "e25b8956-1fdc-5745-8b6d-c44706523e3d")
+	)
+	(text "12 MHz crystal XTAL"
+		(exclude_from_sim no)
+		(at 27.94 102.44 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "8cd0524d-fc29-5c44-8e50-f3a159fabf91")
+	)
+	(text "Status LEDs"
+		(exclude_from_sim no)
+		(at 27.94 105.44 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "2b45f026-1cff-50b1-ae3d-51f408e36538")
+	)
+	(sheet
+		(at 25.4 121.92)
+		(size 76.2 13.97)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 241 245 249 1)
+		)
+		(uuid "65f0a00c-2e02-5385-8977-ed0a879eb152")
+		(property "Sheetname" "Interfaces"
+			(at 25.4 121.22 0)
+			(effects
+				(font
+					(size 1.8 1.8)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "rp2040-can-interfaces.kicad_sch"
+			(at 25.4 136.49 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "rp2040-can"
+				(path "/ec6c915d-fc48-5e1f-bdec-bb4c1b7f0b23"
+					(page "5")
+				)
+			)
+		)
+	)
+	(text "USB-C device"
+		(exclude_from_sim no)
+		(at 27.94 126.92 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "b42bfac2-5475-5185-a3eb-652046a6efdc")
+	)
+	(text "CAN bus"
+		(exclude_from_sim no)
+		(at 27.94 129.92 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "ed0d7db0-c714-5cb4-94e1-704db849cf17")
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)

@@ -11,20 +11,27 @@ ROOT = Path(__file__).resolve().parent.parent
 class Docs(unittest.TestCase):
     def test_every_lesson_has_a_guard(self):
         tests = "".join(p.read_text() for p in (ROOT / "tests").glob("test_*.py"))
-        rows = re.findall(r"^\| (\d+) \|.*\| (\w+):(\w+) \|$", (ROOT / "LESSONS.md").read_text(), re.M)
+        gates = (ROOT / "boardc" / "gates.py").read_text()
+        rows = re.findall(r"^\| (\d+) \|.*\| (\w+):(.+?) \|$", (ROOT / "LESSONS.md").read_text(), re.M)
         self.assertEqual([int(n) for n, *_ in rows], list(range(1, len(rows) + 1)))
         for number, kind, name in rows:
-            exists = {"test": f"def {name}(" in tests, "contract": name in contract.SCHEMA,
+            exists = {"test": f"def {name}(" in tests, "contract": name in contract.SCHEMA, "gate": name in gates,
                       "sign": name in signoff.BOARD or name == "pinout"}[kind]
             self.assertTrue(exists, f"lesson {number}: no guard {kind}:{name}")
 
     def test_links(self):
-        for page in ROOT.rglob("*.md"):
+        for page in (p for p in ROOT.rglob("*.md") if ".git" not in p.parts):
             for link in re.findall(r"\]\((?!https?:|#)([^)#]+)", page.read_text()):
                 self.assertTrue((page.parent / link).exists(), f"{page.relative_to(ROOT)} -> {link}")
 
+    def test_skills_stay_small(self):
+        """Every description is loaded in every session, so the whole set must stay cheap."""
+        files = list((ROOT / "skills").glob("*/SKILL.md"))
+        self.assertLessEqual(len(files), 8)
+        self.assertLess(sum(f.stat().st_size for f in files), 24_000)
+
     def test_template_contract_loads(self):
-        assets = ROOT / "skills" / "pcb-start" / "assets"
+        assets = ROOT / "skills" / "pcb-by-hand" / "assets"
         contract.load(assets / "contract.toml")
         text = "\n".join(re.sub(r"^# ?(?=\[|\w+ = )", "", l) for l in (assets / "contract.toml").read_text().splitlines())
         path = ROOT / "tests" / "tmp-contract.toml"

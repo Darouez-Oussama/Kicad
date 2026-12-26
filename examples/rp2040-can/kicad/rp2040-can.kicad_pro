@@ -1,0 +1,309 @@
+{
+  "board": {
+    "design_settings": {
+      "defaults": {},
+      "diff_pair_dimensions": [],
+      "drc_exclusions": [],
+      "rules": {
+        "min_clearance": 0.127,
+        "min_track_width": 0.127,
+        "min_via_diameter": 0.499,
+        "min_through_hole_diameter": 0.3,
+        "min_via_annular_width": 0.099,
+        "min_hole_to_hole": 0.25,
+        "min_hole_clearance": 0.2,
+        "min_copper_edge_clearance": 0.3,
+        "min_text_height": 0.79,
+        "min_text_thickness": 0.115,
+        "min_silk_clearance": 0.0,
+        "min_resolved_spokes": 1,
+        "min_connection": 0.0,
+        "solder_mask_to_copper_clearance": 0.0
+      },
+      "track_widths": [],
+      "via_dimensions": [],
+      "rule_severities": {},
+      "meta": {
+        "version": 2
+      }
+    }
+  },
+  "boards": [],
+  "libraries": {
+    "pinned_footprint_libs": [],
+    "pinned_symbol_libs": []
+  },
+  "meta": {
+    "filename": "rp2040-can.kicad_pro",
+    "version": 3
+  },
+  "net_settings": {
+    "classes": [
+      {
+        "name": "Default",
+        "priority": 2147483647,
+        "clearance": 0.132,
+        "track_width": 0.15,
+        "via_diameter": 0.5,
+        "via_drill": 0.3,
+        "diff_pair_width": 0.2,
+        "diff_pair_gap": 0.2,
+        "diff_pair_via_gap": 0.25,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "bus_width": 12,
+        "wire_width": 6,
+        "line_style": 0,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)"
+      },
+      {
+        "name": "GND",
+        "priority": 0,
+        "clearance": 0.132,
+        "track_width": 0.3,
+        "via_diameter": 0.5,
+        "via_drill": 0.3,
+        "diff_pair_width": 0.2,
+        "diff_pair_gap": 0.2,
+        "diff_pair_via_gap": 0.25,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "bus_width": 12,
+        "wire_width": 6,
+        "line_style": 0,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)"
+      },
+      {
+        "name": "Power_0.3mm",
+        "priority": 1,
+        "clearance": 0.132,
+        "track_width": 0.3,
+        "via_diameter": 0.5,
+        "via_drill": 0.3,
+        "diff_pair_width": 0.2,
+        "diff_pair_gap": 0.2,
+        "diff_pair_via_gap": 0.25,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "bus_width": 12,
+        "wire_width": 6,
+        "line_style": 0,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)"
+      },
+      {
+        "name": "Signal",
+        "priority": 2,
+        "clearance": 0.132,
+        "track_width": 0.15,
+        "via_diameter": 0.5,
+        "via_drill": 0.3,
+        "diff_pair_width": 0.2,
+        "diff_pair_gap": 0.2,
+        "diff_pair_via_gap": 0.25,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "bus_width": 12,
+        "wire_width": 6,
+        "line_style": 0,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)"
+      },
+      {
+        "name": "Analog",
+        "priority": 3,
+        "clearance": 0.132,
+        "track_width": 0.2,
+        "via_diameter": 0.5,
+        "via_drill": 0.3,
+        "diff_pair_width": 0.2,
+        "diff_pair_gap": 0.2,
+        "diff_pair_via_gap": 0.25,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "bus_width": 12,
+        "wire_width": 6,
+        "line_style": 0,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)"
+      },
+      {
+        "name": "Pair_90R",
+        "priority": 4,
+        "clearance": 0.127,
+        "track_width": 0.239,
+        "via_diameter": 0.5,
+        "via_drill": 0.3,
+        "diff_pair_width": 0.239,
+        "diff_pair_gap": 0.127,
+        "diff_pair_via_gap": 0.25,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "bus_width": 12,
+        "wire_width": 6,
+        "line_style": 0,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)"
+      },
+      {
+        "name": "Pair_short",
+        "priority": 5,
+        "clearance": 0.127,
+        "track_width": 0.2,
+        "via_diameter": 0.5,
+        "via_drill": 0.3,
+        "diff_pair_width": 0.2,
+        "diff_pair_gap": 0.2,
+        "diff_pair_via_gap": 0.25,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "bus_width": 12,
+        "wire_width": 6,
+        "line_style": 0,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)"
+      }
+    ],
+    "meta": {
+      "version": 5
+    },
+    "net_colors": null,
+    "netclass_assignments": null,
+    "netclass_patterns": [
+      {
+        "netclass": "GND",
+        "pattern": "GND"
+      },
+      {
+        "netclass": "Power_0.3mm",
+        "pattern": "VBUS"
+      },
+      {
+        "netclass": "Power_0.3mm",
+        "pattern": "+3V3"
+      },
+      {
+        "netclass": "Power_0.3mm",
+        "pattern": "+1V1"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/MCU/QSPI_SCLK"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/MCU/QSPI_SD0"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/MCU/QSPI_SD1"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/MCU/QSPI_SD2"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/MCU/QSPI_SD3"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/MCU/QSPI_SS"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/MCU/BOOTSEL"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/MCU/XTAL_IN"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/MCU/XTAL_OUT"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/MCU/XTAL_X"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/MCU/SWCLK"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/MCU/SWDIO"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/Interfaces/CC1"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/Interfaces/CC2"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "CAN_TX"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "CAN_RX"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/Interfaces/CAN_RS"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/MCU/LED_PWR_K"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/MCU/LED_BUS_K"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/MCU/LED_BUS"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/MCU/RUN"
+      },
+      {
+        "netclass": "Pair_90R",
+        "pattern": "/Interfaces/USB_CP"
+      },
+      {
+        "netclass": "Pair_90R",
+        "pattern": "/Interfaces/USB_CM"
+      },
+      {
+        "netclass": "Pair_90R",
+        "pattern": "USB_DP"
+      },
+      {
+        "netclass": "Pair_90R",
+        "pattern": "USB_DM"
+      },
+      {
+        "netclass": "Pair_short",
+        "pattern": "/Interfaces/CAN_H"
+      },
+      {
+        "netclass": "Pair_short",
+        "pattern": "/Interfaces/CAN_L"
+      }
+    ]
+  },
+  "pcbnew": {
+    "page_layout_descr_file": ""
+  },
+  "sheets": [],
+  "text_variables": {},
+  "erc": {
+    "rule_severities": {}
+  }
+}
