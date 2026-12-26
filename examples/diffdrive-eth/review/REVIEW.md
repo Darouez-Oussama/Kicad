@@ -1,6 +1,6 @@
 # Reviews of Differential drive controller, revision A
 
-**Round 2 found 2 real problems. They were fixed, and nobody has looked since.**
+**Reviewed in 3 rounds. The last reviewer found the planted fault and nothing else that matters.**
 
 Made by `boardc review`. Every round was done by a reviewer who had not seen the design conversation or the earlier rounds. One fault was planted
 in each pack: a reviewer who misses it is replaced.
@@ -29,6 +29,10 @@ Planted: U601: LEFT_ENC_B and RIGHT_ENC_B exchanged on pins 92 and 91. Found: "T
 
 Checked by the reviewer: 14 items. Not checked: HR911105A datasheet (LCSC is blocked): pinout and LED polarity of the jack taken from the schematic symbol only; 0451005.MRL datasheet (Littelfuse returned 403): opening time and breaking capacity of the fuse; RVT1V101M0607 datasheet (LCSC is blocked): ripple rating and ESR, hence the low certainty of that finding; Load capacitance and drive level of X322525MMB4SI and ABM8-272-T3: no datasheet opened; SMBJ15A, SS14, SS36, BZT52C12 and LED makers' datasheets: usual values assumed; Whether the DFU bootloader really tolerates PB11 low and an encoder resting on PB5: only AN2606's general statement supports it, try it on the first board; Motor and encoder data: stall current, encoder supply current and cable length are not given.
 
-## Round 3
+## Round 3, 2026-12-26
 
-Packed, waiting for a reviewer.
+Planted: U601: ETH_CRS_DV and ETH_RXD1 exchanged on pins 32 and 34. Found: "Two RMII receive signals are swapped at the MCU: PA7 (pin 32), which is the ETH_RMII_CRS_DV input, gets the PHY's RXD1, and PC5 (pin 34), which is the ETH_RMII_RXD1 input, gets the PHY's CRS_DV."
+
+No other findings.
+
+Checked by the reviewer: 15 items. Not checked: HR911105A magjack: datasheet host blocked. The pin map and the LED polarity (anodes on 9 and 12, cathodes on 10 and 11) come from the symbol in the schematic only; Whether the ROM bootloader reaches USB DFU with PB11 (USART3_RX) held low by R1111, 4.7k. AN2606 Rev 71 page 50 allows a known low or high level and lists no such limitation for the F407, so it is not a finding. Try it on the first board; SWD works in any case; Which row of the L298N leads has the odd pins: the ST text tables do not say. I relied on the KiCad footprint, which has pin 1 and the other odd pins in the row away from the tab; Parts whose datasheets I did not open: SMBJ15A from Ruilon, SS14 and SS36 from MDD, both crystals, the inductors, the fuses, the buttons, the USB-C receptacle and the LEDs; Motor stall current, encoder supply current and cable lengths: the request does not give them. The 2 A fuses and the 1 A motor budget are the designer's assumptions.

@@ -1,6 +1,6 @@
 # Ordering ESP32-S3 RS-485 gateway, rev A
 
-> **Do not order yet.** Round 3 found 2 real problems. They were fixed, and nobody has looked since.
+> Reviewed in 4 rounds. The last reviewer found the planted fault and nothing else that matters.
 
 Upload `esp32s3-rs485-revA-gerbers.zip` at jlcpcb.com, then set:
 

@@ -42,7 +42,7 @@ Through-hole parts, left out of the assembly files to save the manual-soldering 
 - J801: 1715734 
 - J901: 1715734 
 - J1001: 1715734 
-- JP1001: PZ254V-11-02P (C492401)
+- JP1001: PZ254V-11-02P (C492401). Needs a 2.54 mm jumper cap, fitted only on the two boards at the ends of the bus
 
 Order five boards and assemble two. The first batch is a test: `BRINGUP.md` has the readings to expect.
 

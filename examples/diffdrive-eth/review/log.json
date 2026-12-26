@@ -171,7 +171,36 @@
   {
    "n": 3,
    "design": "45d4ab739037b5ed",
-   "started": "2026-12-26"
+   "started": "2026-12-26",
+   "reviewer": "a new agent (Claude) without the design conversation, working from this folder and from datasheets",
+   "planted": "U601: ETH_CRS_DV and ETH_RXD1 exchanged on pins 32 and 34",
+   "caught": true,
+   "caught_by": "Two RMII receive signals are swapped at the MCU: PA7 (pin 32), which is the ETH_RMII_CRS_DV input, gets the PHY's RXD1, and PC5 (pin 34), which is the ETH_RMII_RXD1 input, gets the PHY's CRS_DV.",
+   "checked": [
+    "STM32F407 LQFP100: every supply, VCAP, VBAT, VDDA/VREF+, NRST, BOOT0, BOOT1 and HSE pin, and all used functions against DS8626 Rev 12: ETH_MDC PC1, MDIO PA2, REF_CLK PA1, RXD0 PC4, TX_EN PB11, TXD0 PB12, TXD1 PB13; TIM3 CH1/CH2 on PB4/PB5; TIM4 CH1/CH2 on PB6/PB7; TIM8 CH1/CH3 on PC6/PC8; ADC1 IN3 and IN9; USB on PA11/PA12. Only CRS_DV and RXD1 are wrong",
+    "Encoders: both pairs are on channels 1 and 2 of one timer, as encoder mode needs. The right one has B on CH1 and A on CH2, so it counts the other way from the left one; that is a sign in firmware, not a fault",
+    "Motors before the code runs: both L298 enables have 10k to ground. L298 DS0218 page 5: enable low below 1.5 V, input current 10 uA. The JTAG pull-up on PA15 (LEFT_REV) and the bootloader's pull-up on PC10 (LEFT_FWD) cannot start a motor while the enable is low",
+    "L298 pin map, tab to pin 8, sense range, 2.3 V input threshold against 3.3 V outputs, and Vs at least 4.8 V (DS0218 pages 3 to 5). Lead pitch 1.27 mm and rows 5.08 mm apart (page 13) match the footprint. Direction of all eight freewheel diodes",
+    "Boot: BOOT0 pulled low with a button to 3.3 V, BOOT1 low, 12 MHz is a whole number of MHz between 4 and 26 as the ROM bootloader needs for DFU (AN2606 Rev 71, section 34), PA10 held high. The SWD header has 3V3, CLK, DIO, RST and GND",
+    "LAN8742A pin map (page 14) and straps: MODE 111, address 0, REGOFF low, nINTSEL low so the 50 MHz clock comes out on pin 14; LED1 and LED2 are then active high and are wired with cathodes to ground (section 3.8.1). RBIAS 12.1k. 499 ohm at XTAL2 (table 5-17, page 114, 495 to 505 ohm)",
+    "PHY reset: held low by 10k until firmware drives PE15. The 50 uA internal pull-up gives 0.5 V, under the 0.64 V minimum falling threshold given for any I/O supply (section 5.5). The datasheet asks for 25 ms after supplies (table 5-11, page 109), which is left to firmware",
+    "RMII timing in REF_CLK Out mode: 20 - 11.5 (STM32 td TXD max, DS8626 table 65) - 7.5 (LAN8742A tsu, table 5-12) leaves 1.0 ns for tracks; the PHY and the MCU are about 20 mm apart, so it holds",
+    "Magjack: TXP/TXN to TD+/TD-, RXP/RXN to RD+/RD-, both centre taps and four 49.9 ohm resistors to 3V3_ETH",
+    "Power entry: AO4407A with drain to the source side, source to the load, gate to ground through 10k with a 12 V zener; it blocks a reversed supply. The TVS is behind the MOSFET. 30 V drain and 25 V gate ratings from the AOS datasheet page 1",
+    "AP63205 and AP63203: pin map, EN on VIN allowed, 4.7 uH and 2 x 22 uF as in the typical circuit, 3.8 to 32 V input, 35 V absolute maximum (DS41326 pages 2 to 5 and 11)",
+    "USB-C: two separate 5.1k pull-downs, both D+ and both D- contacts joined, USBLC6 pin map from the ST datasheet page 1, VBUS and VMOT joined through diodes so neither feeds the other, VBUS sensing on a 5 V tolerant pin that is never above 3.5 V",
+    "SN74LVC14A: pin map, inputs rated to 5.5 V at a 3.3 V supply, so 5 V encoders are safe; unused inputs grounded (TI SCAS285AC)",
+    "All pages of schematic.pdf and layers.pdf and the three pictures: unbroken ground plane on layer 2, polarity marks and connector labels agree with the pin tables, cable entries face the board edge, L298 tab is flush with the edge so a heatsink can be bolted on",
+    "CALCULATIONS.md, read last: the L298 drop and heat, RMII margin, bus sensing, encoder filter and fuse figures use the limits that I found in the datasheets that I opened"
+   ],
+   "not_checked": [
+    "HR911105A magjack: datasheet host blocked. The pin map and the LED polarity (anodes on 9 and 12, cathodes on 10 and 11) come from the symbol in the schematic only",
+    "Whether the ROM bootloader reaches USB DFU with PB11 (USART3_RX) held low by R1111, 4.7k. AN2606 Rev 71 page 50 allows a known low or high level and lists no such limitation for the F407, so it is not a finding. Try it on the first board; SWD works in any case",
+    "Which row of the L298N leads has the odd pins: the ST text tables do not say. I relied on the KiCad footprint, which has pin 1 and the other odd pins in the row away from the tab",
+    "Parts whose datasheets I did not open: SMBJ15A from Ruilon, SS14 and SS36 from MDD, both crystals, the inductors, the fuses, the buttons, the USB-C receptacle and the LEDs",
+    "Motor stall current, encoder supply current and cable lengths: the request does not give them. The 2 A fuses and the 1 A motor budget are the designer's assumptions"
+   ],
+   "findings": []
   }
  ]
 }

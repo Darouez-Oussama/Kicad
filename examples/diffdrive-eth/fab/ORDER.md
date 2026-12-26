@@ -1,6 +1,6 @@
 # Ordering Differential drive controller, rev A
 
-> **Do not order yet.** Round 2 found 2 real problems. They were fixed, and nobody has looked since.
+> Reviewed in 3 rounds. The last reviewer found the planted fault and nothing else that matters.
 
 Upload `diffdrive-eth-revA-gerbers.zip` at jlcpcb.com, then set:
 

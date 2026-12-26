@@ -253,7 +253,89 @@
   {
    "n": 4,
    "design": "3d8084d27c1e749c",
-   "started": "2026-12-26"
+   "started": "2026-12-26",
+   "reviewer": "a new agent (Claude) without the design conversation; worked only from this folder and from datasheets opened by itself",
+   "planted": "U401 pin 2 (EN) tied to GND",
+   "caught": true,
+   "caught_by": "The enable pin of the 3.3 V buck (U401 pin 2, EN) is wired to GND in DESIGN.md and on schematic page 3, so the regulator is held in shutdown and +3V3 never comes up.",
+   "checked": [
+    "All 2 layer pages, 5 schematic pages and 3 pictures were looked at; the top layer also enlarged around the power entry, buck, module, USB-C, RS-485 and Qwiic parts",
+    "Nets seen in the layer plot against the DESIGN.md pin tables for U401, Q201, D201, D202, D301, D302, U701, J601, U601, J801, SW501, SW502 and the LEDs: only U401.2 disagrees",
+    "U401 AP63203 pin numbers, input 3.8 to 32 V, UVLO at most 3.70 V rising against 3.96 V lowest VSYS, near 100 % duty in dropout, 10 uF / 2 x 22 uF / 100 nF as recommended, FB straight to the output (Diodes DS41326 pages 2, 5, 13, 14)",
+    "Buck layout: C402 and C401 next to pins 3 and 4, short SW copper, unbroken ground on the bottom layer below",
+    "Q201 AO4407A direction: drain to the fuse, source to VIN, so the body diode conducts forward and a reversed supply is blocked; +/-25 V gate rating and 12 V zener, -30 V drain (AOS datasheet page 1)",
+    "Order fuse, MOSFET, TVS: a sustained overvoltage goes through F201. SMBJ15A: 15 V stand-off, 16.7 V breakdown minimum, 24.4 V clamp (Vishay SMBJ datasheet); buck, SS14 and capacitors are rated above that",
+    "VIN and USB are separated by D301 and D302; neither supply feeds the other apart from leakage",
+    "U501 pin numbers and names for all used pins, USB_D- on pin 13 and USB_D+ on pin 14; IO47 is a 3.3 V pin and IO35 to IO37 are free on the N8R2 (Espressif ESP32-S3-WROOM-1 datasheet v1.8 pages 11 and 12)",
+    "Boot: IO0 pulled up, IO46 and IO45 open with internal pull-downs, so BOOT held during RESET gives USB download (same datasheet pages 13 to 15); 10 k and 1 uF on EN; 355 mA transmit peak and 0.5 A supply requirement against a 2 A buck",
+    "Antenna at the board edge, copper-free strip on both layers about 15 mm to each side of the module",
+    "U701 THVD1400 pin numbers, 3 V minimum supply, bus pins +/-16 V, open/short/idle failsafe with V_IT+ at most -45 mV, so no bias resistors are needed (TI SLLSF78B pages 3 to 6 and 16); DE pulled low and RO pulled up, so it listens during boot",
+    "RS-485 level after 2 x 10 ohm: 1.5 V x 54 / 74 = 1.1 V worst case at a fully loaded bus, below the 1.5 V of the standard but far above the 0.2 V receiver threshold; this is TI's own circuit",
+    "D701: line A passes over the TVS pad, line B reaches it on a short stub (9.1 mm against 8 mm asked). Accepted because of the 10 ohm resistors and the 12 kV contact rating of the transceiver",
+    "USB-C: 5.1 k on each CC pin, both D+ and both D- contacts joined, USBLC6 pin order, connector over the board edge",
+    "Qwiic order GND, 3.3 V, SDA, SCL and 2.2 k pull-ups",
+    "Cable directions and labels of J201 (+ and -) and J701 (A, B, GND) in top.png against the net list; screws, terminals and the USB-C and Qwiic plugs do not collide",
+    "CALCULATIONS.md read last; the inputs agree with the datasheets opened, except that the VBUS leakage uses a typical value"
+   ],
+   "not_checked": [
+    "Espressif ESP32-S3 hardware design guidelines: docs.espressif.com is blocked and documentation.espressif.com returned no text, so the antenna clearance and USB routing rules were not read at the source",
+    "PSM712 (ProTek): no datasheet opened, Littelfuse SM712 refused the download. Pins 1 and 2 as lines and 3 as common, and the 26 V clamp, rest on search extracts, on the schematic symbol and on the designer's note",
+    "SS14 from MDD: datasheet not opened, Vishay's was used instead",
+    "F201 (Littelfuse 451): datasheet refused, so inrush against its melting I2t was not verified",
+    "KT-0603G LED, FNR5040S4R7MT inductor, KMR231GLFS switches, TYPE-C-31-M-12, SM04B-SRSS-TB and Phoenix terminals: no datasheets opened; footprints judged from the pictures only",
+    "Whether a jumper cap for JP701 is ordered: the parts list shows only the header",
+    "Radio range, emissions and surge behaviour: need a measurement"
+   ],
+   "findings": [
+    {
+     "id": "4.1",
+     "where": [
+      "R301",
+      "D302",
+      "J601"
+     ],
+     "grade": "untidy",
+     "sure": "medium",
+     "what": "With the 9-14.5 V supply connected, the reverse leakage of D302 is held below the 0.8 V that a USB-C source waits for only by a typical curve; a leaky SS14 on a warm board exceeds it through the 4.7 k R301.",
+     "evidence": "0.8 V / 4.7 k = 170 uA allowed. Vishay SS14 datasheet 88746: page 3 figure 4, typical leakage at about 14 V (35 % of 40 V) and 75 C is roughly 0.13 mA, so 0.61 V. Page 2 guarantees only 0.2 mA at 25 C and 6 mA at 100 C at rated voltage, several times the typical curve at both temperatures. Three times typical at 75 C is 0.39 mA, so 1.8 V. The fitted part is from MDD, whose datasheet I could not open.",
+     "consequence": "Only on a hot board with a leaky diode, with VIN present and a USB-C to USB-C cable: the computer may refuse to switch VBUS on, so USB does not appear until the board cools or VIN is removed. At room temperature it works (about 10 uA, 0.05 V).",
+     "fix": "R301 = 2.2 k (allows 360 uA, costs 2.3 mA from USB) or a low-leakage diode for D302.",
+     "answer": "accepted",
+     "why": "Typical leakage at 75 C leaves 0.61 V. A leaky part on a hot board only delays USB while the board already runs from its other supply."
+    },
+    {
+     "id": "4.2",
+     "where": [
+      "R704",
+      "R705"
+     ],
+     "grade": "untidy",
+     "sure": "medium",
+     "what": "The 10 ohm resistors between the TVS and the RS-485 transceiver are specified only as '10 1% 0603', while the TI circuit the design cites requires pulse-proof parts.",
+     "evidence": "TI THVD1400 datasheet SLLSF78B page 19, table 8-1: R1, R2 '10-ohm, pulse-proof thick-film resistor, CRCW0603010RJNEAHP', and page 20, layout guideline 7: 'Insert pulse-proof resistors into the A and B bus lines if the TVS clamping voltage is higher than the specified maximum voltage of the transceiver bus pins'. That is the case here: about 26 V (designer's figure) against +/-16 V (page 4). (26 - 16) V / 10 ohm = 1 A, about 10 W peak in a 0.1 W resistor.",
+     "consequence": "A surge on the cable that the TVS and the transceiver survive can still open or shift a resistor, and the port goes silent.",
+     "fix": "Order a pulse-proof 0603 such as CRCW0603010RJNEAHP. No layout change.",
+     "answer": "accepted",
+     "why": "The transceiver itself stands 12 kV contact discharge. Order pulse-proof CRCW0603010RJNEAHP when the port has to pass a surge test."
+    },
+    {
+     "id": "4.3",
+     "where": [
+      "U501.13",
+      "U501.14",
+      "USB_DM",
+      "USB_DP"
+     ],
+     "grade": "untidy",
+     "sure": "medium",
+     "what": "The USB pair is led diagonally under the module and around pad 40, where the outer track runs about 0.2 mm from the antenna clearance with no ground between them.",
+     "evidence": "layers.pdf page 1: the pair crosses the top right corner of U501 at about y = 6.2 to 6.6 mm, and the copper-free antenna strip ends at y = 6.0 mm; the top ground is interrupted there. Espressif's ESP32 layout guide asks for the USB port and its lines to be as far from the antenna as possible. I read that only as a search extract, because the ESP32-S3 guidelines could not be opened.",
+     "consequence": "Possible small loss of Wi-Fi range or of USB noise margin while transmitting. USB at 12 Mbit/s should still work; not proven by calculation.",
+     "fix": "Lead the pair out below the module, or cross under pads 27 to 40 further from the antenna, and keep a strip of ground with vias along the antenna clearance.",
+     "answer": "accepted",
+     "why": "USB is used to program the board, not while the radio range matters. The antenna clearance itself is free of copper."
+    }
+   ]
   }
  ]
 }

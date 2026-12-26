@@ -36,12 +36,12 @@ files, and runs `boardc`. Without Claude: `boardc new boards/mine`, edit, `board
 ## The examples
 
 <!-- TABLE -->
-| Board | | Parts | Layers | Description | Checks passed |
-|---|---|---|---|---|---|
-| [diffdrive-eth](examples/diffdrive-eth) | STM32F407, L298N, two encoders, Ethernet, USB-C | 141 | 4 | 30 lines | 165 of 165 |
-| [esp32s3-rs485](examples/esp32s3-rs485) | ESP32-S3, RS-485, Qwiic, USB-C, 9-14.5 V or USB | 50 | 2 | 19 lines | 61 of 61 |
-| [rp2040-can](examples/rp2040-can) | RP2040, CAN, USB-C | 51 | 4 | 15 lines | 55 of 55 |
-| [stm32g4-sensor](examples/stm32g4-sensor) | STM32G431, four 0-10 V inputs, CAN, Qwiic | 64 | 2 | 16 lines | 68 of 68 |
+| Board | | Parts | Layers | Description | Checks passed | Review rounds |
+|---|---|---|---|---|---|---|
+| [diffdrive-eth](examples/diffdrive-eth) | STM32F407, L298N, two encoders, Ethernet, USB-C | 151 | 4 | 30 lines | 179 of 179 | 3 |
+| [esp32s3-rs485](examples/esp32s3-rs485) | ESP32-S3, RS-485, Qwiic, USB-C, 9-14.5 V or USB | 54 | 2 | 19 lines | 64 of 64 | 4 |
+| [rp2040-can](examples/rp2040-can) | RP2040, CAN, USB-C | 54 | 4 | 15 lines | 56 of 56 | 2 |
+| [stm32g4-sensor](examples/stm32g4-sensor) | STM32G431, four 0-10 V inputs, CAN, Qwiic | 70 | 2 | 16 lines | 73 of 73 | 3 |
 <!-- /TABLE -->
 
 | ![ESP32-S3 gateway](docs/img/esp32s3-rs485.png) | ![RP2040 USB to CAN](docs/img/rp2040-can.png) | ![STM32G4 sensor node](docs/img/stm32g4-sensor.png) |
@@ -65,7 +65,7 @@ Here is the motor supply of the board above, and its temperature:
 
 | ![Voltage lost along the motor supply](docs/img/drop.png) | ![Board temperature](docs/img/heat.png) |
 |---|---|
-| <!-- DROP -->Voltage lost along VMOT: 5.1 mV at U1401.4 with 2.5 A. Dark is none, yellow is most<!-- /DROP --> | <!-- HEAT -->20 K above ambient at the warmest spot, with the L298N's own heat going into its heatsink<!-- /HEAT --> |
+| <!-- DROP -->Voltage lost along VMOT: 6.0 mV at U1401.4 with 2.5 A. Dark is none, yellow is most<!-- /DROP --> | <!-- HEAT -->18 K above ambient at the warmest spot, with the L298N's own heat going into its heatsink<!-- /HEAT --> |
 
 **The request is a test.** [`expect.toml`](examples/diffdrive-eth/expect.toml) is written before the design and says what must reach what: "pin A of the left
 encoder connector reaches a timer channel". The check walks KiCad's own netlist through every resistor and buffer on the way.

@@ -83,7 +83,7 @@ boardc review ─► pack, with one planted fault ─► a new agent ─► find
   rounds before anyone gives up on it, and then the question is what the findings have in common.
 - A change to the circuit, a part or the placement voids the result. A reroute does not: the copper is judged again in every build.
 
-What it is worth: the four example boards had passed every automatic check, 339 of them, when the first reviewers came. They found analog inputs above the absolute maximum
+What it is worth: the four example boards had passed every automatic check, 353 of them, when the first reviewers came. They found analog inputs above the absolute maximum
 of the chip, an Ethernet PHY released from reset too early, a crystal without start-up margin, a bus that a chip in reset could block, and a motor bridge without protection
 against a shorted lead. Each one is now fixed in the block that every board uses, and has a test. A round takes an agent four to eight minutes and 170,000 to 320,000 tokens.
 
