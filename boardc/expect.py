@@ -62,6 +62,11 @@ class Wiring:
         self.by_value = {}
         for r, p in board.parts.items():
             self.by_value.setdefault(p.value, []).append(r)
+        self.chosen = {}                                  # what the pin plan uses a pin for, out of all it could do
+        for c in board.choices:
+            if getattr(c, "picked", None) is not None:
+                pads, _, labels = c.options[c.picked]
+                self.chosen.update({f"{c.ref}.{q}": f for q, f in zip(pads, labels)})
 
     def find(self, spec):
         """'LEFT ENC:A' -> ['J1801.2']: a part by reference or value, a pin by number, printed label, or name."""
@@ -103,7 +108,8 @@ class Wiring:
         ref, num = pin.rsplit(".", 1)
         s = self.syms[ref]
         q = next(q for q in s.pins if q.number == num)
-        return [q.name, *functions(s.lib_id, q)]
+        can = functions(s.lib_id, q)
+        return [q.name, self.chosen[pin]] if self.chosen.get(pin) in can else [q.name, *can]
 
 
 def check(board, netlist, data):
@@ -122,7 +128,7 @@ def check(board, netlist, data):
                         hit.append((q, f))
         ok = bool(hit) != bool(r.get("never"))
         found[r["name"]] = hit
-        out.append((r["name"], ok, f"{r['from']} -> " + (", ".join(f"{q} ({f})" for q, f in hit[:3]) or f"nothing on {who} that can be {want}")))
+        out.append((r["name"], ok, f"{r['from']} -> " + (", ".join(list(dict.fromkeys(f"{q} ({f})" for q, f in hit))[:3]) or f"nothing on {who} that can be {want}")))
     for r in data.get("same", []):                    # several paths must end on one peripheral
         keys = [{re.match(r["pattern"], f)[1] for _, f in found.get(n, []) if re.match(r["pattern"], f)} for n in r["of"]]
         common = set.intersection(*keys) if keys else set()

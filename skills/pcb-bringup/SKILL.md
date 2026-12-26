@@ -1,11 +1,11 @@
 ---
 name: pcb-bringup
-description: Plan and run the first power-up of a new PCB, and debug one that does not work. Use when writing bringup.md, when boards arrive, or when a new board is dead, hot or misbehaving.
+description: Plan and run the first power-up of a new PCB, and debug one that does not work. Use when planning a first power-up, when boards arrive, or when a new board is dead, hot or misbehaving.
 ---
 
 # Bring up a board
 
-Write `bringup.md` before ordering (template in `skills/pcb-by-hand/assets`, or already there after `boardc new`). If a step in it cannot be
+Write `bringup.md` before ordering (template in `skills/pcb-by-hand/assets`). For a generated board `fab/BRINGUP.md` already holds the expected readings. If a step in it cannot be
 done because there is no test point or header, the board is not ready to order.
 
 When boards arrive, the user has the hands and you have the plan. Give one step at a time, with

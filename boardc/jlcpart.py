@@ -150,6 +150,38 @@ def _extra():
     return library_paths()
 
 
+def same_part(p, mpn):
+    """Is the part behind the order code the part we mean? Returns a complaint, or ''.
+
+    Chips: the maker's name must agree. Resistors and capacitors: the value is read out of the maker's code."""
+    squash = lambda t: re.sub(r"[^A-Z0-9]", "", t.upper())
+    if p.symbol in ("Device:R", "Device:C") and "/" not in p.mpn and " " in p.mpn:
+        want = _number(p.value)
+        got = _coded(mpn, p.symbol[-1])
+        if got is None:
+            return f"cannot read a value from {mpn!r}"
+        return "" if abs(got - want) <= 0.011 * max(want, 1e-15) else f"{mpn} is {got:.3g}, not {p.value}"
+    a, b = squash(p.mpn), squash(mpn)
+    n = min(len(a), len(b))
+    return "" if n >= 4 and a[:n] == b[:n] else f"the code belongs to {mpn}, not to {p.mpn}"
+
+
+def _number(text):
+    m = re.match(r"([\d.]+)([pnumkM]?)", text)
+    return float(m[1]) * {"p": 1e-12, "n": 1e-9, "u": 1e-6, "m": 1e-3, "": 1, "k": 1e3, "M": 1e6}[m[2]]
+
+
+def _coded(mpn, kind):
+    """Value hidden in a passive's order name: 0603WAF1002T5E -> 10000, CL21A106KAYNNNE -> 10e-6."""
+    if kind == "R":
+        m = re.search(r"WAF(\d{3})([\dJKL])T5E", mpn)
+        if m:
+            return int(m[1]) * {"J": 0.1, "K": 0.01, "L": 0.001}.get(m[2]) if m[2] in "JKL" else int(m[1]) * 10.0 ** int(m[2])
+        return None
+    m = re.search(r"(?:^CL\d{2}[A-Z]|X7R|X5R|X7R\d?B{1,2}|NPO|COG)\D{0,3}?(\d{3})(?=[A-Z]|$)", mpn) or re.search(r"^\d{4}[A-Z]{1,2}(\d{3})[A-Z]\d{3}", mpn) or re.search(r"[A-Z](\d{3})$", mpn)
+    return int(m[1][:2]) * 10.0 ** int(m[1][2]) * 1e-12 if m else None
+
+
 def lock(folder=None):
     """Measured facts: ours, then the project's own on top. Key: order code | footprint."""
     out = json.loads(SHARED.read_text()) if SHARED.exists() else {}
@@ -190,5 +222,6 @@ def survey(board, log=print, shared=False):
         m["on"] = time.strftime("%Y-%m-%d")
         mine[key(p)] = known[key(p)] = m
         log(f"  {p.lcsc} {m['mpn']}: {'ok' if m['ok'] else 'CHECK'}, turn {m['rot']}, worst pad {m['worst']} mm {m['note']}" + (f", names differ {m['names_differ'][:4]}" if m["names_differ"] else ""))
-    path.write_text(json.dumps(mine, indent=1, sort_keys=True) + "\n")
+    if mine:
+        path.write_text(json.dumps(mine, indent=1, sort_keys=True) + "\n")
     return known

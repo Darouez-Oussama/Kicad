@@ -8,13 +8,13 @@
         "min_clearance": 0.127,
         "min_track_width": 0.127,
         "min_via_diameter": 0.499,
-        "min_through_hole_diameter": 0.3,
+        "min_through_hole_diameter": 0.2,
         "min_via_annular_width": 0.099,
         "min_hole_to_hole": 0.25,
         "min_hole_clearance": 0.2,
         "min_copper_edge_clearance": 0.3,
-        "min_text_height": 0.79,
-        "min_text_thickness": 0.115,
+        "min_text_height": 0.59,
+        "min_text_thickness": 0.08,
         "min_silk_clearance": 0.0,
         "min_resolved_spokes": 1,
         "min_connection": 0.0,
@@ -184,10 +184,28 @@
         "schematic_color": "rgba(0, 0, 0, 0.000)"
       },
       {
-        "name": "Power_0.8mm",
+        "name": "Power_0.5mm",
         "priority": 7,
         "clearance": 0.132,
-        "track_width": 0.8,
+        "track_width": 0.5,
+        "via_diameter": 0.5,
+        "via_drill": 0.3,
+        "diff_pair_width": 0.2,
+        "diff_pair_gap": 0.2,
+        "diff_pair_via_gap": 0.25,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "bus_width": 12,
+        "wire_width": 6,
+        "line_style": 0,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)"
+      },
+      {
+        "name": "Power_0.6mm",
+        "priority": 8,
+        "clearance": 0.132,
+        "track_width": 0.6,
         "via_diameter": 0.5,
         "via_drill": 0.3,
         "diff_pair_width": 0.2,
@@ -234,6 +252,10 @@
       },
       {
         "netclass": "Signal",
+        "pattern": "/MCU/BOOT1"
+      },
+      {
+        "netclass": "Signal",
         "pattern": "/MCU/HSE_IN"
       },
       {
@@ -255,6 +277,10 @@
       {
         "netclass": "Signal",
         "pattern": "/Interfaces/CC2"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "VBUS_SENSE"
       },
       {
         "netclass": "Signal",
@@ -505,10 +531,6 @@
         "pattern": "/Motors/RIGHT_M-"
       },
       {
-        "netclass": "Power_0.3mm",
-        "pattern": "/Motors/RIGHT_SENSE"
-      },
-      {
         "netclass": "Analog",
         "pattern": "NRST"
       },
@@ -545,8 +567,12 @@
         "pattern": "/Ethernet/ETH_RXN"
       },
       {
-        "netclass": "Power_0.8mm",
+        "netclass": "Power_0.5mm",
         "pattern": "/Motors/LEFT_SENSE"
+      },
+      {
+        "netclass": "Power_0.6mm",
+        "pattern": "/Motors/RIGHT_SENSE"
       }
     ]
   },

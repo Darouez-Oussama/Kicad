@@ -12,7 +12,7 @@ Each row says what it rests on:
 
 | What was done | What happened | What replaces it here | Basis |
 |---|---|---|---|
-| 20 skills and 7.7 MB of notes mined from books, videos and forums | Asked whether it had read them all, the AI answered no. A later review against those same notes found 18 faults, three of them blockers | Knowledge as code that runs on every board, and six playbooks of 17 KB | Lived |
+| 20 skills and 7.7 MB of notes mined from books, videos and forums | Asked whether it had read them all, the AI answered no. A later review against those same notes found 18 faults, three of them blockers | Knowledge as code that runs on every board, and seven playbooks of 17 KB | Lived |
 | Placement decided by hand or by rules of thumb, then "let the router work it out" | A crystal 45 mm from its chip, USB of 186 mm through 18 vias, capacitors 47 mm from their pins. One board went from 3 h 56 min and 3 open nets to 8 min and none after its placement was fixed | Placement and pins solved together, and proven by routing before being accepted | Lived |
 | Pins of a buffer or PHY in the opposite order to the connector | No rotation fixes a mirror. 17 Ethernet nets stayed open however long the router ran | The placer may choose pins, timers and gates | Lived |
 | Freerouting for hours, detached | A laptop that slept was taken for a hang, killed runs lost everything, and results differed each time | A router that finishes in seconds to minutes and gives the same answer twice | Lived |

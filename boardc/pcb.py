@@ -4,7 +4,7 @@ import json
 import math
 
 from . import library
-from .place import EDGE, label_side, turn
+from .place import EDGE, label_side, printable, turn
 from .sch import eff, fields, uid
 from .sexp import Q, dump, kid, kids
 
@@ -21,7 +21,7 @@ class Writer:
         self.b, self.names, self.pin_net, self.where, self.n = board, net_names, pin_net, where, 0
         self.body = []
         self.taken = []          # silkscreen boxes already used
-        self.dots = []
+        self.missing = []        # legends that found no room
 
     def id(self, *k):
         self.n += 1
@@ -139,44 +139,55 @@ class Writer:
         body = {p.ref: self._body(p) for p in self.b.parts.values()}
         hit = lambda a, L: any(a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3] for b in L)
 
-        def fits(box, own=None, under=True):
+        def fits(box, own=None, over_vias=False):
             if box[0] < .4 or box[1] < .4 or box[2] > W - .4 or box[3] > H - .4:
                 return False
-            if hit(box, solid) or hit(box, self.taken) or hit(box, holes):
+            if hit(box, solid) or hit(box, self.taken) or not over_vias and hit(box, holes):
                 return False
-            return not under or not hit(box, [b for r, b in body.items() if r != own])
-        refs, legends = {}, []
+            return not hit(box, [b for r, b in body.items() if r != own])
+        refs, legends, single = {}, [], []
         for p in self.b.parts.values():                        # legends beside connector pins first: they are the ones people need
-            row = self._legend_row(p, body[p.ref], fits)
+            row = self._legend_row(p, body[p.ref], fits) if printable(p) else []
             if row:
                 legends += row
                 self.taken += [q[5] for q in row]
+            elif printable(p) and len(p.labels) == 1:          # a test point: any free spot beside it will do
+                single.append(p)
+            elif printable(p):
+                self.missing.append(f"pins of {p.ref} ({p.value})")
         legends = [q[:5] for q in legends]
-        order = sorted(self.b.parts.values(), key=lambda p: (p.ref[0] in "RC", -len(p.pins)))
-        for p in order:
-            if p.assemble == "none":
-                refs[p.ref] = None
-                continue
+        def beside(text, p, size=1.0, over_vias=False, away=(.25, .5, .9, 1.4, 2.0, 2.8), slide=(0, -1, 1, -2, 2, -4, 4), air=0.0):
+            """The nearest free spot round a part, upright or turned."""
             b = body[p.ref]
             cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
-            for size in ((1.0, 0.8) if p.ref[0] not in "RC" else (0.8,)):
-                w, h = len(p.ref) * size * 1.0, size * 1.45
-                spots = []
-                for d in (.25, .5, .9, 1.4):
-                    for s in (0, -1, 1, -2, 2):
-                        spots += [(cx + s * .6, b[1] - d - h / 2, 0), (cx + s * .6, b[3] + d + h / 2, 0), (b[0] - d - w / 2, cy + s * .5, 0), (b[2] + d + w / 2, cy + s * .5, 0),
-                                  (b[0] - d - h / 2, cy + s * .6, 90), (b[2] + d + h / 2, cy + s * .6, 90)]
-                got = None
-                for x, y, a in spots:
-                    ww, hh = (w, h) if a == 0 else (h, w)
-                    box = (x - ww / 2, y - hh / 2, x + ww / 2, y + hh / 2)
-                    if fits(box, p.ref):
-                        got = (x, y, a, size)
-                        self.taken.append(box)
-                        break
+            w, h = len(text) * size, size * 1.45
+            for d in away:
+                for s in slide:
+                    for x, y, a in ((cx + s * .6, b[1] - d - h / 2, 0), (cx + s * .6, b[3] + d + h / 2, 0), (b[0] - d - w / 2, cy + s * .5, 0), (b[2] + d + w / 2, cy + s * .5, 0),
+                                    (b[0] - d - h / 2, cy + s * .6, 90), (b[2] + d + h / 2, cy + s * .6, 90)):
+                        ww, hh = (w, h) if a == 0 else (h, w)
+                        box = (x - ww / 2, y - hh / 2, x + ww / 2, y + hh / 2)
+                        if fits(box, p.ref, over_vias):
+                            self.taken.append((box[0] - air, box[1] - air, box[2] + air, box[3] + air))
+                            return x, y, a, size
+            return None
+        wide = dict(away=(.25, .5, .9, 1.4, 2.0, 2.8, 3.6, 4.5), slide=(0, -2, 2, -4, 4, -6, 6, -8, 8, -11, 11))
+        for p in single:
+            text = next(iter(p.labels.values()))
+            got = beside(text, p) or beside(text, p, over_vias=True, **wide) or beside(text, p, 0.8, over_vias=True, **wide)
+            if got:
+                legends.append((text, *got))
+            else:
+                self.missing.append(f"name of {p.ref} ({text})")
+        for p in self.b.parts.values():                        # what each connector is for
+            if p.ref[0] == "J":
+                got = beside(p.value, p, air=0.7) or beside(p.value, p, over_vias=True, air=0.7, **wide) or beside(p.value, p, 0.8, over_vias=True, air=0.7, **wide)      # two names must not read as one
                 if got:
-                    break
-            refs[p.ref] = got
+                    legends.append((p.value, *got))
+                else:
+                    self.missing.append(f"name of {p.ref} ({p.value})")
+        for p in sorted(self.b.parts.values(), key=lambda p: (p.ref[0] in "RC", -len(p.pins))):
+            refs[p.ref] = None if p.assemble == "none" else beside(p.ref, p) or (beside(p.ref, p, over_vias=True, **wide) if p.ref[0] not in "RC" else None)
         # name plate
         text = f"{self.b.title}  rev {self.b.rev}"
         plate = None
@@ -202,7 +213,7 @@ class Writer:
         sides = [(0, 1), (0, -1)] if along_x else [(1, 0), (-1, 0)]
         first = turn(*EDGE[label_side(p)], p.rot)                       # where the placer kept room
         sides = sorted(sides, key=lambda s: -(s[0] * first[0] + s[1] * first[1]))
-        for size in (1.0, 0.8):
+        for size, over_vias in ((1.0, False), (1.0, True), (0.8, True)):       # ink over a tented via is still readable
             for turned in (False, True):
                 for sx, sy in sides:
                     for d in (0.3, 0.6, 1.0, 1.5, 2.1, 2.8, 3.6):
@@ -214,7 +225,7 @@ class Writer:
                             X = x if along_x else (b[2] + d + w / 2 if sx > 0 else b[0] - d - w / 2)
                             Y = y if not along_x else (b[3] + d + h / 2 if sy > 0 else b[1] - d - h / 2)
                             box = (X - w / 2, Y - h / 2, X + w / 2, Y + h / 2)
-                            if not fits(box, p.ref) or any(box[0] < o[5][2] and o[5][0] < box[2] and box[1] < o[5][3] and o[5][1] < box[3] for o in row):
+                            if not fits(box, p.ref, over_vias) or any(box[0] < o[5][2] and o[5][0] < box[2] and box[1] < o[5][3] and o[5][1] < box[3] for o in row):
                                 break
                             row.append((text, X, Y, 90 if turned else 0, size, box))
                         else:
@@ -266,9 +277,9 @@ def project(board, classes, names):
     lim = board.stack.limits
     base = json.loads((library.share() / "template" / "kicad.kicad_pro").read_text(encoding="utf-8")) if (library.share() / "template" / "kicad.kicad_pro").exists() else {}
     ds = base.setdefault("board", {}).setdefault("design_settings", {})
-    ds["rules"] = {**ds.get("rules", {}), "min_clearance": lim["clearance"], "min_track_width": lim["track"], "min_via_diameter": lim["via"] - 0.001, "min_through_hole_diameter": lim["drill"],
+    ds["rules"] = {**ds.get("rules", {}), "min_clearance": lim["clearance"], "min_track_width": lim["track"], "min_via_diameter": lim["via"] - 0.001, "min_through_hole_diameter": lim["fab_drill"],
                    "min_via_annular_width": lim["ring"] - 0.001, "min_hole_to_hole": lim["hole_hole"], "min_hole_clearance": lim["hole_copper"], "min_copper_edge_clearance": lim["edge"],
-                   "min_text_height": 0.79, "min_text_thickness": 0.115, "min_silk_clearance": 0.0, "min_resolved_spokes": 1, "min_connection": 0.0, "solder_mask_to_copper_clearance": 0.0}
+                   "min_text_height": 0.59, "min_text_thickness": 0.08, "min_silk_clearance": 0.0, "min_resolved_spokes": 1, "min_connection": 0.0, "solder_mask_to_copper_clearance": 0.0}
     ds["rule_severities"] = {k: v for k, v in ds.get("rule_severities", {}).items() if v != "ignore"}
     # Library copies are compared with the installed libraries, which differ between KiCad releases; parity and our own pad check cover the content.
     ds.setdefault("meta", {"version": 2})

@@ -7,8 +7,9 @@ from pathlib import Path
 
 from pcbgate import kicad
 
-from . import catalogue, library, pcb, place, planes, route, rules, sch
-from .model import Board, DesignError
+from . import catalogue, gates, pcb, place, planes, route, rules, sch
+from .model import Board, DesignError  # noqa: F401
+from .sexp import kid, kids, parse
 
 
 class Stop(Exception):
@@ -33,12 +34,13 @@ def load(folder):
         raise Stop(f"{src} must define exactly one Board, found {len(boards)}")
     b = boards[0]
     b.folder = folder
+    b.key = fingerprint(b)                            # before the placer fills in pins
     return b
 
 
 def fingerprint(b):
     """Changes when anything that placement depends on changes."""
-    parts = [(p.ref, p.footprint, sorted(p.pins.items()), p.edge, p.slide, p.fixed, p.gap, p.overhang, [(n.pin, n.ref, n.other, n.mm, n.weight) for n in p.near], sorted(p.draws.items())) for p in b.parts.values()]
+    parts = [(p.ref, p.footprint, sorted(p.labels.items()), sorted(p.pins.items()), p.edge, p.slide, p.fixed, p.gap, p.overhang, [(n.pin, n.ref, n.other, n.mm, n.weight) for n in p.near], sorted(p.draws.items())) for p in b.parts.values()]
     nets = [(n.name, n.kind, n.amps, n.weight, n.mate) for n in b.nets.values()]
     picks = [(c.ref, c.nets, len(c.options)) for c in b.choices]
     return hashlib.sha256(json.dumps([b.size, parts, nets, picks, b.apart], default=str).encode()).hexdigest()[:16]
@@ -46,40 +48,81 @@ def fingerprint(b):
 
 def do_place(b, seconds, log, again=False):
     """Candidates to route, best first. The saved placement is used alone while the design has not changed."""
-    path, key = b.folder / "placement.json", fingerprint(b)
+    path, key = b.folder / "placement.json", b.key
     if path.exists() and not again:
         data = json.loads(path.read_text())
         if data["design"] == key:
             place.apply(b, data)
             clash = place.overlaps(b)
             if clash:
-                raise Stop("placement.json has overlapping parts: " + "; ".join(clash[:5]))
+                raise Stop("placement.json has overlapping parts: " + "; ".join(clash[:5]) + ". Move them in KiCad and run `boardc adopt`, or search again with `boardc build --replace`")
             log("placement: taken from placement.json, the design has not changed")
             return [data]
     return place.solve(b, seconds=seconds, log=log)
 
 
+def from_kicad(b):
+    """The placement as it is in the KiCad board now, with the pin plan of the last build. How many parts moved since."""
+    path = b.folder / "placement.json"
+    if not path.exists():
+        raise Stop("no placement.json: run `boardc build` first")
+    data = json.loads(path.read_text())
+    if data["design"] != b.key:
+        raise Stop("board.py has changed since the last build: run `boardc build` first")
+    tree = parse((b.folder / "kicad" / f"{b.name}.kicad_pcb").read_text(encoding="utf-8"))
+    n = 0
+    for f in kids(tree, "footprint"):
+        ref = next(p[2] for p in kids(f, "property") if p[1] == "Reference")
+        at = kid(f, "at")
+        new = [round(float(at[1]) - pcb.OX, 4), round(float(at[2]) - pcb.OY, 4), float(at[3]) % 360 if len(at) > 3 else 0.0]
+        if ref in data["parts"] and any(abs(u - v) > 1e-3 for u, v in zip(data["parts"][ref], new)):
+            data["parts"][ref] = new
+            n += 1
+    place.apply(b, data)
+    return data, n
+
+
 def save_placement(b, sol):
-    (b.folder / "placement.json").write_text(json.dumps({"design": fingerprint(b), **sol}, indent=1) + "\n")
+    (b.folder / "placement.json").write_text(json.dumps({"design": b.key, **sol}, indent=1) + "\n")
 
 
-def prove(b, candidates, log, most=6):
-    """A placement is only as good as its routing, so route the candidates until one leaves nothing open. Keeps the best."""
+def prove(b, candidates, log, again=None, most=4, laps=3):
+    """A placement is accepted when it routes completely and the finished copper keeps every limit. Otherwise the next one is tried.
+
+    again(lap) searches for new candidates when all of these fail. Leaves the best one on the board and returns its faults."""
     best = None
-    for i, sol in enumerate(candidates[:most]):
-        place.apply(b, sol)
-        left = do_route(b, log, extra=60 if len(candidates) == 1 else 14)
-        score = (left, len(b.routing["vias"]))
-        if best is None or score < best[0]:
-            best = (score, sol, b.routing)
-        if not left:
+    for lap in range(laps):
+        far = {id(s): _too_far(b, s) for s in candidates}
+        for sol in sorted(candidates, key=lambda s: far[id(s)] > 0)[:most]:           # stable: the cheapest first among equals
+            place.apply(b, sol)
+            left = do_route(b, log, extra=60 if again is None else 14)
+            faults = [f"{left} connections open"] if left else _faults(b, log)
+            score = (left, len(faults), len(b.routing["vias"]))
+            if best is None or score < best[0]:
+                best = (score, sol, b.routing, faults)
+            if not faults:
+                break
+            log("  not accepted: " + "; ".join(faults[:4]) + (f" and {len(faults) - 4} more" if len(faults) > 4 else ""))
+        if not best[3] or again is None or lap == laps - 1:
             break
-        if i + 1 < min(most, len(candidates)):
-            log(f"  {left} open: trying the next placement")
+        log("  searching new placements")
+        candidates = again(lap + 1)
     place.apply(b, best[1])
     b.routing = best[2]
     save_placement(b, best[1])
-    return best[0][0]
+    return best[3]
+
+
+def _too_far(b, sol):
+    place.apply(b, sol)
+    return sum(r[2] > r[3] * 1.35 for r in place.near_report(b))
+
+
+def _faults(b, log):
+    """What another placement could cure: DRC, distances, voltage drop, return paths, lengths, heat."""
+    pro = write(b, lambda s: None)
+    checks, _ = gates.run(b, pro, layout_only=True)
+    return [f"{c.name}, {c.detail[:90]}" for c in checks if c.verdict == "fail"]
 
 
 def do_route(b, log, rounds=40, budget=200, extra=60):
@@ -92,8 +135,9 @@ def do_route(b, log, rounds=40, budget=200, extra=60):
     classes = rules.compile_rules(b, where)
     r = route.Router(b, classes, where)
     left = r.run_all(rounds=rounds, log=log, budget=budget, extra=extra)
-    fast = [(x, y) for w in r.wires if w["kind"] in ("net", "leg") and (b.nets[w["net"]].edge_ns or 99) <= 5 for x, y in w["vias"]]
-    stitches = r.stitch(beside=fast)
+    # The same signals that the return path check looks at, the fastest first.
+    fast = sorted((b.nets[w["net"]].edge_ns, x, y) for w in r.wires if w["kind"] in ("net", "leg") and b.nets[w["net"]].edge_ns and b.nets[w["net"]].kind != "switch" for x, y in w["vias"])
+    stitches = r.stitch(beside=[q[1:] for q in fast])
     tracks, vias = r.result()
     lim = b.stack.limits
     vias += [route.Via("GND", x, y, lim["via"], lim["drill"], why) for x, y, why in stitches]
@@ -143,11 +187,11 @@ def write(b, log):
     pro.file("pro").write_text(json.dumps(pcb.project(b, r["classes"], names), indent=2) + "\n")
     pro.file("dru").write_text(pcb.design_rules(b, r["classes"], names))
     b.net_names = names
-    b.unlabelled = [k for k, v in refs.items() if v is None and b.parts[k].assemble != "none"]
+    b.unprinted = w.missing
     return pro
 
 
-def build(folder, seconds=40, again=False, log=print):
+def build(folder, seconds=60, again=False, log=print):
     t0 = time.time()
     b = load(folder)
     log(f"{b.title}: {len(b.parts)} parts, {len(b.nets)} nets, {len(b.calcs)} calculations, {b.size[0]:g} x {b.size[1]:g} mm, {len(b.layers)} layers")
@@ -158,7 +202,8 @@ def build(folder, seconds=40, again=False, log=print):
     bad = b.problems()
     if bad:
         raise Stop("after placement:\n  - " + "\n  - ".join(bad))
-    prove(b, candidates, log)
+    fresh = "design" not in candidates[0]              # a saved placement belongs to its owner: report its faults, do not move it
+    prove(b, candidates, log, (lambda lap: place.solve(b, seconds=seconds, log=log, lap=lap)) if fresh else None)
     pro = write(b, log)
     log(f"written to {pro.root} in {time.time() - t0:.0f} s")
     return b, pro

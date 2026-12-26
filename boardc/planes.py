@@ -21,7 +21,13 @@ def choose(board):
     out = [n for n in board.nets.values() if n.kind == "power" and n.amps and size[n.name] >= 5]
     out.sort(key=lambda n: -size[n.name])
     # every further area is one more edge that a bottom-side signal could cross, so only real currents earn one
-    return [n.name for n in out[:1] + sorted([n for n in out[1:] if n.amps >= 1.0], key=lambda n: -n.amps)]
+    return [n.name for n in out[:1] + sorted([n for n in out[1:] if n.amps >= 1.0 and span(board, n.name) > 25], key=lambda n: -n.amps)]
+
+
+def span(board, net):
+    """How far apart a net's pads are. A supply that stays within a few parts is better off as one wide track on top, without vias."""
+    pts = [pad_xy(p, n)[0] for p, n in board.on(net)]
+    return max(math.dist(a, b) for a in pts for b in pts)
 
 
 def share(board, rails, layer="In2.Cu"):

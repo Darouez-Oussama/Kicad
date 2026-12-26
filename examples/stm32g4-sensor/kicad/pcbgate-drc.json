@@ -1,7 +1,7 @@
 {
     "$schema": "https://schemas.kicad.org/drc.v1.json",
     "coordinate_units": "mm",
-    "date": "2026-12-26T17:42:55",
+    "date": "2026-12-26T18:34:04",
     "ignored_checks": [
         {
             "description": "Footprint has no courtyard defined",
@@ -48,10 +48,10 @@
                 {
                     "description": "Segment of J201 on F.Silkscreen",
                     "pos": {
-                        "x": 105.74,
+                        "x": 89.34,
                         "y": 110.12
                     },
-                    "uuid": "3800faab-27a5-4657-b3c1-89e1091acd2c"
+                    "uuid": "74c13f78-ec96-4cff-a54a-71be4c4cddd4"
                 }
             ],
             "severity": "warning",
@@ -71,10 +71,10 @@
                 {
                     "description": "Segment of J201 on F.Silkscreen",
                     "pos": {
-                        "x": 116.14,
+                        "x": 99.74,
                         "y": 100.08
                     },
-                    "uuid": "771e7fee-d657-4353-8a6f-717176f99dd7"
+                    "uuid": "576dbbf7-f9f1-4c99-a4a5-26d903f97422"
                 }
             ],
             "severity": "warning",
@@ -95,9 +95,9 @@
                     "description": "Segment of J801 on F.Silkscreen",
                     "pos": {
                         "x": 49.88,
-                        "y": 81.34
+                        "y": 84.24
                     },
-                    "uuid": "d95752eb-f714-4109-9930-91aa652ea882"
+                    "uuid": "f4bade45-10af-494c-ae28-bda34c3af575"
                 }
             ],
             "severity": "warning",
@@ -118,9 +118,9 @@
                     "description": "Segment of J801 on F.Silkscreen",
                     "pos": {
                         "x": 59.92,
-                        "y": 96.82
+                        "y": 99.72
                     },
-                    "uuid": "e5221372-d6f4-4d3b-826f-059703a2082e"
+                    "uuid": "0221e570-b8ef-4244-a7ff-86fadd456181"
                 }
             ],
             "severity": "warning",
@@ -141,9 +141,9 @@
                     "description": "Segment of J901 on F.Silkscreen",
                     "pos": {
                         "x": 49.88,
-                        "y": 64.94
+                        "y": 67.84
                     },
-                    "uuid": "37f7dcf7-466b-4582-96af-4f978342f0d7"
+                    "uuid": "8e10e058-fa5b-41ff-9c46-d117cbe72239"
                 }
             ],
             "severity": "warning",
@@ -164,9 +164,9 @@
                     "description": "Segment of J901 on F.Silkscreen",
                     "pos": {
                         "x": 59.92,
-                        "y": 80.42
+                        "y": 83.32
                     },
-                    "uuid": "bad48bac-37ef-4b77-8a64-0a861690b7b2"
+                    "uuid": "b0c948c1-f60a-4d3f-a6e6-3c50f1f5b5e8"
                 }
             ],
             "severity": "warning",
@@ -187,9 +187,9 @@
                     "description": "Segment of J1001 on F.Silkscreen",
                     "pos": {
                         "x": 126.12,
-                        "y": 73.76
+                        "y": 73.56
                     },
-                    "uuid": "84c52731-817a-4975-8765-d28f527c6e6e"
+                    "uuid": "7d51cab0-1dbf-4deb-bdbb-219119b64d3e"
                 }
             ],
             "severity": "warning",
@@ -210,9 +210,9 @@
                     "description": "Segment of J1001 on F.Silkscreen",
                     "pos": {
                         "x": 116.08,
-                        "y": 58.28
+                        "y": 58.08
                     },
-                    "uuid": "00b005da-aa83-450f-a196-ad96b4ea30af"
+                    "uuid": "13987d6e-f554-47d1-94ec-1e7ca3cea8ef"
                 }
             ],
             "severity": "warning",

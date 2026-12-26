@@ -1,5 +1,4 @@
 """Contract logic. No KiCad needed: python3 -m unittest tests.test_contract"""
-import copy
 import tempfile
 import unittest
 from pathlib import Path

@@ -2,9 +2,9 @@
 
 ```
 board.py ─► calculate ─► place + assign pins ─► route ─► KiCad files ─► judge ─► report.html, fab/
-                              ▲                  │
-                              └── open nets: try ┘
-                                  the next placement
+                              ▲                                          │
+                              └── a net is open or a limit is broken: ───┘
+                                  try the next placement
 ```
 
 Each stage must hold before the next one starts. KiCad is the referee: its own netlist, ERC and DRC read the files that were written.
@@ -47,7 +47,9 @@ each round, and nets give way until none are left. What it adds for boards:
 - a differential pair travels as one wide track and is split afterwards
 - a last mile that pushes aside only the neighbours of an open net, and keeps the result only if fewer nets are open
 
-If a connection stays open, the fault is usually the placement. So the next best placement is tried, and the saved one is the one that was proven by routing it.
+If a connection stays open, or the finished copper breaks a limit (DRC, distance to a pin, voltage drop, return path, length, heat), the fault is usually the
+placement. So the next best one is tried, and new ones are searched when those run out. The placement that gets saved has passed on real copper.
+A placement you adopted from KiCad is yours: its faults are reported and nothing is moved.
 
 ## Judge
 

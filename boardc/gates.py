@@ -1,5 +1,4 @@
 """The verdict. Every check says pass, warn or fail with a number. A check that could not run is a failure."""
-import re
 from dataclasses import dataclass
 
 from pcbgate import kicad
@@ -29,25 +28,8 @@ def _accepted(board, kind, violations):
     return left + stale, len(violations) - len(left)
 
 
-def run(board, pro, log=print, rules=True):
-    """All checks on the written project. Returns (checks, extras for the report)."""
-    out = []
-    add = lambda area, name, ok, detail, limit="", soft=False: out.append(Check(area, name, "pass" if ok else "warn" if soft else "fail", detail, limit))
-    # --- KiCad's own
-    netlist = kicad.read_netlist(pro)
-    found, _ = kicad.erc(pro)
-    left, ok = _accepted(board, "erc", found)
-    add("KiCad", "Electrical rules", not left, "; ".join(left[:6]) or f"clean, {ok} accepted with a reason")
-    found, _ = kicad.drc(pro, save=True)
-    left, ok = _accepted(board, "drc", found)
-    add("KiCad", "Design rules, zones refilled, schematic parity", not left, "; ".join(left[:8]) or f"clean, {ok} accepted with a reason")
-    ignored, excluded = kicad.disabled_checks(pro)
-    hidden = sorted(ignored - kicad.DEFAULT_OFF)
-    add("KiCad", "No silenced checks", not hidden and not excluded, f"{len(hidden)} ignored, {excluded} excluded")
-    if rules:
-        dead, unproven = kicad.dead_rules(pro)
-        add("KiCad", "Custom rules proven to fire", not dead and not unproven, "dead: " + ", ".join(dead + unproven) if dead or unproven else "each rule was made impossible once, and KiCad objected")
-    # --- the request
+def _paper(board, netlist, add, out):
+    """What the layout cannot change: the request, walked through the netlist, and the calculations."""
     data = expect.load(board.folder / "expect.toml")
     if data is None:
         add("Request", "expect.toml", False, "missing. Write the end-to-end wiring tests from the request, before trusting the design")
@@ -59,10 +41,35 @@ def run(board, pro, log=print, rules=True):
         if c.verdict != "info":
             lim = " to ".join(f"{v:.4g}" for v in (c.lo, c.hi) if v is not None)
             out.append(Check(c.group, c.title, c.verdict, f"{c.value:.4g} {c.unit}", ("at least " if c.hi is None else "at most " if c.lo is None else "") + lim + f" {c.unit}"))
+
+
+def run(board, pro, log=print, rules=True, layout_only=False):
+    """All checks on the written project. Returns (checks, extras for the report). layout_only: those that another placement could change."""
+    out = []
+    add = lambda area, name, ok, detail, limit="", soft=False: out.append(Check(area, name, "pass" if ok else "warn" if soft else "fail", detail, limit))
+    # --- KiCad's own
+    netlist = None if layout_only else kicad.read_netlist(pro)
+    if not layout_only:
+        found, _ = kicad.erc(pro)
+        left, ok = _accepted(board, "erc", found)
+        add("KiCad", "Electrical rules", not left, "; ".join(left[:6]) or f"clean, {ok} accepted with a reason")
+    found, _ = kicad.drc(pro, save=True)
+    left, ok = _accepted(board, "drc", found)
+    add("KiCad", "Design rules, zones refilled, schematic parity", not left, "; ".join(left[:8]) or f"clean, {ok} accepted with a reason")
+    ignored, excluded = kicad.disabled_checks(pro)
+    hidden = sorted(ignored - kicad.DEFAULT_OFF)
+    add("KiCad", "No silenced checks", not hidden and not excluded, f"{len(hidden)} ignored, {excluded} excluded")
+    if rules and not layout_only:
+        dead, unproven = kicad.dead_rules(pro)
+        add("KiCad", "Custom rules proven to fire", not dead and not unproven, "dead: " + ", ".join(dead + unproven) if dead or unproven else "each rule was made impossible once, and KiCad objected")
+    if not layout_only:
+        _paper(board, netlist, add, out)
     # --- placement
     rows = place.near_report(board)
     bad = [r for r in rows if r[2] > r[3] * 1.35]
     add("Layout", "Parts beside the pins they serve", not bad, "; ".join(f"{a} is {d:.1f} mm from {z}, wanted {m:g}" for a, z, d, m, _ in bad[:6]) or f"{len(rows)} distances, worst {max((d / m for _, _, d, m, _ in rows), default=0):.0%} of its limit", "limit + 35 %")
+    if hasattr(board, "unprinted"):
+        add("Layout", "Every connector is named and labelled on the board", not board.unprinted, "no room for: " + "; ".join(board.unprinted) if board.unprinted else "names and pins printed", soft=True)
     # --- the copper
     cu = physics.Copper(pro.file("pcb"), origin=(50, 50))
     want = list(board.layers)
@@ -99,8 +106,7 @@ def run(board, pro, log=print, rules=True):
     T, g = physics.heat(board, cu)
     hot = max(((physics.local_rise(T, g, p), p) for p in board.parts.values()), key=lambda q: q[0])
     add("Heat", "Board temperature above ambient", T.max() <= board.rise_limit, f"{T.max():.0f} K at the hottest spot, {hot[1].ref} sits on {hot[0]:.0f} K, average {T.mean():.0f} K", f"{board.rise_limit:g} K")
-    worst = max((physics.local_rise(T, g, p) - p.watts * 0 for p in board.parts.values() if p.watts and not p.heatsink), default=0)
-    add("Heat", "The 15 K board rise assumed in the junction estimates", T.mean() <= 15, f"average {T.mean():.1f} K", "15 K", soft=True)
+    add("Heat", "The board rise assumed in the junction estimates", T.mean() <= board.board_rise, f"average {T.mean():.1f} K; set board_rise= in board.py if this is higher", f"{board.board_rise:g} K")
     return out, dict(cu=cu, supply=supply, fast=fast, pairs=pairs, heat=(T, g), netlist=netlist)
 
 

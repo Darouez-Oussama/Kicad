@@ -176,6 +176,7 @@ class Footprint:
     smd: bool
     court_poly: list  # segments of the courtyard outline
     keepouts: list = field(default_factory=list)   # polygons where the footprint forbids copper
+    ink: list = field(default_factory=list)        # boxes of the printed outlines
 
 
 def _points(node):
@@ -240,4 +241,10 @@ def footprint(lib_id, extra=()):
     outline = [_points(n) for n in raw if isinstance(n, list) and n[0] in ("fp_line", "fp_rect", "fp_poly", "fp_circle", "fp_arc")
                and val(n, "layer") == "F.CrtYd"]
     keepouts = [[tuple(map(float, q[1:3])) for q in kids(kid(kid(z, "polygon"), "pts"), "xy")] for z in kids(raw, "zone") if kid(z, "keepout")]
-    return Footprint(lib_id, raw, pads, court, fab or court, all(p.kind == "smd" for p in pads if p.number), outline, keepouts)
+    ink = []
+    for n in raw:
+        if isinstance(n, list) and n[0] in ("fp_line", "fp_rect", "fp_poly", "fp_circle", "fp_arc") and val(n, "layer") == "F.SilkS":
+            pts, half = _points(n), float(val(kid(n, "stroke") or [], "width", 0.12)) / 2
+            xs, ys = [q[0] for q in pts], [q[1] for q in pts]
+            ink.append((min(xs) - half, min(ys) - half, max(xs) + half, max(ys) + half))
+    return Footprint(lib_id, raw, pads, court, fab or court, all(p.kind == "smd" for p in pads if p.number), outline, keepouts, ink)

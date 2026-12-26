@@ -1,4 +1,5 @@
 """Every lesson's guard, and every relative link, must exist."""
+import json
 import re
 import unittest
 from pathlib import Path
@@ -29,6 +30,17 @@ class Docs(unittest.TestCase):
         files = list((ROOT / "skills").glob("*/SKILL.md"))
         self.assertLessEqual(len(files), 8)
         self.assertLess(sum(f.stat().st_size for f in files), 24_000)
+
+    def test_examples_are_finished_and_the_readme_agrees(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        for board in sorted((ROOT / "examples").glob("*/board.py")):
+            fab, name = board.parent / "fab", board.parent.name
+            v = json.loads((fab / "manifest.json").read_text())["verdict"]
+            self.assertEqual((v["warn"], v["fail"]), (0, 0), name)
+            self.assertIn(f"{v['pass']} of {v['pass']}", next(l for l in readme.splitlines() if l.startswith(f"| [{name}]")))
+            sheet = (fab / "BRINGUP.md").read_text(encoding="utf-8")
+            self.assertNotIn("()", sheet, "a reading without a place to measure it")
+            self.assertNotIn("_SENSE (", sheet, "a shunt to ground is not a short")
 
     def test_template_contract_loads(self):
         assets = ROOT / "skills" / "pcb-by-hand" / "assets"

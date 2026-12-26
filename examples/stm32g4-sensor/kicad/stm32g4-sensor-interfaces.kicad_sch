@@ -258,126 +258,6 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "power:GND"
-			(power global)
-			(pin_numbers
-				(hide yes)
-			)
-			(pin_names
-				(offset 0)
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "#PWR"
-				(at 0 -6.35 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "GND"
-				(at 0 -3.81 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "global power"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "GND_0_1"
-				(polyline
-					(pts
-						(xy 0 0)
-						(xy 0 -1.27)
-						(xy 1.27 -1.27)
-						(xy 0 -2.54)
-						(xy -1.27 -1.27)
-						(xy 0 -1.27)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "GND_1_1"
-				(pin power_in line
-					(at 0 0 270)
-					(length 0)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
 		(symbol "power:+3V3"
 			(power global)
 			(pin_numbers
@@ -501,6 +381,126 @@
 			(symbol "+3V3_1_1"
 				(pin power_in line
 					(at 0 0 90)
+					(length 0)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "power:GND"
+			(power global)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "#PWR"
+				(at 0 -6.35 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "GND"
+				(at 0 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "global power"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "GND_0_1"
+				(polyline
+					(pts
+						(xy 0 0)
+						(xy 0 -1.27)
+						(xy 1.27 -1.27)
+						(xy 0 -2.54)
+						(xy -1.27 -1.27)
+						(xy 0 -1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "GND_1_1"
+				(pin power_in line
+					(at 0 0 270)
 					(length 0)
 					(name ""
 						(effects
@@ -1512,8 +1512,8 @@
 	)
 	(wire
 		(pts
-			(xy 43.18 48.26)
-			(xy 43.18 50.8)
+			(xy 33.02 38.1)
+			(xy 27.94 38.1)
 		)
 		(stroke
 			(width 0)
@@ -1521,17 +1521,19 @@
 		)
 		(uuid "9f09ffde-b65b-5b25-af5e-4b761de43995")
 	)
-	(symbol
-		(lib_id "power:GND")
-		(at 43.18 50.8 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "51cdea9e-bd8a-5410-a8ee-d1687e7abf7b")
-		(property "Reference" "#PWR6005"
-			(at 43.18 50.8 0)
+	(global_label "CAN_RX"
+		(shape bidirectional)
+		(at 27.94 38.1 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "5042f87f-3c99-5e30-9451-f2fb6f8e7f23")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 27.94 38.1 0)
 			(hide yes)
 			(effects
 				(font
@@ -1539,43 +1541,73 @@
 				)
 			)
 		)
-		(property "Value" "GND"
-			(at 43.18 55.2 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
+	)
+	(no_connect
+		(at 33.02 40.64)
+		(uuid "bd8ebc60-7787-5310-bbbc-79a2b78b2539")
+	)
+	(wire
+		(pts
+			(xy 53.34 40.64)
+			(xy 58.42 40.64)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "51f46599-945b-58f6-b73b-53fbc9dc2004")
+	)
+	(label "CAN_L"
+		(at 58.42 40.64 0)
+		(effects
+			(font
+				(size 1.27 1.27)
 			)
+			(justify left bottom)
 		)
-		(property "Footprint" ""
-			(at 43.18 50.8 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
+		(uuid "ba7be01d-68bc-5128-ab59-719fb6bfc4cf")
+	)
+	(wire
+		(pts
+			(xy 53.34 38.1)
+			(xy 58.42 38.1)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f0ab0567-6a3f-5901-a5e3-667c1ce888cb")
+	)
+	(label "CAN_H"
+		(at 58.42 38.1 0)
+		(effects
+			(font
+				(size 1.27 1.27)
 			)
+			(justify left bottom)
 		)
-		(property "Datasheet" ""
-			(at 43.18 50.8 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
+		(uuid "999efbe6-f9ad-5976-a710-4d3bdb36fa6f")
+	)
+	(wire
+		(pts
+			(xy 33.02 43.18)
+			(xy 27.94 43.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "89672535-cd2d-5c60-aacc-fffe8410b1ce")
+	)
+	(label "CAN_RS"
+		(at 27.94 43.18 180)
+		(effects
+			(font
+				(size 1.27 1.27)
 			)
+			(justify right bottom)
 		)
-		(pin "1"
-			(uuid "9c45e5f0-3df0-5ea9-9053-0e3f8bf1d9aa")
-		)
-		(instances
-			(project "stm32g4-sensor"
-				(path "/1725b5d2-6b54-50f4-84e2-cbf4bc5875b0/67b99d57-c6bc-56bd-aba7-55931fcc9b97"
-					(reference "#PWR6005")
-					(unit 1)
-				)
-			)
-		)
+		(uuid "ad5f01a3-4096-5f45-99bb-3d6e3b56c9ac")
 	)
 	(wire
 		(pts
@@ -1586,7 +1618,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "51f46599-945b-58f6-b73b-53fbc9dc2004")
+		(uuid "13662b15-292a-557b-ba8d-0bde6bba7a94")
 	)
 	(symbol
 		(lib_id "power:+3V3")
@@ -1596,8 +1628,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "3dcf5af8-c546-528f-85a8-1dd44ec106a1")
-		(property "Reference" "#PWR6008"
+		(uuid "108eaa7c-58cf-5829-af15-29c4745b696a")
+		(property "Reference" "#PWR6014"
 			(at 43.18 27.94 0)
 			(hide yes)
 			(effects
@@ -1633,12 +1665,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "bc1d9d32-7e5d-5df0-8d35-c4e92ba8f4a3")
+			(uuid "03bb9801-5943-50b9-a52a-65079f872a86")
 		)
 		(instances
 			(project "stm32g4-sensor"
 				(path "/1725b5d2-6b54-50f4-84e2-cbf4bc5875b0/67b99d57-c6bc-56bd-aba7-55931fcc9b97"
-					(reference "#PWR6008")
+					(reference "#PWR6014")
 					(unit 1)
 				)
 			)
@@ -1646,28 +1678,26 @@
 	)
 	(wire
 		(pts
-			(xy 33.02 38.1)
-			(xy 27.94 38.1)
+			(xy 43.18 48.26)
+			(xy 43.18 50.8)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "1603b6da-beab-50e7-93a1-1eea20a164b7")
+		(uuid "d9b0cdbc-a166-5b59-b04f-c60725af5db1")
 	)
-	(global_label "CAN_RX"
-		(shape bidirectional)
-		(at 27.94 38.1 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "0db3d9de-fd5a-52e0-a49c-36187718460a")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 27.94 38.1 0)
+	(symbol
+		(lib_id "power:GND")
+		(at 43.18 50.8 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "62336881-8799-53f4-8586-135b6bd3edd1")
+		(property "Reference" "#PWR6017"
+			(at 43.18 50.8 0)
 			(hide yes)
 			(effects
 				(font
@@ -1675,73 +1705,43 @@
 				)
 			)
 		)
-	)
-	(no_connect
-		(at 33.02 40.64)
-		(uuid "69627a8b-b1b2-52cc-886f-2d9eea37a8ec")
-	)
-	(wire
-		(pts
-			(xy 53.34 40.64)
-			(xy 58.42 40.64)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "13662b15-292a-557b-ba8d-0bde6bba7a94")
-	)
-	(label "CAN_L"
-		(at 58.42 40.64 0)
-		(effects
-			(font
-				(size 1.27 1.27)
+		(property "Value" "GND"
+			(at 43.18 55.2 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
-			(justify left bottom)
 		)
-		(uuid "a6a8f60e-1647-5988-b180-4ff6b1a706fc")
-	)
-	(wire
-		(pts
-			(xy 53.34 38.1)
-			(xy 58.42 38.1)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "97b03e3b-feb2-5e79-bd46-f0e4509eccf7")
-	)
-	(label "CAN_H"
-		(at 58.42 38.1 0)
-		(effects
-			(font
-				(size 1.27 1.27)
+		(property "Footprint" ""
+			(at 43.18 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
-			(justify left bottom)
 		)
-		(uuid "eec2c427-ac3b-5e95-a468-1fd145d9d807")
-	)
-	(wire
-		(pts
-			(xy 33.02 43.18)
-			(xy 27.94 43.18)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "f7fa3976-3c44-5200-8692-da0fbf98da3f")
-	)
-	(label "CAN_RS"
-		(at 27.94 43.18 180)
-		(effects
-			(font
-				(size 1.27 1.27)
+		(property "Datasheet" ""
+			(at 43.18 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
-			(justify right bottom)
 		)
-		(uuid "d5088606-05fa-5350-9cb7-fad2cf5a7392")
+		(pin "1"
+			(uuid "5f04e351-10bd-52a5-b9de-f6db9c5cb9ce")
+		)
+		(instances
+			(project "stm32g4-sensor"
+				(path "/1725b5d2-6b54-50f4-84e2-cbf4bc5875b0/67b99d57-c6bc-56bd-aba7-55931fcc9b97"
+					(reference "#PWR6017")
+					(unit 1)
+				)
+			)
+		)
 	)
 	(symbol
 		(lib_id "Connector:Screw_Terminal_01x03")

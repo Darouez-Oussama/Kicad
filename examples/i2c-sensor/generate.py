@@ -10,6 +10,7 @@ contract is the independent statement of intent that this output is judged by.
 import json
 import os
 import re
+import shlex
 import subprocess
 import uuid
 from pathlib import Path
@@ -17,7 +18,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 NAME = "i2c-sensor"
 SHARE = Path(os.environ.get("KICAD_SHARE", "/usr/share/kicad"))
-KICAD_CLI = os.environ.get("KICAD_CLI", "kicad-cli")
+KICAD_CLI = shlex.split(os.environ.get("KICAD_CLI", "kicad-cli"))
 NS = uuid.UUID("6a1f3a52-6d0c-4a0e-9d5b-1c2b7a9d0001")
 
 # ref: (library symbol, value, footprint, x, y, {pin: net})
@@ -61,13 +62,20 @@ def block(text, start):
         i += 1
 
 
+def library_text(lib, name):
+    """Some builds of KiCad ship one file per library, others one file per symbol."""
+    packed = SHARE / "symbols" / f"{lib}.kicad_sym"
+    return (packed if packed.exists() else SHARE / "symbols" / f"{lib}.kicad_symdir" / f"{name}.kicad_sym").read_text()
+
+
 def library_symbol(lib_id):
     """A library symbol as embedded in a schematic, with 'extends' flattened."""
     lib, name = lib_id.split(":")
-    text = (SHARE / "symbols" / f"{lib}.kicad_sym").read_text()
+    text = library_text(lib, name)
     sym = block(text, text.index(f'\t(symbol "{name}"') + 1)
     base = re.search(r'\(extends "([^"]+)"\)', sym)
     if base:
+        text = library_text(lib, base[1])
         parent = block(text, text.index(f'\t(symbol "{base[1]}"') + 1)
         for m in re.finditer(r'\(property "([^"]+)"', sym):
             at = parent.find(m[0])
@@ -113,7 +121,7 @@ def write_schematic(upgrade=True):
         f'(lib_symbols {" ".join(libs.values())})\n' + "\n".join(body)
         + '\n(sheet_instances (path "/" (page "1"))) (embedded_fonts no))\n')
     if upgrade:  # rewrite in KiCad's own current format, for readable git diffs
-        subprocess.run([KICAD_CLI, "sch", "upgrade", str(HERE / f"{NAME}.kicad_sch")], check=True)
+        subprocess.run([*KICAD_CLI, "sch", "upgrade", str(HERE / f"{NAME}.kicad_sch")], check=True)
 
 
 def write_project():

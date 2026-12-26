@@ -1,19 +1,16 @@
 """The compiler's own promises, on a small board and on synthetic copper with a known answer."""
-import contextlib
-import io
 import json
-import math
-import shutil
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 
-from boardc import calc, expect, jlcpart, physics, place, planes, route, rules
+from boardc import build, calc, expect, jlcpart, physics, place, planes, route, rules
 from boardc.blocks import C, R, add, at
 from boardc.mcu import Mcu
-from boardc.model import Board, DesignError, Near
+from boardc.model import Board, DesignError
 from boardc.sexp import Q, dump, parse
 
 
@@ -57,6 +54,35 @@ class Model(unittest.TestCase):
         b.rail("V", (9, 60), 0.1)
         with self.assertRaises(DesignError):
             C(b, "22u", "V")
+
+
+class Blocks(unittest.TestCase):
+    """Faults that a careful reading found in the first version of these blocks."""
+
+    def test_reversed_source_is_blocked(self):
+        """Nothing may bridge the entry in front of the MOSFET: a TVS there conducts forward and costs the fuse."""
+        from boardc.blocks import entry
+        b = small()
+        entry(b, "V", (9, 12.6), 1.0)
+        for net in ("V_IN", "V_F"):
+            for p, _ in b.on(net):
+                self.assertFalse(p.ref[0] in "DCR" and "GND" in p.pins.values(), f"{p.ref} bridges {net}")
+        self.assertTrue(any(p.ref[0] == "D" and "GND" in p.pins.values() for p, _ in b.on("V")))
+
+    def test_boot1_is_held(self):
+        from boardc.blocks import stm32
+        b = Board("t", size=(60, 60), holes=None)
+        b.rail("+3V3", (3.23, 3.37), 0.4)
+        m = stm32(b, "STM32F407VGT6", "+3V3", vcap=("VCAP_1", "VCAP_2"))
+        net = m.part.pins[b.pin(m.part, "PB2")]
+        self.assertTrue(any(p.ref[0] == "R" and "GND" in p.pins.values() for p, _ in b.on(net)))
+
+    def test_rs485_receive_line_never_floats(self):
+        from boardc.blocks import rs485, stm32
+        b = Board("t", size=(60, 60), holes=None)
+        b.rail("+3V3", (3.23, 3.37), 0.4)
+        rs485(b, stm32(b, "STM32G431CBT6", "+3V3", hse_pins=("PF0", "PF1"), boot0="PB8", reset="PG10"), "+3V3")
+        self.assertTrue(any(p.ref[0] == "R" and "+3V3" in p.pins.values() for p, _ in b.on("RS485_RX")))
 
 
 class PinPlan(unittest.TestCase):
@@ -143,12 +169,67 @@ class Routing(unittest.TestCase):
                 if a.net != c.net and a.layer == c.layer:
                     self.assertGreaterEqual(route._seg_gap(a.x0, a.y0, a.x1, a.y1, c.x0, c.y0, c.x1, c.y1) - (a.w + c.w) / 2, 0.127)
 
+    def test_pair_keeps_its_gap_round_short_bends(self):
+        """Two bends within one grid step made the inner track fold back on itself, 7 um too close to its mate."""
+        r = object.__new__(route.Router)
+        c = rules.NetClass("P", width=0.239, neck=0.2, clearance=0.15, via=0.5, drill=0.3, gap=0.127)
+        rng, step = np.random.default_rng(3), [(1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1)]
+        shapes = [[(0, 0), (0.5, 0.5), (0.5, 0.7), (0.6, 0.8), (0.9, 0.8)]]
+        for _ in range(300):                                                  # random walks that bend by 45 degrees, never more than 90 in a row
+            h, pts = 1, [(0.0, 0.0)]
+            for i in range(9):
+                h = min(2, max(0, h + int(rng.choice([-1, 1]))))
+                n = 0.1 * int(rng.integers(1, 6)) + 0.5 * (i in (0, 8))
+                pts.append((pts[-1][0] + n * step[h][0], pts[-1][1] + n * step[h][1]))
+            shapes.append(pts)
+        for pts in shapes:
+            sides = [r._side({"line": pts, "cls": c}, s) for s in (1, -1)]
+            for a in sides[0]:
+                for z in sides[1]:
+                    self.assertGreaterEqual(route._seg_gap(*a[1:5], *z[1:5]) - c.width, c.gap - 1e-4, pts)
+
+    def test_a_placement_that_breaks_a_limit_is_not_accepted(self):
+        """Every candidate routes. The first loses too much voltage, the second has an open net, only one of the next search is clean."""
+        b, tried = small(), []
+        said = {"a": (0, ["drop"]), "b": (2, []), "c": (0, ["drop", "length"]), "d": (0, []), "e": (0, [])}
+
+        def fake_route(board, log, extra=0):
+            board.routing = {"vias": [], "name": board.now}
+            return said[board.now][0]
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(build, "do_route", fake_route), mock.patch.object(build, "_faults", lambda b, log: said[b.now][1]), \
+                mock.patch.object(place, "apply", lambda b, s: (setattr(b, "now", s["n"]), tried.append(s["n"]))), mock.patch.object(build, "_too_far", lambda b, s: 0):
+            b.folder, b.key = Path(d), "k"
+            left = build.prove(b, [{"n": "a"}, {"n": "b"}], lambda s: None, again=lambda lap: [{"n": "c"}, {"n": "d"}, {"n": "e"}])
+            self.assertEqual((left, tried, b.routing["name"]), ([], ["a", "b", "c", "d", "d"], "d"))
+            tried.clear()
+            self.assertEqual(build.prove(b, [{"n": "a"}], lambda s: None), ["drop"])          # a saved placement is judged, not replaced
+            self.assertEqual(tried, ["a", "a"])
+
     def test_width_follows_current(self):
         b = small()
         b.net("HOT", kind="power", v=(0, 12), amps=3, dT=10)
         R(b, "1k", "HOT", "GND"), R(b, "1k", "HOT", "GND")
         c = rules.compile_rules(b)[b.nets["HOT"].cls]
         self.assertGreaterEqual(c.width, calc.track_width(3, 10))
+
+
+    def test_same_board_same_copper(self):
+        """A build that cannot be repeated cannot be reviewed."""
+        def once():
+            b = small()
+            for ref, x, order in (("J1", 5, range(1, 7)), ("J2", 35, range(6, 0, -1))):
+                p = b.part(ref, "Connector_Generic:Conn_01x06", "h", "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical", {str(i): f"N{n}" for i, n in zip(range(1, 7), order)}, fixed=(x, 9, 0))
+                p.x, p.y, p.rot = p.fixed
+            r = route.Router(b, rules.compile_rules(b), {})
+            r.run_all(log=lambda s: None)
+            return r.result()
+        self.assertEqual(once(), once())
+
+    def test_rmii_length_limit(self):
+        """20 ns, less 11.5 out of the MCU and 7.5 into the PHY, leaves 1 ns for clock and data together."""
+        left = lambda mm: 20 - 11.5 - 7.5 - 2 * calc.delay_ns(mm)
+        self.assertGreater(left(60), 0)
+        self.assertLess(left(90), 0)
 
 
 class Areas(unittest.TestCase):
@@ -236,6 +317,41 @@ class Witness(unittest.TestCase):
         self.assertEqual(m["rot"], 180)
 
 
+    def test_order_code_identity(self):
+        b = small()
+        b.rail("V", (3, 3.6), 0.1)
+        r, c = R(b, "4.7k", "A", "B"), C(b, "100n", "V")
+        d = add(b, "D", "BZT52C12", {"K": "V", "A": "A"})
+        self.assertEqual(jlcpart.same_part(r, "0603WAF4701T5E"), "")
+        self.assertIn("not 4.7k", jlcpart.same_part(r, "0603WAF4700T5E"))         # 470 ohm
+        self.assertEqual(jlcpart.same_part(c, "CC0603KRX7R9BB104"), "")
+        self.assertEqual(jlcpart.same_part(C(b, "22u", "V"), "CL21A226MAQNNNE"), "")
+        self.assertEqual(jlcpart.same_part(C(b, "470p", "V"), "0603B471K500NT"), "")
+        self.assertIn("ZMM3V3", jlcpart.same_part(d, "ZMM3V3-M"))
+
+
+class Replay(unittest.TestCase):
+    """The CPL is tested by placing JLCPCB's pads where it says. A wrong angle must be noticed."""
+
+    def test_turned_part_is_found(self):
+        from unittest import mock
+
+        from boardc import fab, library
+        b = small()
+        p = b.part("U1", "Interface_CAN_LIN:SN65HVD230", "x", pins={"VCC": "+3V3"}, lcsc="C1")
+        p.x, p.y, p.rot = 20, 15, 90
+        rec = Witness().record([(q.number, *jlcpart.spin(q.x, q.y, 90)) for q in library.footprint(p.footprint).pads])
+        with tempfile.TemporaryDirectory() as t, mock.patch.object(jlcpart, "CACHE", Path(t)):
+            (Path(t) / "C1.json").write_text(json.dumps(rec))
+            lock = {jlcpart.key(p): jlcpart.measure(rec, p.footprint, {}, False)}
+            pos = fab.positions(b, lock)
+            self.assertEqual(fab.replay(b, pos, lock), (1, []))
+            x, y, r, how = pos["U1"]
+            for wrong in (90, 180, 270):
+                self.assertEqual(len(fab.replay(b, {"U1": (x, y, (r + wrong) % 360, how)}, lock)[1]), 1)
+            self.assertEqual(len(fab.replay(b, {"U1": (x + 1, y, r, how)}, lock)[1]), 1)
+
+
 class Expect(unittest.TestCase):
     class Netlist:
         def __init__(self, nets):
@@ -246,7 +362,7 @@ class Expect(unittest.TestCase):
         self.b = small()
         self.b.part("J1", "Connector_Generic:Conn_01x02", "ENC", "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical", {"1": "A_IN", "2": "B_IN"}, labels={"1": "A", "2": "B"})
         R(self.b, "1k", "A_IN", "A"), R(self.b, "1k", "B_IN", "B")
-        u = self.b.part("U1", "MCU_ST_STM32G4:STM32G431CBTx", "MCU", pins={"PA0": "A", "PA1": "B"})
+        self.b.part("U1", "MCU_ST_STM32G4:STM32G431CBTx", "MCU", pins={"PA0": "A", "PA1": "B"})
         self.good = {n: {f"{p.ref}.{k}" for p, k in self.b.on(n)} for n in ("A_IN", "B_IN", "A", "B")}
         self.data = {"path": [{"name": "a", "from": "ENC:A", "to": "MCU:TIM2_CH1"}]}
 

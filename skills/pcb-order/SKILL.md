@@ -21,4 +21,4 @@ description: Prepare and check a JLCPCB order (Gerbers, BOM, CPL, part stock, pl
 | no part drawn | JLCPCB has no footprint for that code. The board is unaffected |
 | surprising price | via size below 0.3 mm, epoxy-filled vias, many extended parts, or a hand-soldering fee |
 
-Recommend five boards, two assembled. Never say that a board will work. Say what was checked, and that the first power-up follows `bringup.md`.
+Recommend five boards, two assembled. Never say that a board will work. Say what was checked, and that the first power-up follows `fab/BRINGUP.md`.

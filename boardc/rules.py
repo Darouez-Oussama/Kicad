@@ -62,10 +62,11 @@ def compile_rules(board, planes=()):
             t = stack.copper[0].um / 1000
             heat = calc.track_width(net.amps, net.dT, t)
             drop = calc.RHO * 1.2 * length * net.amps / (t * net.drop) if net.drop and net.name not in planes else 0
-            want = max(heat, drop, 0.3)
+            blow = calc.track_width(1.5 * net.fuse, 100, t) if net.fuse else 0       # the fuse must open before the copper does
+            want = max(heat, drop, blow, 0.3)
             w = step_up(want)
             why = (f"{net.name}: {net.amps:g} A needs {heat:.2f} mm for a {net.dT:g} K rise (IPC-2221)"
-                   + (f", {drop:.2f} mm for {net.drop * 1000:.0f} mV over {length:.0f} mm" if drop else "") + f" -> {w:g} mm")
+                   + (f", {drop:.2f} mm for {net.drop * 1000:.0f} mV over {length:.0f} mm" if drop else "") + (f", {blow:.2f} mm to outlast the {net.fuse:g} A fuse" if blow else "") + f" -> {w:g} mm")
             if want > STEPS[-1]:
                 why += " plus a pour"
             put(net, f"Power_{w:g}mm", why, width=w)

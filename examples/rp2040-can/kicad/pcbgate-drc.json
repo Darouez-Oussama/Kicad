@@ -1,7 +1,7 @@
 {
     "$schema": "https://schemas.kicad.org/drc.v1.json",
     "coordinate_units": "mm",
-    "date": "2026-12-26T17:41:29",
+    "date": "2026-12-26T18:35:33",
     "ignored_checks": [
         {
             "description": "Footprint has no courtyard defined",
@@ -49,7 +49,7 @@
                     "description": "Segment of J601 on F.Silkscreen",
                     "pos": {
                         "x": 51.25,
-                        "y": 71.4
+                        "y": 73.2
                     },
                     "uuid": "6a92f41b-6e93-5822-9452-8aa842eca2b6"
                 }
@@ -72,7 +72,7 @@
                     "description": "Segment of J601 on F.Silkscreen",
                     "pos": {
                         "x": 51.25,
-                        "y": 80.8
+                        "y": 82.6
                     },
                     "uuid": "b4ac4dab-c170-565b-8642-9257eb345515"
                 }
@@ -95,9 +95,9 @@
                     "description": "Segment of J701 on F.Silkscreen",
                     "pos": {
                         "x": 112.12,
-                        "y": 77.46
+                        "y": 80.76
                     },
-                    "uuid": "6fa4e605-10cf-4920-9ca3-f51dc0aabe3c"
+                    "uuid": "6fd022c0-1b21-4226-ae40-22da71293b0d"
                 }
             ],
             "severity": "warning",
@@ -118,36 +118,13 @@
                     "description": "Segment of J701 on F.Silkscreen",
                     "pos": {
                         "x": 102.08,
-                        "y": 61.98
+                        "y": 65.28
                     },
-                    "uuid": "5f9e562a-c97c-424d-ae1e-b205951a4381"
+                    "uuid": "6665417a-dcb1-4d8f-80ea-c28dd4609a12"
                 }
             ],
             "severity": "warning",
             "type": "silk_edge_clearance"
-        },
-        {
-            "description": "Silkscreen clipped by solder mask",
-            "items": [
-                {
-                    "description": "Polygon of U401 on F.Silkscreen",
-                    "pos": {
-                        "x": 79.19,
-                        "y": 83.5
-                    },
-                    "uuid": "90951b79-91c0-44ac-8fa9-61af4f6a2024"
-                },
-                {
-                    "description": "Pad 2 [/MCU/QSPI_SS] of R401 on F.Cu",
-                    "pos": {
-                        "x": 79.475,
-                        "y": 84.5
-                    },
-                    "uuid": "7bc5a1fb-cbb6-4e6e-94f3-9c7419ef1398"
-                }
-            ],
-            "severity": "warning",
-            "type": "silk_over_copper"
         }
     ]
 }

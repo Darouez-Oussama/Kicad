@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw
 
 from pcbgate import kicad
 
-from . import draw, jlcpart, physics
+from . import draw, jlcpart
 
 RAMP = np.array([(13, 8, 135), (84, 2, 163), (139, 10, 165), (185, 50, 137), (219, 92, 104), (244, 136, 73), (254, 188, 43), (240, 249, 33)], float)
 
@@ -31,24 +31,25 @@ def b64(im, kind="PNG"):
 
 
 def render(pro, side):
-    """KiCad's own 3D view, cropped to the board."""
+    """KiCad's own 3D view, cropped to the board, on white."""
     with tempfile.TemporaryDirectory() as t:
         path = Path(t) / f"{side}.png"
-        kicad.run("pcb", "render", "--side", side, "--zoom", "0.95", "-w", "1500", "--height", "1200", "--background", "opaque", "-o", path, pro.file("pcb"))
-        im = Image.open(path).convert("RGB")
-    a = np.array(im).astype(int)
-    m = np.abs(a - a[2, 2]).sum(2) > 24
-    ys, xs = np.nonzero(m)
-    return im.crop((max(0, xs.min() - 12), max(0, ys.min() - 12), xs.max() + 12, ys.max() + 12)) if len(xs) else im
+        kicad.run("pcb", "render", "--side", side, "--zoom", "0.95", "-w", "1600", "--height", "1300", "--background", "transparent", "-o", path, pro.file("pcb"))
+        im = Image.open(path).convert("RGBA")
+    im = im.crop(im.getchannel("A").getbbox() or (0, 0, *im.size))
+    page = Image.new("RGB", (im.width + 24, im.height + 24), (255, 255, 255))
+    page.paste(im, (12, 12), im)
+    return page
 
 
 def outlines(d, board, s, color):
     from .place import world_rects
     for p in board.parts.values():
         x0, y0, x1, y1 = world_rects(p)[0]
-        if (x1 - x0) * (y1 - y0) > 12:
+        if p.ref[0] in "UJQL" or p.watts > 0.05:            # chips, connectors, and whatever makes heat
             d.rectangle([x0 * s, y0 * s, x1 * s, y1 * s], outline=color)
-            d.text(((x0 + x1) / 2 * s, (y0 + y1) / 2 * s), p.ref, fill=color, font=draw.font(int(1.5 * s)), anchor="mm")
+            size = min(1.5, 1.4 * (x1 - x0) / len(p.ref))
+            d.text(((x0 + x1) / 2 * s, (y0 + y1) / 2 * s), p.ref, fill=color, font=draw.font(max(8, int(size * s))), anchor="mm")
 
 
 def heat_map(board, T, g, s=8):
@@ -82,7 +83,7 @@ CSS = """
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,Segoe UI,Roboto,sans-serif}
 main{max-width:1120px;margin:auto;padding:28px 20px 80px}h1{font-size:30px;margin:0 0 4px;text-wrap:balance}h2{font-size:20px;margin:44px 0 12px}
 p{max-width:75ch}.soft{color:var(--soft)}.verdict{display:flex;gap:26px;flex-wrap:wrap;border-top:3px solid var(--v);background:var(--card);padding:18px 20px;margin:20px 0}
-.verdict b{font-size:26px;display:block;font-variant-numeric:tabular-nums}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:18px}
+.verdict b{font-size:26px;display:block;font-variant-numeric:tabular-nums}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),530px));gap:18px}
 figure{margin:0;background:var(--card);border:1px solid var(--line);padding:10px}figure img{width:100%;display:block}figcaption{font-size:13px;color:var(--soft);padding-top:8px}
 .wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line)}table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-weight:600;color:var(--soft);white-space:nowrap}td.n{font-variant-numeric:tabular-nums;white-space:nowrap}.pass{color:var(--ok)}.warn{color:var(--warn);font-weight:600}.fail{color:var(--bad);font-weight:700}

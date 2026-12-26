@@ -152,11 +152,11 @@ def eng(x, unit=""):
 
 class Board:
     def __init__(self, name, size, stackup="JLC04161H-7628", title="", rev="A", ambient=(0, 40), corner=2.0,
-                 holes="M3", company="", rise_limit=45.0):
+                 holes="M3", company="", rise_limit=45.0, board_rise=15.0):
         from . import jlc
         self.name, self.size, self.title, self.rev = name, tuple(map(float, size)), title or name, rev
         self.stack = jlc.STACKUPS[stackup]
-        self.ambient, self.corner, self.company, self.rise_limit = ambient, corner, company, rise_limit
+        self.ambient, self.corner, self.company, self.rise_limit, self.board_rise = ambient, corner, company, rise_limit, board_rise
         self.parts, self.nets, self.groups = OrderedDict(), OrderedDict(), OrderedDict()
         self.calcs, self.choices, self.apart, self.silk, self.keepouts = [], [], [], [], []
         self.pours = []                  # extra copper areas: dict(net, layer, points)

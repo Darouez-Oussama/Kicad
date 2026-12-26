@@ -1,7 +1,7 @@
 """What JLCPCB can make. Stackups, limits and the CPL/BOM writer live here so that one file is checked against their page.
 
-The figures were read from JLCPCB's capability and impedance pages by people and AI sessions before December 2026.
-They change. `boardc fab` therefore prints them in ORDER.md for you to compare with the page on the day you order."""
+The figures were read from jlcpcb.com/capabilities/pcb-capabilities and jlcpcb.com/impedance on 2026-12-26. They change, so
+ORDER.md prints them for you to compare with the page on the day you order."""
 from dataclasses import dataclass
 
 
@@ -38,12 +38,13 @@ class Stackup:
         return c.below_mm, c.er
 
 
-# Smallest values we use, deliberately above JLC's published minimum where that costs nothing.
-# A via hole under 0.3 mm moves the order into a dearer class, so 0.3 mm is our floor on every board.
-LIMITS_4 = dict(track=0.127, clearance=0.127, drill=0.30, via=0.50, ring=0.10, edge=0.30, hole_hole=0.25, hole_copper=0.20,
-                jlc="4+ layers: track/space 0.09 mm, 0.3 mm via hole with 0.4/0.45 mm pad at no extra cost")
-LIMITS_2 = dict(track=0.127, clearance=0.127, drill=0.30, via=0.60, ring=0.15, edge=0.30, hole_hole=0.25, hole_copper=0.20,
-                jlc="2 layers: track/space 0.10 mm, 0.3 mm via hole with 0.6 mm pad")
+# What we allow ourselves. Looser than JLCPCB's minimum wherever that costs nothing.
+LIMITS_4 = dict(track=0.127, clearance=0.127, drill=0.30, via=0.50, ring=0.10, edge=0.30, hole_hole=0.25, hole_copper=0.20, fab_drill=0.20,
+                jlc="track/space 0.09 mm (we use 0.127), copper to routed edge 0.2 mm (0.3), via hole spacing 0.2 mm (0.25), hole to track 0.2 mm, hole plating 18 um. "
+                    "Holes under 0.2 mm, or of 0.2 to 0.25 mm with a pad under 0.45 mm, cost more: we use 0.3 / 0.5 mm. Text 1.0 mm high, lines 0.15 mm")
+LIMITS_2 = dict(track=0.127, clearance=0.127, drill=0.30, via=0.60, ring=0.15, edge=0.30, hole_hole=0.25, hole_copper=0.20, fab_drill=0.20,
+                jlc="track/space 0.10 mm (we use 0.127), copper to routed edge 0.2 mm (0.3), via hole spacing 0.2 mm (0.25), hole to track 0.2 mm, hole plating 18 um. "
+                    "Holes under 0.2 mm, or of 0.2 to 0.25 mm with a pad under 0.45 mm, cost more: we use 0.3 / 0.6 mm. Text 1.0 mm high, lines 0.15 mm")
 
 STACKUPS = {
     "JLC04161H-7628": Stackup("JLC04161H-7628", (

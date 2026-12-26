@@ -30,7 +30,7 @@ Write it before `board.py`. Written afterwards it only repeats the design's mist
 
 ## 3. Describe the board
 
-Read `docs/describe-a-board.md` and the closest example in `examples/`. Use blocks from `boardc/blocks`. If one is missing, use the `pcb-block` skill.
+Read `docs/describe-a-board.md` and the closest example in `examples/`. They are in the repository of this skill, two folders above this file. Use blocks from `boardc/blocks`. If one is missing, use the `pcb-block` skill.
 Never choose MCU pins yourself unless the user fixed them: `mcu.encoder(...)`, `mcu.pwm(...)`, `mcu.io(...)` leave the choice to the placer, which needs that freedom to avoid crossings.
 
 ## 4. `boardc calc`
@@ -40,7 +40,7 @@ Seconds. A failing line is information about the design: change the design, neve
 
 ## 5. `boardc build`
 
-One to four minutes, so run it in the background. It stops at the first stage that does not hold.
+One to five minutes, longer when it has to search for another placement, so run it in the background. It stops at the first stage that does not hold.
 
 | It says | Do |
 |---|---|

@@ -140,7 +140,7 @@ def _search(blk, occ, hist, net, k, kn, kv, zone, lcost, dcost, pres, hard, src,
     came packs the previous move. Returns the end node (-1: no path)."""
     K, L, ny, nx = blk.shape
     n = 0
-    size = L * ny * nx
+    L * ny * nx
     x0 = y0 = 1 << 30
     x1 = y1 = -1
     for i in range(len(tgt)):
@@ -358,10 +358,9 @@ class Router:
                 for l in sides:
                     _stamp_pad(self.blk, self.hs, l, x, y, w, h, r, ang, clr, net, self.ny, self.nx)
                 if q.kind == "smd" and "F.Cu" in q.layers and min(q.w, q.h) < 2.0:
-                    m = np.zeros((1, 1, self.ny, self.nx), np.int16)      # no solder-stealing holes in small pads
-                    self._disc_rect(x, y, w, h, ang, lim["drill"] / 2 + 0.05)
-                if through:
-                    self._disc_rect(x, y, w, h, ang, 0.0)
+                        self._disc_rect(x, y, w, h, ang, lim["drill"] / 2 + 0.05)
+                if through:                            # vias keep their distance from every other hole, also on their own net
+                    self._disc_rect(x, y, w, h, ang, max(0.0, max(q.drill, q.drill_h) / 2 + lim["drill"] / 2 + lim["hole_hole"] + 0.05 - min(w, h) / 2))
             for poly in p.fp.keepouts:
                 pts = [(p.x + turn(*c, p.rot)[0], p.y + turn(*c, p.rot)[1]) for c in poly]
                 self._polygon(pts, 0.1)
@@ -456,7 +455,7 @@ class Router:
 
     def _gather(self, ref, u, v, k, toward):
         """A free spot in front of two pads where the pair can start."""
-        p = self.b.parts[ref]
+        self.b.parts[ref]
         mid = (np.array(u) + v) / 2
         side = np.array(v) - u
         side = side / (np.linalg.norm(side) + 1e-9)
@@ -466,8 +465,6 @@ class Router:
                 d = np.array([-side[1], side[0]]) * sgn
                 a = math.radians(ang)
                 d = np.array([d[0] * math.cos(a) - d[1] * math.sin(a), d[0] * math.sin(a) + d[1] * math.cos(a)])
-                if np.dot(d, np.array(toward) - mid) < 0 and ang == 0 and False:
-                    continue
                 for L in np.arange(0.5, 5.0, 0.2):
                     q = mid + d * L
                     y, x = self.cell(*q)
@@ -554,7 +551,7 @@ class Router:
             if n.name in paired:
                 w["trunk"], w["side"] = paired[n.name]
                 w["rank"], w["kind"] = 0.5, "leg"
-                w["lcost"] = np.array([1.0, 4.0])             # the coupled run keeps its layer; the last millimetres may dive under a pin
+                w["lcost"] = np.array([1.0, 1.8])             # the coupled run keeps its layer; the last millimetres may dive under a pin
                 w["trunk"].setdefault("legs", []).append(w)
             if w["kind"] == "plane":
                 self._plan_plane(w, n)
@@ -603,7 +600,7 @@ class Router:
             d["vias"] = min(6, calc.vias_for(max(amps, 0.05) / same * 1.3, w["cls"].drill, max(net.dT, 10)))
 
     # --- copper of a wire -----------------------------------------------------------------------------------------
-    def _segments(self, path, square=False):
+    def _segments(self, path):
         """Merge grid steps into straight tracks: (layer, x0, y0, x1, y1, half width). Returns (tracks, vias)."""
         segs, vias = [], []
         i, n = 0, len(path)
@@ -614,7 +611,7 @@ class Router:
                 i += 1
                 continue
             dy, dx = path[i + 1, 1] - y, path[i + 1, 2] - x
-            kk = max(int(path[i, 3]), int(path[i + 1, 3])) if min(path[i, 3], path[i + 1, 3]) == max(path[i, 3], path[i + 1, 3]) else min(int(path[i, 3]), int(path[i + 1, 3]))
+            kk = min(int(path[i, 3]), int(path[i + 1, 3]))        # a step is as wide as its narrower end allows
             j = i + 1
             while j < n - 1 and path[j + 1, 0] == l and path[j + 1, 1] - path[j, 1] == dy and path[j + 1, 2] - path[j, 2] == dx \
                     and min(int(path[j, 3]), int(path[j + 1, 3])) == kk:
@@ -643,12 +640,23 @@ class Router:
         P = np.array(pts, float)
         d = np.diff(P, axis=0)
         d /= np.linalg.norm(d, axis=1)[:, None]
-        nrm = np.stack([-d[:, 1], d[:, 0]], 1)
-        line = [P[0] + nrm[0] * off]
-        for i in range(1, len(P) - 1):
-            m = nrm[i - 1] + nrm[i]
-            line.append(P[i] + m * off * 2 / np.dot(m, m))
-        line.append(P[-1] + nrm[-1] * off)
+        runs = [(P[i] + np.array([-d[i][1], d[i][0]]) * off, d[i]) for i in range(len(d))]       # each piece as a line: point, direction
+        end = P[-1] + np.array([-d[-1][1], d[-1][0]]) * off
+        while True:
+            line = [runs[0][0]]
+            for (p, u), (q, v) in zip(runs, runs[1:]):
+                turn = u[0] * v[1] - u[1] * v[0]
+                line.append(p + u * ((q[0] - p[0]) * v[1] - (q[1] - p[1]) * v[0]) / turn if abs(turn) > 1e-9 else q)
+            line.append(end)
+            back = [i for i, (_, u) in enumerate(runs) if np.dot(line[i + 1] - line[i], u) < 1e-6]
+            if not back or len(runs) == 1:
+                break
+            i = min(back, key=lambda i: np.dot(line[i + 1] - line[i], runs[i][1]))               # a short piece on the inside of a bend turns back on itself
+            if i == 0:
+                runs[1] = (runs[1][0] + runs[1][1] * np.dot(runs[0][0] - runs[1][0], runs[1][1]), runs[1][1])
+            elif i == len(runs) - 1:
+                end = runs[-2][0] + runs[-2][1] * np.dot(end - runs[-2][0], runs[-2][1])
+            del runs[i]
         return [(0, float(a[0]), float(a[1]), float(z[0]), float(z[1]), c.width / 2) for a, z in zip(line, line[1:])]
 
     # --- routing one wire -----------------------------------------------------------------------------------------------
@@ -888,54 +896,80 @@ class Router:
         self._route(w, pres, hard)
         self._drop(w)
 
+    def _score(self):
+        """(open connections, millimetres of track): what the last stages try to lower. Fast signals and vias weigh more."""
+        cost = 0.0
+        for w in self.wires:
+            n = self.b.nets.get(w["net"])
+            heavy = 3.0 if w["kind"] in ("leg", "trunk") or n is not None and n.edge_ns and n.edge_ns <= 5 else 1.0
+            cost += heavy * sum(math.hypot(q[3] - q[1], q[4] - q[2]) for q in w["segs"]) + 1.5 * heavy * len(w["vias"])
+        return sum(w["open"] for w in self.wires), cost
+
+    def _push(self, w, pres, rng):
+        """Draw a net straight through its neighbours, move exactly those neighbours, and keep the result only if the board got better."""
+        before = self._score()
+        saved, occ = self._save(self.wires), self.occ.copy()
+        self._redo(w, pres=pres, hard=False)
+        victims = [q for q in self.wires if q is not w and (q["segs"] or q["vias"]) and self._touches(w, q)]
+        if w["kind"] == "leg":
+            victims = [q for q in victims if q is not w["trunk"] and q not in w["trunk"]["legs"]]
+        for q in victims:                                  # out of the way
+            self._lift(q)
+            q["paths"], q["segs"], q["vias"] = [], [], []
+            self._drop(q)
+        self._redo(w)
+        rng.shuffle(victims)
+        victims.sort(key=lambda q: q["rank"])
+        for q in victims:
+            self._redo(q)
+            if q["kind"] == "trunk":
+                for leg in q["legs"]:
+                    self._redo(leg)
+        for q in self.wires:                               # a second chance for whoever lost
+            if q["open"]:
+                self._redo(q)
+        after = self._score()
+        if after[0] < before[0] or after[0] == before[0] and after[1] < before[1] - 0.5:
+            return len(victims)
+        self._restore(saved)
+        self.occ[:] = occ
+        return None
+
     def _last_mile(self, log, t0, budget, tries=60):
-        """For each net that is still open: draw it straight through its neighbours, push exactly those neighbours aside, and keep
-        the result only if fewer connections are open than before."""
+        """First whatever is still open, then whatever goes a long way round."""
         import random
         rng = random.Random(1)
-        total = lambda: sum(w["open"] for w in self.wires)
         stuck = 0
-        while total() and stuck < tries and time.time() - t0 < budget:
-            before = total()
+        while self._score()[0] and stuck < tries and time.time() - t0 < budget:
             w = rng.choice([q for q in self.wires if q["open"]])
-            group = [w] + (w["trunk"]["legs"] + [w["trunk"]] if w["kind"] == "leg" else w.get("legs", []))
-            group = list({id(q): q for q in group}.values())
-            group.sort(key=lambda q: q["rank"])
-            saved = self._save(self.wires)
-            occ = self.occ.copy()
-            self._redo(w, pres=rng.choice([2.0, 6.0, 20.0, 60.0]), hard=False)
-            self._lift(w)
-            self._drop(w)
-            victims = []
-            for q in self.wires:
-                if q is w or not (q["segs"] or q["vias"]):
-                    continue
-                if self._touches(w, q):
-                    victims.append(q)
-            if w["kind"] == "leg":
-                victims = [q for q in victims if q is not w["trunk"] and q not in w["trunk"]["legs"]]
-            for q in victims:                              # out of the way
-                self._lift(q)
-                q["paths"], q["segs"], q["vias"] = [], [], []
-                self._drop(q)
-            self._redo(w)
-            rng.shuffle(victims)
-            victims.sort(key=lambda q: q["rank"])
-            for q in victims:
-                self._redo(q)
-                if q["kind"] == "trunk":
-                    for leg in q["legs"]:
-                        self._redo(leg)
-            for q in self.wires:                           # a second chance for whoever lost
-                if q["open"]:
-                    self._redo(q)
-            if total() >= before:
-                self._restore(saved)
-                self.occ[:] = occ
-                stuck += 1
-            else:
-                stuck = 0
-                log(f"  last mile: {total()} open after moving {len(victims)} neighbours of {w['net']}")
+            moved = self._push(w, rng.choice([2.0, 6.0, 20.0, 60.0]), rng)
+            stuck = stuck + 1 if moved is None else 0
+            if moved is not None:
+                log(f"  last mile: {self._score()[0]} open after moving {moved} neighbours of {w['net']}")
+        if self._score()[0]:
+            return
+        gain = self._score()[1]
+        done = 0
+        for pres in (1.0, 6.0):
+            for w in sorted((q for q in self.wires if q["kind"] in ("net", "leg")), key=lambda q: -self._detour(q)):
+                if self._detour(w) < 5 or time.time() - t0 > budget + 20 or done > 40:
+                    break
+                done += 1
+                self._push(w, pres, rng)
+        if done:
+            log(f"  detours: {done} tried, {gain - self._score()[1]:.0f} mm saved")
+
+    def _detour(self, w):
+        """How much longer a net is than a direct connection of its pads would be, mm. Fast nets count threefold."""
+        pts = [(d["x"], d["y"]) for d in w["pads"]]
+        if w["kind"] == "leg" and w["trunk"]["segs"]:      # the coupled run is common ground: only the ends are judged
+            line = w["trunk"]["line"]
+            direct = sum(min(math.dist(p, q) for q in line) for p in pts)
+        else:
+            direct = sum(math.dist(pts[i], pts[j]) for i, j in _mst(pts))
+        length = sum(math.hypot(q[3] - q[1], q[4] - q[2]) for q in w["segs"])
+        n = self.b.nets.get(w["net"])
+        return (length - 1.25 * direct) * (3 if n is not None and n.edge_ns and n.edge_ns <= 5 else 1)
 
     def _touches(self, w, q):
         """Does copper of q lie on the drawn path of w?"""
@@ -964,6 +998,8 @@ class Router:
             for num, net in p.pins.items():
                 if net not in self.planes:
                     continue
+                if any(q.number == num and q.kind == "thru_hole" for q in p.fp.pads):
+                    continue                           # the footprint brings its own thermal holes
                 for q in p.fp.pads:
                     if q.number != num or q.kind != "smd" or min(q.w, q.h) < 2.0:
                         continue

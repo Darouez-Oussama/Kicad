@@ -1,0 +1,22 @@
+{
+  "board": "diffdrive-eth",
+  "revision": "A",
+  "commit": "",
+  "made": "2026-12-26T18:36:50Z",
+  "kicad": "10.0.8",
+  "boardc": "0.1.0",
+  "verdict": {
+    "pass": 165,
+    "warn": 0,
+    "fail": 0
+  },
+  "sha256": {
+    "BRINGUP.md": "f11ee39ddcace167097a7d92085e019024b11a6ad520b92bf59ce87d84b8df96",
+    "ORDER.md": "8565bd41e98251d464ac579139cf3c3d160b4b0d25beb6cd18829508b0759544",
+    "diffdrive-eth-bom-jlc.csv": "d7240d98dd607e85f5451a34457125c54849403081469951e7cc3143f443397c",
+    "diffdrive-eth-cpl-jlc.csv": "1679008210d1206846d0902e71077ee4f75378194cc572cf9516590e67dec018",
+    "diffdrive-eth-revA-gerbers.zip": "6ba869de39475c16ea57889e41f433ad1ed7d4e3488d32d97fef3ee7d7e95ba9",
+    "diffdrive-eth-schematic.pdf": "e32074969fb39a6525bbd076ccc1b1bd90e72ec6bd0939a4bd14c117fec6e311",
+    "diffdrive-eth-solder-by-hand.csv": "d4fe0c6181f0017bb1b75d266850faa0f667b01f62afe1991e16118be2b92d53"
+  }
+}

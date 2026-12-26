@@ -1,7 +1,7 @@
 {
     "$schema": "https://schemas.kicad.org/drc.v1.json",
     "coordinate_units": "mm",
-    "date": "2026-12-26T17:36:47",
+    "date": "2026-12-26T18:35:16",
     "ignored_checks": [
         {
             "description": "Footprint has no courtyard defined",
@@ -32,31 +32,7 @@
     "kicad_version": "10.0.8",
     "schematic_parity": [],
     "source": "diffdrive-eth.kicad_pcb",
-    "unconnected_items": [
-        {
-            "description": "Missing connection between items",
-            "items": [
-                {
-                    "description": "Pad 1 [NRST] of C701 on F.Cu",
-                    "pos": {
-                        "x": 116.5,
-                        "y": 87.075
-                    },
-                    "uuid": "98009419-c005-44be-90fd-f80c9a44bfb0"
-                },
-                {
-                    "description": "Pad 15 [NRST] of U1101 on F.Cu",
-                    "pos": {
-                        "x": 114.55,
-                        "y": 78.1375
-                    },
-                    "uuid": "c18c15b9-e405-4448-b56d-59bf41049a58"
-                }
-            ],
-            "severity": "error",
-            "type": "unconnected_items"
-        }
-    ],
+    "unconnected_items": [],
     "violations": [
         {
             "description": "Silkscreen clipped by board edge",
@@ -73,9 +49,9 @@
                     "description": "Segment of J201 on F.Silkscreen",
                     "pos": {
                         "x": 49.88,
-                        "y": 80.84
+                        "y": 84.84
                     },
-                    "uuid": "20c00768-8790-4fb5-b4ab-40569bd21ea0"
+                    "uuid": "04da4a07-e6cc-4e4d-ad64-3973f609ca8f"
                 }
             ],
             "severity": "warning",
@@ -96,9 +72,9 @@
                     "description": "Segment of J201 on F.Silkscreen",
                     "pos": {
                         "x": 59.92,
-                        "y": 91.24
+                        "y": 95.24
                     },
-                    "uuid": "66f7b83c-ff91-49af-9f78-3bb786878bc9"
+                    "uuid": "b53c3c34-18eb-49b1-9884-a032f42eefc7"
                 }
             ],
             "severity": "warning",
@@ -119,7 +95,7 @@
                     "description": "Segment of J1001 on F.Silkscreen",
                     "pos": {
                         "x": 140.75,
-                        "y": 105.4
+                        "y": 78.8
                     },
                     "uuid": "88122348-2c95-5842-82b1-0f6773582d2a"
                 }
@@ -142,7 +118,7 @@
                     "description": "Segment of J1001 on F.Silkscreen",
                     "pos": {
                         "x": 140.75,
-                        "y": 96.0
+                        "y": 69.4
                     },
                     "uuid": "c6716dd4-2aee-52af-8339-6982c38ea142"
                 }
@@ -164,10 +140,10 @@
                 {
                     "description": "Segment of J1501 on F.Silkscreen",
                     "pos": {
-                        "x": 71.46,
+                        "x": 71.76,
                         "y": 49.88
                     },
-                    "uuid": "c59237f3-a620-4aa7-9c7d-ceb27dbaf6c0"
+                    "uuid": "b05561e8-1aa3-44ac-92ba-fd3486bf2537"
                 }
             ],
             "severity": "warning",
@@ -187,10 +163,10 @@
                 {
                     "description": "Segment of J1501 on F.Silkscreen",
                     "pos": {
-                        "x": 61.06,
+                        "x": 61.36,
                         "y": 59.92
                     },
-                    "uuid": "38f9fd23-2104-4415-bcae-e17bb349ba68"
+                    "uuid": "6b4fde83-374c-488d-b8ef-cfc4e12d4974"
                 }
             ],
             "severity": "warning",
@@ -210,10 +186,10 @@
                 {
                     "description": "Segment of J1601 on F.Silkscreen",
                     "pos": {
-                        "x": 120.86,
+                        "x": 115.66,
                         "y": 49.88
                     },
-                    "uuid": "47c2148d-9dc6-4d5a-a407-66ba63e3f952"
+                    "uuid": "c094dc55-1a6b-48f1-998c-227f781c1d1a"
                 }
             ],
             "severity": "warning",
@@ -233,10 +209,10 @@
                 {
                     "description": "Segment of J1601 on F.Silkscreen",
                     "pos": {
-                        "x": 110.46,
+                        "x": 105.26,
                         "y": 59.92
                     },
-                    "uuid": "42247ae5-8b7b-46ae-b887-9134c63c2d6b"
+                    "uuid": "7a550d6a-f20a-4846-9f80-267e50024661"
                 }
             ],
             "severity": "warning",
@@ -256,10 +232,10 @@
                 {
                     "description": "Rectangle of J1801 on F.Silkscreen",
                     "pos": {
-                        "x": 91.24,
+                        "x": 82.24,
                         "y": 118.14
                     },
-                    "uuid": "1a5d5732-bc0a-4632-9caf-afbf1ae720ee"
+                    "uuid": "7d2fbb4c-f5c4-4c65-a9e2-fe511acc9a2f"
                 }
             ],
             "severity": "warning",
@@ -279,10 +255,10 @@
                 {
                     "description": "Rectangle of J1901 on F.Silkscreen",
                     "pos": {
-                        "x": 105.24,
+                        "x": 67.64,
                         "y": 118.14
                     },
-                    "uuid": "6378596b-bb8f-45c0-8373-e830168f3d36"
+                    "uuid": "66a4283e-c87f-49f3-9bd3-ac72b680a3c3"
                 }
             ],
             "severity": "warning",

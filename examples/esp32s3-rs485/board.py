@@ -3,7 +3,7 @@ Runs from 9-14.5 V or from USB alone. Two layers."""
 from boardc import Board
 from boardc.blocks import buck, diode_or, entry, esp32s3, led, qwiic, rs485, test_points, usb_c
 
-b = Board("esp32s3-rs485", size=(78, 58), stackup="JLC2-1.6", title="ESP32-S3 RS-485 gateway", ambient=(0, 50))
+b = Board("esp32s3-rs485", size=(78, 58), stackup="JLC2-1.6", title="ESP32-S3 RS-485 gateway", ambient=(0, 50), board_rise=18)
 
 vin = entry(b, "VIN", v=(9.0, 14.5), amps=0.5, edge="W", slide=(8, 50), bulk="")
 b.net("VBUS", kind="power", v=(4.4, 5.5), amps=0.9, drop=0.1)

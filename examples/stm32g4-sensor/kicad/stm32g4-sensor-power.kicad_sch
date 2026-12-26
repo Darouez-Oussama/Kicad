@@ -2630,73 +2630,6 @@
 	)
 	(wire
 		(pts
-			(xy 66.04 40.64)
-			(xy 66.04 43.18)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "e5443362-2aea-5853-a4f7-d97930caf9c5")
-	)
-	(symbol
-		(lib_id "power:VCC")
-		(at 66.04 43.18 180)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "0d498f01-5dcd-5461-a4e0-316d6d842383")
-		(property "Reference" "#PWR3008"
-			(at 66.04 43.18 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "VIN"
-			(at 66.04 47.58 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 66.04 43.18 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 66.04 43.18 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "7e510b5a-99d1-5b20-8213-c999352b78d3")
-		)
-		(instances
-			(project "stm32g4-sensor"
-				(path "/1725b5d2-6b54-50f4-84e2-cbf4bc5875b0/8a77a3fa-27e1-5e92-8fed-6bae98ed9fdd"
-					(reference "#PWR3008")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
 			(xy 58.42 35.56)
 			(xy 53.34 35.56)
 		)
@@ -2704,7 +2637,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "8c2fbb9e-f370-5b85-adbe-c7b7fe8b6cf3")
+		(uuid "e5443362-2aea-5853-a4f7-d97930caf9c5")
 	)
 	(label "VIN_GATE"
 		(at 53.34 35.56 180)
@@ -2714,7 +2647,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "fd3e9822-0a33-5008-9c43-db37bad4dc71")
+		(uuid "3a324845-28b2-5529-9c6f-362cbd39e359")
 	)
 	(wire
 		(pts
@@ -2725,7 +2658,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "d45f362e-b785-5ecd-8030-9454bac52009")
+		(uuid "cc945138-9726-55d4-bd0c-f765481ec534")
 	)
 	(symbol
 		(lib_id "power:VCC")
@@ -2735,8 +2668,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "1998719e-056d-5263-ad77-7b32c5dbb5dc")
-		(property "Reference" "#PWR3013"
+		(uuid "99cd21f3-30ed-5370-9d2b-8b45106a3b74")
+		(property "Reference" "#PWR3010"
 			(at 66.04 27.94 0)
 			(hide yes)
 			(effects
@@ -2764,6 +2697,73 @@
 		)
 		(property "Datasheet" ""
 			(at 66.04 27.94 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "1ab27042-1143-5a43-af4e-8b6ae494106c")
+		)
+		(instances
+			(project "stm32g4-sensor"
+				(path "/1725b5d2-6b54-50f4-84e2-cbf4bc5875b0/8a77a3fa-27e1-5e92-8fed-6bae98ed9fdd"
+					(reference "#PWR3010")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 66.04 40.64)
+			(xy 66.04 43.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d45f362e-b785-5ecd-8030-9454bac52009")
+	)
+	(symbol
+		(lib_id "power:VCC")
+		(at 66.04 43.18 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "1998719e-056d-5263-ad77-7b32c5dbb5dc")
+		(property "Reference" "#PWR3013"
+			(at 66.04 43.18 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "VIN"
+			(at 66.04 47.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 66.04 43.18 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 66.04 43.18 0)
 			(hide yes)
 			(effects
 				(font
@@ -2887,7 +2887,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C99547"
 			(at 87.63 31.75 0)
 			(hide yes)
 			(effects
@@ -3062,7 +3062,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" ""
+		(property "Manufacturer" "hongjiacheng"
 			(at 125.73 31.75 0)
 			(hide yes)
 			(effects
@@ -3071,7 +3071,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C8056"
+		(property "LCSC" "C19077410"
 			(at 125.73 31.75 0)
 			(hide yes)
 			(effects
@@ -3349,7 +3349,7 @@
 				)
 			)
 		)
-		(property "Value" "VIN_F"
+		(property "Value" "VIN"
 			(at 143.51 24.34 0)
 			(effects
 				(font
@@ -3900,6 +3900,48 @@
 	)
 	(wire
 		(pts
+			(xy 46.99 88.9)
+			(xy 52.07 88.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4f1de01b-0bc8-5d72-88ae-e13a0122f5d7")
+	)
+	(label "SW_3V3"
+		(at 52.07 88.9 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "25fe1ee0-7b36-556f-ba98-efda2ea84155")
+	)
+	(wire
+		(pts
+			(xy 46.99 91.44)
+			(xy 52.07 91.44)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "27696ae3-8e52-5342-89ab-954e8db6cbb9")
+	)
+	(label "BST_3V3"
+		(at 52.07 91.44 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "4b0a7f08-8296-5299-898b-751271bee604")
+	)
+	(wire
+		(pts
 			(xy 36.83 99.06)
 			(xy 36.83 101.6)
 		)
@@ -3907,7 +3949,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "4f1de01b-0bc8-5d72-88ae-e13a0122f5d7")
+		(uuid "59869e46-e41c-5284-98ce-24c934ad54f0")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -3917,8 +3959,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "b0a07610-469e-5670-bb2b-47e3b4bcd998")
-		(property "Reference" "#PWR3048"
+		(uuid "de38d38c-8b77-51bc-9f76-84386552b13f")
+		(property "Reference" "#PWR3052"
 			(at 36.83 101.6 0)
 			(hide yes)
 			(effects
@@ -3954,58 +3996,16 @@
 			)
 		)
 		(pin "1"
-			(uuid "c63faa2b-bdc5-5b47-a8ec-94b4ece058d0")
+			(uuid "90d356a2-76df-5b6a-8a47-36b459fcaace")
 		)
 		(instances
 			(project "stm32g4-sensor"
 				(path "/1725b5d2-6b54-50f4-84e2-cbf4bc5875b0/8a77a3fa-27e1-5e92-8fed-6bae98ed9fdd"
-					(reference "#PWR3048")
+					(reference "#PWR3052")
 					(unit 1)
 				)
 			)
 		)
-	)
-	(wire
-		(pts
-			(xy 46.99 88.9)
-			(xy 52.07 88.9)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "7ff3ab8d-a52a-59ec-b0c6-8cb4c7de2ddc")
-	)
-	(label "SW_3V3"
-		(at 52.07 88.9 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "d3c66028-6577-556a-b691-666b71de8618")
-	)
-	(wire
-		(pts
-			(xy 46.99 91.44)
-			(xy 52.07 91.44)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "b3a04370-3c11-5cbd-b081-ebdc862be843")
-	)
-	(label "BST_3V3"
-		(at 52.07 91.44 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "b9977e67-f95f-539d-a391-69c2138a0a51")
 	)
 	(label "BST_3V3"
 		(at 77.47 102.87 180)
@@ -5094,7 +5094,7 @@
 	)
 	(text "Test points"
 		(exclude_from_sim no)
-		(at 172.72 80.01 0)
+		(at 170.18 15.24 0)
 		(effects
 			(font
 				(size 2 2)
@@ -5105,8 +5105,8 @@
 		(uuid "3bdf4c03-8a07-582f-ae49-8933caea4453")
 	)
 	(rectangle
-		(start 170.18 76.2)
-		(end 207.01 104.14)
+		(start 167.64 11.43)
+		(end 204.47 39.37)
 		(stroke
 			(width 0.15)
 			(type dash)
@@ -5119,7 +5119,7 @@
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 176.53 90.17 0)
+		(at 173.99 25.4 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -5127,7 +5127,7 @@
 		(dnp no)
 		(uuid "70e436f2-e3dd-5828-8d3b-a30739a932d0")
 		(property "Reference" "TP1301"
-			(at 175.53 82.906 0)
+			(at 172.99 18.136 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5136,7 +5136,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 175.53 84.906 0)
+			(at 172.99 20.136 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5145,7 +5145,7 @@
 			)
 		)
 		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
-			(at 176.53 90.17 0)
+			(at 173.99 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -5154,7 +5154,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 176.53 90.17 0)
+			(at 173.99 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -5163,7 +5163,7 @@
 			)
 		)
 		(property "Description" "test point"
-			(at 176.53 90.17 0)
+			(at 173.99 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -5172,7 +5172,7 @@
 			)
 		)
 		(property "MPN" ""
-			(at 176.53 90.17 0)
+			(at 173.99 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -5181,7 +5181,7 @@
 			)
 		)
 		(property "Manufacturer" ""
-			(at 176.53 90.17 0)
+			(at 173.99 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -5190,7 +5190,7 @@
 			)
 		)
 		(property "LCSC" ""
-			(at 176.53 90.17 0)
+			(at 173.99 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -5212,8 +5212,8 @@
 	)
 	(wire
 		(pts
-			(xy 176.53 90.17)
-			(xy 176.53 92.71)
+			(xy 173.99 25.4)
+			(xy 173.99 27.94)
 		)
 		(stroke
 			(width 0)
@@ -5223,7 +5223,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 176.53 92.71 0)
+		(at 173.99 27.94 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -5231,7 +5231,7 @@
 		(dnp no)
 		(uuid "d89bbd30-8115-5cea-bf1f-259be1726028")
 		(property "Reference" "#PWR3090"
-			(at 176.53 92.71 0)
+			(at 173.99 27.94 0)
 			(hide yes)
 			(effects
 				(font
@@ -5240,7 +5240,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 176.53 97.11 0)
+			(at 173.99 32.34 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5248,7 +5248,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 176.53 92.71 0)
+			(at 173.99 27.94 0)
 			(hide yes)
 			(effects
 				(font
@@ -5257,7 +5257,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 176.53 92.71 0)
+			(at 173.99 27.94 0)
 			(hide yes)
 			(effects
 				(font
@@ -5279,7 +5279,7 @@
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 187.96 90.17 0)
+		(at 185.42 25.4 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -5287,7 +5287,7 @@
 		(dnp no)
 		(uuid "3b247258-e536-5aad-ad90-22b866c64f27")
 		(property "Reference" "TP1302"
-			(at 186.96 82.906 0)
+			(at 184.42 18.136 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5296,7 +5296,7 @@
 			)
 		)
 		(property "Value" "VIN"
-			(at 186.96 84.906 0)
+			(at 184.42 20.136 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5305,7 +5305,7 @@
 			)
 		)
 		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
-			(at 187.96 90.17 0)
+			(at 185.42 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -5314,7 +5314,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 187.96 90.17 0)
+			(at 185.42 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -5323,7 +5323,7 @@
 			)
 		)
 		(property "Description" "test point"
-			(at 187.96 90.17 0)
+			(at 185.42 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -5332,7 +5332,7 @@
 			)
 		)
 		(property "MPN" ""
-			(at 187.96 90.17 0)
+			(at 185.42 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -5341,7 +5341,7 @@
 			)
 		)
 		(property "Manufacturer" ""
-			(at 187.96 90.17 0)
+			(at 185.42 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -5350,7 +5350,7 @@
 			)
 		)
 		(property "LCSC" ""
-			(at 187.96 90.17 0)
+			(at 185.42 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -5372,8 +5372,8 @@
 	)
 	(wire
 		(pts
-			(xy 187.96 90.17)
-			(xy 187.96 92.71)
+			(xy 185.42 25.4)
+			(xy 185.42 27.94)
 		)
 		(stroke
 			(width 0)
@@ -5383,7 +5383,7 @@
 	)
 	(symbol
 		(lib_id "power:VCC")
-		(at 187.96 92.71 180)
+		(at 185.42 27.94 180)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -5391,7 +5391,7 @@
 		(dnp no)
 		(uuid "4f3cf199-8280-512b-bdfc-b8658de533cb")
 		(property "Reference" "#PWR3093"
-			(at 187.96 92.71 0)
+			(at 185.42 27.94 0)
 			(hide yes)
 			(effects
 				(font
@@ -5400,7 +5400,7 @@
 			)
 		)
 		(property "Value" "VIN"
-			(at 187.96 97.11 0)
+			(at 185.42 32.34 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5408,7 +5408,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 187.96 92.71 0)
+			(at 185.42 27.94 0)
 			(hide yes)
 			(effects
 				(font
@@ -5417,7 +5417,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 187.96 92.71 0)
+			(at 185.42 27.94 0)
 			(hide yes)
 			(effects
 				(font
@@ -5439,7 +5439,7 @@
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 199.39 90.17 0)
+		(at 196.85 25.4 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -5447,7 +5447,7 @@
 		(dnp no)
 		(uuid "4f57b93d-6e40-5865-9a32-9bc19107122a")
 		(property "Reference" "TP1303"
-			(at 198.39 82.906 0)
+			(at 195.85 18.136 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5456,7 +5456,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 198.39 84.906 0)
+			(at 195.85 20.136 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5465,7 +5465,7 @@
 			)
 		)
 		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
-			(at 199.39 90.17 0)
+			(at 196.85 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -5474,7 +5474,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 199.39 90.17 0)
+			(at 196.85 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -5483,7 +5483,7 @@
 			)
 		)
 		(property "Description" "test point"
-			(at 199.39 90.17 0)
+			(at 196.85 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -5492,7 +5492,7 @@
 			)
 		)
 		(property "MPN" ""
-			(at 199.39 90.17 0)
+			(at 196.85 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -5501,7 +5501,7 @@
 			)
 		)
 		(property "Manufacturer" ""
-			(at 199.39 90.17 0)
+			(at 196.85 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -5510,7 +5510,7 @@
 			)
 		)
 		(property "LCSC" ""
-			(at 199.39 90.17 0)
+			(at 196.85 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -5532,8 +5532,8 @@
 	)
 	(wire
 		(pts
-			(xy 199.39 90.17)
-			(xy 199.39 92.71)
+			(xy 196.85 25.4)
+			(xy 196.85 27.94)
 		)
 		(stroke
 			(width 0)
@@ -5543,7 +5543,7 @@
 	)
 	(symbol
 		(lib_id "power:+3V3")
-		(at 199.39 92.71 180)
+		(at 196.85 27.94 180)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -5551,7 +5551,7 @@
 		(dnp no)
 		(uuid "1ca9d6fc-a3dd-5819-8713-96a97a066e49")
 		(property "Reference" "#PWR3096"
-			(at 199.39 92.71 0)
+			(at 196.85 27.94 0)
 			(hide yes)
 			(effects
 				(font
@@ -5560,7 +5560,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 199.39 97.11 0)
+			(at 196.85 32.34 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5568,7 +5568,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 199.39 92.71 0)
+			(at 196.85 27.94 0)
 			(hide yes)
 			(effects
 				(font
@@ -5577,7 +5577,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 199.39 92.71 0)
+			(at 196.85 27.94 0)
 			(hide yes)
 			(effects
 				(font

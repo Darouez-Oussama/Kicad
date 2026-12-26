@@ -18,7 +18,7 @@ v33 = buck(b, vsys, "+3V3", amps=0.45, key="AP63203WU-7")           # an LDO wou
 
 # brain
 mcu = stm32(b, "STM32F407VGT6", v33, vcap=("VCAP_1", "VCAP_2"))
-usb_c(b, "USB_DP", "USB_DM", edge="E", slide=(8, 56))
+usb_c(b, "USB_DP", "USB_DM", edge="E", slide=(8, 56), sense=mcu)
 mcu.fix({"USB_OTG_FS_DP": "USB_DP", "USB_OTG_FS_DM": "USB_DM"})
 ethernet(b, mcu, v33, edge="E", slide=(20, 72))
 

@@ -39,18 +39,39 @@ def label_side(p):
     return {"N": "S", "S": "N", "E": "W", "W": "E"}[p.face] if p.face else "E"
 
 
+def pin_pitch(p):
+    at = [(q.x, q.y) for q in p.fp.pads if q.number in p.labels]
+    return min((max(abs(a[0] - b[0]), abs(a[1] - b[1])) for i, a in enumerate(at) for b in at[i + 1:]), default=99)
+
+
+def printable(p):
+    """1 mm letters need at least this much room per pin. Finer connectors get their name only."""
+    return bool(p.labels) and pin_pitch(p) >= 1.6
+
+
 def _rects(p):
     """Courtyard rectangles of a part, plus room for the legend of a connector."""
     out = list(_court(p.fp))
-    if p.labels:
+    if printable(p):
         at = [(q.x, q.y) for q in p.fp.pads if q.number in p.labels]
         x0, y0, x1, y1 = p.fp.court
-        wide = max(len(t) for t in p.labels.values()) * 0.8 * 0.95
-        pitch = min((max(abs(a[0] - b[0]), abs(a[1] - b[1])) for i, a in enumerate(at) for b in at[i + 1:]), default=99)
-        deep = 1.8 if wide < pitch - 0.2 else wide + 0.6
+        wide = max(len(t) for t in p.labels.values()) * 0.95
+        deep = 1.8 if wide < pin_pitch(p) - 0.2 else wide + 0.6
         u0, u1, v0, v1 = min(a[0] for a in at) - 1, max(a[0] for a in at) + 1, min(a[1] for a in at) - 1, max(a[1] for a in at) + 1
         out.append({"N": (u0, y0 - deep, u1, y0), "S": (u0, y1, u1, y1 + deep), "E": (x1, v0, x1 + deep, v1), "W": (x0 - deep, v0, x0, v1)}[label_side(p)])
-    return out
+    return out + _ink(p.fp)
+
+
+def _ink(fp):
+    """Printed outlines that reach past the courtyard, one box per side: pin 1 triangles and diode bars do. Two of them must not touch."""
+    x0, y0, x1, y1 = fp.court
+    side = {}
+    for a, b, c, d in fp.ink:
+        k = "W" if a < x0 - .01 else "E" if c > x1 + .01 else "N" if b < y0 - .01 else "S" if d > y1 + .01 else None
+        if k:
+            q = side.get(k, (a, b, c, d))
+            side[k] = min(q[0], a), min(q[1], b), max(q[2], c), max(q[3], d)
+    return list(side.values())
 
 
 def _court(fp):
@@ -655,7 +676,7 @@ def edge_rotation(p):
     raise DesignError(p.ref)
 
 
-def solve(board, seconds=30, seeds=None, moves=None, log=print, weights=None):
+def solve(board, seconds=30, seeds=None, moves=None, log=print, weights=None, lap=0):
     """Place every part that is not fixed and decide every open pin choice. Returns good solutions, best first, with the best applied."""
     W, H = board.size
     w = dict(cross=5.0, face=0.6, over=9.0)
@@ -848,7 +869,7 @@ def solve(board, seconds=30, seeds=None, moves=None, log=print, weights=None):
     t = time.time()
     _anneal(D, fresh(), 1, 60000, 60.0, 0.3)
     rate = 60000 / (time.time() - t)
-    moves = moves or int(min(max(rate * seconds * cpu / seeds, 2e5), 2e7))
+    moves = moves or int(min(max(0.45 * rate * seconds * cpu / seeds, 2e5), 2e7))      # threads share caches: about half the single speed each
 
     def explore(seed):
         S = fresh()
@@ -860,8 +881,8 @@ def solve(board, seconds=30, seeds=None, moves=None, log=print, weights=None):
         return _anneal(D, S, seed, moves, 6.0, 0.1), S
 
     with ThreadPoolExecutor(cpu) as pool:              # many quick looks, then work on the best few
-        first = sorted(pool.map(explore, range(1, seeds + 1)), key=lambda q: q[0][0])
-        results = sorted(pool.map(polish, [(100 + i, first[i % max(1, min(len(first), cpu // 2))][1]) for i in range(cpu)]), key=lambda q: q[0][0])
+        first = sorted(pool.map(explore, range(1 + 1000 * lap, seeds + 1 + 1000 * lap)), key=lambda q: q[0][0])
+        results = sorted(pool.map(polish, [(100 + i + 1000 * lap, first[i % max(1, min(len(first), cpu // 2))][1]) for i in range(cpu)]), key=lambda q: q[0][0])
     everyone = sorted(first + results, key=lambda q: q[0][0])
     info = dict(moves=moves * seeds, seconds=round(time.time() - t, 1), seeds=seeds, spread=[round(float(q[0][0])) for q in everyone])
     found = []

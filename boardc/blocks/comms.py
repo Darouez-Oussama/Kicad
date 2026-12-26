@@ -3,8 +3,10 @@ from .. import calc, catalogue, field
 from .base import C, R, add, at
 
 
-def usb_c(b, dp, dm, vbus="VBUS", edge="E", slide=(), series=None, esd_rail=None, sheet="Interfaces"):
-    """USB 2.0 device on USB-C. dp, dm: nets at the MCU. series: ohms at the MCU when its PHY needs them (RP2040: 27)."""
+def usb_c(b, dp, dm, vbus="VBUS", edge="E", slide=(), series=None, esd_rail=None, sense=None, sheet="Interfaces"):
+    """USB 2.0 device on USB-C. dp, dm: nets at the MCU. series: ohms at the MCU when its PHY needs them (RP2040: 27).
+
+    sense: the Mcu of a board that has another supply. It must see the bus voltage and stay silent without it."""
     b.group("USB-C device", sheet)
     b.net(vbus, kind="power", v=(4.4, 5.5), amps=0.5, drop=0.1)
     cp, cm = ("USB_CP", "USB_CM") if series else (dp, dm)
@@ -13,7 +15,7 @@ def usb_c(b, dp, dm, vbus="VBUS", edge="E", slide=(), series=None, esd_rail=None
         b.pair(dp, dm, 90, edge_ns=4, weight=1.5)
     j = add(b, "J", "TYPE-C-31-M-12", {"VBUS": vbus, "GND": "GND", "SHIELD": "GND", "D+": cp, "D-": cm, "CC1": "CC1", "CC2": "CC2"},
             nc={"SBU1": "sideband, unused in USB 2.0", "SBU2": "sideband, unused in USB 2.0"}, edge=edge, slide=slide, value="USB-C")
-    e = add(b, "U", "USBLC6-2SC6", {"I/O1": cm, "I/O2": cp, "GND": "GND", "VBUS": esd_rail or vbus}, near=[at(j, "A7", 6, 5, why="ESD at the connector")], value="USBLC6")
+    add(b, "U", "USBLC6-2SC6", {"I/O1": cm, "I/O2": cp, "GND": "GND", "VBUS": esd_rail or vbus}, near=[at(j, "A7", 6, 5, why="ESD at the connector")], value="USBLC6")
     for cc in ("CC1", "CC2"):
         b.net(cc, weight=0.8)
         R(b, "5.1k", cc, "GND", near=at(j, cc, 5, 3))
@@ -22,6 +24,14 @@ def usb_c(b, dp, dm, vbus="VBUS", edge="E", slide=(), series=None, esd_rail=None
     if series:
         for a, z in ((cp, dp), (cm, dm)):
             R(b, str(series), a, z)
+    if sense:
+        b.net("VBUS_SENSE", weight=0.6)
+        R(b, "33k", vbus, "VBUS_SENSE")
+        R(b, "56k", "VBUS_SENSE", "GND")
+        k = lambda v, t, z: v * 56 * z / (33 * t + 56 * z)
+        b.calc("Bus sensing, weakest high level", calc.corners(k, 4.4, (.99, 1.01), (.99, 1.01))[0], "V", 0.7 * 3.366, None, "4.4 V x 56k / (33k + 56k), 1 % parts", "STM32 V_IH = 0.7 V_DD")
+        b.calc("Bus sensing with the chip unpowered", calc.corners(k, 5.5, (.99, 1.01), (.99, 1.01))[1], "V", None, 4.0, "5.5 V x 56k / (33k + 56k)", "STM32F4 five-volt tolerant pins: V_DD + 4.0 V, V_DD = 0")
+        sense.io("VBUS_SENSE")
     b.calc("USB full speed: longest track that needs no impedance control", calc.critical_mm(4.0), "mm", None, None, "t_edge / 6 * c / sqrt(er_eff)",
            "USB 2.0 7.1.2: full-speed edges are 4 to 20 ns")
     b.note("5.1 k on each CC pin asks a USB-C source for 5 V. The board never drives VBUS.")
@@ -43,7 +53,7 @@ def ethernet(b, mcu, vdd, edge="S", slide=(), sheet="Ethernet"):
     b.group("10/100 Ethernet PHY", sheet)
     va = "+3V3_ETH"
     b.rail(va, b.nets[vdd].v, 0.1, drop=0.08)
-    fast = dict(edge_ns=1.0, z0=50, max_mm=90)
+    fast = dict(edge_ns=1.0, z0=50, max_mm=60)
     phy = {"RXD0": "ETH_RXD0_P", "RXD1": "ETH_RXD1_P", "CRS": "ETH_CRS_DV_P", "CLK": "ETH_REFCLK_P"}
     for n in (*phy.values(), "ETH_RXD0", "ETH_RXD1", "ETH_CRS_DV", "ETH_TXD0", "ETH_TXD1", "ETH_TX_EN"):
         b.net(n, weight=1.2, **fast)
@@ -75,10 +85,10 @@ def ethernet(b, mcu, vdd, edge="S", slide=(), sheet="Ethernet"):
     R(b, "1.5k", vdd, "ETH_MDIO")
     b.note("Straps: MODE = 111 (auto-negotiate), PHY address 0, REGOFF = 0 (internal 1.2 V on), nINTSEL = 0 (50 MHz out on pin 14).")
     b.calc("RMII series resistor + driver", 33 + 17, "ohm", 40, 60, "R + R_out (about 17 ohm)", "matches the 50 ohm track")
-    t = 20.0
-    fly = calc.delay_ns(90) * 2
-    b.calc("RMII receive margin at 90 mm", t - 5.0 - 4.0 - fly, "ns", 1.0, None, "20 - t_out(PHY 5 ns) - t_setup(MCU 4 ns) - 2 x flight",
-           "RMII 1.2; LAN8742A REF_CLK out mode; STM32F4 datasheet (figures from general knowledge, confirm)")
+    fly = calc.delay_ns(60) * 2                       # the clock travels one way, the data the other
+    b.calc("RMII receive margin at 60 mm", 20 - 7.0 - 2.0 - fly, "ns", 0.5, None, "20 - t_oval(PHY) 7.0 - t_su(MCU) 2.0 - 2 x flight", "LAN8742A table 5.12, STM32F407 RMII table")
+    b.calc("RMII transmit margin at 60 mm", 20 - 11.5 - 7.5 - fly, "ns", 0.1, None, "20 - t_d(TXD) 11.5 - t_su(PHY) 7.5 - 2 x flight", "STM32F407 RMII table, LAN8742A table 5.12",
+           why="the tight one: only 1 ns is left for both tracks, which is why every RMII track is limited to 60 mm")
     crystal(b, u, "XTAL1/CLKIN", "XTAL2", "X322525MMB4SI", name="ETHX")
     # line side
     b.group("RJ45 and line termination", sheet)
@@ -143,6 +153,7 @@ def rs485(b, mcu, vdd, edge="W", slide=(), name="RS485", sheet="Interfaces"):
             draws={vdd: k["amps"]})
     C(b, "100n", vdd, near=at(u, "8", 2.6, 8))
     R(b, "10k", f"{name}_DE", "GND")
+    R(b, "10k", vdd, f"{name}_RX")                              # the receiver lets go of this line while the board transmits
     j = add(b, "J", "MKDS 1,5/3-5,08", {"1": f"{name}_A", "2": f"{name}_B", "3": "GND"}, edge=edge, slide=slide, labels={"1": "A", "2": "B", "3": "GND"}, value="RS-485")
     R(b, "120", f"{name}_A", f"{name}_B", near=at(j, "1", 14, 2)).note = "leave out if this board is not at the end of the bus"
     R(b, "680", vdd, f"{name}_A")

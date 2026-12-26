@@ -6,12 +6,12 @@ import math
 import shutil
 import time
 import zipfile
-from collections import OrderedDict, defaultdict
+from collections import OrderedDict
 
 from pcbgate import kicad
 
 from . import __version__, jlcpart
-from .place import pad_xy, turn
+from .place import turn
 
 # Turn of JLCPCB's part against KiCad's footprint, by package family. A guess for parts that were never measured.
 FAMILY = [("SOT-223", 180), ("SOT-23-6", 270), ("SOT-23", 270), ("TSOT-23", 270), ("LQFP", 270), ("TQFP", 270), ("SOIC", 270), ("TSSOP", 270), ("SSOP", 270), ("QFN", 270), ("DFN", 270), ("CP_Elec", 180)]
@@ -46,16 +46,22 @@ def replay(board, pos, lock):
         if how != "measured" or not (jlcpart.CACHE / f"{p.lcsc}.json").exists():
             continue
         pads, names, _ = jlcpart.read(jlcpart.fetch(p.lcsc))
-        ours = [(num, *c) for num in {q.number for q in p.fp.pads if q.number} for c in pad_xy(p, num)]
+        ours = []
+        for q in p.fp.pads:
+            if q.number:
+                a, b_ = turn(q.x, q.y, p.rot)
+                w, h = (q.w, q.h) if round((p.rot + q.angle) / 90) % 2 == 0 else (q.h, q.w)
+                ours.append((q.number, p.x + a, p.y + b_, w / 2, h / 2))
+        off = lambda at, o: math.hypot(max(0, abs(at[0] - o[1]) - o[3]), max(0, abs(at[1] - o[2]) - o[4]))      # 0 on the pad
         n += 1
         same_numbers = {a[0] for a in pads} == {o[0] for o in ours}
         for num, px, py in pads:
             u, v = jlcpart.spin(px, py, rot)
             at = (x + u, H - y + v)
-            hit = min(ours, key=lambda o: math.dist(at, o[1:]))
+            hit = min(ours, key=lambda o: (off(at, o), math.dist(at, o[1:3])))
             # two-pin parts with a polarity may be numbered the other way round on purpose: measure() mapped them by pin name
-            if math.dist(at, hit[1:]) > 0.6 or (same_numbers and hit[0] != num and not jlcpart.is_polar(p) and len(ours) > 2):
-                bad.append(f"{ref} pad {num} lands {math.dist(at, hit[1:]):.2f} mm from pad {hit[0]}")
+            if off(at, hit) > 0.15 or (same_numbers and hit[0] != num and not jlcpart.is_polar(p) and len(ours) > 2):
+                bad.append(f"{ref} pad {num} lands on pad {hit[0]}, {off(at, hit):.2f} mm outside it")
                 break
     return n, bad
 
@@ -70,7 +76,7 @@ def bom(board):
     return rows
 
 
-def export(board, pro, checks, lock, commit="", log=print):
+def export(board, pro, checks, lock, commit="", extra=None, log=print):
     """Writes fab/. The caller decides whether the board has earned it."""
     out = board.folder / "fab"
     if out.exists():
@@ -113,6 +119,8 @@ def export(board, pro, checks, lock, commit="", log=print):
     n, bad = replay(board, pos, lock)
     guessed = sorted(r for r, q in pos.items() if q[3] != "measured" and board.parts[r].assemble == "jlc")
     order_page(board, out, rows, lock, n, bad, guessed, checks, commit)
+    if extra:
+        bringup_page(board, out, extra["supply"], extra["heat"], [(c.name, c.verdict == "pass", c.detail) for c in checks if c.area == "Request"])
     files = {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(out.iterdir()) if f.is_file()}
     (out / "manifest.json").write_text(json.dumps(dict(board=board.name, revision=board.rev, commit=commit, made=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), kicad=kicad.run("version"),
                                                        boardc=__version__, verdict={v: sum(c.verdict == v for c in checks) for v in ("pass", "warn", "fail")}, sha256=files), indent=2) + "\n")
@@ -128,6 +136,7 @@ def order_page(board, out, rows, lock, n, bad, guessed, checks, commit):
     unknown = [ps[0] for ps in rows.values() if jlcpart.key(ps[0]) not in lock]
     fails = [c for c in checks if c.verdict == "fail"]
     W, H = board.size
+    hole, ring = min([(lim["drill"], lim["via"])] + [(q.drill, min(q.w, q.h)) for p in board.parts.values() for q in p.fp.pads if q.drill and q.kind == "thru_hole"])
     t = [f"# Ordering {board.title}, rev {board.rev}", ""]
     if fails:
         t += ["> **Do not order.** These checks failed:", *[f"> - {c.area}: {c.name}: {c.detail}" for c in fails], ""]
@@ -135,12 +144,13 @@ def order_page(board, out, rows, lock, n, bad, guessed, checks, commit):
           f"| Layers | {len(board.layers)} | |", f"| Dimensions | {W:g} x {H:g} mm | the page should read the same from the Gerbers |", "| PCB thickness | 1.6 mm | the stackup was calculated for it |",
           "| Outer copper | 1 oz | track widths were calculated for it |",
           *([f"| Specify stackup | {s.name} | impedances were solved on this one: another prepreg changes them |"] if len(board.layers) > 2 else []),
-          f"| Min via hole / pad | {lim['drill']:g} / {lim['via']:g} mm | smaller holes cost extra and none are used |",
+          f"| Min via hole / pad | {hole:g} / {ring:g} mm | {'free of charge at this size' if hole >= 0.3 or ring >= 0.45 else 'this size costs extra'} |",
           f"| Surface finish | {'ENIG' if len(board.layers) > 2 else 'HASL lead-free'} | {'flat pads for the 0.5 mm pitch parts' if len(board.layers) > 2 else 'cheapest that solders well at this pitch'} |",
           "| Via covering | Tented | |", "| Confirm production file | Yes | a person looks before it is etched |", "", "Limits used in this design, to compare with JLCPCB's capability page today:", "", f"> {lim['jlc']}", "",
           "## Assembly", "", f"Top side. Upload `{board.name}-bom-jlc.csv` and `{board.name}-cpl-jlc.csv`.", "",
           f"- {len(rows)} order codes, {sum(len(r) for r in rows.values())} placements: {len(basic)} basic, {len(extended)} extended" + (f", {len(unknown)} not looked up" if unknown else "") + ". Extended parts add a loading fee each.",
-          f"- {n} placements were replayed on JLCPCB's own footprints: " + ("all land on the right pads." if not bad else "**these do not: " + "; ".join(bad[:8]) + "**"), "",
+          "- " + (f"{n} placements were replayed on JLCPCB's own footprints: " + ("all land on the right pads." if not bad else "**these do not: " + "; ".join(bad[:8]) + "**") if n else
+                  "**No placement was replayed on JLCPCB's footprints**, because their records could not be read during this build. The rotations are those measured earlier. Build once with a connection before you order."), "",
           "In their preview, check pin 1 and polarity of these. " + ("Nothing to add: all were measured." if not guessed else "Their rotation is a guess by package family, because JLCPCB's record was not available when this was built:"), ""]
     t += [f"- [ ] {r} ({board.parts[r].value})" for r in guessed]
     look = [p for p in board.parts.values() if p.assemble == "jlc" and p.ref not in guessed and (jlcpart.is_polar(p) or len(p.pins) > 2)]
@@ -148,5 +158,52 @@ def order_page(board, out, rows, lock, n, bad, guessed, checks, commit):
     if hand:
         t += ["", "## Solder by hand", "", "Through-hole parts, left out of the assembly files to save the manual-soldering fee. Buy them separately (`" + f"{board.name}-solder-by-hand.csv`).", "",
               *[f"- {p.ref}: {p.mpn} {f'({p.lcsc})' if p.lcsc else ''}" for p in hand]]
-    t += ["", "Order five boards and assemble two. The first batch is a test.", "", f"Built by boardc {__version__}" + (f" from commit {commit[:12]}." if commit else " from uncommitted files.")]
+    t += ["", "Order five boards and assemble two. The first batch is a test: `BRINGUP.md` has the readings to expect.", "", f"Built by boardc {__version__}" + (f" from commit {commit[:12]}." if commit else " from uncommitted files.")]
     (out / "ORDER.md").write_text("\n".join(t) + "\n", encoding="utf-8")
+
+
+def bringup_page(board, out, supply, heat, wiring):
+    """The first power-up, with the readings this board should give. Written now, while a missing test point is still free."""
+    from .physics import local_rise
+    T, g = heat
+    rails = [n for n in board.nets.values() if n.kind == "power" and n.amps and n.v[1] >= 1 and not n.name.endswith("_SENSE")]      # a shunt to ground reads as a short, and should
+    fed = [n for n in rails if n.source and n.source[0][0] == "J"]                       # supplies that come in through a connector
+
+    def point(n):
+        """Where a probe reaches this net: a test point, else a capacitor, else a connector, else any pin."""
+        order = lambda q: next((i for i, k in enumerate(("TP", "C", "J", "F", "L")) if q[0].ref.startswith(k)), 9)
+        p, k = min(board.on(n.name), key=order)
+        return p.ref if p.ref.startswith("TP") else f"{p.ref} pin {k}"
+    drop = {r["net"]: r for r in supply if "error" not in r}
+    t = [f"# First power-up of {board.title}, rev {board.rev}", "", "One step at a time. A reading that surprises you is information: write it down before you change anything.", "",
+         "| Step | Do | Expect | Measured |", "|---|---|---|---|"]
+    n = 0
+
+    def step(do, expect):
+        nonlocal n
+        n += 1
+        t.append(f"| {n} | {do} | {expect} | |")
+    step("Look at " + ", ".join(p.ref for p in board.parts.values() if jlcpart.is_polar(p) or p.ref[0] in "UQ")[:400], "pin 1 and polarity as in `report.html`, no bridges")
+    for r in rails:
+        step(f"Unpowered: resistance from {r.name} ({point(r)}) to ground", "not a short: above 50 Ω, rising while the capacitors charge")
+    typical = lambda r: next((m for m in rails if m.name == r.name.removesuffix("_IN")), r)
+    volts = lambda r: sum(typical(r).work or typical(r).v) / 2
+    for i, r in enumerate(fed):
+        where = f"{r.source[0]} ({board.parts[r.source[0]].value})"
+        if i:
+            step(f"Switch off and unplug the first supply. Feed only {where}: {volts(r):.1f} V, current limit 100 mA", "limit not reached, and the supplies that this input feeds read the same as before")
+            continue
+        step(f"Bench supply on {where}: {volts(r):.1f} V, current limit 100 mA, nothing else plugged in", "limit not reached. If it is, switch off and look for what is warm")
+        for m in rails:
+            if m in fed or m.name.endswith(("_IN", "_F")):
+                continue
+            lo, hi = m.work or m.v
+            step(f"Voltage of {m.name} at {point(m)}", f"{lo:.2f} to {hi:.2f} V")
+    step("Back to normal supply. Raise the current limit to the design value and connect the loads", "; ".join(f"{r.name}: up to {drop[r.name]['amps']:.2g} A, {drop[r.name]['drop'] * 1000:.0f} mV lost on the way to {drop[r.name]['where']}" for r in rails if r.name in drop and drop[r.name]["amps"] >= 0.1))
+    warm = sorted(((local_rise(T, g, p), p) for p in board.parts.values() if p.watts > 0.05 and not p.heatsink), key=lambda q: -q[0])[:4]
+    if warm:
+        step("After ten minutes at full load, temperature by camera or touch", "; ".join(f"board under {p.ref} about {r:.0f} K above the room" for r, p in warm))
+    step("Connect the debugger, or the bootloader over USB", "the chip answers")
+    t += ["", "Then one function at a time. These are the paths the wiring tests proved, so a fault here is in assembly or firmware:", "", "| Function | Path | Works |", "|---|---|---|"]
+    t += [f"| {name} | {detail} | |" for name, ok, detail in wiring]
+    (out / "BRINGUP.md").write_text("\n".join(t) + "\n", encoding="utf-8")

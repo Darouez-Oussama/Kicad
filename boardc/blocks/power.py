@@ -1,13 +1,12 @@
 """Power entry, bucks and LDOs. Each block picks its own parts from the numbers and refuses when they do not close."""
-import math
 
 from .. import calc, catalogue
 from ..model import DesignError
 from .base import C, R, add, at, number
 
 
-def entry(b, out, v, amps, edge="W", slide=(), connector="MKDS 1,5/2-5,08", bulk="RVT 100uF 35V", fuse=True):
-    """Screw terminal, fuse, TVS, reverse-polarity MOSFET and bulk capacitance. v = (min, max) of the source."""
+def entry(b, out, v, amps, edge="W", slide=(), connector="MKDS 1,5/2-5,08", bulk="RVT1V101M0607", fuse=True):
+    """Screw terminal, fuse, reverse-polarity MOSFET, TVS and bulk capacitance. v = (min, max) of the source."""
     b.group(f"Power entry {v[0]:g}-{v[1]:g} V", "Power")
     raw, fused, gate = f"{out}_IN", f"{out}_F", f"{out}_GATE"
     for tvs in ("SMBJ15A", "SMBJ33A"):
@@ -24,12 +23,13 @@ def entry(b, out, v, amps, edge="W", slide=(), connector="MKDS 1,5/2-5,08", bulk
     j = add(b, "J", connector, {"1": raw, "2": "GND"}, edge=edge, slide=slide, labels={"1": "+", "2": "-"}, value=f"{out} IN")
     b.calc(f"{connector} contact current", amps, "A", None, catalogue.part(connector)["amps"] * 0.7, "worst trunk current", "connector rating, 70 % used")
     if fuse:
-        rating = next((f for f in (2, 3, 5, 7, 10) if f * 0.75 >= amps), None)
+        stock = {float(k): v for k, v in catalogue.table()["fuses"].items()}
+        rating = next((f for f in sorted(stock) if f * 0.75 >= amps), None)
         if not rating:
             raise DesignError(f"{amps} A needs a bigger fuse than the block knows")
-        f = b.part("F", "Device:Fuse", f"{rating}A fast 2410", "Fuse:Fuse_Littelfuse-NANO2-451_453",
-                   {"1": raw, "2": fused}, near=at(j, "1", 9, 2), mpn=f"0451{rating:03d}.MRL", maker="Littelfuse")
-        f.seen = "memory"
+        f = b.part("F", "Device:Fuse", f"{rating:g}A fast 2410", "Fuse:Fuse_Littelfuse-NANO2-451_453",
+                   {"1": raw, "2": fused}, near=at(j, "1", 9, 2), mpn=f"0451{rating:03.0f}.MRL", maker="Littelfuse", lcsc=stock[rating])
+        f.seen = "jlc"
         b.calc("Fuse loading", amps / rating, "", None, 0.75, "I / I_rated", "Littelfuse: run at 75 % or less at 25 C")
         b.nets[raw].fuse = b.nets[fused].fuse = b.nets[out].fuse = rating
         prot = f
@@ -37,16 +37,17 @@ def entry(b, out, v, amps, edge="W", slide=(), connector="MKDS 1,5/2-5,08", bulk
         prot = j
     q = catalogue.part("AO4407A")
     m = add(b, "Q", "AO4407A", {"D": fused, "S": out, "G": gate}, near=at(prot, "2" if fuse else "1", 9, 2, mine="5"))
-    d = add(b, "D", t["mpn"], {"K": fused, "A": "GND"}, near=at(prot, "2" if fuse else "1", 6, 3))
-    b.calc("TVS clamp against MOSFET rating", top, "V", None, q["vds"], "V_clamp at peak pulse current", f"{t['mpn']} listing; {q['mpn']} V_DS")
+    # The TVS stands behind the MOSFET. In front of it, a reversed source would drive it forward and blow the fuse that the MOSFET could have saved.
+    add(b, "D", t["mpn"], {"K": out, "A": "GND"}, near=at(m, "1", 7, 3, why="clamp close to the entry"))
+    b.calc("MOSFET voltage when a source is reversed onto charged capacitors", 2 * v[1], "V", None, q["vds"], "V_source + V_capacitors", q["about"])
     R(b, "10k", gate, "GND", near=at(m, "4", 4, 3))
     if top > 0.9 * q["vgs"]:
         add(b, "D", "BZT52C12", {"K": out, "A": gate}, near=at(m, "3", 4, 3), value="12V")
         b.note(f"Zener on the gate: the TVS lets {top:g} V through and the gate survives {q['vgs']:g} V.")
     hot = q["rds"] * 1.5
     b.calc("Reverse-polarity MOSFET heat", amps ** 2 * hot, "W", None, 0.8, "I^2 * R_DS(on) * 1.5 (hot)", q["about"])
-    b.calc("Reverse-polarity MOSFET junction", calc.junction(b.ambient[1] + 15, amps ** 2 * hot, q["theta"]), "C", None, 125,
-           "T_ambient + 15 K board + P * theta_JA", "AO4407A, 1 in^2 copper")
+    b.calc("Reverse-polarity MOSFET junction", calc.junction(b.ambient[1] + b.board_rise, amps ** 2 * hot, q["theta"]), "C", None, 125,
+           "T_ambient + board rise + P * theta_JA", "AO4407A, 1 in^2 copper")
     m.watts = amps ** 2 * hot
     b.nets[raw].source, b.nets[fused].source, b.nets[out].source = (j.ref, "1"), (prot.ref, "2" if fuse else "1"), (m.ref, "S")
     if fuse:
@@ -90,8 +91,8 @@ def buck(b, vin, out, amps, key="AP63205WU-7", inductor="FNR5040S4R7MT"):
     eff = 0.88
     loss = amps * vo * (1 / eff - 1)
     u.watts, l.watts = loss - amps ** 2 * ind["dcr"], amps ** 2 * ind["dcr"]
-    b.calc(f"{key} junction", calc.junction(b.ambient[1] + 15, u.watts, k["theta"]), "C", None, 125,
-           "T_ambient + 15 K board + P * theta_JA, 88 % efficiency", "theta_JA is a catalogue figure")
+    b.calc(f"{key} junction", calc.junction(b.ambient[1] + b.board_rise, u.watts, k["theta"]), "C", None, 125,
+           "T_ambient + board rise + P * theta_JA, 88 % efficiency", "theta_JA is a catalogue figure")
     u.draws[vin] = amps * vo / eff / work[0]
     b.note(f"L = 4.7 uH: ripple {r['ripple']:.2f} A, peak {r['peak']:.2f} A. Duty {r['duty_max']:.0%} at the lowest input.")
     return out
@@ -111,7 +112,7 @@ def ldo(b, vin, out, amps, key="AP7361C-33E-13"):
     b.calc(f"{key} headroom", lo - k["vout"] * 1.02, "V", k["dropout"] * max(amps / k["amps"], 0.3), None, "V_in(min) - V_out", k["about"])
     b.calc(f"{key} input limit", hi, "V", None, k["vin"][1], "highest input", k["about"])
     theta = min(k["theta"], 25 + calc.copper_theta(5.0))
-    b.calc(f"{key} junction", calc.junction(b.ambient[1] + 15, w, theta), "C", None, 125, "T_ambient + 15 K board + (Vin - Vout) I theta",
+    b.calc(f"{key} junction", calc.junction(b.ambient[1] + b.board_rise, w, theta), "C", None, 125, "T_ambient + board rise + (Vin - Vout) I theta",
            f"theta {theta:.0f} K/W: SOT-223 tab on at least 5 cm2 of copper")
     return out
 

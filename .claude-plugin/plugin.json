@@ -1,8 +1,10 @@
 {
   "name": "pcb",
-  "version": "0.1.0",
-  "description": "Start, build, review, bring up and learn from KiCad boards, with a fail-closed gate before ordering",
-  "author": { "name": "Darouez-Oussama" },
+  "version": "0.2.0",
+  "description": "Turn a described situation into a checked KiCad board and a JLCPCB order folder, and check boards drawn by hand",
+  "author": {
+    "name": "Darouez-Oussama"
+  },
   "repository": "https://github.com/Darouez-Oussama/Kicad",
   "license": "MIT"
 }

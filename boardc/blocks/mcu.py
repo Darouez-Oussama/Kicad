@@ -1,7 +1,9 @@
 """Microcontrollers with everything they need to start, be programmed and be debugged."""
+import re
+
 from .. import calc, catalogue, library
 from ..mcu import Mcu
-from .base import C, R, add, at, decouple
+from .base import C, R, add, at
 
 
 def crystal(b, chip, xin, xout, key, gm=None, critical=None, series=0, name="HSE"):
@@ -67,7 +69,7 @@ def stm32(b, key, vdd, hse="X322512MSB4SI", hse_pins=("PH0", "PH1"), vcap=(), vd
     b.net("NRST", kind="analog", weight=0.4)
     u = add(b, "U", key, pins, gap=1.1, draws={vdd: k["amps"]})
     u.watts = k["amps"] * 3.3
-    b.calc(f"{key} junction", calc.junction(b.ambient[1] + 15, u.watts, k["theta"]), "C", None, 105, "T_ambient + 15 K board + P theta_JA", k["about"])
+    b.calc(f"{key} junction", calc.junction(b.ambient[1] + b.board_rise, u.watts, k["theta"]), "C", None, 105, "T_ambient + board rise + P theta_JA", k["about"])
     for num in names.get("VDD", []) + names.get("VBAT", []):
         C(b, "100n", vdd, near=at(u, num, 2.6, 10, why="one per VDD pin"))
     C(b, "4.7u", vdd, near=at(u, names["VDD"][0], 6, 3, why="bulk"))
@@ -86,13 +88,18 @@ def stm32(b, key, vdd, hse="X322512MSB4SI", hse_pins=("PH0", "PH1"), vcap=(), vd
     # reset and boot
     b.group("Reset and boot", sheet)
     C(b, "100n", "NRST", near=at(u, reset, 8, 2))
-    add(b, "SW", "KMR231GLFS", {"1": "NRST", "2": "GND"}, value="RESET")
+    add(b, "SW", "KMR231GLFS", {"1": "NRST", "2": "GND", "SH": "GND"}, value="RESET")
     if boot0 and boot0 in names:
         b.connect(u, boot0, "BOOT0")
         b.net("BOOT0", weight=0.4)
         R(b, "10k", "BOOT0", "GND")
-        add(b, "SW", "KMR231GLFS", {"1": "BOOT0", "2": vdd}, value="BOOT")
+        add(b, "SW", "KMR231GLFS", {"1": "BOOT0", "2": vdd, "SH": "GND"}, value="BOOT")
         b.note("Hold BOOT, tap RESET: the ROM bootloader answers on USB (DFU) and UART.")
+    if re.search(r"STM32F[1247]", k["symbol"]) and "PB2" in names:        # BOOT1 shares PB2 on these families
+        b.connect(u, "PB2", "BOOT1")
+        b.net("BOOT1", weight=0.4)
+        R(b, "10k", "BOOT1", "GND")
+        b.note("BOOT1 (PB2) is held low. Left floating, the chip may start from SRAM instead of the bootloader when BOOT is pressed.")
     if hse:
         crystal(b, u, *hse_pins, hse, gm=k.get("gm"), critical=k.get("gm_crit_max"))
     swd(b, u, vdd, "NRST")
@@ -129,13 +136,13 @@ def rp2040(b, vdd, sheet="MCU", flash="W25Q16JVSSIQ"):
     R(b, "10k", vdd, "QSPI_SS", near=at(f, "1", 5, 2, mine="2"))
     b.net("BOOTSEL", weight=0.4)
     R(b, "1k", "QSPI_SS", "BOOTSEL", near=at(f, "1", 6, 2))
-    add(b, "SW", "KMR231GLFS", {"1": "BOOTSEL", "2": "GND"}, value="BOOTSEL")
+    add(b, "SW", "KMR231GLFS", {"1": "BOOTSEL", "2": "GND", "SH": "GND"}, value="BOOTSEL")
     b.net("RUN", kind="analog", weight=0.4)
     R(b, "10k", vdd, "RUN")
-    add(b, "SW", "KMR231GLFS", {"1": "RUN", "2": "GND"}, value="RESET")
+    add(b, "SW", "KMR231GLFS", {"1": "RUN", "2": "GND", "SH": "GND"}, value="RESET")
     crystal(b, u, "XIN", "XOUT", "X322512MSB4SI", series="1k", name="XTAL")
     b.note("1 k in series with XOUT limits the drive level, as in Raspberry Pi's hardware design guide.")
-    j = add(b, "J", "PZ254V-11-03P", {"1": "SWCLK", "2": "GND", "3": "SWDIO"}, labels={"1": "CLK", "2": "GND", "3": "DIO"}, value="SWD")
+    add(b, "J", "PZ254V-11-03P", {"1": "SWCLK", "2": "GND", "3": "SWDIO"}, labels={"1": "CLK", "2": "GND", "3": "DIO"}, value="SWD")
     b.connect(u, "SWCLK", "SWCLK")
     b.connect(u, "SWDIO", "SWDIO")
     m = Mcu(b, u)
@@ -156,9 +163,9 @@ def esp32s3(b, vdd, key="ESP32-S3-WROOM-1-N8R2", edge="N", slide=(), sheet="MCU"
     R(b, "10k", vdd, "EN", near=at(u, "EN", 6, 3, mine="2"))
     C(b, "1u", "EN", near=at(u, "EN", 5, 4))
     b.calc("Reset delay", calc.rc_delay(10e3, 1e-6, 0.75 * 3.3, 3.3) * 1000, "ms", 1, 100, "-R C ln(1 - V_IH / V_CC)", "Espressif: EN rises after the supply is stable")
-    add(b, "SW", "KMR231GLFS", {"1": "EN", "2": "GND"}, value="RESET")
+    add(b, "SW", "KMR231GLFS", {"1": "EN", "2": "GND", "SH": "GND"}, value="RESET")
     R(b, "10k", vdd, "BOOT")
-    add(b, "SW", "KMR231GLFS", {"1": "BOOT", "2": "GND"}, value="BOOT")
+    add(b, "SW", "KMR231GLFS", {"1": "BOOT", "2": "GND", "SH": "GND"}, value="BOOT")
     b.note("Strapping pins IO3, IO45 and IO46 are left alone. Hold BOOT and tap RESET to force the USB bootloader.")
     m = Mcu(b, u)
     m.vdd = vdd

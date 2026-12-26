@@ -1,6 +1,6 @@
 """Motors and their feedback."""
 from .. import calc, catalogue
-from .base import C, R, add, at, led
+from .base import C, R, add, at
 
 
 def l298(b, mcu, vmotor, v5, amps, names=("LEFT", "RIGHT"), edge="N", slide=(), pwm_khz=8, sheet="Motors"):
@@ -21,12 +21,13 @@ def l298(b, mcu, vmotor, v5, amps, names=("LEFT", "RIGHT"), edge="N", slide=(), 
         b.net(q["sense"], kind="power", v=(0, 1), amps=amps, dT=20, drop=0.02, weight=1.5)
         b.net(q["pwm"], edge_ns=5)
     drop = k["drop_1a"] + (k["drop_2a"] - k["drop_1a"]) * max(0, amps - 1) if amps > 1 else k["drop_1a"] * max(amps, 0.5)
-    heat = 2 * amps * drop + work[1] * 0.05 + 5 * k["iss"]
+    heat = 2 * amps * drop + work[1] * k["is"] + 5 * k["iss"]
     u = add(b, "U", "L298N", pins, edge=edge, slide=slide, face="N", overhang=-3.0, draws={v5: k["iss"], vmotor: 2 * amps + 0.05}, gap=1.5)
     u.watts, u.heatsink = heat, True
     b.accept("erc", "ground_pin_not_ground", f"{u.ref} Pin 9", "the L298 calls its 5 V logic supply Vss")
     room = k["tj"] - (b.ambient[1] + 10)
     need = room / heat - k["theta_jc"] - 0.5
+    b.calc("L298 input high level from a 3.3 V output", 3.3 * 0.98 - 0.4, "V", 2.3, None, "V_DD(min) - 0.4 V at 8 mA", "ST L298: V_iH 2.3 V, I_iH 100 uA; STM32: V_OH = V_DD - 0.4 V")
     b.calc("L298 motor supply", work[0], "V", k["vs"][0], None, "V_S must exceed V_IH + 2.5 V", "ST L298 datasheet")
     b.calc("L298 supply surge", b.nets[vmotor].v[1], "V", None, k["vs"][1], "TVS clamp", "ST L298 datasheet, operating limit 46 V")
     b.calc("L298 current per bridge", amps, "A", None, 2.0, "worst motor current", "ST L298: 2 A DC per channel")
@@ -38,7 +39,7 @@ def l298(b, mcu, vmotor, v5, amps, names=("LEFT", "RIGHT"), edge="N", slide=(), 
     b.note(f"L298N loses up to {drop:.1f} V and {heat:.1f} W. Bolt a heatsink of {need:.0f} K/W or better to its tab (the tab is at GND).")
     C(b, "100n", vmotor, near=at(u, "4", 6, 8, why="ST: 100 nF at V_S"))
     C(b, "100n", v5, near=at(u, "9", 6, 8, why="ST: 100 nF at V_SS"))
-    add(b, "C", "RVT 100uF 35V", {"1": vmotor, "2": "GND"}, value="100u 35V", near=at(u, "4", 14, 3))
+    add(b, "C", "RVT1V101M0607", {"1": vmotor, "2": "GND"}, value="100u 35V", near=at(u, "4", 14, 3))
     outs, enables = [], []
     for i, n in enumerate(names):
         q = sig[n]
@@ -50,7 +51,7 @@ def l298(b, mcu, vmotor, v5, amps, names=("LEFT", "RIGHT"), edge="N", slide=(), 
             add(b, "D", "SS36", {"K": vmotor, "A": q[m]}, near=at(u, pin, 14, 1.5, mine="2"))
             add(b, "D", "SS36", {"K": q[m], "A": "GND"}, near=at(u, pin, 14, 1.5))
         ohm = 0.1
-        rs = add(b, "R", "PT2512FK-070R1L", {"1": q["sense"], "2": "GND"}, value="0.1 1% 2W", near=at(u, next(p for p, net in u.pins.items() if net == q["sense"]), 10, 4))
+        rs = add(b, "R", "PE2512FKF7W0R1L", {"1": q["sense"], "2": "GND"}, value="0.1 1% 2W", near=at(u, next(p for p, net in u.pins.items() if net == q["sense"]), 10, 4))
         rs.watts = amps ** 2 * ohm
         rs.draws[q["sense"]] = amps
         for m in ("a", "b", "sense"):

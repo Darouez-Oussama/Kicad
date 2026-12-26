@@ -15,6 +15,7 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.linalg import spsolve
 
 from . import calc
+from .place import turn
 from .sexp import kid, kids, parse, val
 
 
@@ -313,6 +314,10 @@ def _graph(cu, net):
 
 
 def distance(cu, net, a, z):
+    """Copper length between two pads. a and z may be lists: a USB-C socket has each contact twice, and the nearest one counts."""
+    if isinstance(a, list) or isinstance(z, list):
+        got = [distance(cu, net, i, j) for i in (a if isinstance(a, list) else [a]) for j in (z if isinstance(z, list) else [z])]
+        return min((g for g in got if g is not None), default=None)
     P, adj = _graph(cu, net)
     if a not in P or z not in P:
         return None
@@ -375,10 +380,10 @@ def signals(board, cu, names):
     for n in board.nets.values():
         if n.mate and n.name < n.mate:
             a, b = names.get(n.name, n.name), names.get(n.mate, n.mate)
-            shared = [(p.ref, next(m for m, x in p.pins.items() if x == n.name), next(m for m, x in p.pins.items() if x == n.mate)) for p in board.parts.values()
+            shared = [(p.ref, [(p.ref, m) for m, x in p.pins.items() if x == n.name], [(p.ref, m) for m, x in p.pins.items() if x == n.mate]) for p in board.parts.values()
                       if n.name in p.pins.values() and n.mate in p.pins.values() and p.ref[0] in "UJ"]
             for u, v in zip(shared, shared[1:]):
-                d1, d2 = distance(cu, a, (u[0], u[1]), (v[0], v[1])), distance(cu, b, (u[0], u[2]), (v[0], v[2]))
+                d1, d2 = distance(cu, a, u[1], v[1]), distance(cu, b, u[2], v[2])
                 if d1 and d2:
                     pairs.append(dict(pair=f"{n.name} / {n.mate}", where=f"{u[0]} to {v[0]}", a=d1, b=d2, skew=abs(d1 - d2), ps=calc.delay_ns(abs(d1 - d2)) * 1000, z=n.zdiff, edge=n.edge_ns))
     return rows, pairs
@@ -410,11 +415,10 @@ def heat(board, cu, h=11.0, g=1.0):
         part = im[:ny * q, :nx * q].reshape(ny, q, nx, q).mean((1, 3))
         kt += 390e-3 * cu.t[l] * part
     P = np.zeros((ny, nx))
-    from .place import world_rects
     for p in board.parts.values():
-        w = p.watts * (0.05 if getattr(p, "heatsink", False) else 1.0)
+        w = p.watts * (0.05 if p.heatsink else 1.0)
         if w:
-            x0, y0, x1, y1 = world_rects(p)[0]
+            x0, y0, x1, y1 = footing(p)
             a, b, c, d = max(0, int(y0 / g)), min(ny, int(y1 / g) + 1), max(0, int(x0 / g)), min(nx, int(x1 / g) + 1)
             P[a:b, c:d] += w / max(1, (b - a) * (d - c))
     idx = np.arange(nx * ny).reshape(ny, nx)
@@ -428,8 +432,13 @@ def heat(board, cu, h=11.0, g=1.0):
     return T, g
 
 
+def footing(p):
+    """The area through which a part's heat enters the board: where its pads are, not its courtyard (a radio module's holds a bare antenna)."""
+    pts = [turn(q.x + sx * q.w / 2, q.y + sy * q.h / 2, p.rot) for q in p.fp.pads if q.number for sx in (-1, 1) for sy in (-1, 1)]
+    return p.x + min(a for a, _ in pts), p.y + min(b for _, b in pts), p.x + max(a for a, _ in pts), p.y + max(b for _, b in pts)
+
+
 def local_rise(T, g, p):
-    from .place import world_rects
-    x0, y0, x1, y1 = world_rects(p)[0]
+    x0, y0, x1, y1 = footing(p)
     box = T[max(0, int(y0 / g)):int(y1 / g) + 1, max(0, int(x0 / g)):int(x1 / g) + 1]
     return float(box.mean()) if box.size else 0.0

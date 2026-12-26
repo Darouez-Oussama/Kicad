@@ -91,11 +91,11 @@ class Drawer:
         sym, blk = p.sym, Block()
         x0, y0, x1, y1 = sym.box(unit)
         blk.add("symbol", p, 0, 0, 0, unit, (min(x0, -1), -y1, max(x1, 1), -y0), box=(x0, -y1, x1, -y0))
-        done = {}
         spots = OrderedDict()
         for q in sym.pins:
             if q.unit in (0, unit):
                 spots.setdefault((round(q.x, 3), round(q.y, 3)), []).append(q)
+        stubs = {"U": [], "D": []}
         for (x, y), pins in spots.items():
             q = next((k for k in pins if not k.hidden), pins[0])
             nets = {p.pins.get(k.number) for k in pins} - {None}
@@ -107,16 +107,29 @@ class Drawer:
                 blk.add("nc", "", sx, sy, box=(sx - 1, sy - 1, sx + 1, sy + 1))
                 continue
             net = nets.pop()
-            n = 1 if net in self.rails else 2
-            dx, dy = {"L": (-n * 2 * U, 0), "R": (n * 2 * U, 0), "U": (0, -n * 2 * U), "D": (0, n * 2 * U)}[side]
-            # neighbours on top or bottom edges would print over each other: stagger them
             if side in "UD":
-                k = done.setdefault(side, 0)
-                done[side] += 1
-                if net not in self.rails or k % 2:
-                    dy *= 1 + 1.5 * (k % 2)
-            blk.wire(sx, sy, sx + dx, sy + dy)
-            self.end(blk, net, sx + dx, sy + dy, side)
+                stubs[side].append((sx, sy, net))
+                continue
+            dx = (2 if net in self.rails else 4) * U * (-1 if side == "L" else 1)
+            blk.wire(sx, sy, sx + dx, sy)
+            self.end(blk, net, sx + dx, sy, side)
+        for side, row in stubs.items():                    # neighbours on one net share a bar, and runs are staggered so that names do not collide
+            runs = []
+            for sx, sy, net in sorted(row):
+                if runs and runs[-1][0] == net and abs(runs[-1][1][-1][0] - sx) < 5.2 and net in self.rails:
+                    runs[-1][1].append((sx, sy))
+                else:
+                    runs.append((net, [(sx, sy)]))
+            for i, (net, at) in enumerate(runs):
+                sign = -1 if side == "U" else 1
+                level = at[0][1] + sign * (2 + 4 * (i % 3)) * U
+                for j, (sx, sy) in enumerate(at):
+                    blk.wire(sx, sy, sx, level)
+                    if j:
+                        blk.wire(at[j - 1][0], level, sx, level)
+                    if 0 < j < len(at) - 1 or (j == 0 and len(at) > 1):
+                        blk.add("dot", "", sx, level)
+                self.end(blk, net, at[0][0], level, side)
         return blk
 
     def two(self, blk, p, x, y, a, vertical):
@@ -257,7 +270,6 @@ class Drawer:
                     x += step
                 if k < len(ups):
                     net = self.other(ups[k], item)
-                    pins = {q.number: q for q in ups[k].sym.pins}
                     # drawn hanging down from the rail to the node
                     h = self.length(ups[k])
                     blk.wire(x, 0, x, -2 * U)
@@ -418,6 +430,8 @@ class Sheet:
                 ref_at, val_at = (x + 3.0, y - 1.3), (x + 3.0, y + 1.3)
         elif style == "H":
             ref_at, val_at, just = (x, y - 3.3), (x, y + 3.2), []
+            if p.ref[0] == "Y":                                    # the case pins occupy the space above and below
+                ref_at, val_at, just = (x + 2.6, y - 5.4), (x + 2.6, y - 3.5), ["right" if flip else "left"]
         else:
             x0, y0, x1, y1 = style
             ref_at, val_at, just = (x + x0, y + y0 - 3.2), (x + x0, y + y0 - 1.2), ["left"]
@@ -532,18 +546,18 @@ def write(board, folder):
 
 
 def shelve(drawn, W, H):
-    """Pack group boxes on a page, tall ones first within the given order. None if they do not fit."""
+    """Pack group boxes on a page: each goes to the highest free spot, then the leftmost. None if they do not fit."""
     m, gap = 12.0, 5.0
-    pos, x, y, shelf = [], m, m, 0.0
+    pos, boxes = [], []
     for _, k in drawn:
         w, h = k.x1 - k.x0 + 8 * U + 2, k.y1 - k.y0 + 12 * U + 2
-        if x + w > W - m:
-            x, y, shelf = m, y + shelf + gap, 0.0
-        if x + w > W - m or y + h > H - 38:
+        xs, ys = {m} | {b[2] + gap for b in boxes}, {m} | {b[3] + gap for b in boxes}
+        spot = next(((x, y) for y in sorted(ys) for x in sorted(xs) if x + w <= W - m and y + h <= H - 38
+                     and not any(x < b[2] + gap and b[0] < x + w + gap and y < b[3] + gap and b[1] < y + h + gap for b in boxes)), None)
+        if spot is None:
             return None
-        pos.append((snap(x), snap(y)))
-        x += w + gap
-        shelf = max(shelf, h)
+        boxes.append((spot[0], spot[1], spot[0] + w, spot[1] + h))
+        pos.append((snap(spot[0]), snap(spot[1])))
     return pos
 
 

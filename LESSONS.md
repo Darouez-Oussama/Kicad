@@ -4,7 +4,7 @@ A lesson only counts when something stops the mistake next time. Each one theref
 test checks that the guard exists. To add one, use the `pcb-retro` skill.
 
 Guards are a test (`test:`), a check in every `boardc build` (`gate:`), a contract table (`contract:`), or a statement a person signs (`sign:`).
-Lessons 15 to 29 come from about a month of generated boards. The details are in [keep and drop](docs/keep-and-drop.md).
+Lessons 15 to 36 come from about a month of generated boards. The details are in [keep and drop](docs/keep-and-drop.md).
 
 | # | Lesson | Guard |
 |---|---|---|
@@ -37,3 +37,12 @@ Lessons 15 to 29 come from about a month of generated boards. The details are in
 | 27 | A crossed wire hides behind a resistor or a buffer. Test from connector to chip function. | test:test_crossed_wires_are_found |
 | 28 | An open circuit in the copper solution is a failure, not a zero drop. | test:test_open_circuit_is_an_error_not_a_pass |
 | 29 | A fast track over a gap in its plane radiates. | gate:return path |
+| 30 | An order code from memory was a 3.3 V zener where 12 V was meant. Its pads fitted perfectly. Read the name behind every code. | test:test_order_code_identity |
+| 31 | "0.3 mm via" and "1.0 mm text" are prices and promises of a particular fab. Read its page, not a forum. | gate:Design rules, zones refilled, schematic parity |
+| 32 | The receive direction of a clocked bus can have 10 ns to spare while the transmit direction has 1. Calculate both. | test:test_rmii_length_limit |
+| 33 | A TVS in front of the reverse-polarity MOSFET blows the fuse that the MOSFET would have saved. | test:test_reversed_source_is_blocked |
+| 34 | BOOT1 shares PB2 on several STM32 families. Floating, it can defeat the bootloader. | test:test_boot1_is_held |
+| 35 | Half-duplex receivers let go of their output while the board transmits. Hold the line. | test:test_rs485_receive_line_never_floats |
+| 36 | All checks were green when a careful reading found lessons 33 to 35. Review circuits against datasheets, in a fresh session. | sign:schematic |
+| 37 | "Fully routed" was the only thing a placement had to prove, and one such board lost too much voltage and ran a pair 9 mm too long. Judge the finished copper before you accept the placement. | test:test_a_placement_that_breaks_a_limit_is_not_accepted |
+| 38 | Two bends within a tenth of a millimetre brought a pair 7 µm too close. A referee that did not draw the copper found it. | test:test_pair_keeps_its_gap_round_short_bends |

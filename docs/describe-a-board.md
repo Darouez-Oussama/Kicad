@@ -26,6 +26,7 @@ encoder(b, mcu, buf, "LEFT", v5, edge="S")
 | `ambient` | lowest and highest air temperature round the board |
 | `holes` | `M3`, `M2.5`, `M2` or `None` |
 | `rise_limit` | hottest spot allowed above ambient, K |
+| `board_rise` | average board temperature above ambient that the junction estimates assume, K. The heat solution checks it |
 
 ## Blocks
 
@@ -41,6 +42,8 @@ encoder(b, mcu, buf, "LEFT", v5, edge="S")
 | `l298`, `encoder`, `Schmitt` | motor bridge, quadrature input, buffer | heatsink, filter, which gate and which timer |
 | `analog_in` | two 0-10 V inputs that survive 30 V | divider corners, filter, fault current |
 | `led`, `test_points` | | LED resistor |
+
+`usb_c(..., sense=mcu)` adds the divider that lets the chip see whether a cable is plugged in. A board that does not run from USB needs it.
 
 Parts without a block: `b.part(ref, symbol, value, footprint, pins, nc=..., near=..., draws=..., watts=...)`, or `add(b, ref, key, pins)` for something in
 `parts.toml`. Every pin must be connected or listed in `nc`. The build stops on a forgotten one.
@@ -58,7 +61,8 @@ mcu.fix({"PA13": "SWDIO"})                     # it must be this one
 ```
 
 The placer tries them against the positions of the parts. The table of functions comes from KiCad's symbol, which for STM32 is made from ST's CubeMX data.
-`boardc pins <board>` prints the result as a C header.
+`boardc pins <board>` prints the result as a C header. Read it before you write the driver: A and B of an encoder may be exchanged when that saves a crossing. It
+turns the count direction round, which is one polarity bit in the timer.
 
 ## Telling the layout what matters
 
@@ -101,7 +105,7 @@ The check walks KiCad's own netlist from pin to pin through resistors, fuses, bu
 |---|---|
 | `boardc new DIR` | template |
 | `boardc calc DIR` | arithmetic and consistency, in seconds |
-| `boardc build DIR` | everything. `--seconds 90` searches longer, `--replace` looks for a new placement |
+| `boardc build DIR` | everything, and `fab/` when it passes: Gerbers, BOM, CPL, `ORDER.md`, `BRINGUP.md`. `--seconds 150` searches longer, `--replace` looks for a new placement |
 | `boardc check DIR` | judge the KiCad files as they are, after you routed by hand |
 | `boardc adopt DIR` | keep positions you changed in KiCad, then build again |
 | `boardc parts DIR` | compare order codes with JLCPCB's records |

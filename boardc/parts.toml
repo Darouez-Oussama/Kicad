@@ -10,20 +10,20 @@
 symbol = "Regulator_Switching:AP63205WU"
 lcsc = "C2071056"
 maker = "Diodes Incorporated"
-seen = "web"
+seen = "jlc"
 about = "Buck, 3.8-32 V in, fixed 5 V, 2 A, 1.1 MHz, synchronous"
 vin = [3.8, 32.0]
 vout = 5.0
 amps = 2.0
 freq = 1.1e6
-ipeak = 2.5            # peak limit, low end; datasheet typical 2.8 A
-theta = 89.0           # K/W junction to air on a JEDEC board (memory)
+ipeak = 2.5            # A, lowest peak limit (DS41326)
+theta = 89.0           # K/W junction to air (DS41326)
 
 ["AP63203WU-7"]
 symbol = "Regulator_Switching:AP63203WU"
 lcsc = "C780769"
 maker = "Diodes Incorporated"
-seen = "web"
+seen = "jlc"
 about = "Buck, 3.8-32 V in, fixed 3.3 V, 2 A, 1.1 MHz, synchronous"
 vin = [3.8, 32.0]
 vout = 3.3
@@ -36,7 +36,7 @@ theta = 89.0
 symbol = "Regulator_Linear:AP7361C-33E"
 lcsc = "C500795"
 maker = "Diodes Incorporated"
-seen = "web"
+seen = "jlc"
 about = "LDO 3.3 V, 1 A, 360 mV dropout at 1 A, SOT-223"
 vin = [2.2, 6.0]
 vout = 3.3
@@ -49,7 +49,7 @@ symbol = "Transistor_FET:FDS9435A"       # same pinout: 1-3 source, 4 gate, 5-8 
 footprint = "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
 lcsc = "C16072"
 maker = "AOS"
-seen = "web"
+seen = "jlc"
 about = "P-channel MOSFET 30 V 12 A, 13 mohm at -10 V"
 vds = 30.0
 vgs = 25.0
@@ -61,7 +61,7 @@ symbol = "Device:D_Zener"
 footprint = "Diode_SMD:D_SMB"
 lcsc = "C2897625"
 maker = "Ruilon"
-seen = "web"
+seen = "jlc"
 about = "TVS 15 V standoff, 24.4 V clamp at 24.6 A, 600 W"
 standoff = 15.0
 clamp = 24.4
@@ -79,9 +79,9 @@ clamp = 53.3
 ["BZT52C12"]
 symbol = "Device:D_Zener"
 footprint = "Diode_SMD:D_SOD-123"
-lcsc = "C8056"
-maker = ""
-seen = "memory"
+lcsc = "C19077410"     # an order code written from memory here was a 3.3 V part: see LESSONS.md 30
+maker = "hongjiacheng"
+seen = "jlc"
 about = "Zener 12 V 500 mW, gate protection"
 
 [SS14]
@@ -111,6 +111,10 @@ lcsc = "C81598"
 maker = "Semtech"
 seen = "jlc"
 about = "Signal diode 100 V"
+
+[fuses]                 # Littelfuse 451 series, 2410 size: rating -> order code
+"2" = "C99547"
+"5" = "C48467"
 
 ["LED red 0603"]
 symbol = "Device:LED"
@@ -156,7 +160,7 @@ lcsc = "C621425"
 maker = "Microchip"
 seen = "jlc"
 about = "10/100 PHY, RMII, 24-QFN, internal 1.2 V regulator"
-amps = 0.12            # with magnetics, 100BASE-TX traffic (memory)
+amps = 0.12            # datasheet table 5.1: 102 mA typical with magnetics at full traffic
 theta = 55.3
 
 [HR911105A]
@@ -197,19 +201,19 @@ c0 = 5.0
 symbol = "MCU_ST_STM32F4:STM32F407VGTx"
 lcsc = "C12345"
 maker = "ST"
-seen = "web"
+seen = "jlc"
 about = "Cortex-M4F 168 MHz, 1 MB, Ethernet, USB OTG, LQFP-100"
-gm = 5.0               # mA/V, HSE oscillator
+gm_crit_max = 1.0      # mA/V, STM32F407 datasheet, HSE table
 amps = 0.15            # 168 MHz, peripherals on (memory: about 93 mA typ at 25 C plus I/O)
 theta = 43.0
 
 [STM32G431CBT6]
 symbol = "MCU_ST_STM32G4:STM32G431CBTx"
-lcsc = ""
+lcsc = "C529355"
 maker = "ST"
 seen = "memory"
 about = "Cortex-M4F 170 MHz, 128 KB, FDCAN, USB, LQFP-48"
-gm_crit_max = 1.5      # mA/V, HSE at start-up (memory)
+gm_crit_max = 1.5      # mA/V, STM32G431 datasheet, HSE table
 amps = 0.08
 theta = 55.0
 
@@ -217,7 +221,7 @@ theta = 55.0
 symbol = "MCU_RaspberryPi:RP2040"
 lcsc = "C2040"
 maker = "Raspberry Pi"
-seen = "web"
+seen = "jlc"
 about = "Dual Cortex-M0+ 133 MHz, QFN-56 0.4 mm"
 amps = 0.10
 theta = 48.0
@@ -226,7 +230,7 @@ theta = 48.0
 symbol = "Memory_Flash:W25Q16JVSS"
 lcsc = "C82317"
 maker = "Winbond"
-seen = "memory"
+seen = "jlc"
 about = "16 Mbit QSPI flash, SOIC-8 208 mil"
 amps = 0.025
 
@@ -234,7 +238,7 @@ amps = 0.025
 symbol = "RF_Module:ESP32-S3-WROOM-1"
 lcsc = "C2913204"
 maker = "Espressif"
-seen = "memory"
+seen = "jlc"
 about = "Wi-Fi/BLE module, 8 MB flash, 2 MB PSRAM"
 amps = 0.5             # peaks while transmitting
 face = "N"
@@ -244,7 +248,7 @@ symbol = "74xx:74HC14"
 footprint = "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm"
 lcsc = "C133541"
 maker = "TI"
-seen = "web"
+seen = "jlc"
 about = "Six Schmitt inverters, inputs accept 5.5 V at any supply"
 amps = 0.01
 
@@ -252,10 +256,11 @@ amps = 0.01
 symbol = "Driver_Motor:L298N"
 lcsc = "C19922"
 maker = "ST"
-seen = "web"
+seen = "jlc"
 about = "Dual full bridge, 46 V, 2 A per bridge, Multiwatt15"
 vs = [4.8, 46.0]
 iss = 0.036
+is = 0.070             # quiescent from V_S
 drop_1a = 3.2          # total source + sink, maximum
 drop_2a = 4.9
 theta_jc = 3.0
@@ -267,7 +272,7 @@ assemble = "hand"
 symbol = "Interface_CAN_LIN:SN65HVD230"
 lcsc = "C12084"
 maker = "TI"
-seen = "memory"
+seen = "jlc"
 about = "3.3 V CAN transceiver, 1 Mbit/s"
 amps = 0.07
 
@@ -275,13 +280,13 @@ amps = 0.07
 symbol = "Interface_UART:SP3485EN"
 lcsc = "C8963"
 maker = "MaxLinear"
-seen = "memory"
+seen = "jlc"
 about = "3.3 V RS-485 transceiver, 10 Mbit/s"
 amps = 0.06
 
 ["KMR231GLFS"]
-symbol = "Switch:SW_Push"
-footprint = "Button_Switch_SMD:SW_Push_1P1T_NO_CK_KMR2"
+symbol = "Switch:SW_Push_Shielded"
+footprint = "Button_Switch_SMD:SW_Push_1P1T-SH_NO_CK_KMR2xxG"      # the G in the name is a ground pin
 lcsc = "C99271"
 maker = "C&K"
 seen = "jlc"
@@ -315,7 +320,7 @@ footprint = "Connector_JST:JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal"
 lcsc = "C160404"
 mpn = "SM04B-SRSS-TB(LF)(SN)"
 maker = "JST"
-seen = "memory"
+seen = "jlc"
 about = "JST SH 4 pin (Qwiic / STEMMA QT)"
 face = "S"
 overhang = -0.6        # its mounting tabs reach the front of the body and need the copper-to-edge distance
@@ -367,7 +372,7 @@ symbol = "Device:L"
 footprint = "Inductor_SMD:L_Changjiang_FNR5040S"
 lcsc = "C167963"
 maker = "cjiang"
-seen = "web"
+seen = "jlc"
 about = "4.7 uH 39 mohm shielded inductor, 5 x 5 x 4 mm"
 henry = 4.7e-6
 isat = 3.3             # the lower of the two ratings in the listing (3.3 A and 3.8 A)
@@ -383,21 +388,21 @@ about = "Ferrite bead 600 ohm at 100 MHz, 500 mA, 0.38 ohm"
 amps = 0.5
 dcr = 0.38
 
-["PT2512FK-070R1L"]
+["PE2512FKF7W0R1L"]
 symbol = "Device:R"
 footprint = "Resistor_SMD:R_2512_6332Metric"
-lcsc = ""
+lcsc = "C165700"
 maker = "Yageo"
 seen = "memory"
 about = "0.1 ohm 1 % 2 W 2512 current sense"
 watts = 2.0
 
-["RVT 100uF 35V"]
+["RVT1V101M0607"]
 symbol = "Device:C_Polarized"
 footprint = "Capacitor_SMD:CP_Elec_6.3x7.7"
 lcsc = "C3339"
-maker = ""
-seen = "memory"
+maker = "HonorElec"
+seen = "jlc"
 about = "Aluminium electrolytic 100 uF 35 V, 6.3 x 7.7 mm"
 volts = 35.0
 farad = 100e-6
@@ -438,7 +443,7 @@ farad = 100e-6
 "1M" = "C22935"
 
 [R0603.seen]
-jlc = ["0", "33", "49.9", "68", "220", "270", "470", "680", "1k", "1.5k", "2.2k", "2.4k", "4.7k", "10k", "12k", "12.1k", "20k", "33k", "39k", "47k", "56k", "100k", "510k", "1M"]
+jlc = ["33", "49.9", "120", "220", "270", "680", "1k", "1.5k", "2.2k", "4.7k", "5.1k", "10k", "12.1k", "22k", "27", "1M"]
 
 [C0603]
 "12p" = "C38523"
@@ -471,7 +476,7 @@ jlc = ["0", "33", "49.9", "68", "220", "270", "470", "680", "1k", "1.5k", "2.2k"
 "2.2u" = 16
 
 [C0603.seen]
-jlc = ["12p", "47p", "100p", "470p", "10n", "100n", "1u", "2.2u"]
+jlc = ["12p", "30p", "100p", "470p", "10n", "100n", "1u", "2.2u"]
 
 [C0805]
 "100n" = "C28233"
@@ -490,7 +495,7 @@ jlc = ["12p", "47p", "100p", "470p", "10n", "100n", "1u", "2.2u"]
 "22u" = 25
 
 [C0805.seen]
-jlc = ["100n", "1u", "2.2u", "4.7u", "10u", "22u"]
+jlc = ["4.7u", "10u", "22u"]
 
 [C1206]
 "4.7u" = "C29823"
@@ -501,4 +506,4 @@ jlc = ["100n", "1u", "2.2u", "4.7u", "10u", "22u"]
 "10u" = 50
 
 [C1206.seen]
-jlc = ["4.7u"]
+jlc = ["10u"]

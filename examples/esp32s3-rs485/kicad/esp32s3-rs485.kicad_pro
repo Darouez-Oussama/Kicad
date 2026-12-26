@@ -8,13 +8,13 @@
         "min_clearance": 0.127,
         "min_track_width": 0.127,
         "min_via_diameter": 0.599,
-        "min_through_hole_diameter": 0.3,
+        "min_through_hole_diameter": 0.2,
         "min_via_annular_width": 0.149,
         "min_hole_to_hole": 0.25,
         "min_hole_clearance": 0.2,
         "min_copper_edge_clearance": 0.3,
-        "min_text_height": 0.79,
-        "min_text_thickness": 0.115,
+        "min_text_height": 0.59,
+        "min_text_thickness": 0.08,
         "min_silk_clearance": 0.0,
         "min_resolved_spokes": 1,
         "min_connection": 0.0,
@@ -76,10 +76,10 @@
         "schematic_color": "rgba(0, 0, 0, 0.000)"
       },
       {
-        "name": "Power_0.3mm",
+        "name": "Power_0.4mm",
         "priority": 1,
         "clearance": 0.132,
-        "track_width": 0.3,
+        "track_width": 0.4,
         "via_diameter": 0.6,
         "via_drill": 0.3,
         "diff_pair_width": 0.2,
@@ -112,10 +112,28 @@
         "schematic_color": "rgba(0, 0, 0, 0.000)"
       },
       {
-        "name": "Power_0.8mm",
+        "name": "Power_0.3mm",
         "priority": 3,
         "clearance": 0.132,
-        "track_width": 0.8,
+        "track_width": 0.3,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "diff_pair_width": 0.2,
+        "diff_pair_gap": 0.2,
+        "diff_pair_via_gap": 0.25,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "bus_width": 12,
+        "wire_width": 6,
+        "line_style": 0,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)"
+      },
+      {
+        "name": "Power_0.6mm",
+        "priority": 4,
+        "clearance": 0.132,
+        "track_width": 0.6,
         "via_diameter": 0.6,
         "via_drill": 0.3,
         "diff_pair_width": 0.2,
@@ -131,7 +149,7 @@
       },
       {
         "name": "Analog",
-        "priority": 4,
+        "priority": 5,
         "clearance": 0.132,
         "track_width": 0.2,
         "via_diameter": 0.6,
@@ -149,7 +167,7 @@
       },
       {
         "name": "Pair_short",
-        "priority": 5,
+        "priority": 6,
         "clearance": 0.127,
         "track_width": 0.2,
         "via_diameter": 0.6,
@@ -177,32 +195,16 @@
         "pattern": "GND"
       },
       {
-        "netclass": "Power_0.3mm",
+        "netclass": "Power_0.4mm",
         "pattern": "/Power/VIN_IN"
       },
       {
-        "netclass": "Power_0.3mm",
+        "netclass": "Power_0.4mm",
         "pattern": "VIN_F"
       },
       {
-        "netclass": "Power_0.3mm",
+        "netclass": "Power_0.4mm",
         "pattern": "VIN"
-      },
-      {
-        "netclass": "Power_0.3mm",
-        "pattern": "VBUS"
-      },
-      {
-        "netclass": "Power_0.3mm",
-        "pattern": "VSYS"
-      },
-      {
-        "netclass": "Power_0.3mm",
-        "pattern": "/Power/SW_3V3"
-      },
-      {
-        "netclass": "Power_0.3mm",
-        "pattern": "/Power/BST_3V3"
       },
       {
         "netclass": "Signal",
@@ -253,7 +255,23 @@
         "pattern": "/MCU/LED_NET"
       },
       {
-        "netclass": "Power_0.8mm",
+        "netclass": "Power_0.3mm",
+        "pattern": "VBUS"
+      },
+      {
+        "netclass": "Power_0.3mm",
+        "pattern": "VSYS"
+      },
+      {
+        "netclass": "Power_0.3mm",
+        "pattern": "/Power/SW_3V3"
+      },
+      {
+        "netclass": "Power_0.3mm",
+        "pattern": "/Power/BST_3V3"
+      },
+      {
+        "netclass": "Power_0.6mm",
         "pattern": "+3V3"
       },
       {

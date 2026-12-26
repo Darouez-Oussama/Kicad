@@ -130,3 +130,8 @@ to = "STM32F407VGT6:*"
 name = "Encoders get 5 V"
 pin = "LEFT ENC:5V"
 net = "+5V"
+
+[[path]]
+name = "The chip can tell whether USB is plugged in"
+from = "USB-C:VBUS"
+to = "STM32F407VGT6:GPIO"
