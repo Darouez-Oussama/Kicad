@@ -128,6 +128,27 @@ def export(board, pro, checks, lock, commit="", extra=None, log=print):
     return bad, guessed
 
 
+def _reviewed(board):
+    from . import review
+    good, line = review.status(board)
+    return ("> " if good else "> **Do not order yet.** ") + line + "."
+
+
+def stamp(board):
+    """Bring the review line of an existing ORDER.md up to date. The files to upload do not change."""
+    path = board.folder / "fab" / "ORDER.md"
+    if path.exists():
+        t = path.read_text(encoding="utf-8").split("\n")
+        at = next((i for i, l in enumerate(t) if l.startswith("> ") and ("Reviewed in" in l or "Do not order yet" in l)), None)
+        if at is not None:
+            t[at] = _reviewed(board)
+            path.write_text("\n".join(t), encoding="utf-8")
+            man = path.with_name("manifest.json")
+            m = json.loads(man.read_text())
+            m["sha256"]["ORDER.md"] = hashlib.sha256(path.read_bytes()).hexdigest()
+            man.write_text(json.dumps(m, indent=2) + "\n")
+
+
 def order_page(board, out, rows, lock, n, bad, guessed, checks, commit):
     lim, s = board.stack.limits, board.stack
     extended = [ps[0] for c, ps in rows.items() if lock.get(jlcpart.key(ps[0]), {}).get("kind", "").startswith("Ext")]
@@ -137,7 +158,7 @@ def order_page(board, out, rows, lock, n, bad, guessed, checks, commit):
     fails = [c for c in checks if c.verdict == "fail"]
     W, H = board.size
     hole, ring = min([(lim["drill"], lim["via"])] + [(q.drill, min(q.w, q.h)) for p in board.parts.values() for q in p.fp.pads if q.drill and q.kind == "thru_hole"])
-    t = [f"# Ordering {board.title}, rev {board.rev}", ""]
+    t = [f"# Ordering {board.title}, rev {board.rev}", "", _reviewed(board), ""]
     if fails:
         t += ["> **Do not order.** These checks failed:", *[f"> - {c.area}: {c.name}: {c.detail}" for c in fails], ""]
     t += [f"Upload `{board.name}-rev{board.rev}-gerbers.zip` at jlcpcb.com, then set:", "", "| Field | Value | Why |", "|---|---|---|",
@@ -157,7 +178,7 @@ def order_page(board, out, rows, lock, n, bad, guessed, checks, commit):
     t += ["", "Measured, but still worth one look because a mistake here is expensive:", "", "- [ ] " + ", ".join(p.ref for p in look)]
     if hand:
         t += ["", "## Solder by hand", "", "Through-hole parts, left out of the assembly files to save the manual-soldering fee. Buy them separately (`" + f"{board.name}-solder-by-hand.csv`).", "",
-              *[f"- {p.ref}: {p.mpn} {f'({p.lcsc})' if p.lcsc else ''}" for p in hand]]
+              *[f"- {p.ref}: {p.mpn} {f'({p.lcsc})' if p.lcsc else ''}{'. ' + p.note if p.note else ''}" for p in hand]]
     t += ["", "Order five boards and assemble two. The first batch is a test: `BRINGUP.md` has the readings to expect.", "", f"Built by boardc {__version__}" + (f" from commit {commit[:12]}." if commit else " from uncommitted files.")]
     (out / "ORDER.md").write_text("\n".join(t) + "\n", encoding="utf-8")
 

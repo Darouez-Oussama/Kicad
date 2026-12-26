@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 class Docs(unittest.TestCase):
     def test_every_lesson_has_a_guard(self):
         tests = "".join(p.read_text() for p in (ROOT / "tests").glob("test_*.py"))
-        gates = (ROOT / "boardc" / "gates.py").read_text()
+        gates = "".join((ROOT / "boardc" / f).read_text() for f in ("gates.py", "cli.py"))
         rows = re.findall(r"^\| (\d+) \|.*\| (\w+):(.+?) \|$", (ROOT / "LESSONS.md").read_text(), re.M)
         self.assertEqual([int(n) for n, *_ in rows], list(range(1, len(rows) + 1)))
         for number, kind, name in rows:

@@ -25,8 +25,8 @@ def main():
         b = build.load(ROOT / "examples" / name)
         build.from_kicad(b)
         pro = kicad.Project(b.folder / "kicad", b.name)
-        im = report.render(pro, "top")
-        im.thumbnail((1400 if name == "diffdrive-eth" else 700, 1200), Image.LANCZOS)
+        im = report.render(pro, "angle")
+        im.thumbnail((1400 if name == "diffdrive-eth" else 800, 1200), Image.LANCZOS)
         im.save(OUT / f"{name}.png", optimize=True)
         v = json.loads((b.folder / "fab" / "manifest.json").read_text())["verdict"]
         lines = len([l for l in (b.folder / "board.py").read_text().splitlines() if l.strip()])

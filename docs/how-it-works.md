@@ -64,6 +64,33 @@ A placement you adopted from KiCad is yours: its faults are reported and nothing
 
 A check that cannot run counts as a failure.
 
+## Review, in rounds, by strangers
+
+Everything above checks a board against rules. None of it notices a wrong idea that the board follows perfectly. So [`review.py`](../boardc/review.py) runs a loop:
+
+```
+boardc review ─► pack, with one planted fault ─► a new agent ─► findings.json ─► answers ─► fix, build ─┐
+      ▲                                                                                                 │
+      └────────────────────────── a real problem was found, or the planted fault was missed ────────────┘
+```
+
+- The reviewer is a new agent each time. It gets the request, pin tables, schematic, copper plots and pictures. It does not get the design conversation, the earlier
+  rounds or the project folder, because those would tell it what the designer believed.
+- The pack contains one planted fault that would kill the board: two pins exchanged, a diode turned round, an enable pin on the wrong level, a resistor ten times too
+  large. It is made on a copy, before the schematic is drawn. A round that misses it proves nothing.
+- Each finding needs evidence and gets an answer: `fixed`, `wrong` with the evidence, or `accepted` by the user. Reviewers invent faults too.
+- The loop ends at the first round that finds the planted fault and nothing that matters, which can be the first. A board that keeps failing goes through at least four
+  rounds before anyone gives up on it, and then the question is what the findings have in common.
+- A change to the circuit, a part or the placement voids the result. A reroute does not: the copper is judged again in every build.
+
+It is still a reading by a language model. It finds more than the designer finds in their own work, and it does not replace the first five boards on a bench.
+
+## The pictures
+
+Parts are drawn from KiCad's own 3D library. Where it is not installed, the few files a board needs are fetched from KiCad's server. For some footprints KiCad names a
+model that does not exist. Those get a simple body from [`shapes.py`](../boardc/shapes.py). A part without any body is a warning, because nobody sees it sit the
+wrong way round.
+
 ## Limits
 
 - Signals use the two outer layers. Two and four layer boards only.

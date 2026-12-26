@@ -9,7 +9,7 @@ vin = entry(b, "VIN", v=(9.0, 12.6), amps=0.5, edge="W")
 v33 = buck(b, vin, "+3V3", amps=0.3, key="AP63203WU-7")
 
 # Controller: say what a signal must do, not which pin does it
-mcu = stm32(b, "STM32G431CBT6", v33, hse_pins=("PF0", "PF1"), boot0="PB8", reset="PG10")
+mcu = stm32(b, "STM32G431CBT6", v33, hse_pins=("PF0", "PF1"), boot0="PB8", reset="PG10", boot=None)
 
 b.group("Status LED", "MCU")
 led(b, "LED_RUN", v33, "green", name="RUN")

@@ -71,6 +71,7 @@ class Part:
     face: str = ""                   # footprint side where the cable enters: N, E, S, W
     overhang: float = 0.0            # mm the body sticks out of the board
     gap: float = 0.0                 # extra clear ring for escape routing
+    metal: tuple = ()                # x0, y0, x1, y1 of a grounded shell that rests on the board, footprint coordinates
     rots: tuple = (0, 90, 180, 270)
     labels: dict = field(default_factory=dict)   # pad number -> silkscreen text
     tol: float = 0.0

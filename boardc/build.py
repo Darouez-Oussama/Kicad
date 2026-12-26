@@ -7,7 +7,7 @@ from pathlib import Path
 
 from pcbgate import kicad
 
-from . import catalogue, gates, pcb, place, planes, route, rules, sch
+from . import catalogue, gates, pcb, place, planes, route, rules, sch, shapes
 from .model import Board, DesignError  # noqa: F401
 from .sexp import kid, kids, parse
 
@@ -157,7 +157,7 @@ def write(b, log):
     names, pin_net = sch.verify(b, netlist)
     log(f"schematic: {len(b.parts)} parts, {len(names)} nets, KiCad's netlist equals board.py")
     r = b.routing
-    w = pcb.Writer(b, names, pin_net, where)
+    w = pcb.Writer(b, names, pin_net, where, shapes.choose(b, out, getattr(b, "easyeda_models", False), log))
     w.outline()
     refs, legends, plate = w.plan_silk(r["vias"])
     for p in b.parts.values():
@@ -191,9 +191,10 @@ def write(b, log):
     return pro
 
 
-def build(folder, seconds=60, again=False, log=print):
+def build(folder, seconds=60, again=False, log=print, easyeda=False):
     t0 = time.time()
     b = load(folder)
+    b.easyeda_models = easyeda
     log(f"{b.title}: {len(b.parts)} parts, {len(b.nets)} nets, {len(b.calcs)} calculations, {b.size[0]:g} x {b.size[1]:g} mm, {len(b.layers)} layers")
     bad = b.problems()
     if bad:

@@ -1,7 +1,7 @@
 {
     "$schema": "https://schemas.kicad.org/drc.v1.json",
     "coordinate_units": "mm",
-    "date": "2026-12-26T18:35:16",
+    "date": "2026-12-26T19:40:54",
     "ignored_checks": [
         {
             "description": "Footprint has no courtyard defined",
@@ -41,7 +41,7 @@
                     "description": "Segment on Edge.Cuts",
                     "pos": {
                         "x": 50.0,
-                        "y": 122.0
+                        "y": 124.0
                     },
                     "uuid": "1f9aad86-95da-5eb1-b816-9fa001c44eb3"
                 },
@@ -49,9 +49,9 @@
                     "description": "Segment of J201 on F.Silkscreen",
                     "pos": {
                         "x": 49.88,
-                        "y": 84.84
+                        "y": 82.54
                     },
-                    "uuid": "04da4a07-e6cc-4e4d-ad64-3973f609ca8f"
+                    "uuid": "1b9e88bf-a04d-4b6d-8230-808c6ff5b509"
                 }
             ],
             "severity": "warning",
@@ -64,7 +64,7 @@
                     "description": "Segment on Edge.Cuts",
                     "pos": {
                         "x": 50.0,
-                        "y": 122.0
+                        "y": 124.0
                     },
                     "uuid": "1f9aad86-95da-5eb1-b816-9fa001c44eb3"
                 },
@@ -72,9 +72,9 @@
                     "description": "Segment of J201 on F.Silkscreen",
                     "pos": {
                         "x": 59.92,
-                        "y": 95.24
+                        "y": 92.94
                     },
-                    "uuid": "b53c3c34-18eb-49b1-9884-a032f42eefc7"
+                    "uuid": "a9bcd1f8-4f58-4c41-9466-b4ef649c9957"
                 }
             ],
             "severity": "warning",
@@ -86,7 +86,7 @@
                 {
                     "description": "Segment on Edge.Cuts",
                     "pos": {
-                        "x": 142.0,
+                        "x": 146.0,
                         "y": 52.0
                     },
                     "uuid": "ba935101-91bc-5664-8ca3-30304d4123b6"
@@ -94,8 +94,8 @@
                 {
                     "description": "Segment of J1001 on F.Silkscreen",
                     "pos": {
-                        "x": 140.75,
-                        "y": 78.8
+                        "x": 144.75,
+                        "y": 87.9
                     },
                     "uuid": "88122348-2c95-5842-82b1-0f6773582d2a"
                 }
@@ -109,7 +109,7 @@
                 {
                     "description": "Segment on Edge.Cuts",
                     "pos": {
-                        "x": 142.0,
+                        "x": 146.0,
                         "y": 52.0
                     },
                     "uuid": "ba935101-91bc-5664-8ca3-30304d4123b6"
@@ -117,8 +117,8 @@
                 {
                     "description": "Segment of J1001 on F.Silkscreen",
                     "pos": {
-                        "x": 140.75,
-                        "y": 69.4
+                        "x": 144.75,
+                        "y": 78.5
                     },
                     "uuid": "c6716dd4-2aee-52af-8339-6982c38ea142"
                 }
@@ -140,10 +140,10 @@
                 {
                     "description": "Segment of J1501 on F.Silkscreen",
                     "pos": {
-                        "x": 71.76,
+                        "x": 77.06,
                         "y": 49.88
                     },
-                    "uuid": "b05561e8-1aa3-44ac-92ba-fd3486bf2537"
+                    "uuid": "c67b83ab-dadb-4939-89cf-a3c855d86cf8"
                 }
             ],
             "severity": "warning",
@@ -163,10 +163,10 @@
                 {
                     "description": "Segment of J1501 on F.Silkscreen",
                     "pos": {
-                        "x": 61.36,
+                        "x": 66.66,
                         "y": 59.92
                     },
-                    "uuid": "6b4fde83-374c-488d-b8ef-cfc4e12d4974"
+                    "uuid": "dac4ba8b-1cd6-4470-b5a4-f09edadf3c40"
                 }
             ],
             "severity": "warning",
@@ -186,10 +186,10 @@
                 {
                     "description": "Segment of J1601 on F.Silkscreen",
                     "pos": {
-                        "x": 115.66,
+                        "x": 126.26,
                         "y": 49.88
                     },
-                    "uuid": "c094dc55-1a6b-48f1-998c-227f781c1d1a"
+                    "uuid": "49c29c5b-5340-4893-912e-dc4b522f53fd"
                 }
             ],
             "severity": "warning",
@@ -209,10 +209,10 @@
                 {
                     "description": "Segment of J1601 on F.Silkscreen",
                     "pos": {
-                        "x": 105.26,
+                        "x": 115.86,
                         "y": 59.92
                     },
-                    "uuid": "7a550d6a-f20a-4846-9f80-267e50024661"
+                    "uuid": "a3dd434d-502a-4092-81dd-15df0cfec78d"
                 }
             ],
             "severity": "warning",
@@ -224,18 +224,18 @@
                 {
                     "description": "Segment on Edge.Cuts",
                     "pos": {
-                        "x": 140.0,
-                        "y": 124.0
+                        "x": 144.0,
+                        "y": 126.0
                     },
                     "uuid": "f8467135-4ff3-5a63-b33c-b3b617a4037d"
                 },
                 {
                     "description": "Rectangle of J1801 on F.Silkscreen",
                     "pos": {
-                        "x": 82.24,
-                        "y": 118.14
+                        "x": 75.54,
+                        "y": 120.14
                     },
-                    "uuid": "7d2fbb4c-f5c4-4c65-a9e2-fe511acc9a2f"
+                    "uuid": "b9f3497e-3ae5-467b-abff-eb2ba642acc2"
                 }
             ],
             "severity": "warning",
@@ -247,18 +247,18 @@
                 {
                     "description": "Segment on Edge.Cuts",
                     "pos": {
-                        "x": 140.0,
-                        "y": 124.0
+                        "x": 144.0,
+                        "y": 126.0
                     },
                     "uuid": "f8467135-4ff3-5a63-b33c-b3b617a4037d"
                 },
                 {
                     "description": "Rectangle of J1901 on F.Silkscreen",
                     "pos": {
-                        "x": 67.64,
-                        "y": 118.14
+                        "x": 89.14,
+                        "y": 120.14
                     },
-                    "uuid": "66a4283e-c87f-49f3-9bd3-ac72b680a3c3"
+                    "uuid": "bd91dfff-7eea-4138-a0aa-1a2ab0714ff3"
                 }
             ],
             "severity": "warning",

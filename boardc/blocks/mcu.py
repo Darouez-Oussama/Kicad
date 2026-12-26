@@ -49,9 +49,10 @@ def swd(b, chip, vdd, reset, pins=("PA13", "PA14"), edge="", slide=()):
                face="S" if edge else "", labels={"1": "3V3", "2": "CLK", "3": "GND", "4": "DIO", "5": "RST", "6": "GND"}, value="SWD")
 
 
-def stm32(b, key, vdd, hse="X322512MSB4SI", hse_pins=("PH0", "PH1"), vcap=(), vdda=(), boot0="BOOT0", reset="NRST", avoid=(), sheet="MCU"):
+def stm32(b, key, vdd, hse="ABM8-272-T3", hse_pins=("PH0", "PH1"), vcap=(), vdda=(), boot0="BOOT0", reset="NRST", avoid=(), boot="usb", sheet="MCU"):
     """An STM32 with one capacitor per supply pin, filtered analogue supply, crystal, reset, boot strap and SWD.
 
+    boot: "usb" when the board brings USB to the chip, so that the BOOT button is of use. None: no button, programmed over SWD.
     Returns an Mcu, whose need/encoder/pwm/adc/io methods hand signals to the pin planner."""
     k = catalogue.part(key)
     b.group(key, sheet)
@@ -93,8 +94,16 @@ def stm32(b, key, vdd, hse="X322512MSB4SI", hse_pins=("PH0", "PH1"), vcap=(), vd
         b.connect(u, boot0, "BOOT0")
         b.net("BOOT0", weight=0.4)
         R(b, "10k", "BOOT0", "GND")
-        add(b, "SW", "KMR231GLFS", {"1": "BOOT0", "2": vdd, "SH": "GND"}, value="BOOT")
-        b.note("Hold BOOT, tap RESET: the ROM bootloader answers on USB (DFU) and UART.")
+        if boot == "usb":
+            add(b, "SW", "KMR231GLFS", {"1": "BOOT0", "2": vdd, "SH": "GND"}, value="BOOT")
+            b.note("Hold BOOT, tap RESET: ST's ROM bootloader answers over USB (DFU).")
+            if "PA10" in names:                       # the bootloader listens on this serial input too, and takes the first interface that moves
+                b.connect(u, "PA10", "BOOT_RX")
+                b.net("BOOT_RX", weight=0.4)
+                R(b, "10k", vdd, "BOOT_RX")
+                b.note("PA10 is held high: a floating serial input can make the bootloader choose the wrong interface (ST AN2606).")
+        else:
+            b.note("Programmed over SWD. No port of the ROM bootloader reaches a connector, so there is no BOOT button.")
     if re.search(r"STM32F[1247]", k["symbol"]) and "PB2" in names:        # BOOT1 shares PB2 on these families
         b.connect(u, "PB2", "BOOT1")
         b.net("BOOT1", weight=0.4)
@@ -103,7 +112,7 @@ def stm32(b, key, vdd, hse="X322512MSB4SI", hse_pins=("PH0", "PH1"), vcap=(), vd
     if hse:
         crystal(b, u, *hse_pins, hse, gm=k.get("gm"), critical=k.get("gm_crit_max"))
     swd(b, u, vdd, "NRST")
-    m = Mcu(b, u, avoid=[n for n in ("PC13", "PC14", "PC15", "PB2", *avoid) if n in names])
+    m = Mcu(b, u, avoid=[n for n in ("PC13", "PC14", "PC15", "PB2", *(["PA10"] if boot == "usb" else []), *avoid) if n in names])
     m.vdd = vdd
     return m
 
@@ -140,8 +149,8 @@ def rp2040(b, vdd, sheet="MCU", flash="W25Q16JVSSIQ"):
     b.net("RUN", kind="analog", weight=0.4)
     R(b, "10k", vdd, "RUN")
     add(b, "SW", "KMR231GLFS", {"1": "RUN", "2": "GND", "SH": "GND"}, value="RESET")
-    crystal(b, u, "XIN", "XOUT", "X322512MSB4SI", series="1k", name="XTAL")
-    b.note("1 k in series with XOUT limits the drive level, as in Raspberry Pi's hardware design guide.")
+    crystal(b, u, "XIN", "XOUT", "ABM8-272-T3", series="1k", name="XTAL")
+    b.note("Crystal and 1 k in series with XOUT are those of Raspberry Pi's hardware design guide. Another crystal needs its own test over temperature.")
     add(b, "J", "PZ254V-11-03P", {"1": "SWCLK", "2": "GND", "3": "SWDIO"}, labels={"1": "CLK", "2": "GND", "3": "DIO"}, value="SWD")
     b.connect(u, "SWCLK", "SWCLK")
     b.connect(u, "SWDIO", "SWDIO")

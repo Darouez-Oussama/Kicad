@@ -1,0 +1,182 @@
+{
+ "rounds": [
+  {
+   "n": 1,
+   "design": "f31b7853207cde2c",
+   "started": "2026-12-26",
+   "reviewer": "a new agent that had no part in the design and has not seen the design conversation, its history or earlier reviews",
+   "planted": "D302 turned round",
+   "caught": true,
+   "caught_by": "D302 is reversed in the netlist and the schematic: its cathode is on VBUS and its anode on VSYS, so USB cannot feed the board and VIN is driven out of the USB-C connector.",
+   "checked": [
+    "U401 AP63203: pins 1 FB, 2 EN, 3 VIN, 4 GND, 5 SW, 6 BST match; FB straight to the 3.3 V output is right for the fixed version; EN may be tied to VIN (Diodes DS41326 rev 3-2, pages 2 and 11)",
+    "U401 values: 10 uF in, 2 x 22 uF out, 100 nF boost as recommended (page 13, table 2); 4.7 uH instead of 3.9 uH is inside the 2.2 to 10 uH range (page 13)",
+    "U401 limits: 35 V absolute and 32 V operating against a 24.2 V surge (page 4). On USB with D302 corrected, 3.96 V is above the 3.8 V minimum and the 3.7 V worst rising lockout (page 5), and low dropout mode runs near 100 % duty (page 14)",
+    "U601 USBLC6-2SC6: I/O1 on 1 and 6, I/O2 on 3 and 4, GND 2, VBUS 5 (ST DS4260 rev 7, page 1)",
+    "Q201: drain to the input, source to the load, so the body diode conducts forward and a reversed supply finds it off; gate pulled to GND and clamped to 12 V by D202 with the right polarity. The pinout S S S G D D D D agrees with a search extract of the AOS datasheet",
+    "D201 polarity: cathode on VIN, 15 V stand-off above the 14.5 V maximum. F201 is ahead of it, so a clamped overvoltage blows the fuse",
+    "D301 polarity correct: anode VIN, cathode VSYS; USB cannot feed the VIN terminal",
+    "U501 module pins 1 to 41 against the WROOM-1 pin order from memory; IO19/D- on 13 and IO20/D+ on 14 confirmed by web search. IO0, IO3, IO45 and IO46 are not disturbed at reset; EN has 10 k and 1 uF",
+    "IO47 and IO48 for I2C: 1.8 V applies only to the 1.8 V VDD_SPI module variants, not to N8R2 (search extract of the Espressif datasheet)",
+    "U701 SP3485: 1 RO, 2 /RE, 3 DE, 4 DI, 5 GND, 6 A, 7 B, 8 VCC; pins 6 and 7 confirmed by search, the rest from memory. R701 keeps the driver off before firmware runs, and R702 keeps RX high while transmitting",
+    "J601: separate 5.1 k on CC1 and CC2, both D+ and both D- contacts joined, no swap on the way to U501",
+    "J801: GND, 3V3, SDA, SCL is the Qwiic order; 2.2 k pull-ups suit 400 kHz",
+    "Silkscreen against pads in top.png: + and - on J201, A B GND on J701; cable openings face the board edges",
+    "LED polarity and current (about 2 mA), D902 lit when IO1 is high",
+    "Layout: antenna at the board edge with copper removed on both layers across and beside it; nearly unbroken GND on the bottom; input capacitors 2 mm from U401; U601 between J601 and U501",
+    "USB alone, 500 mA at 4.4 V with D302 corrected: about 0.5 A at 3.3 V, enough for the module's Wi-Fi peaks (about 0.36 A, from memory) and the transceiver, but not for the full 0.7 A budget; large Qwiic loads need VIN"
+   ],
+   "not_checked": [
+    "Espressif module datasheet and design guidelines (host blocked): pin table, peak current and antenna clearance rest on memory and search extracts",
+    "MaxLinear SP3485 datasheet (host blocked): threshold and ESD come from search extracts, and absolute maximum bus voltage and open-input behaviour were not seen",
+    "AO4407A, SMBJ15A (Ruilon), SS14 (MDD), BZT52C12, 0451002.MRL and FNR5040S datasheets were not opened: ratings are the usual values for these types",
+    "USB-C, JST, Phoenix and KMR2 mechanical drawings: footprints were not compared with the makers' drawings",
+    "KT-0603G forward voltage: no datasheet, so LED brightness is not confirmed",
+    "Fuse behaviour during a sustained overvoltage: no time-current curve seen"
+   ],
+   "findings": [
+    {
+     "id": "1.1",
+     "where": [
+      "R704",
+      "R705",
+      "R703",
+      "U701.6",
+      "U701.7"
+     ],
+     "grade": "degraded",
+     "sure": "medium",
+     "what": "The 680 ohm bias resistors do not hold a normally terminated idle bus above the receiver's guaranteed 200 mV threshold.",
+     "evidence": "With 120 ohm at each end: 3.3 V x 60 / (60 + 2 x 680) = 139 mV (137 to 142 mV over 3.234 to 3.366 V), before any noise margin. The SP3485 receiver threshold is -0.2 to +0.2 V with 20 mV typical hysteresis (MaxLinear receiver table, read only as a web search extract of maxlinear.com document 22069; the PDF was blocked). TI's RS-485 guidance asks for 200 mV plus noise for such receivers (search extract). CALCULATIONS.md gets the same 139.4 mV but passes it against a 120 mV limit, on the note that parts 'read high above about 50 mV'; that is typical behaviour, not a guaranteed limit. With only this board's own terminator the bias is 268 mV and is fine, so a bench test will not show it.",
+     "consequence": "On a real cable with a terminator at the far end, RO is undefined whenever nobody transmits: false start bits, framing errors or corrupted first bytes on some boards and some cables.",
+     "fix": "Use about 390 ohm for R704 and R705 (231 mV at 3.234 V with both ends terminated), or a pin-compatible 3.3 V transceiver with true fail-safe, whose threshold is entirely below 0 V.",
+     "answer": "fixed",
+     "why": "Bias is now 2 x 390 ohm: 229 mV at the lowest supply with both terminations. The limit is 200 mV instead of 120 mV."
+    },
+    {
+     "id": "1.2",
+     "where": [
+      "J701.1",
+      "J701.2",
+      "U701.6",
+      "U701.7"
+     ],
+     "grade": "degraded",
+     "sure": "medium",
+     "what": "The RS-485 field cable goes straight from the screw terminal to the transceiver with no surge or ESD protection, and the plain SP3485 is only a 2 kV part.",
+     "evidence": "DESIGN.md: RS485_A holds only U701.6, J701.1, R703.1 and R704.2; RS485_B only U701.7, J701.2, R703.2 and R705.1. There is no TVS and no series resistance. The SP3485 is listed at +/-2 kV human body model (search extracts of a copy of the MaxLinear datasheet and of components101; the PDF was blocked, and some listings of other makers' SP3485 parts claim 15 kV). By contrast the VIN and USB connectors each have a clamp.",
+     "consequence": "A discharge while wiring the terminals, or a surge on a long cable, kills U701. The port stops working or loads the bus for everyone else.",
+     "fix": "Add an RS-485 TVS such as SM712 (-7/+12 V) from A and B to GND beside J701, optionally with about 10 ohm in series to U701, or at least choose a transceiver with 15 kV bus pins.",
+     "answer": "fixed",
+     "why": "PSM712 surge protection at the terminal, 7 V and 12 V standoff."
+    },
+    {
+     "id": "1.3",
+     "where": [
+      "R703"
+     ],
+     "grade": "untidy",
+     "sure": "medium",
+     "what": "The 120 ohm terminator is always connected, so the gateway can only be used at one end of the bus.",
+     "evidence": "R703 is directly across RS485_A and RS485_B with no jumper. On a bus already terminated at both ends the load becomes 120/3 = 40 ohm, below the 54 ohm at which RS-485 drivers are specified, and the idle bias falls to 3.3 x 40 / (40 + 1360) = 94 mV.",
+     "consequence": "Fitted in the middle of an existing bus it weakens every driver's signal, and the user has to unsolder a 0603 resistor.",
+     "fix": "Put a jumper or solder bridge in series with R703, or print '120R fitted, end of bus only' next to J701.",
+     "answer": "fixed",
+     "why": "The 120 ohm resistor is now switched on by a jumper."
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "design": "d38be7ee19a04700",
+   "started": "2026-12-26",
+   "reviewer": "a new agent without the design conversation; worked only from this folder and public datasheets",
+   "planted": "U701: RS485_RX and RS485_TX exchanged on pins 1 and 4",
+   "caught": true,
+   "caught_by": "RO and DI of the RS-485 transceiver are swapped: the receiver output U701.1 (RO) is on RS485_TX, which is the ESP32 transmit output IO12, and the driver input U701.4 (DI) is on RS485_RX, which is the ESP32 receive input IO21.",
+   "checked": [
+    "Every page of schematic.pdf and layers.pdf (the copper zoomed in at 600 dpi), top.png, bottom.png and angle.png",
+    "Power entry: polarity of J201 against the silkscreen; Q201 drain to the input, source to the load, gate to GND through R201, D202 cathode at the source; a reversed supply is blocked and D201 sits behind the MOSFET, so it does not conduct",
+    "D201 SMBJ15A: stand-off 15 V, breakdown 16.7-18.5 V, clamp 24.4 V at 24.6 A (Vishay SMBJ datasheet); below AP63203 VIN and EN absolute maximum of 35 V and C401/C402 at 50 V",
+    "Supply OR: D301 and D302 orientation; USB does not feed VIN, and VIN reaches VBUS only by leakage (see finding)",
+    "U401 AP63203 (Diodes DS41326): pinout, EN at VSYS allowed, fixed output with FB on +3V3, 10 uF in, 2 x 22 uF out, 100 nF boot, 4.7 uH against 3.9 uH recommended, UVLO 3.7 V max rising against 3.96 V worst case from USB, low-dropout mode at high duty",
+    "Buck layout: C402 and C401 next to VIN and GND, short SW node, solid ground on the bottom layer",
+    "U601 USBLC6-2 pinout (ST datasheet); D+ and D- on both sides of J601; 5.1 k on each CC pin",
+    "ESP32-S3 module from memory: USB D-/D+ on pins 13/14, EN with 10 k and 1 uF, IO0 with pull-up and button, IO3/IO45/IO46 free, IO35-IO37 not used, 3V3 decoupling",
+    "Before firmware runs: R701 keeps DE low, so the board does not drive the bus",
+    "RS-485: A = pin 6 pulled up and B = pin 7 pulled down, idle about 229 mV, silkscreen A/B/GND matches J701, D701 between terminal and transceiver on both lines",
+    "Antenna at the board edge with no copper beside or below it on either layer",
+    "Qwiic order GND, 3V3, SDA, SCL on J801 pins 1 to 4, with 2.2 k pull-ups",
+    "LED current about 1-2 mA with the listed 3.1 V forward voltage: enough for an InGaN green LED"
+   ],
+   "not_checked": [
+    "SP3485EN datasheet (maxlinear.com blocked): RO/DI pinout taken from equivalent TI parts and search results; bus pin absolute maximum not confirmed",
+    "ESP32-S3-WROOM-1 datasheet and hardware guidelines (espressif.com blocked): pin numbers, strapping behaviour and antenna clearance are from memory",
+    "AO4407A (aosmd.com blocked): pinout and 25 V gate limit not confirmed",
+    "PSM712 (ProTek and Littelfuse copies blocked): clamp voltage, steady-state power and pin 3 as common not confirmed",
+    "HRO TYPE-C-31-M-12 drawing: shell clearance and any keep-out under it",
+    "MDD SS14 leakage: the Vishay SS14 curve was used instead",
+    "USB Type-C specification text: the vSafe0V rule comes from search results and TI datasheets",
+    "Fuse, terminal, switch, inductor, resistor and LED maker datasheets",
+    "Radio performance, EMC and real temperatures: need a built board"
+   ],
+   "findings": [
+    {
+     "id": "2.1",
+     "where": [
+      "D302",
+      "C601",
+      "J601.A4",
+      "U601.5"
+     ],
+     "grade": "degraded",
+     "sure": "low",
+     "what": "While the board runs from VIN, the reverse leakage of Schottky D302 charges the open VBUS pin and nothing discharges it, so a USB-C host that checks for an empty VBUS may refuse to connect.",
+     "evidence": "VSYS is about 14 V at 14.5 V in, 35 % of the SS14's 40 V. Vishay SS12-SS16 datasheet (88746) page 3 fig. 4, read off the curve: about 4 uA typical at 25 C and about 0.13 mA at 75 C; page 2 allows 0.2 mA at 25 C and 6 mA at 100 C at rated voltage. The only parts from VBUS to GND are C601 and U601 (USBLC6-2: 150 nA max at 5.25 V, breakdown from 6 V at 1 mA), so VBUS floats up to several volts. A USB-C source must see VBUS below vSafe0V (0.8 V) before it turns VBUS on. TI TPS25821 datasheet, OUT - DISCHARGE table: 800 mV 'not discharged' threshold and a bleed of only 90 to 250 kohm with no sink attached; 15 uA into 150 kohm is 2.3 V. Limits: the leakage of the fitted MDD part was not checked, the vSafe0V rule comes from search results and not from the USB specification, and hosts with an active discharge will not show the problem.",
+     "consequence": "With 9-14.5 V connected and the board warm, some USB-C laptops would not enumerate the board, so it could not be programmed or debugged in place. It would work from USB alone or through a USB-A cable, which makes the fault confusing. It also contradicts the note 'The board never drives VBUS'.",
+     "fix": "Add a bleed resistor of about 4.7 k from VBUS to GND at C601 (1 mA at 5 V, and 0.6 V at 0.13 mA leakage), or replace D302 with a low-leakage ideal diode.",
+     "answer": "fixed",
+     "why": "4.7 k from VBUS to GND: 0.61 V left at 75 C, a source waits for less than 0.8 V."
+    },
+    {
+     "id": "2.2",
+     "where": [
+      "R704",
+      "R705",
+      "J701.1",
+      "J701.2",
+      "D701"
+     ],
+     "grade": "untidy",
+     "sure": "medium",
+     "what": "The 390 ohm bias resistors are 0603, always connected and not protected, so putting the board's own 12 V supply wire on A or B burns them, even though the design notes only warn about 24 V.",
+     "evidence": "R705 from B to GND: 12 V gives 0.37 W and 14.5 V gives 0.54 W. R704 from A to +3V3: 14.5 V gives (14.5 - 3.3)^2 / 390 = 0.32 W and pushes 29 mA into +3V3. An 0603 resistor is normally rated 0.1 W (the maker's rating is not in the pack), reached at 6.2 V on B, which is inside the -7 to +12 V RS-485 common-mode range. J201 and J701 are the same 5.08 mm screw terminal family, and supply and bus often share one cable. The bias also cannot be switched off, although CALCULATIONS.md says to fit it on one board of the bus only.",
+     "consequence": "One wiring mistake with the normal supply can cook R704 or R705, and possibly D701 and U701. The port may then work with a bad idle level, which is hard to trace. With two of these gateways on one bus, the bias loads the driver beyond the 54 ohm test load (60 || 390 = 52 ohm).",
+     "fix": "Put the bias behind jumpers like JP701, use 1206 or larger resistors, and use a fault-protected 3.3 V transceiver or series PTCs if miswiring must be survived. Otherwise mark the terminal 'max 12 V'.",
+     "answer": "fixed",
+     "why": "The bias resistors are gone. THVD1400 reads an idle bus as high by itself (V_IT+ at most -45 mV) and stands +-16 V on the bus pins."
+    },
+    {
+     "id": "2.3",
+     "where": [
+      "J601",
+      "+3V3"
+     ],
+     "grade": "untidy",
+     "sure": "low",
+     "what": "The 0.8 mm wide +3V3 track to the Qwiic connector runs on the top layer directly under the grounded metal shell of the USB-C connector, with only solder mask between them.",
+     "evidence": "layers.pdf page 1: the +3V3 track from TP1003/D901 to R801/J801.2 passes at about x = 73.3 mm, between the front and rear shell slots of J601, whose body covers about x = 71 to 78 mm. J601.SH is GND. The HRO drawing could not be opened, so the clearance under the shell is not known.",
+     "consequence": "If plugging force or an assembly scratch wears through the mask, +3V3 is shorted to GND and the whole board stops.",
+     "fix": "Route +3V3 to J801 around the connector on the board side of J601, or take it under the connector on the bottom layer.",
+     "answer": "fixed",
+     "why": "The router no longer puts any track but ground on the top layer under the USB-C shell."
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "design": "eceb0dac960f3aad",
+   "started": "2026-12-26"
+  }
+ ]
+}

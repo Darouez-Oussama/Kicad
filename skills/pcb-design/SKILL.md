@@ -59,7 +59,10 @@ After two attempts at the same finding, stop and tell the user what you believe 
 Open the pictures in `report.html`. A clean report can sit on a board with a connector facing inwards. Show the user the render, the numbers that surprised you,
 what is assumed, and what was not checked. Commit each good state.
 
-Before money is spent: `pcb-review` in a fresh session, then `pcb-order`.
+## 7. Let a stranger attack it
+
+A passing build is the start of the review, not the end of the work. Run the `pcb-review` skill now: new agents criticise the board in rounds until one of them finds
+nothing that matters. Then `pcb-order`.
 
 ## Never
 

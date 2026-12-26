@@ -2347,7 +2347,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "VIN IN"
+		(property "Value" "VIN 9-14.5V"
 			(at 33.02 20.39 0)
 			(effects
 				(font
@@ -2833,7 +2833,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "2A fast 2410"
+		(property "Value" "1A fast 2410"
 			(at 89.83 33.05 0)
 			(effects
 				(font
@@ -2869,7 +2869,7 @@
 				)
 			)
 		)
-		(property "MPN" "0451002.MRL"
+		(property "MPN" "0451001.MRL"
 			(at 87.63 31.75 0)
 			(hide yes)
 			(effects
@@ -2887,7 +2887,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C99547"
+		(property "LCSC" "C3099"
 			(at 87.63 31.75 0)
 			(hide yes)
 			(effects

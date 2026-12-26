@@ -2,6 +2,7 @@
 import base64
 import html
 import io
+import os
 import re
 import tempfile
 from pathlib import Path
@@ -31,10 +32,12 @@ def b64(im, kind="PNG"):
 
 
 def render(pro, side):
-    """KiCad's own 3D view, cropped to the board, on white."""
+    """KiCad's own 3D view, cropped to the board, on white. side: top, bottom, or angle."""
+    from . import shapes
+    os.environ.update({k: str(v) for k, v in shapes.gather(pro.file("pcb"), offline=True)[0].items()})
     with tempfile.TemporaryDirectory() as t:
         path = Path(t) / f"{side}.png"
-        kicad.run("pcb", "render", "--side", side, "--zoom", "0.95", "-w", "1600", "--height", "1300", "--background", "transparent", "-o", path, pro.file("pcb"))
+        kicad.run("pcb", "render", "--side", side.replace("angle", "top"), *(["--rotate", "-45,0,30"] if side == "angle" else []), "--zoom", "0.85" if side == "angle" else "0.95", "-w", "1600", "--height", "1300", "--background", "transparent", "-o", path, pro.file("pcb"))
         im = Image.open(path).convert("RGBA")
     im = im.crop(im.getchannel("A").getbbox() or (0, 0, *im.size))
     page = Image.new("RGB", (im.width + 24, im.height + 24), (255, 255, 255))
@@ -96,7 +99,7 @@ def write(board, pro, checks, extra, path, lock):
     n = {v: sum(c.verdict == v for c in checks) for v in ("pass", "warn", "fail")}
     good = n["fail"] == 0
     T, g = extra["heat"]
-    pics = [("Top", render(pro, "top")), ("Bottom", render(pro, "bottom"))]
+    pics = [("The board", render(pro, "angle")), ("Top side", render(pro, "top")), ("Bottom side", render(pro, "bottom"))]
     out = [f"<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>{e(board.title)}, rev {e(board.rev)}</title><style>{CSS}</style><main>",
            f"<h1>{e(board.title)}</h1><p class=soft>Revision {e(board.rev)} · {board.size[0]:g} × {board.size[1]:g} mm · {len(board.layers)} layers, {board.stack.name} · {len(board.parts)} parts · {len(board.nets)} nets</p>",
            f"<div class=verdict style='--v:var(--{'ok' if good else 'bad'})'><div><b class={'pass' if good else 'fail'}>{'Passes every check' if good else 'Must not be ordered'}</b><span class=soft>as built, from the KiCad files</span></div>"
@@ -104,7 +107,7 @@ def write(board, pro, checks, extra, path, lock):
     bad = [c for c in checks if c.verdict in ("fail", "warn")]
     if bad:
         out.append("<div class=wrap><table><tr><th>Finding<th>What was measured<th>Limit</tr>" + "".join(f"<tr><td class={c.verdict}>{e(c.area)}: {e(c.name)}<td>{e(c.detail)}<td>{e(c.limit)}</tr>" for c in bad) + "</table></div>")
-    out.append("<h2>The board</h2><div class=grid>" + "".join(f"<figure><img alt='{t} side of the board' src='{b64(i, 'JPEG')}'><figcaption>{t} side, rendered by KiCad</figcaption></figure>" for t, i in pics) + "</div>")
+    out.append("<h2>The board</h2><div class=grid>" + "".join(f"<figure><img alt='{t}' src='{b64(i, 'JPEG')}'><figcaption>{t}, rendered by KiCad</figcaption></figure>" for t, i in pics) + "</div>")
     out.append("<h2>What the copper does</h2><p>Solved on the finished layout: every track, via and pour as a resistor network, and the whole board as a cooling fin.</p><div class=grid>")
     out.append(f"<figure><img alt='Temperature map' src='{b64(heat_map(board, T, g))}'><figcaption><div class=bar></div>Board temperature, 0 to {T.max():.0f} K above ambient, {sum(p.watts for p in board.parts.values() if not p.heatsink):.1f} W into the board in still air</figcaption></figure>")
     rows = [r for r in extra["supply"] if "error" not in r and r["result"]["grids"] or r.get("amps", 0) >= 0.5 and "error" not in r]

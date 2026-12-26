@@ -258,6 +258,10 @@
       },
       {
         "netclass": "Signal",
+        "pattern": "/Interfaces/CAN_TERM"
+      },
+      {
+        "netclass": "Signal",
         "pattern": "/MCU/LED_PWR_K"
       },
       {

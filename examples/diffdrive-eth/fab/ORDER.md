@@ -1,5 +1,7 @@
 # Ordering Differential drive controller, rev A
 
+> **Do not order yet.** Round 1 found 3 real problems. They were fixed, and nobody has looked since.
+
 Upload `diffdrive-eth-revA-gerbers.zip` at jlcpcb.com, then set:
 
 | Field | Value | Why |
@@ -22,8 +24,8 @@ Limits used in this design, to compare with JLCPCB's capability page today:
 
 Top side. Upload `diffdrive-eth-bom-jlc.csv` and `diffdrive-eth-cpl-jlc.csv`.
 
-- 49 order codes, 124 placements: 28 basic, 21 extended. Extended parts add a loading fee each.
-- 129 placements were replayed on JLCPCB's own footprints: all land on the right pads.
+- 49 order codes, 128 placements: 26 basic, 23 extended. Extended parts add a loading fee each.
+- 133 placements were replayed on JLCPCB's own footprints: all land on the right pads.
 
 In their preview, check pin 1 and polarity of these. Nothing to add: all were measured.
 

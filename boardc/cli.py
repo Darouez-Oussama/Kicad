@@ -1,5 +1,6 @@
 """Command line. Exit codes: 0 good, 1 the design failed, 2 the tool could not run."""
 import argparse
+import re
 import shutil
 import subprocess
 import sys
@@ -23,13 +24,14 @@ def git_state(folder):
 
 
 def cmd_build(a):
-    b, pro = build.build(a.board, seconds=a.seconds, again=a.replace, log=quiet)
+    b, pro = build.build(a.board, seconds=a.seconds, again=a.replace, log=quiet, easyeda=a.easyeda_models)
     if not a.offline:
         lock = jlcpart.survey(b, log=lambda s: None)
     else:
         lock = jlcpart.lock(b.folder)
     checks, extra = gates.run(b, pro, rules=not a.fast)
     known(b, lock, checks)
+    drawn(b, pro, checks, a.offline)
     good = gates.show(checks)
     from . import report
     report.write(b, pro, checks, extra, b.folder / "report.html", lock)
@@ -37,9 +39,24 @@ def cmd_build(a):
     if good or a.force_fab:
         bad, _ = fab.export(b, pro, checks, lock, commit="" if git_state(b.folder)[1] else git_state(b.folder)[0], extra=extra)
         good = good and not bad
+        from . import review
+        print("review: " + review.status(b)[1])
     else:
         print("no fab/ folder was written: a board that fails its checks is not ordered")
     return 0 if good else 1
+
+
+def drawn(b, pro, checks, offline):
+    """A connector that faces inwards is seen in the picture, if it is in the picture."""
+    from pcbgate import kicad
+
+    from . import shapes
+    version = re.match(r"[\d.]+", kicad.run("version"))
+    _, lost = shapes.gather(pro.file("pcb"), version[0] if version else "master", offline)
+    names = {Path(x).stem for x in lost}
+    bare = [p.ref for p in b.parts.values() if p.footprint.split(":")[1] in names or p.assemble != "none" and p.footprint not in shapes.DRAWN and "model" not in [n[0] for n in p.fp.raw if isinstance(n, list)]]
+    checks.append(gates.Check("Layout", "Every part can be seen in the pictures", "warn" if bare else "pass",
+                              f"no 3D body for {', '.join(bare)}. Go online once, use --easyeda-models, or put <footprint name>.step in the board's 3d/ folder" if bare else "a body for every part"))
 
 
 def known(b, lock, checks):
@@ -72,6 +89,40 @@ def cmd_check(a):
     checks, _ = gates.run(b, pro, rules=not a.fast)
     known(b, jlcpart.lock(b.folder), checks)
     return 0 if gates.show(checks) else 1
+
+
+def cmd_review(a):
+    """The next round of the independent review, or what a reviewer found, or the designer's answers."""
+    from pcbgate import kicad
+
+    from . import physics, review, sch
+    b = build.load(a.board)
+    build.from_kicad(b)
+    if a.answer:
+        f = review.answer(b, *a.answer)
+        print(f"{f['id']} {f['answer']}: {f['why']}")
+    elif a.findings:
+        r = review.take(b, a.findings)
+        print(f"round {r['n']}: planted fault ({r['planted']}) " + (f"found, as \"{r['caught_by']}\"" if r["caught"] else "MISSED: this round proves nothing, use another reviewer"))
+        for f in r["findings"]:
+            print(f"  {f['id']}  {f['grade']:8} {', '.join(f['where'])}: {f['what']}\n        {f['evidence']}")
+    elif not a.status:
+        good, line = review.status(b)
+        if good and not a.again:
+            print(line)
+            return 0
+        pro = kicad.Project(b.folder / "kicad", b.name)
+        b.net_names, _ = sch.verify(b, kicad.read_netlist(pro))
+        path, n = review.pack(b, pro, physics.supplies(b, physics.Copper(pro.file("pcb"), origin=(50, 50)), b.net_names))
+        print(f"round {n}: {path}\nStart a new agent, without this conversation, with only this:\n\n"
+              f"  Review the circuit board in {path}. Start with BRIEF.md and do what it says. Do not open files outside this folder, except datasheets.\n\n"
+              f"then: boardc review {a.board} --findings {path / 'findings.json'}")
+        fab.stamp(b)
+        return 0
+    fab.stamp(b)
+    good, line = review.status(b)
+    print(line)
+    return 0 if good else 1
 
 
 def cmd_calc(a):
@@ -166,9 +217,13 @@ def main(argv=None):
     add("calc", cmd_calc, "run the calculations only, in seconds")
     add("build", cmd_build, "calculate, place, route, check, solve the copper, write report and fab/",
         (["--seconds"], dict(type=float, default=60, help="time for the placement search, roughly")), (["--replace"], dict(**flag, help="search a new placement even if the design is unchanged")),
-        (["--fast"], dict(**flag, help="skip proving the custom rules")), (["--offline"], dict(**flag, help="do not ask EasyEDA for part records")),
+        (["--fast"], dict(**flag, help="skip proving the custom rules")), (["--offline"], dict(**flag, help="do not ask EasyEDA for part records, or KiCad's server for 3D models")),
+        (["--easyeda-models"], dict(**flag, help="detailed 3D models from JLCPCB through easyeda2kicad, where KiCad has none. For your own use: EasyEDA owns them")),
         (["--force-fab"], dict(**flag, help="write fab/ although checks failed, marked as such")))
     add("check", cmd_check, "judge the KiCad files as they are, for example after hand routing", (["--fast"], flag))
+    add("review", cmd_review, "independent review: pack the next round, read findings, answer them",
+        (["--findings"], dict(metavar="FILE", help="read a reviewer's findings.json")), (["--answer"], dict(nargs=3, metavar=("ID", "fixed|wrong|accepted", "WHY"), help="answer one finding")),
+        (["--status"], dict(**flag, help="may this board be ordered?")), (["--again"], dict(**flag, help="another round although the last one was clean")))
     add("parts", cmd_parts, "compare every order code with JLCPCB's record", (["--shared"], dict(**flag, help=argparse.SUPPRESS)))
     add("pins", cmd_pins, "C header of the pin plan")
     add("adopt", cmd_adopt, "keep part positions you changed in KiCad")

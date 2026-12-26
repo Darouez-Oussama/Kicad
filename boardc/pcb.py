@@ -16,8 +16,9 @@ LONG = {"F.SilkS": "F.Silkscreen", "B.SilkS": "B.Silkscreen", "F.CrtYd": "F.Cour
 
 
 class Writer:
-    def __init__(self, board, net_names, pin_net, where):
-        """net_names: ours -> KiCad's. pin_net: 'U1.3' -> KiCad net. where: part -> (sheet, sheet path, file)."""
+    def __init__(self, board, net_names, pin_net, where, bodies=None):
+        """net_names: ours -> KiCad's. pin_net: 'U1.3' -> KiCad net. where: part -> (sheet, sheet path, file). bodies: footprint -> 3D model."""
+        self.bodies = bodies or {}
         self.b, self.names, self.pin_net, self.where, self.n = board, net_names, pin_net, where, 0
         self.body = []
         self.taken = []          # silkscreen boxes already used
@@ -86,7 +87,7 @@ class Writer:
         out += [["path", Q(f"{sid}/{uid(self.b.name, 'part', p.ref)}")], ["sheetname", Q(f"/{sheet}/")], ["sheetfile", Q(file)]]
         skip = {"version", "generator", "generator_version", "layer", "property", "embedded_fonts"}
         for i, n in enumerate(raw[2:]):
-            if not isinstance(n, list) or n[0] in skip:
+            if not isinstance(n, list) or n[0] in skip or n[0] == "model" and p.footprint in self.bodies:
                 continue
             u = kid(n, "uuid")
             if u:
@@ -113,6 +114,8 @@ class Writer:
                     at = next(i for i, k in enumerate(n) if isinstance(k, list) and k[0] == "layers")
                     n[at + 1:at + 1] = extra
             out.append(n)
+        if p.footprint in self.bodies:
+            out.append(self.bodies[p.footprint])
         self.body.append(out)
 
     # --- silkscreen --------------------------------------------------------------------------------------------
@@ -145,6 +148,7 @@ class Writer:
             if hit(box, solid) or hit(box, self.taken) or not over_vias and hit(box, holes):
                 return False
             return not hit(box, [b for r, b in body.items() if r != own])
+        apart = lambda a, b: math.hypot(max(b[0] - a[2], a[0] - b[2], 0), max(b[1] - a[3], a[1] - b[3], 0))
         refs, legends, single = {}, [], []
         for p in self.b.parts.values():                        # legends beside connector pins first: they are the ones people need
             row = self._legend_row(p, body[p.ref], fits) if printable(p) else []
@@ -156,8 +160,8 @@ class Writer:
             elif printable(p):
                 self.missing.append(f"pins of {p.ref} ({p.value})")
         legends = [q[:5] for q in legends]
-        def beside(text, p, size=1.0, over_vias=False, away=(.25, .5, .9, 1.4, 2.0, 2.8), slide=(0, -1, 1, -2, 2, -4, 4), air=0.0):
-            """The nearest free spot round a part, upright or turned."""
+        def beside(text, p, size=1.0, over_vias=False, away=(.25, .5, .9, 1.4, 2.0, 2.8), slide=(0, -1, 1, -2, 2, -4, 4), air=0.0, own=False):
+            """The nearest free spot round a part, upright or turned. own: a reader must not take the text for a neighbour's."""
             b = body[p.ref]
             cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
             w, h = len(text) * size, size * 1.45
@@ -167,7 +171,7 @@ class Writer:
                                     (b[0] - d - h / 2, cy + s * .6, 90), (b[2] + d + h / 2, cy + s * .6, 90)):
                         ww, hh = (w, h) if a == 0 else (h, w)
                         box = (x - ww / 2, y - hh / 2, x + ww / 2, y + hh / 2)
-                        if fits(box, p.ref, over_vias):
+                        if fits(box, p.ref, over_vias) and not (own and any(apart(box, q) < apart(box, b) + .15 for r, q in body.items() if r != p.ref)):
                             self.taken.append((box[0] - air, box[1] - air, box[2] + air, box[3] + air))
                             return x, y, a, size
             return None
@@ -179,15 +183,16 @@ class Writer:
                 legends.append((text, *got))
             else:
                 self.missing.append(f"name of {p.ref} ({text})")
-        for p in self.b.parts.values():                        # what each connector is for
-            if p.ref[0] == "J":
-                got = beside(p.value, p, air=0.7) or beside(p.value, p, over_vias=True, air=0.7, **wide) or beside(p.value, p, 0.8, over_vias=True, air=0.7, **wide)      # two names must not read as one
+        for p in self.b.parts.values():                        # what each connector, button and light is for
+            if p.ref[0] == "J" or p.ref.startswith("SW") or "LED" in p.symbol:
+                got = beside(p.value, p, own=True) if p.ref[0] != "J" else None
+                got = got or beside(p.value, p, air=0.7) or beside(p.value, p, over_vias=True, air=0.7, **wide) or beside(p.value, p, 0.8, over_vias=True, air=0.7, **wide)      # two names must not read as one
                 if got:
                     legends.append((p.value, *got))
                 else:
                     self.missing.append(f"name of {p.ref} ({p.value})")
         for p in sorted(self.b.parts.values(), key=lambda p: (p.ref[0] in "RC", -len(p.pins))):
-            refs[p.ref] = None if p.assemble == "none" else beside(p.ref, p) or (beside(p.ref, p, over_vias=True, **wide) if p.ref[0] not in "RC" else None)
+            refs[p.ref] = None if p.assemble == "none" else beside(p.ref, p, own=True) or (beside(p.ref, p, over_vias=True, own=True, **wide) if p.ref[0] not in "RC" else None)
         # name plate
         text = f"{self.b.title}  rev {self.b.rev}"
         plate = None

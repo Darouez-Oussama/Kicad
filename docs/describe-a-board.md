@@ -64,6 +64,10 @@ The placer tries them against the positions of the parts. The table of functions
 `boardc pins <board>` prints the result as a C header. Read it before you write the driver: A and B of an encoder may be exchanged when that saves a crossing. It
 turns the count direction round, which is one polarity bit in the timer.
 
+## Your own 3D models
+
+Put `<footprint name>.step` or `.wrl` into a folder `3d/` beside `board.py`. It wins over every other source.
+
 ## Telling the layout what matters
 
 | Say | With |
@@ -106,6 +110,8 @@ The check walks KiCad's own netlist from pin to pin through resistors, fuses, bu
 | `boardc new DIR` | template |
 | `boardc calc DIR` | arithmetic and consistency, in seconds |
 | `boardc build DIR` | everything, and `fab/` when it passes: Gerbers, BOM, CPL, `ORDER.md`, `BRINGUP.md`. `--seconds 150` searches longer, `--replace` looks for a new placement |
+| `boardc build DIR --easyeda-models` | the same, with JLCPCB's detailed 3D models where KiCad has none. Needs `pip install easyeda2kicad`. EasyEDA owns the models, so they go into a folder that git ignores: use them for yourself, do not publish them |
+| `boardc review DIR` | pack the next review round. `--findings FILE` reads what the reviewer found, `--answer ID fixed "why"` answers it, `--status` says whether the board may be ordered |
 | `boardc check DIR` | judge the KiCad files as they are, after you routed by hand |
 | `boardc adopt DIR` | keep positions you changed in KiCad, then build again |
 | `boardc parts DIR` | compare order codes with JLCPCB's records |

@@ -44,6 +44,10 @@ files, and runs `boardc`. Without Claude: `boardc new boards/mine`, edit, `board
 | [stm32g4-sensor](examples/stm32g4-sensor) | STM32G431, four 0-10 V inputs, CAN, Qwiic | 64 | 2 | 16 lines | 68 of 68 |
 <!-- /TABLE -->
 
+| ![ESP32-S3 gateway](docs/img/esp32s3-rs485.png) | ![RP2040 USB to CAN](docs/img/rp2040-can.png) | ![STM32G4 sensor node](docs/img/stm32g4-sensor.png) |
+|---|---|---|
+| esp32s3-rs485 | rp2040-can | stm32g4-sensor |
+
 A build takes one to five minutes on four cores, checks included. **None of these boards has been manufactured yet.** They pass everything described
 below, which is a great deal more than "DRC is clean", and still less than a measurement on the bench.
 
@@ -68,6 +72,10 @@ encoder connector reaches a timer channel". The check walks KiCad's own netlist 
 
 **JLCPCB is a witness.** For every order code, their pads are laid over ours and their part name is read. That gives the right rotation for the CPL, and it catches
 the wrong part: while making these examples, an order code the AI remembered as a 12 V zener turned out to be a 3.3 V one with the same package.
+
+**Strangers criticise it before you pay.** After the build passes, a new agent that has never seen the design conversation attacks the board, then another, until one
+round finds nothing that matters. One fault is planted in every round. A reviewer who misses it does not count, so "looks good" cannot pass a board. What they
+found in the examples is in each board's `review/REVIEW.md`, and `ORDER.md` says "do not order yet" until the rounds are over.
 
 **A limit is never moved to make a board pass.** The first version of the example above failed three calculations. The 3.3 V regulator would have run at 143 °C, so it
 became a switching one. The encoder filters were too slow, so their capacitors changed.
