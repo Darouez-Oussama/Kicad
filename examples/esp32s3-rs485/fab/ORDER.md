@@ -1,5 +1,7 @@
 # Ordering ESP32-S3 RS-485 gateway, rev A
 
+> Reviewed in 4 rounds. The last reviewer found the planted fault and nothing else that matters.
+
 Upload `esp32s3-rs485-revA-gerbers.zip` at jlcpcb.com, then set:
 
 | Field | Value | Why |
@@ -21,15 +23,15 @@ Limits used in this design, to compare with JLCPCB's capability page today:
 
 Top side. Upload `esp32s3-rs485-bom-jlc.csv` and `esp32s3-rs485-cpl-jlc.csv`.
 
-- 24 order codes, 41 placements: 12 basic, 12 extended. Extended parts add a loading fee each.
-- 41 placements were replayed on JLCPCB's own footprints: all land on the right pads.
+- 26 order codes, 44 placements: 13 basic, 13 extended. Extended parts add a loading fee each.
+- 45 placements were replayed on JLCPCB's own footprints: all land on the right pads.
 
 In their preview, check pin 1 and polarity of these. Nothing to add: all were measured.
 
 
 Measured, but still worth one look because a mistake here is expensive:
 
-- [ ] Q201, D201, D202, D301, D302, U401, U501, SW501, SW502, J601, U601, U701, J801, D901, D902
+- [ ] Q201, D201, D202, D301, D302, U401, U501, SW501, SW502, J601, U601, U701, D701, J801, D901, D902
 
 ## Solder by hand
 
@@ -37,6 +39,7 @@ Through-hole parts, left out of the assembly files to save the manual-soldering 
 
 - J201: 1715721 
 - J701: 1715734 
+- JP701: PZ254V-11-02P (C492401). Needs a 2.54 mm jumper cap, fitted only on the two boards at the ends of the bus
 
 Order five boards and assemble two. The first batch is a test: `BRINGUP.md` has the readings to expect.
 

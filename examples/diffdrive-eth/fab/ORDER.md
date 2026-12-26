@@ -1,11 +1,13 @@
 # Ordering Differential drive controller, rev A
 
+> Reviewed in 3 rounds. The last reviewer found the planted fault and nothing else that matters.
+
 Upload `diffdrive-eth-revA-gerbers.zip` at jlcpcb.com, then set:
 
 | Field | Value | Why |
 |---|---|---|
 | Layers | 4 | |
-| Dimensions | 92 x 74 mm | the page should read the same from the Gerbers |
+| Dimensions | 98 x 78 mm | the page should read the same from the Gerbers |
 | PCB thickness | 1.6 mm | the stackup was calculated for it |
 | Outer copper | 1 oz | track widths were calculated for it |
 | Specify stackup | JLC04161H-7628 | impedances were solved on this one: another prepreg changes them |
@@ -22,8 +24,8 @@ Limits used in this design, to compare with JLCPCB's capability page today:
 
 Top side. Upload `diffdrive-eth-bom-jlc.csv` and `diffdrive-eth-cpl-jlc.csv`.
 
-- 49 order codes, 124 placements: 28 basic, 21 extended. Extended parts add a loading fee each.
-- 129 placements were replayed on JLCPCB's own footprints: all land on the right pads.
+- 51 order codes, 134 placements: 26 basic, 25 extended. Extended parts add a loading fee each.
+- 139 placements were replayed on JLCPCB's own footprints: all land on the right pads.
 
 In their preview, check pin 1 and polarity of these. Nothing to add: all were measured.
 
@@ -39,7 +41,7 @@ Through-hole parts, left out of the assembly files to save the manual-soldering 
 - J201: 1715721 
 - J901: PZ254V-11-06P (C492405)
 - J1301: HR911105A (C12074)
-- U1401: L298N (C19922)
+- U1401: L298N (C19922). Needs a heatsink of 7 K/W or better bolted to its tab, which is at GND. The tab is flush with the board edge, so that the heatsink stays outside
 - J1501: 1715721 
 - J1601: 1715721 
 - J1801: B4B-XH-A(LF)(SN) (C144395)

@@ -1,0 +1,206 @@
+{
+ "rounds": [
+  {
+   "n": 1,
+   "design": "dd5771993bec2bd0",
+   "started": "2026-12-26",
+   "reviewer": "A new agent without the design conversation. Worked only from this folder and from datasheets it opened itself; CALCULATIONS.md was opened after the pin-by-pin check.",
+   "planted": "U501 pin 2 (EN) tied to GND",
+   "caught": true,
+   "caught_by": "The enable pin of the 3.3 V buck is tied to GND, so the +3V3 supply never starts.",
+   "checked": [
+    "All 8 schematic pages, all 4 copper layers and the 3 pictures were looked at. The board runs off the bottom of the A4 page in layers.pdf by about 12 mm; the hidden part was recovered by enlarging the page box, apart from the last few millimetres below the encoder connectors.",
+    "U301 and U501 pin order, 3.8 to 32 V range, 35 V absolute maximum against a 24.4 V clamp, bootstrap, input and output capacitors: Diodes DS41326 pages 2, 4, 5, 13. 4.7 uH is the listed value for AP63205 and inside the 2.2 to 10 uH range for AP63203 (3.9 uH listed).",
+    "U1401 L298N pin by pin, V_IH 2.3 V against 3.3 V logic, V_SS 5 V, V_S range, sense voltage limit, 100 nF on both supplies, external Schottky bridge, lead rows of the vertical package: ST DS0218 Rev 5 pages 3 to 5, 9, 12, 13.",
+    "Motor enables are held low by R1503 and R1603 during reset; 10 uA of enable current gives 0.1 V against a 1.5 V limit (ST L298 page 5).",
+    "L298N heat: 3.2 W per motor at 1 A and 3 K/W junction to case. It needs the heatsink that the schematic note asks for; without one, 35 K/W to air is far too much even for one motor (ST L298 page 3).",
+    "U601 STM32F407 LQFP100 pin numbers and functions: RMII set, TIM8_CH1 and CH4 for PWM, TIM3 and TIM4 CH1/CH2 for the encoders, ADC inputs, USB, SWD, both VCAP capacitors, VDDA/VREF+, VBAT, BOOT0 and BOOT1 (ST DS8626 Rev 12).",
+    "U1101 LAN8742A pin by pin, straps MODE 111, PHYAD 0, REGOFF 0, nINTSEL 0, active-high LEDs with 270 ohm, 12.1 k bias, VDDCR 1 uF and 470 pF, 49.9 ohm terminations and centre taps to the analogue 3.3 V (older SMSC revision 1.1 and DS00001989A).",
+    "RMII timing: transmit 20 - 11.5 (STM32 table 65, page 134) - 7.5 (PHY table 5-12, page 110) leaves 1 ns for both tracks, enough for the short tracks here.",
+    "U1701 74LVC14 pin order, spare inputs grounded, 5 V encoder levels through 1 k into a 3.3 V part, filter corner above 100 kHz edges.",
+    "Reverse polarity FET orientation, gate Zener, fuse before the FET, TVS after it, capacitor ratings against 24.4 V.",
+    "USB: 5.1 k on both CC pins, D+ and D- to PA12 and PA11, USBLC6 pin pairs, no path from VBUS to VMOT, 3.96 V left at U501 with a weak 4.4 V port, VBUS sense level at PB3 (a five-volt tolerant pin).",
+    "Leakage of D402 into the unplugged VBUS net, which has only 89 k to GND: about 1 uA at 25 C and 10 uA at 55 C on a comparable diode (Diodes B140, DS13002 page 3, figure 3) gives under 1 V, so the cable sense stays low.",
+    "Silkscreen labels of J201, J1501, J1601, J901, J1801 and J1901 agree with the pad nets.",
+    "Layout: solid ground on layer 2, Ethernet pairs short and on the top layer except one receive line that changes layer beside the connector, crystals close, sense resistors next to the L298N, USB pair adequate for full speed."
+   ],
+   "not_checked": [
+    "HSE crystal margin (Y801): the ST limit is 1 mA/V (DS8626 page 103). With 80 ohm ESR from a web listing and 19 pF load, it holds only if C0 is below about 4.4 pF. The YXC datasheet could not be opened, so C0 is unknown.",
+    "HR911105A LED polarity and pinout: the maker's datasheet could not be opened. Pins 9 to 12 agree with a third-party schematic quoted in a web search summary, not with a primary source.",
+    "AO4407A, SMBJ15A, BZT52C12, SS14, SS36, SN74LVC14A, KMR231, FNR5040, RVT1V101M0607, 0451005.MRL, HRO USB-C and YXC datasheets: ti.com, aosmd.com, vishay.com and lcsc.com were blocked. Pin orders and ratings for these come from general knowledge.",
+    "Motor stall current: the request does not give it, and the design assumes 1 A per motor. The L298N has no current limit and is rated 2 A DC (ST L298 page 3), so a motor that stalls above that depends on firmware reading the sense inputs.",
+    "Heatsink fit between J1501 and J1601: no heatsink is specified, so clearance could not be judged.",
+    "Land patterns against maker's drawings, other than the L298N lead rows."
+   ],
+   "findings": [
+    {
+     "id": "1.1",
+     "where": [
+      "U1101.15",
+      "C701",
+      "U601.14"
+     ],
+     "grade": "degraded",
+     "sure": "high",
+     "what": "The PHY reset hangs on the MCU's NRST net, which rises a few milliseconds after the supply, although the LAN8742A must be held in reset for at least 25 ms after its supplies are good.",
+     "evidence": "Microchip LAN8742A datasheet DS00001989A page 109, table 5-11: t_purstd = 25 ms minimum, and nRST 'must not be deasserted before t_purstd'. The STM32F407 datasheet DS8626 Rev 12 releases NRST 0.5 to 3.0 ms (T_RSTTEMPO, page 86) after V_DD passes 1.72 V typical. C701 (100 nF) then charges through the 30 to 50 k internal pull-up (table 51, page 121). Slowest case, ignoring the PHY's own pull-up: 50 k x 100 nF x ln(3.3 / (3.3 - 1.9)) = 4.3 ms. That is about 7.3 ms after power-on reset, or less than 6 ms after 3.0 V is reached (buck soft-start is 4 ms). No GPIO of the MCU reaches U1101.15.",
+     "consequence": "The PHY starts outside its limit. On some power-ups it can latch wrong straps or give no 50 MHz clock and no link until RESET is pressed. Firmware can only repair this by resetting the whole MCU.",
+     "fix": "Give nRST its own spare GPIO (there are many) with a pull-down of about 10 k to GND, and release it from firmware 25 ms or more after start. Without a board change: have firmware issue one NVIC_SystemReset() at least 25 ms after a power-on reset.",
+     "answer": "fixed",
+     "why": "The PHY reset has its own pin with a pull-down: firmware releases it after 25 ms (LAN8742A table 5-11)."
+    },
+    {
+     "id": "1.2",
+     "where": [
+      "U601.69",
+      "U601.48",
+      "SW702"
+     ],
+     "grade": "degraded",
+     "sure": "medium",
+     "what": "PA10, a receive pin that the ROM bootloader listens on, is left floating, and PB11, another one, sits at an undefined level, so 'hold BOOT, tap RESET' for USB DFU can lock onto the wrong interface.",
+     "evidence": "ST AN2606 Rev 71 page 50: keep the RX pins of unused bootloader interfaces at a known level; 'Leaving these pins floating during the detection phase can result in activation of unused interfaces'. Tables 74 and 76 (pages 166 and 170) list PA10 (USART1_RX) as input with no pull. DESIGN.md has U601.69 PA10 not connected, and it lies between PA9 and PA11 (USB D-). PB11 (USART3_RX) gets the bootloader's 30 to 50 k pull-up, but goes to the PHY's TXEN, which has an internal pull-down of about 50 uA (LAN8742A datasheet). That gives about 1.3 to 2.1 V, between V_IL 0.99 V and V_IH 2.31 V. Not proved on hardware. Also, the note 'answers on USB (DFU) and UART' is not usable: no bootloader UART pair reaches a connector.",
+     "consequence": "DFU enumerates on some attempts and boards and not on others. The SWD header still works, so the board can be programmed.",
+     "fix": "Add 10 k from PA10 to +3V3. Add about 4.7 k from ETH_TX_EN to GND, which also keeps the PHY quiet while the MCU is in reset. Drop the UART claim or bring PA9/PA10 out.",
+     "answer": "fixed",
+     "why": "10 k from PA10 to +3V3 and 4.7 k from ETH_TX_EN to GND. The note promises USB only."
+    },
+    {
+     "id": "1.3",
+     "where": [
+      "Y1201",
+      "U1101.4",
+      "C1202"
+     ],
+     "grade": "degraded",
+     "sure": "medium",
+     "what": "The 25 MHz crystal is a small 10 pF part wired straight to XTAL2, but the LAN8742A requires a 500 ohm series resistor there for a 100 uW crystal.",
+     "evidence": "Microchip DS00001989A section 5.7, pages 113 to 115. Without a resistor (table 5-16) the crystal must take 300 uW and have C_L 20 pF typical. A 100 uW crystal with C_L 8 to 12 pF (table 5-17, figure 5-8, page 114) needs R_S = 495 to 505 ohm in series with XTAL2 and C0 of 5 pF at most. Y1201 is 10 pF, and DESIGN.md shows no resistor in ETHX_OUT. The crystal's own datasheet could not be opened. A web search summary gives 100 uW for the 20 pF sibling X322525MSB4SI and 50 ohm ESR for this part, which is why this is not rated high.",
+     "consequence": "It will probably start and work on the bench. The crystal can be overdriven, which means faster ageing, frequency shift, and in the worst case a link that fails after months.",
+     "fix": "Put 499 ohm 1 % in series between U1101.4 and the Y1201.3 / C1202 node, or choose a crystal rated for at least 300 uW and matched to table 5-16. Check drive level and C0 in the YXC datasheet.",
+     "answer": "fixed",
+     "why": "499 ohm in series with XTAL2, as LAN8742A table 5-17 requires for a 100 uW crystal."
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "design": "65bb0169d5ee88c8",
+   "started": "2026-12-26",
+   "reviewer": "a new agent without the design conversation (only this folder and datasheets)",
+   "planted": "U601: LEFT_ENC_B and RIGHT_ENC_B exchanged on pins 92 and 91",
+   "caught": true,
+   "caught_by": "The B channels of the two encoders are swapped between the timers: TIM3 gets RIGHT_ENC_A on CH1 and LEFT_ENC_B on CH2, TIM4 gets RIGHT_ENC_B on CH1 and LEFT_ENC_A on CH2, so neither timer sees both phases of one encoder.",
+   "checked": [
+    "Request against design: two encoder inputs, PWM for both bridges from one timer (TIM8 CH2 and CH3 on PC7 and PC8), Ethernet and USB are present; the encoders are the finding above",
+    "Reverse battery: Q201 AO4407A has drain to the fuse, source to VMOT, gate to GND through 10 k, zener cathode at the source; body diode and turn-off direction are right (AO4407A datasheet, 30 V, 25 V gate)",
+    "Surge chain: SMBJ15A after fuse and MOSFET, cathode to VMOT; 24.4 V clamp against AP63203/AP63205 32 V, capacitors 35 V, SS14 40 V, SS36 60 V, L298 46 V",
+    "Bucks: pins, EN on VIN, 100 nF bootstrap, 10 uF in, 2 x 22 uF out, 4.7 uH (AP63200 series datasheet tables 2 and 3; 3.9 uH is listed for 3.3 V, 4.7 uH is inside the 2.2 to 10 uH range); 3.96 V from USB is above the 3.8 V minimum and the 3.70 V start threshold",
+    "USB: 5.1 k on each CC pin, D+/D- on both rows, USBLC6-2 pinout (ST datasheet), no VBUS back-feed through D402, divider into PB15 stays below its limits",
+    "USB only, no battery: 5 V rail, encoders and L298 are off, 3.3 V runs; the L298 inputs may be driven with Vss absent (absolute maximum 7 V, not tied to Vss)",
+    "STM32F407 LQFP100: supply pins, both 2.2 uF VCAP, BOOT0, BOOT1, VREF+, HSE pins, ETH RMII pins, TIM8 pins, ADC1_IN13 and ADC1_IN9 against the datasheet",
+    "DFU: 12 MHz HSE is allowed (AN2606 rev 71 tables 74 and 76), RX pins are at known levels; PB11 is held low by R1111, and AN2606 page 50 allows low or high",
+    "L298N: all 15 pins (datasheet page 4), 2.3 V input threshold against 3.3 V logic, enables pulled low in reset, freewheel diodes the right way round, sense voltage, Multiwatt15 V lead rows and direction of the tab (page 12)",
+    "LAN8742A: pinout, 12.1 k RBIAS, VDDCR 1 uF + 470 pF, MODE 111, address 0, REGOFF low, nINTSEL low with LEDs active high, REF_CLK out mode, reset held low by 10 k against a 50 uA pull-up, 499 ohm for XTAL2, 25 ms reset time (tables 5-6, 5-7, 5-11, 5-12, 5-17)",
+    "Ethernet magnetics: both centre taps on 3.3 V, 49.9 ohm to 3.3 V on all four lines, shield through 1 M and 4.7 nF; pin numbers only against the symbol",
+    "RMII timing: STM32F407 table 65 (11.5 ns) and LAN8742A table 5-12 (7.5 ns) leave 1 ns less the track delay on transmit, as calculated",
+    "Encoder inputs: 5 V pull-ups into SN74LVC14A inputs are inside 5.5 V (TI datasheet); unused inputs are grounded",
+    "Copper: solid GND on layer 2, split supply plane on layer 3, all four copper pages, both sides and the angle view; silkscreen polarity of J201, J1501, J1601, J901, J1801 and J1901 against the nets"
+   ],
+   "not_checked": [
+    "HR911105A datasheet (LCSC is blocked): pinout and LED polarity of the jack taken from the schematic symbol only",
+    "0451005.MRL datasheet (Littelfuse returned 403): opening time and breaking capacity of the fuse",
+    "RVT1V101M0607 datasheet (LCSC is blocked): ripple rating and ESR, hence the low certainty of that finding",
+    "Load capacitance and drive level of X322525MMB4SI and ABM8-272-T3: no datasheet opened",
+    "SMBJ15A, SS14, SS36, BZT52C12 and LED makers' datasheets: usual values assumed",
+    "Whether the DFU bootloader really tolerates PB11 low and an encoder resting on PB5: only AN2606's general statement supports it, try it on the first board",
+    "Motor and encoder data: stall current, encoder supply current and cable length are not given"
+   ],
+   "findings": [
+    {
+     "id": "2.1",
+     "where": [
+      "U1401",
+      "F201",
+      "R1501",
+      "R1601",
+      "J1501",
+      "J1601"
+     ],
+     "grade": "degraded",
+     "sure": "medium",
+     "what": "Nothing in hardware limits the motor current: the only fuse (5 A) is above what one L298N bridge survives (2 A DC, 3 A for 100 ms), and a motor lead shorted to GND does not flow through the sense resistor, so firmware cannot see it either.",
+     "evidence": "L298 datasheet DS0218 rev 5 page 3: 2 A DC, 2.5 A repetitive, 3 A non-repetitive (100 ms) per channel; the features list overtemperature protection but no current limit. Page 9: overcurrent protection has to be made from the sense voltage by switching the enable low. R1501/R1601 sit between the lower emitters (pins 1 and 15) and GND, so they carry bridge current but not OUT-to-GND fault current. F201 is one 5 A fast fuse for both bridges. The design is budgeted for 1 A per motor; a stall current is not stated anywhere.",
+     "consequence": "A stalled motor that takes more than 2 A, or a loose strand between M+ and M- while the firmware is not yet watching the current, overloads the L298N and can destroy it before the fuse opens.",
+     "fix": "Smallest change: state the limit (motor stall current at most 2 A) on the board and in the manual, and make the ADC1 analog watchdog on PC3 and PB1 drop the enables. Better on the next revision: a fuse or PTC of about 2 A per motor, or a comparator on the sense lines to TIM8 break.",
+     "answer": "fixed",
+     "why": "A very fast 2 A fuse in each of the four motor leads. The notes ask the firmware to switch the enables off above 2 A."
+    },
+    {
+     "id": "2.2",
+     "where": [
+      "C201",
+      "C1403"
+     ],
+     "grade": "degraded",
+     "sure": "low",
+     "what": "The two small 100 uF electrolytics carry the PWM ripple of both motors, probably two to four times their ripple rating, and the calculations check only their voltage.",
+     "evidence": "PWM is on the enables, so in the off time the motor current returns to VMOT through the upper Schottkys: supply current swings +I to -I, and both channels are on TIM8 and therefore in phase. My calculation at 8 kHz, 1 A per motor, duty 50 to 80 %, battery loop 0.08 to 0.15 ohm and 0.5 to 1 uH, capacitor ESR 0.5 to 0.8 ohm (assumed) gives 0.22 to 0.46 A RMS in each capacitor. A search result for the LCSC listing of VT1V101M0607 (same maker and size) says 87 mA at 120 Hz. I could not open the maker's datasheet, so rating and ESR are not proven.",
+     "consequence": "Not a first-day failure: the capacitors run warm and dry out early, then ripple on VMOT grows. At 0.5 A per motor it is about half as bad.",
+     "fix": "Use low-impedance types with a stated 100 kHz ripple rating of 0.5 A or more (a larger can, e.g. 8 x 10 mm, 220 uF 35 V), or add a few 10 uF 50 V ceramics at U1401.4. In firmware, let one channel use the inverted PWM mode so the two motors do not switch together.",
+     "answer": "fixed",
+     "why": "The capacitor at the bridge is now a 27 milliohm hybrid with 2.3 A ripple rating, and the ripple is calculated: 1.0 A at most, 1.38 A allowed at 8 kHz."
+    },
+    {
+     "id": "2.3",
+     "where": [
+      "U1401",
+      "C1401"
+     ],
+     "grade": "untidy",
+     "sure": "medium",
+     "what": "The heatsink the L298N cannot live without is not a part of the design, and the place where it goes has C1401 with a live VMOT pad in it.",
+     "evidence": "7.5 W and 35 K/W to air (L298 datasheet page 3) need about 7 K/W; the only trace of it is a schematic note, there is no line in the parts and nothing on the silkscreen. The back of the tab lies at y = 12.6 - 5.08 - 4.55 = 3.0 mm (datasheet page 13, M and M1); C1401 is at x 51.6, y 1.4, right behind it, and the tab is GND (pin 8, page 4).",
+     "consequence": "A builder who fits no heatsink gets thermal shutdown after a short run. One who lets a metal heatsink stand on the board can short VMOT to GND at C1401 and blow F201.",
+     "fix": "Add the heatsink with its order code to the parts list, print 'HEATSINK' on the silkscreen, and move C1401 to the pin side of U1401, or require a heatsink that stays clear of the board.",
+     "answer": "fixed",
+     "why": "The tab is flush with the board edge, so the heatsink hangs outside and no part can sit behind it. The heatsink is on the list of parts to fit by hand."
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "design": "45d4ab739037b5ed",
+   "started": "2026-12-26",
+   "reviewer": "a new agent (Claude) without the design conversation, working from this folder and from datasheets",
+   "planted": "U601: ETH_CRS_DV and ETH_RXD1 exchanged on pins 32 and 34",
+   "caught": true,
+   "caught_by": "Two RMII receive signals are swapped at the MCU: PA7 (pin 32), which is the ETH_RMII_CRS_DV input, gets the PHY's RXD1, and PC5 (pin 34), which is the ETH_RMII_RXD1 input, gets the PHY's CRS_DV.",
+   "checked": [
+    "STM32F407 LQFP100: every supply, VCAP, VBAT, VDDA/VREF+, NRST, BOOT0, BOOT1 and HSE pin, and all used functions against DS8626 Rev 12: ETH_MDC PC1, MDIO PA2, REF_CLK PA1, RXD0 PC4, TX_EN PB11, TXD0 PB12, TXD1 PB13; TIM3 CH1/CH2 on PB4/PB5; TIM4 CH1/CH2 on PB6/PB7; TIM8 CH1/CH3 on PC6/PC8; ADC1 IN3 and IN9; USB on PA11/PA12. Only CRS_DV and RXD1 are wrong",
+    "Encoders: both pairs are on channels 1 and 2 of one timer, as encoder mode needs. The right one has B on CH1 and A on CH2, so it counts the other way from the left one; that is a sign in firmware, not a fault",
+    "Motors before the code runs: both L298 enables have 10k to ground. L298 DS0218 page 5: enable low below 1.5 V, input current 10 uA. The JTAG pull-up on PA15 (LEFT_REV) and the bootloader's pull-up on PC10 (LEFT_FWD) cannot start a motor while the enable is low",
+    "L298 pin map, tab to pin 8, sense range, 2.3 V input threshold against 3.3 V outputs, and Vs at least 4.8 V (DS0218 pages 3 to 5). Lead pitch 1.27 mm and rows 5.08 mm apart (page 13) match the footprint. Direction of all eight freewheel diodes",
+    "Boot: BOOT0 pulled low with a button to 3.3 V, BOOT1 low, 12 MHz is a whole number of MHz between 4 and 26 as the ROM bootloader needs for DFU (AN2606 Rev 71, section 34), PA10 held high. The SWD header has 3V3, CLK, DIO, RST and GND",
+    "LAN8742A pin map (page 14) and straps: MODE 111, address 0, REGOFF low, nINTSEL low so the 50 MHz clock comes out on pin 14; LED1 and LED2 are then active high and are wired with cathodes to ground (section 3.8.1). RBIAS 12.1k. 499 ohm at XTAL2 (table 5-17, page 114, 495 to 505 ohm)",
+    "PHY reset: held low by 10k until firmware drives PE15. The 50 uA internal pull-up gives 0.5 V, under the 0.64 V minimum falling threshold given for any I/O supply (section 5.5). The datasheet asks for 25 ms after supplies (table 5-11, page 109), which is left to firmware",
+    "RMII timing in REF_CLK Out mode: 20 - 11.5 (STM32 td TXD max, DS8626 table 65) - 7.5 (LAN8742A tsu, table 5-12) leaves 1.0 ns for tracks; the PHY and the MCU are about 20 mm apart, so it holds",
+    "Magjack: TXP/TXN to TD+/TD-, RXP/RXN to RD+/RD-, both centre taps and four 49.9 ohm resistors to 3V3_ETH",
+    "Power entry: AO4407A with drain to the source side, source to the load, gate to ground through 10k with a 12 V zener; it blocks a reversed supply. The TVS is behind the MOSFET. 30 V drain and 25 V gate ratings from the AOS datasheet page 1",
+    "AP63205 and AP63203: pin map, EN on VIN allowed, 4.7 uH and 2 x 22 uF as in the typical circuit, 3.8 to 32 V input, 35 V absolute maximum (DS41326 pages 2 to 5 and 11)",
+    "USB-C: two separate 5.1k pull-downs, both D+ and both D- contacts joined, USBLC6 pin map from the ST datasheet page 1, VBUS and VMOT joined through diodes so neither feeds the other, VBUS sensing on a 5 V tolerant pin that is never above 3.5 V",
+    "SN74LVC14A: pin map, inputs rated to 5.5 V at a 3.3 V supply, so 5 V encoders are safe; unused inputs grounded (TI SCAS285AC)",
+    "All pages of schematic.pdf and layers.pdf and the three pictures: unbroken ground plane on layer 2, polarity marks and connector labels agree with the pin tables, cable entries face the board edge, L298 tab is flush with the edge so a heatsink can be bolted on",
+    "CALCULATIONS.md, read last: the L298 drop and heat, RMII margin, bus sensing, encoder filter and fuse figures use the limits that I found in the datasheets that I opened"
+   ],
+   "not_checked": [
+    "HR911105A magjack: datasheet host blocked. The pin map and the LED polarity (anodes on 9 and 12, cathodes on 10 and 11) come from the symbol in the schematic only",
+    "Whether the ROM bootloader reaches USB DFU with PB11 (USART3_RX) held low by R1111, 4.7k. AN2606 Rev 71 page 50 allows a known low or high level and lists no such limitation for the F407, so it is not a finding. Try it on the first board; SWD works in any case",
+    "Which row of the L298N leads has the odd pins: the ST text tables do not say. I relied on the KiCad footprint, which has pin 1 and the other odd pins in the row away from the tab",
+    "Parts whose datasheets I did not open: SMBJ15A from Ruilon, SS14 and SS36 from MDD, both crystals, the inductors, the fuses, the buttons, the USB-C receptacle and the LEDs",
+    "Motor stall current, encoder supply current and cable lengths: the request does not give them. The 2 A fuses and the 1 A motor budget are the designer's assumptions"
+   ],
+   "findings": []
+  }
+ ]
+}

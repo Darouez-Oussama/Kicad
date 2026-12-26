@@ -1,0 +1,223 @@
+{
+ "rounds": [
+  {
+   "n": 1,
+   "design": "a306b91ad51ece21",
+   "started": "2026-12-26",
+   "reviewer": "a new agent without the design conversation: saw only this folder and datasheets it opened itself",
+   "planted": "U1001: CAN_L and CAN_RS exchanged on pins 6 and 8",
+   "caught": true,
+   "caught_by": "CANL and Rs of the CAN transceiver are swapped: pin 6 (CANL) goes to net CAN_RS with R1001 10k to GND, and pin 8 (Rs, the mode input) goes to net CAN_L, the bus terminal and the termination resistor.",
+   "checked": [
+    "U401 all 48 pins against DS12589 Rev 6 Figure 8 p. 45: names, VDD, VSS, VBAT, VDDA, VSSA and VREF+ are right",
+    "U401 functions against DS12589 Tables 12 and 13: PA2 ADC1_IN3, PA3 ADC1_IN4, PB0 ADC1_IN15, PB11 ADC12_IN14, PA11 FDCAN1_RX, PA12 FDCAN1_TX, PA15 I2C1_SCL, PB7 I2C1_SDA, PB8 BOOT0, PG10 NRST",
+    "CAN_TX goes to D and CAN_RX to R, not crossed",
+    "U301 against DS41326 Rev 3-2: pinout p. 1, FB direct to the output for the fixed 3.3 V part, EN on VIN allowed up to 35 V, 10 uF / 2 x 22 uF / 100 nF as in Table 2; 4.7 uH instead of 3.9 uH is inside the 2.2 to 10 uH range; on-time 123 ns at 24.4 V against 80 ns minimum",
+    "Reverse polarity: Q201 drain to the input, source to the load, gate to GND through R201, D202 cathode on the source. Conducts at 9 V and blocks when reversed",
+    "D201: SMBJ15A stands off 15 V and clamps at 24.4 V (Diodes DS19002), below the ratings of U301, C301 and C302. D202 11.4 to 12.7 V (Diodes DS18004)",
+    "10 V at the inputs gives 3.125 V, 3.17 V with 1 % parts, below the lowest VREF+ of 3.234 V. -30 V gives about 1.3 mA, inside the -5 mA limit",
+    "Crystal: 2 x 30 pF plus about 4 pF stray is 19 pF for a 20 pF crystal. Critical gm is about 1.1 mA/V with an assumed 80 ohm, limit 1.5 mA/V (DS12589 Table 40)",
+    "Reset and boot polarity: NRST to GND with 100 nF, BOOT0 pulled down by 10k and pushed to 3.3 V",
+    "Before firmware: BOOT0 low, LED pin floating, CAN_TX floating, SCL and SDA pulled up. Nothing is driven the wrong way",
+    "Qwiic order GND, 3V3, SDA, SCL. SWD header has 3V3, CLK, GND, DIO, RST, GND",
+    "LEDs and diodes: pad 1 is the cathode and each points the right way; about 2 mA per LED",
+    "All six schematic pages, both copper layers and the three pictures: terminal labels match the pins (J201 + and -, J1001 H, L, GND, J801, J901, J701), cable entries face outwards, the ground plane on the bottom is nearly whole, decoupling and crystal are close to the pins"
+   ],
+   "not_checked": [
+    "SN65HVD230 datasheet PDF: ti.com is blocked here. The pinout and the Rs modes come from web search results. The absolute maximum of Rs and the state of an open D input were not read",
+    "AO4407A datasheet: aosmd.com is blocked. SO-8 pin order 1-3 S, 4 G, 5-8 D and Vgs +-25 V are from memory",
+    "YXC crystal, KENTO LED, Changjiang inductor, C&K button, Ruilon TVS, hongjiacheng zener and Littelfuse datasheets were not opened: ESR, forward voltage, saturation current and button pin pairing are assumed. The TVS and zener were checked against the Diodes parts with the same type number",
+    "ISO 11898-2 was not opened: the 60 ohm bus load is general knowledge",
+    "ERC, DRC, voltage drop, track heating and order codes: the brief says they are checked by machine"
+   ],
+   "findings": [
+    {
+     "id": "1.1",
+     "where": [
+      "U401.10",
+      "U401.11",
+      "U401.16",
+      "U401.25",
+      "R801",
+      "R803",
+      "R901",
+      "R903",
+      "J801",
+      "J901"
+     ],
+     "grade": "dead",
+     "sure": "high",
+     "what": "The four inputs do not survive 30 V within the ratings of the MCU: there is only a 22k/10k divider and no clamp, so 30 V tries to put 9.4 V on ADC pins rated 4.0 V (PA2, PA3, PB0) and 7.3 V (PB11).",
+     "evidence": "30 V x 10k / 32k = 9.375 V. DS12589 Rev 6 p. 52-54: PA2, PA3, PB0 are TT_a, PB11 is FT_a. Table 14 p. 69: TT_xx maximum 4.0 V, FT_xxx maximum min(VDD, VDDA) + 4.0 V = 7.3 V, or 4.0 V with the board off. Table 15 p. 70: injected current on FT and TT pins is -5/0 mA, and note 3 says positive injection is not possible on these I/Os. CALCULATIONS.md allows 1.2 mA against '5 mA injected current per pin, so no clamp diode is needed'; that 5 mA is only for negative current, the positive limit is 0. The 4.0 V limit is reached at 12.8 V on the terminal, so a 14.5 V supply wire on an input (4.53 V at the pin) is already outside.",
+     "consequence": "The one wiring error the board was asked to survive takes the MCU outside its absolute maximum. The resistor keeps the current near 1 mA, so a given sample may live, but permanent damage or drift is allowed by the datasheet, and wrong readings on the other channels are likely while the fault lasts.",
+     "fix": "Add a clamp at each ADC node, for example a BAT54S between GND and +3V3A (pin at about 3.6 V), checked for leakage into 6.9k and for up to 4 x 1.2 mA = 4.8 mA pushed into the 3.3 V rail. Or raise the divider to about 68k/10k, which gives 3.85 V at 30 V but only 1.28 V at 10 V.",
+     "answer": "fixed",
+     "why": "BAT54S from each converter pin to GND and +3V3: 3.77 V at most, 4.0 V allowed (DS12589 table 14). The wrong calculation is replaced."
+    },
+    {
+     "id": "1.2",
+     "where": [
+      "R1002",
+      "J1001"
+     ],
+     "grade": "degraded",
+     "sure": "medium",
+     "what": "The 120 ohm termination is always connected: there is no jumper, switch or solder bridge, so the node is only correct at one of the two ends of a bus.",
+     "evidence": "R1002 is directly across CAN_H and CAN_L (DESIGN.md two-pin parts, schematic.pdf page 6). Three such nodes load the bus with 40 ohm, four with 30 ohm; high-speed CAN uses two terminations, 60 ohm. Medium because the request does not say where on the bus the node sits.",
+     "consequence": "With several of these nodes, or one added in the middle of a terminated bus, the differential voltage falls and errors appear with long cable. The user must unsolder R1002, which also has no reference printed on the board.",
+     "fix": "Put a 2-pin jumper or a solder bridge in series with R1002, labelled 120R.",
+     "answer": "fixed",
+     "why": "The 120 ohm resistor is now switched on by a jumper."
+    },
+    {
+     "id": "1.3",
+     "where": [
+      "SW502",
+      "U401.45",
+      "U401.33",
+      "U401.34",
+      "U401.10",
+      "U401.11"
+     ],
+     "grade": "untidy",
+     "sure": "high",
+     "what": "The BOOT button leads nowhere: the note says the ROM bootloader answers on USB and UART, but none of its ports can be reached on this board.",
+     "evidence": "AN2606 Rev 71 p. 279-281, Table 116: USB DFU is on PA11/PA12, wired here to the CAN transceiver and there is no USB connector; USART1 PA9/PA10 is not connected; USART2 PA2/PA3 is AIN3/AIN1 behind 22k/10k, where a 3.3 V serial signal arrives as 1.0 V; USART3 PC10/PC11 is not on LQFP48; the listed I2C and SPI pins are not brought out as a port either. FDCAN is not in the table.",
+     "consequence": "Holding BOOT and tapping RESET stops the firmware and gives no way to load a new one. SWD on J701 still works, so the board can be programmed.",
+     "fix": "Bring PA9, PA10 and GND to test points or a header, or correct the note and say that firmware is loaded by SWD only.",
+     "answer": "fixed",
+     "why": "BOOT button removed on this board, and the note says SWD only."
+    },
+    {
+     "id": "1.4",
+     "where": [
+      "SW501",
+      "SW502",
+      "C304",
+      "C407",
+      "R904"
+     ],
+     "grade": "untidy",
+     "sure": "high",
+     "what": "The silkscreen does not say which button is RESET and which is BOOT, and several references are printed beside the wrong part.",
+     "evidence": "top.png: only 'SW501' and 'SW502' are printed. 'C304' is printed next to R1202 at (45.5, 24.4), while C304 is at (47.7, 29.0). 'C407' is printed under R904 at (27.7, 30.8), while C407 is at (34.3, 30.7). R1002, R1202, C301, C305, C401, C402, C405, C406, C408, C801, C802, C901 and C902 have no reference.",
+     "consequence": "Slower first power-up, and a risk of measuring or replacing the wrong part.",
+     "fix": "Print RESET and BOOT, move or remove the references that do not sit beside their part.",
+     "answer": "fixed",
+     "why": "Buttons and lights are printed with their function. A reference is printed only where no other part is nearer."
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "design": "ffbc379c5178a622",
+   "started": "2026-12-26",
+   "reviewer": "a new agent without the design conversation; worked only from this folder and datasheets",
+   "planted": "U301 pin 2 (EN) tied to GND",
+   "caught": true,
+   "caught_by": "The enable pin EN of the 3.3 V buck AP63203 (U301 pin 2) is tied to GND, so the converter is held in shutdown and +3V3 never comes up.",
+   "checked": [
+    "All pages of schematic.pdf and layers.pdf, and top.png, bottom.png and angle.png, were looked at. Cable openings of J201, J801, J901, J1001 and J1101 face the board edge",
+    "Reverse polarity: Q201 has its drain at the fuse and source at VIN, gate pulled to GND by R201, zener D202 cathode at the source. The body diode blocks a reversed supply and gate-source voltage is limited to about 12 V (BZT52C12: 11.4-12.7 V, Diodes DS18004)",
+    "D201 polarity (cathode on VIN) and level: 15 V stand-off is above 14.5 V; 24.4 V clamp is below the buck's 32 V (Vishay SMBJ page 2, AP63203 page 2)",
+    "AP63203 other pins: FB direct to the output is right for the fixed 3.3 V version, 100 nF BST to SW, 10 uF input, 2 x 22 uF output as in Table 2 (page 13). 4.7 uH instead of the listed 3.9 uH is inside the recommended 2.2-10 uH",
+    "STM32G431CBT6 LQFP48: all supply, ground, VREF+, VDDA, VBAT, NRST, BOOT0, oscillator and SWD pins against the ST datasheet, figure 8, page 45",
+    "STM32G431 functions: PA3 ADC1_IN4, PB0 ADC1_IN15, PB1 ADC1_IN12, PB14 ADC1_IN5 (pages 52-55); PA11 FDCAN1_RX, PA12 FDCAN1_TX, PA15 I2C1_SCL, PB7 I2C1_SDA (pages 56-62)",
+    "BOOT0 is held low by R501, so the chip boots from flash. The UCPD pull-down on PB6 (LED_RUN) needs PA9 high, and PA9 is open (ST datasheet page 60, note 6)",
+    "Analog inputs: 10 V gives 3.125 V at the pin. With 30 V the BAT54S holds the pin at about 3.7 V, below the 4.0 V limit of TT pins (ST page 69), with 1.2 mA per input (BAT54S VF 0.32 V at 1 mA, DS11005 page 2). R801, R803, R901 and R903 dissipate about 32 mW",
+    "Four inputs at 30 V push at most about 5 mA into +3V3. The CAN transceiver alone draws 10 mA typical (TI SN65HVD230, page 7), so the rail is not lifted, powered or unpowered",
+    "BAT54S pinout: pin 1 anode to GND, pin 2 cathode to +3V3, pin 3 common to the ADC pin (Diodes DS11005, page 1)",
+    "SN65HVD230 pins and direction: D from FDCAN1_TX, R to FDCAN1_RX, Rs through 10 k to GND = slope control about 15 V/us, transmitter enabled; VCC 3.0-3.6 V (TI datasheet pages 3-6). R1002 holds D recessive in reset",
+    "CAN_H, CAN_L and GND labels against J1001 pads and transceiver pins; the TVS sits between the terminal and the transceiver; the 120 ohm termination is switched by JP1001",
+    "Qwiic order GND, 3V3, SDA, SCL with 2.2 k pull-ups to 3.3 V (order from memory of the Qwiic standard)",
+    "SWD header labels against pads; target voltage, clock, ground, data and reset are all present",
+    "LED polarity and series resistors; test points for GND, VIN and +3V3 exist for first power-up",
+    "CALCULATIONS.md was read after the design review. Its inputs match the datasheets that could be opened. The VIN drop table names U301.2 as a VIN load, which supports the first finding"
+   ],
+   "not_checked": [
+    "PSM712 (D1001): the ProTek and Littelfuse datasheets are on blocked hosts. A distributor listing gives 13.3 V minimum breakdown on the 12 V side, so CAN_H or CAN_L shorted to a 14.5 V supply may make it conduct continuously. My estimate is that it heats to about its limit and may survive. Not proven, so not listed as a finding",
+    "AO4407A: the datasheet is on a blocked host (www.aosmd.com). 30 V, +/-25 V gate and SO-8 package come from a search result; the pin order S-S-S-G-D-D-D-D is from memory",
+    "Littelfuse 451 fuse: melting I2t and opening times not opened (blocked host)",
+    "Datasheets not opened for ABM8-272-T3 crystal, FNR5040S inductor, KT-0603G LED, KMR231 button, Phoenix terminals and JST SM04B; land patterns against maker drawings were not checked",
+    "ADC accuracy: the reference is the buck output through a ferrite bead (+/-1 % in continuous mode, AP63203 page 5, plus light-load ripple). The request states no accuracy, so it was not judged",
+    "Fast supply transients of a vehicle (load dump, ISO 7637 pulses): not in the request and not assessed",
+    "ERC, DRC, copper heating and order codes were not repeated, as the brief says"
+   ],
+   "findings": [
+    {
+     "id": "2.1",
+     "where": [
+      "J201",
+      "D201",
+      "F201"
+     ],
+     "grade": "untidy",
+     "sure": "medium",
+     "what": "Nothing at the supply terminal says 9-14.5 V, and a 24 V supply there makes the TVS conduct continuously, with a 2 A fuse that is far too large to protect the TVS from a supply limited to a few amperes.",
+     "evidence": "top.png: the silkscreen reads only 'VIN IN', '+', '-'. Vishay SMBJ datasheet page 2: SMBJ15A breaks down at 16.7-18.5 V; page 1: 5 W continuous, and only on an infinite heatsink. A 24 V adapter limited to 1-2 A would put about 18-36 W into D201 without exceeding the rating of the 2 A fuse. The board itself draws 0.15 A (CALCULATIONS.md). The other parts on VIN would stand 24 V (AP63203 is specified to 32 V input). The inputs are specified to survive 30 V, so 24 V wiring is likely to be close by. The Littelfuse 451 time-current curve could not be opened. 24 V on VIN is outside the request, hence only 'untidy'.",
+     "consequence": "A user who connects 24 V burns the TVS, which usually fails short, and the board is dead until D201 (and perhaps F201) is replaced.",
+     "fix": "Print '9-14.5 V' beside J201 and choose a smaller fuse, about 0.5 to 1 A. If 24 V must be survived, use a TVS with 24-26 V stand-off and recheck its clamp voltage against the 30 V MOSFET and the 32 V buck.",
+     "answer": "fixed",
+     "why": "The terminal now says VIN 9-14.5V, and the fuse is 1 A instead of 2 A. A 24 V supply is still outside what was asked for."
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "design": "72f2b979e97d1cdb",
+   "started": "2026-12-26",
+   "reviewer": "a new agent without the design conversation; worked only from this folder and from datasheets opened during the review",
+   "planted": "R1003 is 12 instead of 120",
+   "caught": true,
+   "caught_by": "The CAN termination resistor R1003 is 12 ohm instead of 120 ohm, so fitting the jumper JP1001 (marked 120R) puts almost a short circuit across CANH and CANL.",
+   "checked": [
+    "STM32G431CBT6 LQFP48: all 48 pin numbers and names against DS12589 Rev 6 p. 45 figure 8",
+    "Analog functions PA3 = ADC1_IN4, PB0 = ADC1_IN15, PB1 = ADC1_IN12, PB14 = ADC1_IN5 (DS12589 table 12, p. 52, 53, 55), all four on ADC1",
+    "Alternate functions PA11 / PA12 = FDCAN1_RX / TX, PA15 = I2C1_SCL, PB7 = I2C1_SDA (DS12589 table 13)",
+    "Boot: PB8-BOOT0 pulled down with 10 k, so it starts from flash; SWDIO, SWCLK, NRST, 3V3 and GND reach J701 and the printed names match the pads",
+    "Before firmware runs: CAN_TX held recessive by R1002 to +3V3, transceiver enabled in slope control by Rs = 10 k to GND (SLOS346O p. 4, 5, 33), RUN LED off, no other output moves anything",
+    "CAN direction: PA12 (TX) to D pin 1, R pin 4 to PA11 (RX); CANH pin 7, CANL pin 6, VCC pin 3, GND pin 2 (SLOS346O p. 5)",
+    "AP63203: pinout, EN tied to VIN (35 V absolute maximum), FB directly on 3.3 V, 100 nF boost capacitor, 4.7 uH, 10 uF in, 2 x 22 uF out (DS41326 p. 1, 2, 4); surge of 24.4 V is below the 32 V operating limit",
+    "Reverse polarity: AO4407A drain to the source side, source to the load, gate to GND through 10 k; body diode blocks when reversed; gate limited to about 12.7 V by D202 against +/-25 V (AO4407A p. 1, BZT52C12 Diodes DS18004)",
+    "D201 SMBJ15A: 15 V standoff above the 14.5 V maximum, clamps at 24.4 V (Vishay 88392), cathode on VIN, placed after fuse and MOSFET so a reversed supply does not blow the fuse",
+    "Analog inputs: 10 V gives 3.125 V at the pin; 30 V gives 1.2 mA per input into the BAT54S, pin about 3.6 to 3.77 V against 4.0 V absolute maximum on TT pins (DS12589 table 14, p. 69); 32 mW in each 22 k resistor; -30 V stays at about -0.3 V",
+    "All four inputs at 30 V push 4.9 mA into +3V3: less than the transceiver (10 mA typical, SLOS346O p. 7), the LED and the MCU draw, so the rail does not rise. With the board off the inputs feed +3V3 weakly through the clamps; no limit is exceeded",
+    "BAT54S pin order: anode 1 on GND, cathode 2 on +3V3, middle 3 on the signal; forward voltage 0.32 V maximum at 1 mA (Diodes DS11005 p. 2)",
+    "Crystal: 12 pF each side plus about 4 pF stray gives 10 pF load; transconductance below the 1.5 mA/V limit (DS12589 table 40, p. 100) with an assumed ESR of 50 ohm; short tracks, ground pads connected",
+    "Qwiic order GND, 3V3, SDA, SCL on pins 1 to 4; 2.2 k pull-ups need 1.5 mA",
+    "Fuse 1 A against 0.3 A load and a 10 uF inrush",
+    "Polarity marks and printed names in top.png against the pad positions: VIN + / -, CAN H / L / GND, AIN1 to AIN4, SWD, D201, D202, U301, Q201; cable openings face the board edges",
+    "Layout: all pages of layers.pdf and all three pictures. Bottom layer is an almost unbroken ground plane; CAN lines pass D1001 before U1001; the regulator input loop closes through vias and the bottom plane because the VIN track cuts the top ground, acceptable at 0.35 A",
+    "CALCULATIONS.md, read last: formulas and limits are plausible; the CAN termination heat was calculated for 120 ohm, not for the 12 ohm in the schematic"
+   ],
+   "not_checked": [
+    "PSM712 / SM712 datasheet (ProTek, Littelfuse, Bourns): hosts blocked or refused; values and pin directions only from search extracts",
+    "Crystal ABM8-272-T3 datasheet: abracon.com blocked; load capacitance taken from the value field, ESR of 50 ohm assumed",
+    "BAT54S from Nexperia (the maker ordered): download refused; the Diodes part of the same name was used",
+    "Fuse 0451001.MRL curve, inductor FNR5040S4R7MT and Ruilon SMBJ15A: maker's datasheets not opened",
+    "KT-0603G forward voltage (about 3.1 V according to distributor listings): datasheet not opened; the LEDs would run at about 1 to 2.5 mA from 3.3 V through 220 ohm, dim but visible",
+    "Accuracy of the analog readings: the ADC reference is the 3.3 V regulator rail (+/-1 %), but the request gives no accuracy to compare with",
+    "Footprint dimensions and stock of the parts: only the pictures were looked at",
+    "Radiated emissions and behaviour of the regulator at light load: not calculable from this folder"
+   ],
+   "findings": [
+    {
+     "id": "3.1",
+     "where": [
+      "D1001",
+      "J1001.1",
+      "J1001.2"
+     ],
+     "grade": "untidy",
+     "sure": "low",
+     "what": "The CAN protection diode can break down below the board's own highest supply voltage, so a CAN wire put on the 14.5 V supply by mistake may destroy D1001 although the transceiver itself would survive.",
+     "evidence": "SM712 family: breakdown from pin 1 or 2 to pin 3 is 13.3 V minimum at 1 mA, 12 V working voltage (values from search extracts of the Littelfuse and Bourns SM712 and ProTek PSM712 datasheets; the PDFs themselves could not be opened). The supply goes up to 14.5 V. SN65HVD230 absolute maximum at the bus pins is 16 V (SLOS346O p. 5). Against this finding: the typical breakdown is probably near or above 14.5 V, TI itself points to the SM712 for CAN, and the request does not ask for the CAN terminals to survive the supply voltage.",
+     "consequence": "Only after a wiring mistake, and only with some samples: D1001 heats up and can fail as a short circuit from the CAN line to ground, so the bus stays dead after the wiring is corrected.",
+     "fix": "Accept it and write it in the manual, or choose a CAN transceiver with a high bus fault rating together with a 24 V CAN protection diode.",
+     "answer": "accepted",
+     "why": "Nobody asked for CAN terminals that stand the supply voltage, and the reviewer grades it untidy. The schematic says what the TVS does not cover."
+    }
+   ]
+  }
+ ]
+}

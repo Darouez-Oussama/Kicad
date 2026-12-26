@@ -1,12 +1,12 @@
 (version 1)
 # Written by boardc from the numbers in board.py. pcbgate proves each rule can fire.
 
-(rule "Power_0.4mm neck"
-	(condition "A.NetClass == 'Power_0.4mm'")
-	(constraint track_width (min 0.199mm)))
-
 (rule "Power_0.3mm neck"
 	(condition "A.NetClass == 'Power_0.3mm'")
+	(constraint track_width (min 0.199mm)))
+
+(rule "Power_0.4mm neck"
+	(condition "A.NetClass == 'Power_0.4mm'")
 	(constraint track_width (min 0.199mm)))
 
 # Clocks: every millimetre is an antenna.

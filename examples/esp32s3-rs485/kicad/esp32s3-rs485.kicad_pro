@@ -76,10 +76,10 @@
         "schematic_color": "rgba(0, 0, 0, 0.000)"
       },
       {
-        "name": "Power_0.4mm",
+        "name": "Power_0.3mm",
         "priority": 1,
         "clearance": 0.132,
-        "track_width": 0.4,
+        "track_width": 0.3,
         "via_diameter": 0.6,
         "via_drill": 0.3,
         "diff_pair_width": 0.2,
@@ -112,28 +112,10 @@
         "schematic_color": "rgba(0, 0, 0, 0.000)"
       },
       {
-        "name": "Power_0.3mm",
+        "name": "Power_0.8mm",
         "priority": 3,
         "clearance": 0.132,
-        "track_width": 0.3,
-        "via_diameter": 0.6,
-        "via_drill": 0.3,
-        "diff_pair_width": 0.2,
-        "diff_pair_gap": 0.2,
-        "diff_pair_via_gap": 0.25,
-        "microvia_diameter": 0.3,
-        "microvia_drill": 0.1,
-        "bus_width": 12,
-        "wire_width": 6,
-        "line_style": 0,
-        "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "schematic_color": "rgba(0, 0, 0, 0.000)"
-      },
-      {
-        "name": "Power_0.6mm",
-        "priority": 4,
-        "clearance": 0.132,
-        "track_width": 0.6,
+        "track_width": 0.8,
         "via_diameter": 0.6,
         "via_drill": 0.3,
         "diff_pair_width": 0.2,
@@ -149,7 +131,7 @@
       },
       {
         "name": "Analog",
-        "priority": 5,
+        "priority": 4,
         "clearance": 0.132,
         "track_width": 0.2,
         "via_diameter": 0.6,
@@ -167,7 +149,7 @@
       },
       {
         "name": "Pair_short",
-        "priority": 6,
+        "priority": 5,
         "clearance": 0.127,
         "track_width": 0.2,
         "via_diameter": 0.6,
@@ -195,16 +177,32 @@
         "pattern": "GND"
       },
       {
-        "netclass": "Power_0.4mm",
+        "netclass": "Power_0.3mm",
         "pattern": "/Power/VIN_IN"
       },
       {
-        "netclass": "Power_0.4mm",
+        "netclass": "Power_0.3mm",
         "pattern": "VIN_F"
       },
       {
-        "netclass": "Power_0.4mm",
+        "netclass": "Power_0.3mm",
         "pattern": "VIN"
+      },
+      {
+        "netclass": "Power_0.3mm",
+        "pattern": "VBUS"
+      },
+      {
+        "netclass": "Power_0.3mm",
+        "pattern": "VSYS"
+      },
+      {
+        "netclass": "Power_0.3mm",
+        "pattern": "/Power/SW_3V3"
+      },
+      {
+        "netclass": "Power_0.3mm",
+        "pattern": "/Power/BST_3V3"
       },
       {
         "netclass": "Signal",
@@ -224,6 +222,18 @@
       },
       {
         "netclass": "Signal",
+        "pattern": "/Interfaces/USB_CLAMP"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/Interfaces/RS485_A_U"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/Interfaces/RS485_B_U"
+      },
+      {
+        "netclass": "Signal",
         "pattern": "RS485_RX"
       },
       {
@@ -233,6 +243,10 @@
       {
         "netclass": "Signal",
         "pattern": "RS485_TX"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/Interfaces/RS485_TERM"
       },
       {
         "netclass": "Signal",
@@ -255,23 +269,7 @@
         "pattern": "/MCU/LED_NET"
       },
       {
-        "netclass": "Power_0.3mm",
-        "pattern": "VBUS"
-      },
-      {
-        "netclass": "Power_0.3mm",
-        "pattern": "VSYS"
-      },
-      {
-        "netclass": "Power_0.3mm",
-        "pattern": "/Power/SW_3V3"
-      },
-      {
-        "netclass": "Power_0.3mm",
-        "pattern": "/Power/BST_3V3"
-      },
-      {
-        "netclass": "Power_0.6mm",
+        "netclass": "Power_0.8mm",
         "pattern": "+3V3"
       },
       {

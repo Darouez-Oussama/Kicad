@@ -13,16 +13,16 @@ def l298(b, mcu, vmotor, v5, amps, names=("LEFT", "RIGHT"), edge="N", slide=(), 
     pins = {"Vs": vmotor, "Vss": v5, "GND": "GND"}
     sig = {}
     for ch, (n, (i1, i2, en, o1, o2, s)) in enumerate(zip(names, (("IN1", "IN2", "EnA", "OUT1", "OUT2", "SENSE_A"), ("IN3", "IN4", "EnB", "OUT3", "OUT4", "SENSE_B")))):
-        sig[n] = dict(fwd=f"{n}_FWD", rev=f"{n}_REV", pwm=f"{n}_PWM", a=f"{n}_M+", b=f"{n}_M-", sense=f"{n}_SENSE", adc=f"{n}_CURRENT")
+        sig[n] = dict(fwd=f"{n}_FWD", rev=f"{n}_REV", pwm=f"{n}_PWM", a=f"{n}_OUT+", b=f"{n}_OUT-", sense=f"{n}_SENSE", adc=f"{n}_CURRENT")
         q = sig[n]
         pins.update({i1: q["fwd"], i2: q["rev"], en: q["pwm"], o1: q["a"], o2: q["b"], s: q["sense"]})
-        for m in ("a", "b"):
-            b.net(q[m], kind="switch", v=(-1, b.nets[vmotor].v[1] + 1), amps=amps, dT=20, edge_ns=100, weight=1.0)
+        for m in (q["a"], q["b"], f"{n}_M+", f"{n}_M-"):
+            b.net(m, kind="switch", v=(-1, b.nets[vmotor].v[1] + 1), amps=amps, dT=20, edge_ns=100, weight=1.0)
         b.net(q["sense"], kind="power", v=(0, 1), amps=amps, dT=20, drop=0.02, weight=1.5)
         b.net(q["pwm"], edge_ns=5)
     drop = k["drop_1a"] + (k["drop_2a"] - k["drop_1a"]) * max(0, amps - 1) if amps > 1 else k["drop_1a"] * max(amps, 0.5)
     heat = 2 * amps * drop + work[1] * k["is"] + 5 * k["iss"]
-    u = add(b, "U", "L298N", pins, edge=edge, slide=slide, face="N", overhang=-3.0, draws={v5: k["iss"], vmotor: 2 * amps + 0.05}, gap=1.5)
+    u = add(b, "U", "L298N", pins, edge=edge, slide=slide, face="N", overhang=0.0, draws={v5: k["iss"], vmotor: 2 * amps + 0.05}, gap=1.5)
     u.watts, u.heatsink = heat, True
     b.accept("erc", "ground_pin_not_ground", f"{u.ref} Pin 9", "the L298 calls its 5 V logic supply Vss")
     room = k["tj"] - (b.ambient[1] + 10)
@@ -36,16 +36,23 @@ def l298(b, mcu, vmotor, v5, amps, names=("LEFT", "RIGHT"), edge="N", slide=(), 
     b.calc("L298 heat, both motors", heat, "W", None, 25, "2 I V_CEsat + quiescent", "ST L298: 25 W total at 75 C case")
     b.calc("Heatsink needed", need, "K/W", 2.0, None, "(T_jmax - T_ambient - 10) / P - R_jc - R_interface",
            "R_jc 3 K/W from the datasheet, 0.5 K/W for a greased pad", why="Without a heatsink the part would run away: 35 K/W to air")
+    u.note = f"Needs a heatsink of {need:.0f} K/W or better bolted to its tab, which is at GND. The tab is flush with the board edge, so that the heatsink stays outside"
     b.note(f"L298N loses up to {drop:.1f} V and {heat:.1f} W. Bolt a heatsink of {need:.0f} K/W or better to its tab (the tab is at GND).")
     C(b, "100n", vmotor, near=at(u, "4", 6, 8, why="ST: 100 nF at V_S"))
     C(b, "100n", v5, near=at(u, "9", 6, 8, why="ST: 100 nF at V_SS"))
-    add(b, "C", "RVT1V101M0607", {"1": vmotor, "2": "GND"}, value="100u 35V", near=at(u, "4", 14, 3))
+    cap = catalogue.part("EEHZA1V101P")
+    add(b, "C", "EEHZA1V101P", {"1": vmotor, "2": "GND"}, value="100u 35V", near=at(u, "4", 14, 4, why="takes the PWM ripple"))
+    b.calc("Ripple current of the bridge's capacitor", 2 * amps * 0.5, "A", None, 0.6 * cap["ripple"], "2 x I / 2: both motors in phase at half duty, all of it from the capacitor", f"{cap['about']}, about 60 % of that at {pwm_khz} kHz")
     outs, enables = [], []
     for i, n in enumerate(names):
         q = sig[n]
         b.group(f"{n.title()} motor", sheet)
-        j = add(b, "J", "MKDS 1,5/2-5,08", {"1": q["a"], "2": q["b"]}, edge=edge, slide=slide, labels={"1": "M+", "2": "M-"}, value=f"{n} MOTOR", draws={q["a"]: amps})
+        lead = {"a": f"{n}_M+", "b": f"{n}_M-"}
+        j = add(b, "J", "MKDS 1,5/2-5,08", {"1": lead["a"], "2": lead["b"]}, edge=edge, slide=slide, labels={"1": "M+", "2": "M-"}, value=f"{n} MOTOR", draws={lead["a"]: amps, lead["b"]: amps})
         outs.append(j)
+        for m, pin in (("a", "1"), ("b", "2")):
+            f = add(b, "F", "0466002.NRHF", {"1": q[m], "2": lead[m]}, value="2A fast 1206", near=at(j, pin, 9, 2, mine="2", why="a shorted motor lead"), draws={q[m]: amps})
+            b.nets[lead[m]].source = (f.ref, "2")
         for m in ("a", "b"):
             pin = next(p for p, net in u.pins.items() if net == q[m])
             add(b, "D", "SS36", {"K": vmotor, "A": q[m]}, near=at(u, pin, 14, 1.5, mine="2"))
@@ -56,7 +63,6 @@ def l298(b, mcu, vmotor, v5, amps, names=("LEFT", "RIGHT"), edge="N", slide=(), 
         rs.draws[q["sense"]] = amps
         for m in ("a", "b", "sense"):
             b.nets[q[m]].source = (u.ref, next(p for p, net in u.pins.items() if net == q[m]))
-        j.draws[q["b"]] = amps
         rs.tol = 0.01
         R(b, "1k", q["sense"], q["adc"])
         b.net(q["adc"], kind="analog", weight=0.8)
@@ -64,6 +70,10 @@ def l298(b, mcu, vmotor, v5, amps, names=("LEFT", "RIGHT"), edge="N", slide=(), 
         R(b, "10k", q["pwm"], "GND")
         enables.append(q["pwm"])
         mcu.io(q["fwd"], q["rev"])
+    k2 = catalogue.part("0466002.NRHF")
+    b.calc("Motor fuse loading", amps / k2["amps"], "", None, 0.75, "I / I_rated", "Littelfuse: run at 75 % or less at 25 C")
+    b.note("A fast 2 A fuse in every motor lead: a lead shorted to ground takes a path that the sense resistors do not see, and one bridge stands 2 A. Stall is for the firmware: "
+           "let the converter's watchdog switch the enables off above 2 A.")
     pwr = amps ** 2 * 0.1
     b.calc("Sense resistor heat", pwr, "W", None, 1.0, "I^2 R", "half of the 2 W rating")
     b.calc("Sense voltage", amps * 0.1, "V", None, 2.0, "I R", "ST L298: V_sens up to 2.3 V")

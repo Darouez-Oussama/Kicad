@@ -1,0 +1,7 @@
+#VRML V2.0 utf8
+# Simplified body drawn by boardc
+Transform { translation 1.74803 -2.59055 2.63780 children Shape { appearance Appearance { material Material { diffuseColor 0.7 0.7 0.72 specularColor .2 .2 .2 shininess .3 } } geometry Box { size 6.31496 8.36220 5.27559 } } }
+Transform { translation 1.75197 -6.78346 2.30315 children Shape { appearance Appearance { material Material { diffuseColor 0.05 0.05 0.05 specularColor .2 .2 .2 shininess .3 } } geometry Box { size 4.60630 0.02362 2.87402 } } }
+Transform { translation 1.75197 -6.78346 4.07480 children Shape { appearance Appearance { material Material { diffuseColor 0.05 0.05 0.05 specularColor .2 .2 .2 shininess .3 } } geometry Box { size 2.24409 0.02362 0.66929 } } }
+Transform { translation -0.62992 -6.78543 4.66535 children Shape { appearance Appearance { material Material { diffuseColor 0.2 0.75 0.3 specularColor .2 .2 .2 shininess .3 } } geometry Box { size 1.02362 0.02756 0.66929 } } }
+Transform { translation 4.13386 -6.78543 4.66535 children Shape { appearance Appearance { material Material { diffuseColor 0.95 0.75 0.15 specularColor .2 .2 .2 shininess .3 } } geometry Box { size 1.02362 0.02756 0.66929 } } }

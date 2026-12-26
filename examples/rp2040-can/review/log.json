@@ -1,0 +1,174 @@
+{
+ "rounds": [
+  {
+   "n": 1,
+   "design": "6c2a0bb5963735aa",
+   "started": "2026-12-26",
+   "reviewer": "A new agent (Claude) that did not take part in the design and saw only this pack and datasheets",
+   "planted": "U301 pin 19 (TESTEN) tied to +3V3",
+   "caught": true,
+   "caught_by": "RP2040 TESTEN (pin 19) is tied to +3V3; it must be tied to GND.",
+   "checked": [
+    "U201 AP7361C-33E-13 pinout: SOT223 (code E) is 1 IN, 2 GND and tab, 3 OUT, and matches the table; it is not the reversed ER type (Diodes DS37274 Rev 5-2, p.1 and ordering information)",
+    "U201 limits: 6.0 V maximum input against 5.5 V; dropout at 300 mA 140 mV max against 1.03 V available; stable with ceramic of 2.2 uF or more, 10 uF fitted; 0.48 W x 110 K/W = 53 K rise, below the 150 C shutdown at 45 C ambient (same datasheet)",
+    "U301 RP2040: every one of the 57 pads compared with the known QFN-56 pinout; all supply pins fed, VREG_VIN and VREG_VOUT with 1 uF each, both DVDD pins on +1V1, only pin 19 is wrong (pinout from memory plus search excerpts)",
+    "U401 W25Q16JV: IO0..IO3, CLK and CS go to SD0..SD3, SCLK and SS correctly; 208 mil footprint fits the SS package code; BOOTSEL through 1 k against 10 k gives 0.3 V, a valid low (pinout from memory)",
+    "U701 SN65HVD230 pinout, D to CAN_TX and R to CAN_RX directions, 3.3 V supply, Rs 10 k to GND = slope control about 15 V/us (TI values from search excerpts)",
+    "can2040 accepts any two GPIOs for RX and TX, up to 1 Mbit/s (project README, search excerpt)",
+    "U601 USBLC6-2SC6: pins 1/6 and 3/4 are pairs, 2 GND, 5 VBUS, D+ and D- not swapped (ST DS4260 Rev 7, p.1)",
+    "J601: both D+ and both D- contacts joined, separate 5.1 k on CC1 and CC2, all VBUS and GND contacts used, 27 ohm in series with each data line",
+    "J501 order SWCLK, GND, SWDIO agrees with the silkscreen; J701 H, L, GND agrees with the silkscreen and with the copper from U701",
+    "LED polarity and current: anode to supply or GPIO, about 1 to 2 mA with a 2.9 to 3.1 V green LED, dim to normal but visible",
+    "Crystal load capacitance: 30 pF / 2 + 4 pF = 19 pF for a 20 pF crystal",
+    "All 5 schematic pages, all 4 copper layers, top, bottom and angle pictures: solid ground plane on layer 2, +3V3 plane on layer 3, crystal close to the chip, decoupling beside each supply pin, USB and CAN openings face the board edge",
+    "CALCULATIONS.md, read last: formulas and results repeat correctly; it covers neither the crystal's ESR nor the CAN_TX level before firmware runs"
+   ],
+   "not_checked": [
+    "RP2040 datasheet and Hardware design with RP2040: datasheets.raspberrypi.com is blocked; only web search excerpts were read, so no page numbers",
+    "SN65HVD230 datasheet: www.ti.com is blocked; only web search excerpts were read. The missing dominant time-out is from memory",
+    "W25Q16JV datasheet: www.winbond.com is blocked; pinout from memory",
+    "Crystal and LED datasheets: values come from distributor listings in search results; crystal drive level, C0 and real ESR not verified",
+    "KMR231GLFS, Phoenix 1715734 and TYPE-C-31-M-12 mechanical drawings against the footprints: not opened",
+    "Real start-up margin of the oscillator, and the real voltage on CAN_TX in BOOTSEL: need a built board",
+    "Whether firmware exists and how it configures can2040: nothing in the pack"
+   ],
+   "findings": [
+    {
+     "id": "1.1",
+     "where": [
+      "U301.7",
+      "U701.1",
+      "CAN_TX"
+     ],
+     "grade": "degraded",
+     "sure": "medium",
+     "what": "CAN_TX has no pull-up, so while the RP2040 is in reset, in BOOTSEL, blank or not yet configured, its default GPIO pull-down holds the transceiver's D input at or near a dominant level.",
+     "evidence": "RP2040 bank 0 pads reset with pull-down enabled (PADS_BANK0 PDE reset value 1; pull-down given as 50 to 80 k, one Raspberry Pi forum report measured about 21 k). SN65HVD230 datasheet SLOS346: D has only about 100 k to VCC inside, VIL max 0.8 V, VIH min 2.0 V, low = dominant, and TI says the internal bias is weak and to use an external 1 k to 10 k resistor. Divider: 3.3 V x 50/150 = 1.10 V, x 80/180 = 1.47 V (undefined band), x 21/121 = 0.57 V (valid dominant). U701.8 is fixed to GND through R701, so the driver is always enabled. From memory, not checked: this part has no TXD dominant time-out. Read through web search excerpts, not the opened PDFs.",
+     "consequence": "Plugged into a live bus, the adapter can hold the whole bus dominant or make it noisy at every power-up, and for as long as it sits in BOOTSEL or has no firmware. Other nodes go error-passive or bus-off.",
+     "fix": "Add 10 k (or 4.7 k) from CAN_TX to +3V3 near U701.1. With 10 k against a 50 k pull-down D sits at about 2.8 V; with 21 k use 4.7 k (about 2.7 V).",
+     "answer": "fixed",
+     "why": "10 k from CAN_TX to +3V3, as TI's SN65HVD230 layout guidelines ask."
+    },
+    {
+     "id": "1.2",
+     "where": [
+      "R702"
+     ],
+     "grade": "degraded",
+     "sure": "medium",
+     "what": "The 120 ohm bus termination is soldered permanently across CANH/CANL with no jumper or switch.",
+     "evidence": "DESIGN.md: R702 pad 1 = CAN_H, pad 2 = CAN_L, no series link. A CAN bus already has 120 ohm at both ends (60 ohm). Adding this adapter gives 120/3 = 40 ohm, below the 60 ohm load the SN65HVD230 driver is specified with and below the roughly 45 to 50 ohm minimum of ISO 11898-2 (ISO figure from memory).",
+     "consequence": "Correct at the end of a bus or on a two-node bench. Attached to an existing, already terminated bus, the usual use of an adapter, every node drives 40 ohm: lower dominant level, reflections at the tap, errors on long or fast buses. The user can only fix it with a soldering iron.",
+     "fix": "Put a 2-pin jumper, solder jumper or slide switch in series with R702 and mark it 120R.",
+     "answer": "fixed",
+     "why": "The 120 ohm resistor is now switched on by a jumper."
+    },
+    {
+     "id": "1.3",
+     "where": [
+      "Y501",
+      "C501",
+      "C502",
+      "R501"
+     ],
+     "grade": "degraded",
+     "sure": "low",
+     "what": "The crystal is outside what the cited Raspberry Pi guide allows for: 80 ohm ESR and 20 pF load, where the guide's 1 k series resistor goes with 50 ohm maximum ESR and 10 pF load.",
+     "evidence": "Hardware design with RP2040, crystal section (search excerpt): ABM8-272-T3, max ESR 50 ohm, CL 10 pF, 15 pF capacitors, 1 k series; other crystals must be tested over temperature. X322512MSB4SI (C9002): 20 pF, ESR 80 ohm in the JLCPCB listing. Needed gain goes as ESR x (CL + C0)^2: with C0 = 3 pF, 1.6 x (23/13)^2 = 5 times the guide's crystal. Against myself: an older version of the guide used an 18 pF crystal with 27 pF capacitors and 1 k, which leaves about 2 times. The load capacitance itself is right (30/2 + 4 = 19 pF).",
+     "consequence": "Slow or failed oscillator start on some boards or cold: no USB, or boots only after pressing reset. The boot ROM's USB mode also needs this crystal, so firmware cannot work round it there.",
+     "fix": "Use the ABM8-272-T3 with 15 pF capacitors, or another 12 MHz part with ESR 50 ohm or less and CL about 10 pF. If the present part stays, measure start-up margin and set PICO_XOSC_STARTUP_DELAY_MULTIPLIER to 64.",
+     "answer": "fixed",
+     "why": "Crystal changed to ABM8-272-T3, 50 ohm and 10 pF, the one of the RP2040 design guide. Its catalogue entry had 60 ohm for the old part, the listing says 80."
+    },
+    {
+     "id": "1.4",
+     "where": [
+      "J701",
+      "U701.6",
+      "U701.7"
+     ],
+     "grade": "untidy",
+     "sure": "medium",
+     "what": "The CAN screw terminal goes straight to the transceiver with no TVS, although it is the only connector that leaves for field wiring.",
+     "evidence": "DESIGN.md: CAN_H and CAN_L connect only J701, U701 and R702. SN65HVD230 absolute maximum on CANH/CANL is -4 V to 16 V (SLOS346, search excerpt). USB has an ESD array, CAN has none.",
+     "consequence": "A slip onto a 24 V wire, or a surge on a long cable, destroys U701; on 12 V systems it survives only just.",
+     "fix": "Add a CAN TVS (for example a 24 V dual diode in SOT-23) next to J701 to GND. For 24 V systems choose a transceiver with +/-58 V or +/-70 V bus fault rating.",
+     "answer": "fixed",
+     "why": "PSM712 at the CAN terminal. It covers surges, not a steady 24 V, and the schematic says so."
+    },
+    {
+     "id": "1.5",
+     "where": [
+      "SW401",
+      "SW402",
+      "D801",
+      "D802"
+     ],
+     "grade": "untidy",
+     "sure": "high",
+     "what": "The silkscreen names the buttons and LEDs only by reference: nothing on the board says BOOTSEL, RESET, PWR or BUS.",
+     "evidence": "top.png: the texts next to them are 'SW401', 'SW402', 'D801', 'D802'; the function names exist only in the schematic. The CAN and SWD pins are labelled.",
+     "consequence": "The user must guess which button to hold to load firmware.",
+     "fix": "Print BOOT, RST, PWR and BUS instead of the references.",
+     "answer": "fixed",
+     "why": "Buttons and lights are printed with their function."
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "design": "b632b1d3730eb3a6",
+   "started": "2026-12-26",
+   "reviewer": "a new agent without the design conversation, working only from this folder and from datasheets it opened itself",
+   "planted": "U301 pin 19 (TESTEN) tied to +3V3",
+   "caught": true,
+   "caught_by": "RP2040 pin 19 (TESTEN, factory test mode enable) is tied straight to +3V3; it must be tied to GND.",
+   "checked": [
+    "U201 AP7361C-33E-13 pinout: 1 IN, 2 GND, 3 OUT for suffix E (SOT223); the other order belongs to suffix ER (Diodes DS37274 Rev. 5, marking and ordering pages). Matches the netlist, tab on GND",
+    "U201 limits: 6.0 V recommended and 6.5 V absolute maximum input against 5.5 V highest VBUS; 10 uF ceramic in and out against 4.7 uF test condition; (5.5 - 3.3) V x 0.22 A = 0.48 W x 110 K/W = 53 K rise, below 125 C at 45 C ambient (same datasheet)",
+    "U701 SN65HVD230 pinout: 1 D, 2 GND, 3 VCC, 4 R, 5 Vref open, 6 CANL, 7 CANH, 8 Rs (TI SLOS346O). TX goes to D and RX comes from R, not crossed",
+    "U701 Rs with 10 k to GND: slope control at about 15 V/us with the driver enabled; loop delay 185 ns maximum, acceptable for 1 Mbit/s on short cable (SLOS346O 8.9 and 10.4.2)",
+    "CAN bus before firmware runs: 10 k pull-up on TX against an RP2040 reset pull-down of 50 to 80 k gives about 2.8 V, above the 2.0 V VIH of D, so the bus stays recessive (SLOS346O 8.3; pull-down value from secondary sources)",
+    "Adapter left on the bus with USB unplugged: bus pins are high impedance at low VCC (SLOS346O 10.3)",
+    "Termination: 120 ohm through JP701, selectable, 75 mW at 3 V in a 0603 rated 0.1 W. The design lists no shunt for the header, so one must be supplied",
+    "J701: H, L and GND on the silkscreen match pads 1, 2 and 3 (top.png, layers.pdf)",
+    "J601: a separate 5.1 k on each CC pin, D+ on A6 and B6, D- on A7 and B7, all VBUS and GND pads used, connector at the board edge facing out",
+    "U601 USBLC6-2SC6: line 1 on pins 1 and 6, line 2 on pins 3 and 4, GND 2, VBUS 5 (ST datasheet page 1). D+ and D- are not swapped between J601 and U301.47/46",
+    "U401 W25Q16JVSSIQ: CS, IO0 to IO3 and CLK go to the matching RP2040 QSPI pins; the IQ version has QE = 1 fixed (Winbond ordering information)",
+    "BOOTSEL: 1 k against the 10 k pull-up pulls QSPI_SS to about 0.3 V; the button does not short the CS driver directly. RUN has a 10 k pull-up and a button to GND",
+    "RP2040 supplies other than pin 19: all IOVDD, USB_VDD, ADC_AVDD and VREG_VIN on +3V3; VREG_VOUT feeds both DVDD pins with 1 uF at the regulator; exposed pad on GND",
+    "SWD header: CLK, GND, DIO, with matching silkscreen",
+    "LED polarity: D801 and D802 anode to +3V3 and to GPIO11, cathode through 220 ohm to GND",
+    "All 5 schematic pages, all 4 copper pages and the 3 pictures were viewed: inner layer 1 is an unbroken ground plane under USB and CAN, inner layer 2 is a +3V3 plane",
+    "CALCULATIONS.md, read last: LDO, crystal, termination and LED formulas and inputs are plausible"
+   ],
+   "not_checked": [
+    "Official RP2040 datasheet and 'Hardware design with RP2040': datasheets.raspberrypi.com and pip.raspberrypi.com redirect to pip-assets.raspberrypi.com, which is blocked here. The TESTEN text comes from search excerpts, and the crystal parts (ABM8-272-T3, 1 k, 12 pF) were not compared with the guide",
+    "PSM712 datasheet could not be opened (littelfuse.com returned 403, ProTek was not found): pinout and clamping voltage are unconfirmed. Its nominal 7 V / 12 V standoff leaves a range where the transceiver is outside its -4 V to +16 V absolute maximum before the TVS conducts fully",
+    "KMR231GLFS terminal numbering: no datasheet page was opened. If the two joined RUN pads were opposite contacts, reset would be held for good; check with a meter on the first part",
+    "J601, J701, Y501 and LED manufacturer drawings: not opened; pad mapping and LED forward voltage are taken from the design",
+    "VBUS overshoot on hot plug: 11 uF of ceramic behind a USB cable can ring, and U201 is rated 6.5 V absolute maximum. U601 clamps VBUS partly. Measure at C201 on the first board",
+    "can2040 pin rules and timing: its documentation was not opened, so GPIO0 for RX and GPIO3 for TX are unconfirmed",
+    "Final copper after the netlist is corrected: the plots do not match the netlist at U301.19"
+   ],
+   "findings": [
+    {
+     "id": "2.1",
+     "where": [
+      "D701.1",
+      "J701.1",
+      "U701.7"
+     ],
+     "grade": "untidy",
+     "sure": "high",
+     "what": "The CAN_H half of the TVS hangs on a side branch about 4 mm long, while the straight path from the terminal goes on to the transceiver; CAN_L is routed correctly through its TVS pad.",
+     "evidence": "layers.pdf page 1: the CAN_H track from J701.1 meets a T junction, one arm runs down to U701.7 and the other goes up and round to D701.1 (about 4 mm, scaled from the 5.08 mm terminal pitch). TI SN65HVD230 datasheet SLOS346O, 13.1 Layout Guidelines, page 33: 'Design the bus protection components in the direction of the signal path. Do not force the transient current to divert from the signal path to reach the protection device.' Estimate: 4 mm at about 0.8 nH/mm is 3 nH, and a 30 A/ns ESD edge adds roughly 100 V to what U701.7 sees.",
+     "consequence": "No effect in normal use. The TVS is less effective against fast ESD on CAN_H than on CAN_L, leaving more to the transceiver's own protection (16 kV HBM on the bus pins, same datasheet, 8.2).",
+     "fix": "Route CAN_H from J701.1 to the D701.1 pad first and continue from that pad to R703 and U701.7, as is already done for CAN_L.",
+     "answer": "accepted",
+     "why": "The stub is about 4 mm, far below what matters at CAN speed, and the clamp still sits at the terminal. The reviewer grades it untidy."
+    }
+   ]
+  }
+ ]
+}

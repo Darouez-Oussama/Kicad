@@ -3191,7 +3191,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "VMOT IN"
+		(property "Value" "VMOT 9-12.6V"
 			(at 34.29 20.39 0)
 			(effects
 				(font
@@ -6191,7 +6191,7 @@
 	)
 	(rectangle
 		(start 328.93 11.43)
-		(end 367.03 50.8)
+		(end 384.81 50.8)
 		(stroke
 			(width 0.15)
 			(type dash)
@@ -6662,6 +6662,236 @@
 			)
 		)
 	)
+	(wire
+		(pts
+			(xy 372.11 27.94)
+			(xy 372.11 30.48)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "39e52e80-b4c2-575d-8170-e63032c37b0b")
+	)
+	(symbol
+		(lib_id "power:VBUS")
+		(at 372.11 27.94 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "e2dc5dc0-10e1-5099-8285-32882e301b87")
+		(property "Reference" "#PWR3109"
+			(at 372.11 27.94 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "VBUS"
+			(at 372.11 24.34 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 372.11 27.94 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 372.11 27.94 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "8813e075-3fd8-5d33-9a6a-4c1a85989b4c")
+		)
+		(instances
+			(project "diffdrive-eth"
+				(path "/28329a04-5976-5c76-9353-66085afc5623/0c8c8957-7b69-5530-a734-3d1af44d106e"
+					(reference "#PWR3109")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 372.11 34.29 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "b4f07f7b-590b-5d2a-8d1b-950af51cbf56")
+		(property "Reference" "R401"
+			(at 374.31 32.99 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "4.7k"
+			(at 374.31 35.59 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 372.11 34.29 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 372.11 34.29 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 372.11 34.29 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "4.7k 1% 0603"
+			(at 372.11 34.29 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" ""
+			(at 372.11 34.29 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C23162"
+			(at 372.11 34.29 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "01fa19e3-dae2-57fb-828a-081d382aecac")
+		)
+		(pin "2"
+			(uuid "4cd274a1-8107-5e32-9150-b9439fd86eb2")
+		)
+		(instances
+			(project "diffdrive-eth"
+				(path "/28329a04-5976-5c76-9353-66085afc5623/0c8c8957-7b69-5530-a734-3d1af44d106e"
+					(reference "R401")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 372.11 38.1)
+			(xy 372.11 40.64)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "db04373c-1e69-5761-9525-32ce2adcb1ce")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 372.11 40.64 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "099d2057-911f-5a99-ab31-189e7b91fe25")
+		(property "Reference" "#PWR3112"
+			(at 372.11 40.64 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 372.11 45.04 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 372.11 40.64 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 372.11 40.64 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "2a33a49c-866a-51f4-9664-99bb9d7cd3b3")
+		)
+		(instances
+			(project "diffdrive-eth"
+				(path "/28329a04-5976-5c76-9353-66085afc5623/0c8c8957-7b69-5530-a734-3d1af44d106e"
+					(reference "#PWR3112")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(text "3.3 V buck, 0.45 A"
 		(exclude_from_sim no)
 		(at 175.26 71.12 0)
@@ -6672,7 +6902,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "d58a4d50-97fd-5682-88b5-9c9dd778c683")
+		(uuid "3f235ce7-133c-5fed-9fda-5ad69111119b")
 	)
 	(rectangle
 		(start 172.72 67.31)
@@ -6685,7 +6915,7 @@
 		(fill
 			(type none)
 		)
-		(uuid "33ac815a-3009-5d59-b8a2-5f7b01bbb944")
+		(uuid "b37caca0-753a-5afc-bd85-3762b671db4c")
 	)
 	(symbol
 		(lib_id "Regulator_Switching:AP63203WU")
@@ -6804,7 +7034,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "cffb1353-ad43-59ff-8e92-5d88f8d025b6")
+		(uuid "456939d7-148f-50f2-af2a-3cbc180ea4e2")
 	)
 	(symbol
 		(lib_id "power:+3V3")
@@ -6814,8 +7044,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "cfeeeff1-bc22-59b4-ad3c-a58110e20fae")
-		(property "Reference" "#PWR3111"
+		(uuid "4b5779ac-32a1-57d3-8458-afce89c14a2f")
+		(property "Reference" "#PWR3117"
 			(at 212.09 85.09 0)
 			(hide yes)
 			(effects
@@ -6852,12 +7082,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "c147a1d2-fadf-5478-965b-5c17c2ef4f93")
+			(uuid "162391eb-1c71-560d-9bbf-f7868164c9a0")
 		)
 		(instances
 			(project "diffdrive-eth"
 				(path "/28329a04-5976-5c76-9353-66085afc5623/0c8c8957-7b69-5530-a734-3d1af44d106e"
-					(reference "#PWR3111")
+					(reference "#PWR3117")
 					(unit 1)
 				)
 			)
@@ -6872,7 +7102,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "543e1498-321f-56e0-8f88-17b9a858e9e5")
+		(uuid "fdc1777c-21bb-5bc2-be94-082334ac3314")
 	)
 	(symbol
 		(lib_id "power:VCC")
@@ -6882,8 +7112,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "b7b350e0-24e5-5ad3-abeb-3a17bfe5eea2")
-		(property "Reference" "#PWR3114"
+		(uuid "8c74a0cd-fa4a-5d66-801f-3ddf20aad455")
+		(property "Reference" "#PWR3120"
 			(at 186.69 85.09 0)
 			(hide yes)
 			(effects
@@ -6920,12 +7150,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "8fdc586f-2b39-5205-826b-e9defae3aa87")
+			(uuid "6c4af52a-892e-5bbf-b00e-33951a8de3ed")
 		)
 		(instances
 			(project "diffdrive-eth"
 				(path "/28329a04-5976-5c76-9353-66085afc5623/0c8c8957-7b69-5530-a734-3d1af44d106e"
-					(reference "#PWR3114")
+					(reference "#PWR3120")
 					(unit 1)
 				)
 			)
@@ -6940,7 +7170,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "456939d7-148f-50f2-af2a-3cbc180ea4e2")
+		(uuid "6e434fde-4254-570f-a31a-ec6b60c71497")
 	)
 	(symbol
 		(lib_id "power:VCC")
@@ -6950,8 +7180,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "4b5779ac-32a1-57d3-8458-afce89c14a2f")
-		(property "Reference" "#PWR3117"
+		(uuid "67a31c0e-674e-507d-a1ec-11470eb048e6")
+		(property "Reference" "#PWR3123"
 			(at 186.69 80.01 0)
 			(hide yes)
 			(effects
@@ -6988,12 +7218,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "162391eb-1c71-560d-9bbf-f7868164c9a0")
+			(uuid "89f60dc8-dcc6-5df5-9b97-61394b62503d")
 		)
 		(instances
 			(project "diffdrive-eth"
 				(path "/28329a04-5976-5c76-9353-66085afc5623/0c8c8957-7b69-5530-a734-3d1af44d106e"
-					(reference "#PWR3117")
+					(reference "#PWR3123")
 					(unit 1)
 				)
 			)
@@ -7008,7 +7238,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "fdc1777c-21bb-5bc2-be94-082334ac3314")
+		(uuid "2207ed11-4e98-5e6c-bc5d-a6c31e18732a")
 	)
 	(label "SW_3V3"
 		(at 214.63 80.01 0)
@@ -7018,7 +7248,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "6e72cc19-dadb-5946-99c1-a5de0f6cf8c8")
+		(uuid "01a30260-1b6e-599d-aa94-505a7b71616b")
 	)
 	(wire
 		(pts
@@ -7029,7 +7259,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "8dc19ef9-3231-58c2-bd97-0687a4261f19")
+		(uuid "0b855c8f-a6f0-5bdc-80e7-71b6cf858744")
 	)
 	(label "BST_3V3"
 		(at 214.63 82.55 0)
@@ -7039,7 +7269,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "15933b31-54d1-57f5-8ac0-828facd39758")
+		(uuid "31bdc0ac-eea9-5160-860e-0e46a93fd6b1")
 	)
 	(wire
 		(pts
@@ -7050,7 +7280,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "de580c85-983c-5be4-84ba-1a027d1d9882")
+		(uuid "faade1c6-134c-504e-bd1c-92960839cd38")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -7060,8 +7290,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "cc2f0401-ea5c-5cc0-9051-598d0831e59c")
-		(property "Reference" "#PWR3124"
+		(uuid "72dd2169-3d5f-5bd9-8901-baa5b3dd3b06")
+		(property "Reference" "#PWR3130"
 			(at 199.39 92.71 0)
 			(hide yes)
 			(effects
@@ -7097,12 +7327,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "ed0884c5-05f8-5da7-8d21-02d2680cd4f9")
+			(uuid "54e8390c-c77a-56a3-869b-a2b5d0e0e1b6")
 		)
 		(instances
 			(project "diffdrive-eth"
 				(path "/28329a04-5976-5c76-9353-66085afc5623/0c8c8957-7b69-5530-a734-3d1af44d106e"
-					(reference "#PWR3124")
+					(reference "#PWR3130")
 					(unit 1)
 				)
 			)
@@ -7116,7 +7346,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "01a30260-1b6e-599d-aa94-505a7b71616b")
+		(uuid "39023ad8-5e73-59cb-a9bf-8a15eb9ca147")
 	)
 	(symbol
 		(lib_id "Device:C")
@@ -7221,7 +7451,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "0b855c8f-a6f0-5bdc-80e7-71b6cf858744")
+		(uuid "19703a09-1e3c-52f6-8a9a-7dfe2cad891e")
 	)
 	(wire
 		(pts
@@ -7232,7 +7462,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "720be78e-bc71-594e-ac27-05e39262818b")
+		(uuid "98db372e-99d4-5e65-b2c3-3389ee5eab08")
 	)
 	(symbol
 		(lib_id "Device:L")
@@ -7338,8 +7568,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "ad27ff3a-dfa9-50c1-bc03-1d11ad9ef32d")
-		(property "Reference" "#PWR3129"
+		(uuid "414dcc11-f82e-59cf-8e51-b7ae0a0b914b")
+		(property "Reference" "#PWR3135"
 			(at 250.19 83.82 0)
 			(hide yes)
 			(effects
@@ -7375,12 +7605,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "a56e2fcf-c840-5211-8025-119ba51fc458")
+			(uuid "151c19fe-827c-59f1-b3d8-c783ff96fc3c")
 		)
 		(instances
 			(project "diffdrive-eth"
 				(path "/28329a04-5976-5c76-9353-66085afc5623/0c8c8957-7b69-5530-a734-3d1af44d106e"
-					(reference "#PWR3129")
+					(reference "#PWR3135")
 					(unit 1)
 				)
 			)
@@ -7394,7 +7624,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "e9a1c295-bdda-5e39-9ee7-0c6deaf2724a")
+		(uuid "4d9a08db-9478-5528-9c49-0274dde20e85")
 	)
 	(wire
 		(pts
@@ -7405,7 +7635,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "66d75537-aff0-559c-b814-1f745e9f1447")
+		(uuid "a6a6b7e9-45d5-5c67-8744-fc9f3466ee5a")
 	)
 	(symbol
 		(lib_id "Device:C")
@@ -7512,7 +7742,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "19703a09-1e3c-52f6-8a9a-7dfe2cad891e")
+		(uuid "3fcecdba-075b-5d37-82a1-d7772cbb12af")
 	)
 	(wire
 		(pts
@@ -7523,7 +7753,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "98db372e-99d4-5e65-b2c3-3389ee5eab08")
+		(uuid "595b7ae3-1d26-58c2-b64b-641e75e32c87")
 	)
 	(symbol
 		(lib_id "Device:C")
@@ -7630,7 +7860,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "096af00e-8e24-54f3-8844-501fda827e20")
+		(uuid "6904ca57-33b4-56ce-9bf9-f5552c1f0a47")
 	)
 	(wire
 		(pts
@@ -7641,7 +7871,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "4dee9103-7a10-5983-9142-252253a017af")
+		(uuid "15a2f749-ed5b-50c3-a907-d966cfd7c846")
 	)
 	(wire
 		(pts
@@ -7652,7 +7882,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "a812932c-0e4b-50ab-8f15-b19ee963d8ea")
+		(uuid "39323c10-3781-5fcc-876b-b7950a116e71")
 	)
 	(wire
 		(pts
@@ -7663,7 +7893,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "a6a6b7e9-45d5-5c67-8744-fc9f3466ee5a")
+		(uuid "fed2c41a-7114-535d-8c95-704e540e9fba")
 	)
 	(symbol
 		(lib_id "power:VCC")
@@ -7673,8 +7903,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "76f4e426-7650-53ca-92d2-09d8d624b38a")
-		(property "Reference" "#PWR3139"
+		(uuid "1f852a71-7018-5fa6-9602-d2cd470e6771")
+		(property "Reference" "#PWR3145"
 			(at 269.24 83.82 0)
 			(hide yes)
 			(effects
@@ -7710,12 +7940,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "cc195268-a61f-511b-9d55-f2e55744d278")
+			(uuid "4aaf9595-fbbb-5eb4-bd11-7eb2ae6bb135")
 		)
 		(instances
 			(project "diffdrive-eth"
 				(path "/28329a04-5976-5c76-9353-66085afc5623/0c8c8957-7b69-5530-a734-3d1af44d106e"
-					(reference "#PWR3139")
+					(reference "#PWR3145")
 					(unit 1)
 				)
 			)
@@ -7729,8 +7959,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "d3e84d07-75f6-5dde-a914-f1aaeba08de2")
-		(property "Reference" "#PWR3141"
+		(uuid "2cef679c-e438-58f2-a6c1-2869c48ee8a6")
+		(property "Reference" "#PWR3147"
 			(at 269.24 97.79 0)
 			(hide yes)
 			(effects
@@ -7766,12 +7996,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "77a09609-992b-526b-a12d-6549b3e0ce01")
+			(uuid "8a7ca7b0-775f-5a98-b576-31e40678e0b3")
 		)
 		(instances
 			(project "diffdrive-eth"
 				(path "/28329a04-5976-5c76-9353-66085afc5623/0c8c8957-7b69-5530-a734-3d1af44d106e"
-					(reference "#PWR3141")
+					(reference "#PWR3147")
 					(unit 1)
 				)
 			)
@@ -7781,13 +8011,13 @@
 		(at 269.24 85.09)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "9e849ac6-ff30-5158-876d-543353cd1b97")
+		(uuid "4ab40581-dc1c-5514-99dd-daf63a0a0bab")
 	)
 	(junction
 		(at 269.24 97.79)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "6d075800-cd2f-5ec2-8658-8c0e6b3a061f")
+		(uuid "f6f47e43-2bd2-5ef1-866a-61de3302adf0")
 	)
 	(wire
 		(pts
@@ -7798,7 +8028,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "1bae57ae-0945-585d-93bd-11cf6a447ca8")
+		(uuid "9d521151-6810-58e6-9b69-dce94d3273ca")
 	)
 	(symbol
 		(lib_id "Device:C")
@@ -7905,7 +8135,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "87d4dbb3-e53b-5006-a257-d121f40913b2")
+		(uuid "00122ed7-f2c5-5bea-b0b4-ec39f43de5b2")
 	)
 	(wire
 		(pts
@@ -7916,7 +8146,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "1c56f171-903d-5bf8-b147-dbcbe15f051e")
+		(uuid "d7abc0db-dbd4-58d3-a773-d68da4ae8d2c")
 	)
 	(symbol
 		(lib_id "Device:C")
@@ -8023,7 +8253,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "3ead7710-1e74-522e-b4a6-441b2679d235")
+		(uuid "05101f15-ab6f-527d-b114-f8b48e556680")
 	)
 	(wire
 		(pts
@@ -8034,7 +8264,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "5cd2a0c3-383e-586e-b411-a56a7d5b2914")
+		(uuid "c5292503-fe17-53f9-9409-522cda90fb1b")
 	)
 	(wire
 		(pts
@@ -8045,7 +8275,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "a617b3cf-cab1-571a-b5c1-3cfa91887d22")
+		(uuid "307bc131-feb5-5092-8e91-c2118bafb0f3")
 	)
 	(wire
 		(pts
@@ -8056,7 +8286,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "9d521151-6810-58e6-9b69-dce94d3273ca")
+		(uuid "cdb0eab5-256b-5909-a214-1af22f6d5f03")
 	)
 	(symbol
 		(lib_id "power:+3V3")
@@ -8066,8 +8296,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "c083d69a-57db-50f3-906e-3f7807e51c36")
-		(property "Reference" "#PWR3152"
+		(uuid "f1ca7b66-0a3a-5fc3-9723-1fff406dabc5")
+		(property "Reference" "#PWR3158"
 			(at 299.72 83.82 0)
 			(hide yes)
 			(effects
@@ -8103,12 +8333,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "2fefcfa5-a28d-5eaa-abf8-2933e14d165e")
+			(uuid "a5d4f3e6-0d2d-56bb-a517-487ef3d2ce9f")
 		)
 		(instances
 			(project "diffdrive-eth"
 				(path "/28329a04-5976-5c76-9353-66085afc5623/0c8c8957-7b69-5530-a734-3d1af44d106e"
-					(reference "#PWR3152")
+					(reference "#PWR3158")
 					(unit 1)
 				)
 			)
@@ -8122,8 +8352,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "6bf1d9a9-94f7-585c-869d-eb17f0eb6d8c")
-		(property "Reference" "#PWR3154"
+		(uuid "c963214c-493a-579c-b7ac-c9f5766b2d5d")
+		(property "Reference" "#PWR3160"
 			(at 299.72 97.79 0)
 			(hide yes)
 			(effects
@@ -8159,12 +8389,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "ae073607-c567-5f0d-a6e5-e66e3d9e861e")
+			(uuid "dac01305-7d01-5dde-8a03-1d760c40c280")
 		)
 		(instances
 			(project "diffdrive-eth"
 				(path "/28329a04-5976-5c76-9353-66085afc5623/0c8c8957-7b69-5530-a734-3d1af44d106e"
-					(reference "#PWR3154")
+					(reference "#PWR3160")
 					(unit 1)
 				)
 			)
@@ -8174,13 +8404,13 @@
 		(at 299.72 85.09)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "ff7d9954-d426-5c23-9485-3d76f3c8c345")
+		(uuid "4aa43671-5c79-5dc0-96a2-bf361b220622")
 	)
 	(junction
 		(at 299.72 97.79)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "c9d1456e-6001-5c81-8e27-0600f928b8bd")
+		(uuid "6b459ab3-dac3-5152-9156-dfc9389ed617")
 	)
 	(text "L = 4.7 uH: ripple 0.69 A, peak 0.79 A. Duty 83% at the lowest input."
 		(exclude_from_sim no)
@@ -8191,7 +8421,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "bdd2db52-c072-57a4-8c4f-e6a03a1cf30c")
+		(uuid "94ba9cf7-9e61-5845-8434-757dc94bc200")
 	)
 	(text "Test points"
 		(exclude_from_sim no)
@@ -8203,7 +8433,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "898eeb53-536a-5eb9-a94d-182049a36bdb")
+		(uuid "30074722-1b35-5070-a09c-b29ab66ef372")
 	)
 	(rectangle
 		(start 331.47 58.42)
@@ -8216,7 +8446,7 @@
 		(fill
 			(type none)
 		)
-		(uuid "c77e65e3-ae4f-5280-bd8c-23cc9daba003")
+		(uuid "1cb1d70e-a7af-572f-8efa-307f600587f8")
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
@@ -8320,7 +8550,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "96ec4dbb-2f07-5635-ab85-e40dbaa718ab")
+		(uuid "30a25f25-a254-5c53-bc2b-18e8526f7661")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -8330,8 +8560,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "90fd71ad-6d93-5b11-a892-1efaba5c0e1a")
-		(property "Reference" "#PWR3162"
+		(uuid "bfffb3a1-c6be-5dee-803e-a3fdacde3711")
+		(property "Reference" "#PWR3168"
 			(at 337.82 74.93 0)
 			(hide yes)
 			(effects
@@ -8367,12 +8597,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "e8087f76-f087-5f50-b7d3-c4f06ab23043")
+			(uuid "655a285b-0893-5cbd-84a5-3053d8a3a2d9")
 		)
 		(instances
 			(project "diffdrive-eth"
 				(path "/28329a04-5976-5c76-9353-66085afc5623/0c8c8957-7b69-5530-a734-3d1af44d106e"
-					(reference "#PWR3162")
+					(reference "#PWR3168")
 					(unit 1)
 				)
 			)
@@ -8480,7 +8710,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "f3c7ffd2-eb83-59e5-947c-fe94b2432409")
+		(uuid "83c58bda-91bd-534e-9375-d7e9d9dd6f60")
 	)
 	(symbol
 		(lib_id "power:VCC")
@@ -8490,8 +8720,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "1dc35ddd-7985-58b4-90cf-c253a6ffd847")
-		(property "Reference" "#PWR3165"
+		(uuid "f7d9466d-d01a-5f6b-bae9-50da527b3ca8")
+		(property "Reference" "#PWR3171"
 			(at 350.52 74.93 0)
 			(hide yes)
 			(effects
@@ -8527,12 +8757,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "a9b640bf-a7fe-5670-9234-622ff2e4425a")
+			(uuid "37e458a7-a6a1-5988-80c3-19d2e108577d")
 		)
 		(instances
 			(project "diffdrive-eth"
 				(path "/28329a04-5976-5c76-9353-66085afc5623/0c8c8957-7b69-5530-a734-3d1af44d106e"
-					(reference "#PWR3165")
+					(reference "#PWR3171")
 					(unit 1)
 				)
 			)
@@ -8640,7 +8870,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "30a25f25-a254-5c53-bc2b-18e8526f7661")
+		(uuid "0e0007b6-12c8-5067-b9dc-6221e962c7ad")
 	)
 	(symbol
 		(lib_id "power:+5V")
@@ -8650,8 +8880,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "bfffb3a1-c6be-5dee-803e-a3fdacde3711")
-		(property "Reference" "#PWR3168"
+		(uuid "90f82823-1dab-5de7-ad64-c4f72c02a365")
+		(property "Reference" "#PWR3174"
 			(at 361.95 74.93 0)
 			(hide yes)
 			(effects
@@ -8687,12 +8917,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "655a285b-0893-5cbd-84a5-3053d8a3a2d9")
+			(uuid "9cd016e2-e97f-57d5-b615-565243589c3f")
 		)
 		(instances
 			(project "diffdrive-eth"
 				(path "/28329a04-5976-5c76-9353-66085afc5623/0c8c8957-7b69-5530-a734-3d1af44d106e"
-					(reference "#PWR3168")
+					(reference "#PWR3174")
 					(unit 1)
 				)
 			)
@@ -8800,7 +9030,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "83c58bda-91bd-534e-9375-d7e9d9dd6f60")
+		(uuid "b3eef792-2148-5cf3-9add-28704db2f9c7")
 	)
 	(symbol
 		(lib_id "power:VCC")
@@ -8810,8 +9040,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "f7d9466d-d01a-5f6b-bae9-50da527b3ca8")
-		(property "Reference" "#PWR3171"
+		(uuid "86271560-7e50-5c7a-a646-d0840654b4db")
+		(property "Reference" "#PWR3177"
 			(at 373.38 74.93 0)
 			(hide yes)
 			(effects
@@ -8847,12 +9077,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "37e458a7-a6a1-5988-80c3-19d2e108577d")
+			(uuid "b9ef5647-e78f-57ad-ad9d-46fdf1a83544")
 		)
 		(instances
 			(project "diffdrive-eth"
 				(path "/28329a04-5976-5c76-9353-66085afc5623/0c8c8957-7b69-5530-a734-3d1af44d106e"
-					(reference "#PWR3171")
+					(reference "#PWR3177")
 					(unit 1)
 				)
 			)
@@ -8960,7 +9190,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "0e0007b6-12c8-5067-b9dc-6221e962c7ad")
+		(uuid "c8cdab4d-b953-50b0-b39a-e92f157c6fab")
 	)
 	(symbol
 		(lib_id "power:+3V3")
@@ -8970,8 +9200,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "90f82823-1dab-5de7-ad64-c4f72c02a365")
-		(property "Reference" "#PWR3174"
+		(uuid "d15db91e-bcd6-582f-844c-7e158ba63b68")
+		(property "Reference" "#PWR3180"
 			(at 386.08 74.93 0)
 			(hide yes)
 			(effects
@@ -9007,12 +9237,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "9cd016e2-e97f-57d5-b615-565243589c3f")
+			(uuid "a3ea2450-6da1-51c8-a8dd-c34ad99431c1")
 		)
 		(instances
 			(project "diffdrive-eth"
 				(path "/28329a04-5976-5c76-9353-66085afc5623/0c8c8957-7b69-5530-a734-3d1af44d106e"
-					(reference "#PWR3174")
+					(reference "#PWR3180")
 					(unit 1)
 				)
 			)
@@ -9027,7 +9257,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "b3eef792-2148-5cf3-9add-28704db2f9c7")
+		(uuid "30fbf18d-6af1-5168-87c9-8e1b665907b9")
 	)
 	(symbol
 		(lib_id "power:VCC")
@@ -9037,8 +9267,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "86271560-7e50-5c7a-a646-d0840654b4db")
-		(property "Reference" "#PWR3177"
+		(uuid "048bb68a-5e8b-5dc6-9195-083e5f73981f")
+		(property "Reference" "#PWR3183"
 			(at 19.05 269.24 0)
 			(hide yes)
 			(effects
@@ -9074,12 +9304,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "b9ef5647-e78f-57ad-ad9d-46fdf1a83544")
+			(uuid "c3b5f3b8-ec15-54dc-be26-9bebfab3ef2e")
 		)
 		(instances
 			(project "diffdrive-eth"
 				(path "/28329a04-5976-5c76-9353-66085afc5623/0c8c8957-7b69-5530-a734-3d1af44d106e"
-					(reference "#PWR3177")
+					(reference "#PWR3183")
 					(unit 1)
 				)
 			)
@@ -9093,8 +9323,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "dee7a8ed-84ae-5c1d-9bf5-f43e57daa95a")
-		(property "Reference" "#FLG3179"
+		(uuid "3f9b3664-e7da-5d7f-b2cc-658b0cf99d37")
+		(property "Reference" "#FLG3185"
 			(at 30.48 269.24 0)
 			(hide yes)
 			(effects
@@ -9130,12 +9360,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "c7b1243e-153c-5262-ba33-5462c8361ed9")
+			(uuid "dd4b41cc-d0c1-588a-97e9-5e35c3a70274")
 		)
 		(instances
 			(project "diffdrive-eth"
 				(path "/28329a04-5976-5c76-9353-66085afc5623/0c8c8957-7b69-5530-a734-3d1af44d106e"
-					(reference "#FLG3179")
+					(reference "#FLG3185")
 					(unit 1)
 				)
 			)
@@ -9150,7 +9380,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "a65e5b06-774f-5673-9734-11da67002e37")
+		(uuid "612ce292-d187-5151-9631-d046ffe68448")
 	)
 	(symbol
 		(lib_id "power:VCC")
@@ -9160,8 +9390,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "b5d9e736-2020-5b39-b8af-12a368872f95")
-		(property "Reference" "#PWR3182"
+		(uuid "fe2e7345-bcbf-561e-b346-9dd007513c28")
+		(property "Reference" "#PWR3188"
 			(at 46.99 269.24 0)
 			(hide yes)
 			(effects
@@ -9197,12 +9427,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "338704ba-0385-55b2-8689-bb1c1bdfe58a")
+			(uuid "29526a56-bf05-565e-9e3c-cacf42463a0f")
 		)
 		(instances
 			(project "diffdrive-eth"
 				(path "/28329a04-5976-5c76-9353-66085afc5623/0c8c8957-7b69-5530-a734-3d1af44d106e"
-					(reference "#PWR3182")
+					(reference "#PWR3188")
 					(unit 1)
 				)
 			)
@@ -9216,8 +9446,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "f41f85d6-785e-5ad0-80de-4e04fde7ea0e")
-		(property "Reference" "#FLG3184"
+		(uuid "64dc58b7-e52d-57af-864a-ced65d08d831")
+		(property "Reference" "#FLG3190"
 			(at 58.42 269.24 0)
 			(hide yes)
 			(effects
@@ -9253,12 +9483,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "d53a8b36-330c-5bf7-b30d-ab722c8e813c")
+			(uuid "5123d3d3-7324-569d-9302-7ee82fea045f")
 		)
 		(instances
 			(project "diffdrive-eth"
 				(path "/28329a04-5976-5c76-9353-66085afc5623/0c8c8957-7b69-5530-a734-3d1af44d106e"
-					(reference "#FLG3184")
+					(reference "#FLG3190")
 					(unit 1)
 				)
 			)
@@ -9273,7 +9503,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "5bf92831-bd46-5420-be02-18d2fe0e3bf1")
+		(uuid "2f31cc28-99a5-5b0f-acb2-26da3d23b6b1")
 	)
 	(symbol
 		(lib_id "power:+5V")
@@ -9283,8 +9513,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "c670d9c0-5690-5b55-a7af-c9c407b306c6")
-		(property "Reference" "#PWR3187"
+		(uuid "3ab0cc25-9312-5e6e-abed-5a9874a9a414")
+		(property "Reference" "#PWR3193"
 			(at 74.93 269.24 0)
 			(hide yes)
 			(effects
@@ -9320,12 +9550,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "86f7d316-f162-5289-ad0b-419038126d52")
+			(uuid "f1094613-7b0e-5870-b420-ff248d64e94c")
 		)
 		(instances
 			(project "diffdrive-eth"
 				(path "/28329a04-5976-5c76-9353-66085afc5623/0c8c8957-7b69-5530-a734-3d1af44d106e"
-					(reference "#PWR3187")
+					(reference "#PWR3193")
 					(unit 1)
 				)
 			)
@@ -9339,8 +9569,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "771ebcf6-f427-5392-922f-92fd337ae10e")
-		(property "Reference" "#FLG3189"
+		(uuid "7d50a528-fc12-5301-8ff0-1863dd13bdc7")
+		(property "Reference" "#FLG3195"
 			(at 86.36 269.24 0)
 			(hide yes)
 			(effects
@@ -9376,12 +9606,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "729b9604-74c5-52ef-98e3-6b1a6054622c")
+			(uuid "5c4aa7cf-832c-5009-a72b-00eb96c48669")
 		)
 		(instances
 			(project "diffdrive-eth"
 				(path "/28329a04-5976-5c76-9353-66085afc5623/0c8c8957-7b69-5530-a734-3d1af44d106e"
-					(reference "#FLG3189")
+					(reference "#FLG3195")
 					(unit 1)
 				)
 			)
@@ -9396,7 +9626,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "661f70e3-b101-5e0c-bc3b-153023bdb6fc")
+		(uuid "a1669a15-92a9-5329-a6f0-1d0043bd7c4b")
 	)
 	(symbol
 		(lib_id "power:VBUS")
@@ -9406,8 +9636,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "d902b478-a52b-5b97-accc-b4d9f94618f6")
-		(property "Reference" "#PWR3192"
+		(uuid "62cdecd8-235c-5a41-8003-d8dd545be912")
+		(property "Reference" "#PWR3198"
 			(at 102.87 269.24 0)
 			(hide yes)
 			(effects
@@ -9443,12 +9673,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "c43002df-917c-513c-b6ab-439a953103cb")
+			(uuid "2a221091-abaf-5b7d-9f3a-90a34fd3f4fb")
 		)
 		(instances
 			(project "diffdrive-eth"
 				(path "/28329a04-5976-5c76-9353-66085afc5623/0c8c8957-7b69-5530-a734-3d1af44d106e"
-					(reference "#PWR3192")
+					(reference "#PWR3198")
 					(unit 1)
 				)
 			)
@@ -9462,8 +9692,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "d0fbe72a-5f26-5951-8ece-6f8ce14a1613")
-		(property "Reference" "#FLG3194"
+		(uuid "7155df3f-73b7-50c8-b657-7dbe8bf8e579")
+		(property "Reference" "#FLG3200"
 			(at 114.3 269.24 0)
 			(hide yes)
 			(effects
@@ -9499,12 +9729,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "5c900882-9a65-5266-9e81-234522b07100")
+			(uuid "4986580b-e59d-5b97-9241-0745f9c5d8b4")
 		)
 		(instances
 			(project "diffdrive-eth"
 				(path "/28329a04-5976-5c76-9353-66085afc5623/0c8c8957-7b69-5530-a734-3d1af44d106e"
-					(reference "#FLG3194")
+					(reference "#FLG3200")
 					(unit 1)
 				)
 			)
@@ -9519,7 +9749,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "8ab31425-f1ff-5b87-b54d-f44f928e97a4")
+		(uuid "1406a730-2634-5fc0-817f-191fee1523e5")
 	)
 	(symbol
 		(lib_id "power:VCC")
@@ -9529,8 +9759,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "488665ce-df78-5729-9676-1d564bed89c1")
-		(property "Reference" "#PWR3197"
+		(uuid "9111c365-f958-5d84-95c0-d2d38965d553")
+		(property "Reference" "#PWR3203"
 			(at 130.81 269.24 0)
 			(hide yes)
 			(effects
@@ -9566,12 +9796,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "a21f2457-a5a7-5ac3-8162-77e473777d34")
+			(uuid "11c95a08-a917-5b3c-acef-b1de100be37e")
 		)
 		(instances
 			(project "diffdrive-eth"
 				(path "/28329a04-5976-5c76-9353-66085afc5623/0c8c8957-7b69-5530-a734-3d1af44d106e"
-					(reference "#PWR3197")
+					(reference "#PWR3203")
 					(unit 1)
 				)
 			)
@@ -9585,8 +9815,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "7199f12e-5b4e-517c-a1c6-2806bfac0c51")
-		(property "Reference" "#FLG3199"
+		(uuid "a348f0b5-03c8-5f10-b339-3f2c5330d7ef")
+		(property "Reference" "#FLG3205"
 			(at 142.24 269.24 0)
 			(hide yes)
 			(effects
@@ -9622,12 +9852,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "d0025142-b1f2-57a8-a407-3e491f0794f1")
+			(uuid "56117d79-3cdf-529c-a1f7-f98eb34a6f8e")
 		)
 		(instances
 			(project "diffdrive-eth"
 				(path "/28329a04-5976-5c76-9353-66085afc5623/0c8c8957-7b69-5530-a734-3d1af44d106e"
-					(reference "#FLG3199")
+					(reference "#FLG3205")
 					(unit 1)
 				)
 			)
@@ -9642,7 +9872,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "4b27d8e3-95b7-5ed9-b8df-b4d0f1438fc0")
+		(uuid "00cffc6b-20d4-5d54-8d03-a59b52fd3a58")
 	)
 	(symbol
 		(lib_id "power:+3V3")
@@ -9652,8 +9882,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "adcb5dfa-d4c6-5025-b5b3-54ec262cb884")
-		(property "Reference" "#PWR3202"
+		(uuid "de97091f-9182-5b6d-887c-ed3b75683df4")
+		(property "Reference" "#PWR3208"
 			(at 158.75 269.24 0)
 			(hide yes)
 			(effects
@@ -9689,12 +9919,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "c9d836a2-63f8-5d07-9e5d-fdaec99b0acb")
+			(uuid "946e772e-7529-5b84-9204-0507bad1015f")
 		)
 		(instances
 			(project "diffdrive-eth"
 				(path "/28329a04-5976-5c76-9353-66085afc5623/0c8c8957-7b69-5530-a734-3d1af44d106e"
-					(reference "#PWR3202")
+					(reference "#PWR3208")
 					(unit 1)
 				)
 			)
@@ -9708,8 +9938,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "73667749-0a92-5693-b810-0243b73e6789")
-		(property "Reference" "#FLG3204"
+		(uuid "ef843ce8-1281-55ff-b001-f024f4de1d42")
+		(property "Reference" "#FLG3210"
 			(at 170.18 269.24 0)
 			(hide yes)
 			(effects
@@ -9745,12 +9975,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "57d9e879-696a-5198-ab35-26ab75ba0aaf")
+			(uuid "065d8e5f-e464-51c0-8bd7-962a98308854")
 		)
 		(instances
 			(project "diffdrive-eth"
 				(path "/28329a04-5976-5c76-9353-66085afc5623/0c8c8957-7b69-5530-a734-3d1af44d106e"
-					(reference "#FLG3204")
+					(reference "#FLG3210")
 					(unit 1)
 				)
 			)

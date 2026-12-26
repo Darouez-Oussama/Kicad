@@ -361,6 +361,10 @@ class Router:
                         self._disc_rect(x, y, w, h, ang, lim["drill"] / 2 + 0.05)
                 if through:                            # vias keep their distance from every other hole, also on their own net
                     self._disc_rect(x, y, w, h, ang, max(0.0, max(q.drill, q.drill_h) / 2 + lim["drill"] / 2 + lim["hole_hole"] + 0.05 - min(w, h) / 2))
+            if p.metal:                                # solder mask is no insulation: only ground may pass under a shell, on this side
+                x0, y0, x1, y1 = p.metal
+                x, y = turn((x0 + x1) / 2, (y0 + y1) / 2, p.rot)
+                _stamp_pad(self.blk, self.hs, 0, x + p.x, y + p.y, x1 - x0, y1 - y0, 0.0, math.radians(p.rot), 0.05, self.code.get("GND", -1), self.ny, self.nx)
             for poly in p.fp.keepouts:
                 pts = [(p.x + turn(*c, p.rot)[0], p.y + turn(*c, p.rot)[1]) for c in poly]
                 self._polygon(pts, 0.1)

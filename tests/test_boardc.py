@@ -85,6 +85,130 @@ class Blocks(unittest.TestCase):
         self.assertTrue(any(p.ref[0] == "R" and "+3V3" in p.pins.values() for p, _ in b.on("RS485_RX")))
 
 
+class Reviewed(unittest.TestCase):
+    """Faults that independent reviewers found while every automatic check was green. One test for each, so that no board has them again."""
+
+    @staticmethod
+    def g4(**kw):
+        from boardc.blocks import stm32
+        b = Board("t", size=(60, 60), holes=None)
+        b.rail("+3V3", (3.23, 3.37), 0.5)
+        return b, stm32(b, "STM32G431CBT6", "+3V3", hse_pins=("PF0", "PF1"), boot0="PB8", reset="PG10", **kw)
+
+    @staticmethod
+    def pulled(b, net, to):
+        return any(p.ref[0] == "R" and to in p.pins.values() for p, _ in b.on(net))
+
+    def test_analog_inputs_are_clamped(self):
+        from boardc.blocks import analog_in
+        b, m = self.g4()
+        analog_in(b, m, ["A", "B"], vfault=30)
+        for net in ("A", "B"):
+            clamp = next(p for p, _ in b.on(net) if p.ref[0] == "D")
+            self.assertEqual({clamp.pins["1"], clamp.pins["2"]}, {"GND", "+3V3"})
+        self.assertLessEqual(next(c for c in b.calcs if c.title == "Voltage at the pin with a wrong wire").value, 4.0)
+
+    def test_can_is_recessive_while_the_controller_is_in_reset(self):
+        from boardc.blocks import can
+        b, m = self.g4()
+        can(b, m, "+3V3")
+        self.assertTrue(self.pulled(b, "CAN_TX", "+3V3"))
+
+    def test_bus_terminals_are_guarded_and_termination_can_be_switched_off(self):
+        from boardc.blocks import can, rs485
+        for block, lines, name in ((can, ("CAN_H", "CAN_L"), "CAN"), (rs485, ("RS485_A", "RS485_B"), "RS485")):
+            b, m = self.g4()
+            block(b, m, "+3V3")
+            tvs = next(p for p in b.parts.values() if "712" in p.value)
+            self.assertEqual((tvs.pins["1"], tvs.pins["2"], tvs.pins["3"]), (*lines, "GND"))
+            self.assertFalse(any(p.ref[0] == "R" and set(p.pins.values()) == set(lines) for p in b.parts.values()), "120 ohm fixed across the bus")
+            self.assertTrue(any(p.ref.startswith("JP") for p, _ in b.on(f"{name}_TERM")))
+
+    def test_rs485_idle_level_is_above_the_receiver_threshold(self):
+        from boardc.blocks import rs485
+        b, m = self.g4()
+        rs485(b, m, "+3V3")
+        c = next(c for c in b.calcs if "Idle bus" in c.title)
+        self.assertGreater(c.lo, 0)
+        self.assertTrue(c.ok)
+        u = next(p for p in b.parts.values() if p.value == "THVD1400DR")
+        for pin, line in (("6", "RS485_A"), ("7", "RS485_B")):                     # the TVS clamps above what the pins stand
+            self.assertTrue(self.pulled(b, line, u.pins[pin]) and u.pins[pin] != line)
+        self.assertFalse(any(self.pulled(b, n, r) for n in ("RS485_A", "RS485_B") for r in ("GND", "+3V3")), "bias resistors burn when 12 V touches the bus")
+
+    def test_motor_bridge_survives_its_surroundings(self):
+        """A shorted lead has its own fuse, the capacitor stands the ripple, and nothing can sit where the heatsink goes."""
+        from boardc.blocks import l298, stm32
+        b = Board("t", size=(90, 90), holes=None)
+        b.rail("+3V3", (3.23, 3.37), 0.5), b.rail("+5V", (4.9, 5.1), 0.2), b.rail("VM", (9, 24.4), 3.0)
+        b.nets["VM"].work = (9, 12.6)
+        m = stm32(b, "STM32F407VGT6", "+3V3", vcap=("VCAP_1", "VCAP_2"))
+        u, outs = l298(b, m, "VM", "+5V", 1.0)
+        for j in outs:
+            for net in j.pins.values():
+                self.assertEqual({p.ref[0] for p, _ in b.on(net)}, {"J", "F"})
+        self.assertTrue(next(c for c in b.calcs if "Ripple current" in c.title).ok)
+        self.assertGreaterEqual(u.overhang, 0)
+        self.assertIn("heatsink", u.note)
+
+    def test_an_open_usb_port_is_empty(self):
+        from boardc.blocks import diode_or, usb_c
+        b = small()
+        b.rail("VIN", (9, 24), 1.0), b.net("VBUS", kind="power", v=(4.4, 5.5), amps=0.5)
+        diode_or(b, "VSYS", ["VIN", "VBUS"], 0.4)
+        self.assertTrue(self.pulled(b, "VBUS", "GND"))
+        self.assertFalse(self.pulled(b, "VIN", "GND"))
+        usb_c(b, "DP", "DM")
+        guard = next(p for p in b.parts.values() if p.value == "USBLC6")
+        self.assertNotEqual(guard.pins["5"], "VBUS")                              # D+ would feed the port through the array's inner diode
+        self.assertEqual(sorted(p.ref[0] for p, _ in b.on("VBUS")), ["C", "D", "J", "J", "J", "J", "R"])
+
+    def test_nothing_but_ground_under_a_metal_shell(self):
+        """The router may not pass a supply under the USB-C shell, where only solder mask would keep them apart."""
+        b = small()
+        b.net("N", v=(0, 3))
+        j = add(b, "J", "TYPE-C-31-M-12", {n: "GND" for n in ("GND", "SHIELD")}, nc={n: "x" for n in ("VBUS", "D+", "D-", "CC1", "CC2", "SBU1", "SBU2")}, fixed=(20, 15, 0))
+        R(b, "1k", "N", "N"), R(b, "1k", "N", "N")
+        for p, x in zip([p for p in b.parts.values() if p.ref[0] == "R"], (10, 30)):
+            p.x, p.y, p.rot = x, 17, 0
+        j.x, j.y, j.rot = j.fixed
+        r = route.Router(b, rules.compile_rules(b), {})
+        self.assertEqual(r.run_all(log=lambda s: None), 0)
+        x0, y0, x1, y1 = j.metal
+        for t in r.result()[0]:
+            if t.net == "N" and t.layer == "F.Cu":
+                for f in np.linspace(0, 1, 40):
+                    x, y = t.x0 + f * (t.x1 - t.x0) - j.x, t.y0 + f * (t.y1 - t.y0) - j.y
+                    self.assertFalse(x0 < x < x1 and y0 < y < y1, (x, y))
+
+    def test_phy_has_its_own_reset_and_its_crystal_a_resistor(self):
+        from boardc.blocks import ethernet, stm32
+        b = Board("t", size=(90, 90), holes=None)
+        b.rail("+3V3", (3.23, 3.37), 0.5)
+        m = stm32(b, "STM32F407VGT6", "+3V3", vcap=("VCAP_1", "VCAP_2"))
+        u, _ = ethernet(b, m, "+3V3")
+        self.assertNotEqual(u.pins[b.pin(u, "~{RST}")], "NRST")
+        self.assertTrue(self.pulled(b, u.pins[b.pin(u, "~{RST}")], "GND"))
+        self.assertTrue(self.pulled(b, "ETH_TX_EN", "GND"))
+        self.assertTrue(any(p.ref[0] == "R" and p.value == "499" for p, _ in b.on(u.pins[b.pin(u, "XTAL2")])))
+
+    def test_crystal_with_too_much_resistance_is_refused(self):
+        from boardc.blocks import stm32
+        for key, good in (("X322512MSB4SI", False), ("ABM8-272-T3", True)):
+            b = Board("t", size=(60, 60), holes=None)
+            b.rail("+3V3", (3.23, 3.37), 0.4)
+            stm32(b, "STM32F407VGT6", "+3V3", hse=key, vcap=("VCAP_1", "VCAP_2"))
+            self.assertEqual(next(c for c in b.calcs if "critical transconductance" in c.title).ok, good, key)
+
+    def test_boot_button_only_where_it_leads_somewhere(self):
+        b, m = self.g4()
+        self.assertTrue(self.pulled(b, m.part.pins[b.pin(m.part, "PA10")], "+3V3"))        # the bootloader's serial input must not float
+        self.assertTrue(any(p.value == "BOOT" for p in b.parts.values()))
+        b, _ = self.g4(boot=None)
+        self.assertFalse(any(p.value == "BOOT" for p in b.parts.values()))
+        self.assertTrue(self.pulled(b, "BOOT0", "GND"))
+
+
 class PinPlan(unittest.TestCase):
     def board(self):
         b = small()

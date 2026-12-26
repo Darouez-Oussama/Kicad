@@ -1,3 +1,4 @@
 Designator,Part,Order code,Maker,Footprint
 J501,PZ254V-11-03P,C2937625,XFCN,PinHeader_1x03_P2.54mm_Vertical
 J701,1715734,,Phoenix Contact,"TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal"
+JP701,PZ254V-11-02P,C492401,XFCN,PinHeader_1x02_P2.54mm_Vertical

@@ -20,7 +20,7 @@ def entry(b, out, v, amps, edge="W", slide=(), connector="MKDS 1,5/2-5,08", bulk
     b.net(fused, kind="power", v=(v[0], top), amps=amps)
     b.rail(out, (v[0], top), amps, drop=0.02 * v[0])
     b.nets[out].work = v
-    j = add(b, "J", connector, {"1": raw, "2": "GND"}, edge=edge, slide=slide, labels={"1": "+", "2": "-"}, value=f"{out} IN")
+    j = add(b, "J", connector, {"1": raw, "2": "GND"}, edge=edge, slide=slide, labels={"1": "+", "2": "-"}, value=f"{out} {v[0]:g}-{v[1]:g}V")
     b.calc(f"{connector} contact current", amps, "A", None, catalogue.part(connector)["amps"] * 0.7, "worst trunk current", "connector rating, 70 % used")
     if fuse:
         stock = {float(k): v for k, v in catalogue.table()["fuses"].items()}
@@ -31,6 +31,8 @@ def entry(b, out, v, amps, edge="W", slide=(), connector="MKDS 1,5/2-5,08", bulk
                    {"1": raw, "2": fused}, near=at(j, "1", 9, 2), mpn=f"0451{rating:03.0f}.MRL", maker="Littelfuse", lcsc=stock[rating])
         f.seen = "jlc"
         b.calc("Fuse loading", amps / rating, "", None, 0.75, "I / I_rated", "Littelfuse: run at 75 % or less at 25 C")
+        if bulk:
+            b.calc("Fuse and the charging of the bulk capacitor", 120e-6 * v[1] ** 2 / (2 * 0.25), "A2s", None, 0.22 * 0.5, "C V^2 / (2 R), 120 uF through 0.25 ohm", "22 % of the melting I2t of the smallest fuse, 0.5 A2s, for 100 000 pulses")
         b.nets[raw].fuse = b.nets[fused].fuse = b.nets[out].fuse = rating
         prot = f
     else:
@@ -127,6 +129,9 @@ def diode_or(b, out, sources, amps):
     for s in sources:
         d = add(b, "D", "SS14", {"A": s, "K": out})
         d.watts = 0
+        if s != sources[0] and b.nets[s].v[1] <= 6:          # leakage through the diode would charge an open USB port, and a host waits for an empty one
+            R(b, "4.7k", s, "GND")
+            b.calc(f"{s} left by diode leakage when nothing is plugged in", 0.13 * 4.7, "V", None, 0.8, "0.13 mA (SS14 at 14 V and 75 C) x 4.7k", "USB-C: a source waits for less than 0.8 V")
         if s == sources[0]:                                  # a converter behind the diodes draws constant power, so less at a higher voltage
             d.draws[s] = amps * lo / max(lo, (b.nets[s].work or b.nets[s].v)[0] - k["vf"])
             b.nets[out].source = (d.ref, "K")

@@ -7,6 +7,7 @@ description: Prepare and check a JLCPCB order (Gerbers, BOM, CPL, part stock, pl
 
 `boardc build` writes `fab/` only for a board that passed. For a hand-drawn board use `pcbgate release`.
 
+0. `boardc review <board> --status` must say that the board was reviewed. If not, run the `pcb-review` skill first.
 1. Commit, build again without `--offline`, and read `fab/ORDER.md`. It lists the form fields and what to look at.
 2. `boardc parts <board>`: every order code read from JLCPCB's records. Anything "not measured" has a guessed rotation and must be looked at in their preview.
 3. The user uploads the files and pays. You cannot see their screen: ask for a screenshot of the placement preview and compare it with the render in `report.html`.

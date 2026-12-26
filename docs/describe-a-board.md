@@ -38,9 +38,9 @@ encoder(b, mcu, buf, "LEFT", v5, edge="S")
 | `diode_or(b, out, sources, amps)` | two supplies, neither feeding the other | |
 | `stm32(b, key, vdd, ...)` | capacitor per supply pin, analogue filter, crystal, reset, boot, SWD | load capacitors, oscillator margin |
 | `rp2040(b, vdd)`, `esp32s3(b, vdd)` | the same for those families | |
-| `usb_c`, `ethernet`, `can`, `rs485`, `qwiic` | from the chip to the connector | impedances, terminations, pull-ups, straps |
-| `l298`, `encoder`, `Schmitt` | motor bridge, quadrature input, buffer | heatsink, filter, which gate and which timer |
-| `analog_in` | two 0-10 V inputs that survive 30 V | divider corners, filter, fault current |
+| `usb_c`, `ethernet`, `can`, `rs485`, `qwiic` | from the chip to the connector | impedances, terminations with a jumper, surge protection, pull-ups, straps |
+| `l298`, `encoder`, `Schmitt` | motor bridge, quadrature input, buffer | heatsink, a fuse in each motor lead, ripple current, filter, which gate and which timer |
+| `analog_in` | two 0-10 V inputs that survive 30 V | divider corners, filter, clamp |
 | `led`, `test_points` | | LED resistor |
 
 `usb_c(..., sense=mcu)` adds the divider that lets the chip see whether a cable is plugged in. A board that does not run from USB needs it.
@@ -63,6 +63,10 @@ mcu.fix({"PA13": "SWDIO"})                     # it must be this one
 The placer tries them against the positions of the parts. The table of functions comes from KiCad's symbol, which for STM32 is made from ST's CubeMX data.
 `boardc pins <board>` prints the result as a C header. Read it before you write the driver: A and B of an encoder may be exchanged when that saves a crossing. It
 turns the count direction round, which is one polarity bit in the timer.
+
+## Your own 3D models
+
+Put `<footprint name>.step` or `.wrl` into a folder `3d/` beside `board.py`. It wins over every other source.
 
 ## Telling the layout what matters
 
@@ -106,6 +110,8 @@ The check walks KiCad's own netlist from pin to pin through resistors, fuses, bu
 | `boardc new DIR` | template |
 | `boardc calc DIR` | arithmetic and consistency, in seconds |
 | `boardc build DIR` | everything, and `fab/` when it passes: Gerbers, BOM, CPL, `ORDER.md`, `BRINGUP.md`. `--seconds 150` searches longer, `--replace` looks for a new placement |
+| `boardc build DIR --easyeda-models` | the same, with JLCPCB's detailed 3D models where KiCad has none. Needs `pip install easyeda2kicad`. EasyEDA owns the models, so they go into a folder that git ignores: use them for yourself, do not publish them |
+| `boardc review DIR` | pack the next review round. `--findings FILE` reads what the reviewer found, `--answer ID fixed "why"` answers it, `--status` says whether the board may be ordered |
 | `boardc check DIR` | judge the KiCad files as they are, after you routed by hand |
 | `boardc adopt DIR` | keep positions you changed in KiCad, then build again |
 | `boardc parts DIR` | compare order codes with JLCPCB's records |

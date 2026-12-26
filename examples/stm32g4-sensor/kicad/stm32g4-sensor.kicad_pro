@@ -76,10 +76,10 @@
         "schematic_color": "rgba(0, 0, 0, 0.000)"
       },
       {
-        "name": "Power_0.4mm",
+        "name": "Power_0.3mm",
         "priority": 1,
         "clearance": 0.132,
-        "track_width": 0.4,
+        "track_width": 0.3,
         "via_diameter": 0.6,
         "via_drill": 0.3,
         "diff_pair_width": 0.2,
@@ -112,10 +112,10 @@
         "schematic_color": "rgba(0, 0, 0, 0.000)"
       },
       {
-        "name": "Power_0.3mm",
+        "name": "Power_0.4mm",
         "priority": 3,
         "clearance": 0.132,
-        "track_width": 0.3,
+        "track_width": 0.4,
         "via_diameter": 0.6,
         "via_drill": 0.3,
         "diff_pair_width": 0.2,
@@ -177,20 +177,28 @@
         "pattern": "GND"
       },
       {
-        "netclass": "Power_0.4mm",
+        "netclass": "Power_0.3mm",
         "pattern": "/Power/VIN_IN"
       },
       {
-        "netclass": "Power_0.4mm",
+        "netclass": "Power_0.3mm",
         "pattern": "VIN_F"
       },
       {
-        "netclass": "Power_0.4mm",
+        "netclass": "Power_0.3mm",
         "pattern": "VIN"
       },
       {
-        "netclass": "Power_0.4mm",
-        "pattern": "+3V3"
+        "netclass": "Power_0.3mm",
+        "pattern": "/Power/SW_3V3"
+      },
+      {
+        "netclass": "Power_0.3mm",
+        "pattern": "/Power/BST_3V3"
+      },
+      {
+        "netclass": "Power_0.3mm",
+        "pattern": "+3V3A"
       },
       {
         "netclass": "Signal",
@@ -230,6 +238,10 @@
       },
       {
         "netclass": "Signal",
+        "pattern": "/Interfaces/CAN_TERM"
+      },
+      {
+        "netclass": "Signal",
         "pattern": "I2C_SDA"
       },
       {
@@ -249,16 +261,8 @@
         "pattern": "/MCU/LED_RUN"
       },
       {
-        "netclass": "Power_0.3mm",
-        "pattern": "/Power/SW_3V3"
-      },
-      {
-        "netclass": "Power_0.3mm",
-        "pattern": "/Power/BST_3V3"
-      },
-      {
-        "netclass": "Power_0.3mm",
-        "pattern": "+3V3A"
+        "netclass": "Power_0.4mm",
+        "pattern": "+3V3"
       },
       {
         "netclass": "Analog",

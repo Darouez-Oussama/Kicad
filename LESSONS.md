@@ -46,3 +46,15 @@ Lessons 15 to 36 come from about a month of generated boards. The details are in
 | 36 | All checks were green when a careful reading found lessons 33 to 35. Review circuits against datasheets, in a fresh session. | sign:schematic |
 | 37 | "Fully routed" was the only thing a placement had to prove, and one such board lost too much voltage and ran a pair 9 mm too long. Judge the finished copper before you accept the placement. | test:test_a_placement_that_breaks_a_limit_is_not_accepted |
 | 38 | Two bends within a tenth of a millimetre brought a pair 7 µm too close. A referee that did not draw the copper found it. | test:test_pair_keeps_its_gap_round_short_bends |
+| 39 | Half the chips were missing from the pictures, and nobody could have seen one turned round. KiCad names 3D models that do not exist. | gate:Every part can be seen in the pictures |
+| 40 | A reviewer who says "looks good" may not have looked. Plant a fault, and count only the reviews that find it. | test:test_a_round_that_misses_the_planted_fault_proves_nothing |
+| 41 | "5 mA injected current, so no clamp is needed" was a rule from memory. The datasheet of this chip says 0 mA, and 30 V on an input would have put 9.4 V on a 4.0 V pin. | test:test_analog_inputs_are_clamped |
+| 42 | A controller in reset can hold a whole CAN bus dominant through its pull-down. Pull TX up. | test:test_can_is_recessive_while_the_controller_is_in_reset |
+| 43 | A termination that cannot be switched off is wrong on every board that is not at the end of the bus. A cable terminal needs a TVS. | test:test_bus_terminals_are_guarded_and_termination_can_be_switched_off |
+| 44 | A limit of 120 mV made a 139 mV bus bias pass. The receiver is only sure above 200 mV. Check the limit as hard as the result, and prefer a part that needs no trick. | test:test_rs485_idle_level_is_above_the_receiver_threshold |
+| 45 | Two chips on one reset line need the longer of two reset times. The Ethernet PHY wants 25 ms, the MCU gives 7. | test:test_phy_has_its_own_reset_and_its_crystal_a_resistor |
+| 46 | A crystal's resistance from memory was 60 ohm. The listing says 80, and the oscillator had no margin left. | test:test_crystal_with_too_much_resistance_is_refused |
+| 47 | A BOOT button promised a bootloader that no connector on that board could reach. | test:test_boot_button_only_where_it_leads_somewhere |
+| 48 | A diode's leakage, or the pull-up of D+ through the ESD array, charges an open USB port. A host that finds voltage there does not switch on. | test:test_an_open_usb_port_is_empty |
+| 49 | Solder mask is no insulation under a metal connector shell. | test:test_nothing_but_ground_under_a_metal_shell |
+| 50 | A shorted motor lead takes a path that the current sensor does not see. A capacitor's voltage was checked, its ripple current was not. | test:test_motor_bridge_survives_its_surroundings |

@@ -15,7 +15,15 @@ def usb_c(b, dp, dm, vbus="VBUS", edge="E", slide=(), series=None, esd_rail=None
         b.pair(dp, dm, 90, edge_ns=4, weight=1.5)
     j = add(b, "J", "TYPE-C-31-M-12", {"VBUS": vbus, "GND": "GND", "SHIELD": "GND", "D+": cp, "D-": cm, "CC1": "CC1", "CC2": "CC2"},
             nc={"SBU1": "sideband, unused in USB 2.0", "SBU2": "sideband, unused in USB 2.0"}, edge=edge, slide=slide, value="USB-C")
-    add(b, "U", "USBLC6-2SC6", {"I/O1": cm, "I/O2": cp, "GND": "GND", "VBUS": esd_rail or vbus}, near=[at(j, "A7", 6, 5, why="ESD at the connector")], value="USBLC6")
+    shared = any(p.ref[0] == "D" and p.pins.get("2") == vbus for p in b.parts.values())           # a second supply exists: diode_or came first
+    if shared and not esd_rail:
+        esd_rail = "USB_CLAMP"
+        b.net(esd_rail, v=(0, 5.5), weight=0.8)
+        b.note("The ESD array's supply pin is not on VBUS. Through its inner diodes the pull-up of D+ would feed an open port to about 1.9 V while the board runs from its other "
+               "supply, and a USB-C source waits for less than 0.8 V.")
+    guard = add(b, "U", "USBLC6-2SC6", {"I/O1": cm, "I/O2": cp, "GND": "GND", "VBUS": esd_rail or vbus}, near=[at(j, "A7", 6, 5, why="ESD at the connector")], value="USBLC6")
+    if shared:
+        C(b, "100n", esd_rail, near=at(guard, "5", 3, 6, why="takes the charge of an ESD strike"))
     for cc in ("CC1", "CC2"):
         b.net(cc, weight=0.8)
         R(b, "5.1k", cc, "GND", near=at(j, cc, 5, 3))
@@ -65,7 +73,7 @@ def ethernet(b, mcu, vdd, edge="S", slide=(), sheet="Ethernet"):
     u = add(b, "U", "LAN8742AI-CZ-TR", {
         "VDD2A": va, "VDD1A": va, "VDDIO": vdd, "VDDCR": "ETH_VDDCR", "VSS": "GND", "LED2/~{INTSEL}": "ETH_LED2", "LED1/REGOFF": "ETH_LED1",
         "RXD1/MODE1": phy["RXD1"], "RXD0/MODE0": phy["RXD0"], "CRS_DV/MODE2": phy["CRS"], "RXER/PHYAD0": "ETH_PHYAD0", "MDIO": "ETH_MDIO", "MDC": "ETH_MDC",
-        "~{INT}/REFCLKO": phy["CLK"], "~{RST}": "NRST", "TXEN": "ETH_TX_EN", "TXD0": "ETH_TXD0", "TXD1": "ETH_TXD1", "TXN": "ETH_TXN", "TXP": "ETH_TXP",
+        "~{INT}/REFCLKO": phy["CLK"], "~{RST}": "ETH_NRST", "TXEN": "ETH_TX_EN", "TXD0": "ETH_TXD0", "TXD1": "ETH_TXD1", "TXN": "ETH_TXN", "TXP": "ETH_TXP",
         "RXN": "ETH_RXN", "RXP": "ETH_RXP", "RBIAS": "ETH_RBIAS"}, gap=1.0, draws={vdd: k["amps"] * 0.4, va: k["amps"] * 0.6})
     u.watts = 0.25
     fb = add(b, "FB", "BLM18AG601SN1D", {"1": vdd, "2": va}, value="600R", near=at(u, "1", 9, 3, mine="2"))
@@ -82,6 +90,12 @@ def ethernet(b, mcu, vdd, edge="S", slide=(), sheet="Ethernet"):
     for n in (phy["RXD0"], phy["RXD1"], phy["CRS"]):
         R(b, "10k", vdd, n, near=at(u, next(q for q, m in u.pins.items() if m == n), 9, 2, mine="2"))
     R(b, "10k", "ETH_PHYAD0", "GND")
+    R(b, "10k", "ETH_NRST", "GND")
+    b.net("ETH_NRST", weight=0.5)
+    mcu.io("ETH_NRST")
+    R(b, "4.7k", "ETH_TX_EN", "GND", near=at(u, "16", 12, 1.5))
+    b.note("The PHY stays in reset until firmware raises ETH_NRST. It needs 25 ms after its supplies are good (LAN8742A table 5-11), and the chip's own reset is over long "
+           "before that. Raise it first, then start the MAC, whose clock comes from the PHY. TX_EN is held low until then.")
     R(b, "1.5k", vdd, "ETH_MDIO")
     b.note("Straps: MODE = 111 (auto-negotiate), PHY address 0, REGOFF = 0 (internal 1.2 V on), nINTSEL = 0 (50 MHz out on pin 14).")
     b.calc("RMII series resistor + driver", 33 + 17, "ohm", 40, 60, "R + R_out (about 17 ohm)", "matches the 50 ohm track")
@@ -89,7 +103,8 @@ def ethernet(b, mcu, vdd, edge="S", slide=(), sheet="Ethernet"):
     b.calc("RMII receive margin at 60 mm", 20 - 7.0 - 2.0 - fly, "ns", 0.5, None, "20 - t_oval(PHY) 7.0 - t_su(MCU) 2.0 - 2 x flight", "LAN8742A table 5.12, STM32F407 RMII table")
     b.calc("RMII transmit margin at 60 mm", 20 - 11.5 - 7.5 - fly, "ns", 0.1, None, "20 - t_d(TXD) 11.5 - t_su(PHY) 7.5 - 2 x flight", "STM32F407 RMII table, LAN8742A table 5.12",
            why="the tight one: only 1 ns is left for both tracks, which is why every RMII track is limited to 60 mm")
-    crystal(b, u, "XTAL1/CLKIN", "XTAL2", "X322525MMB4SI", name="ETHX")
+    crystal(b, u, "XTAL1/CLKIN", "XTAL2", "X322525MMB4SI", series="499", name="ETHX")
+    b.note("499 ohm in series with XTAL2: the PHY drives a small 10 pF crystal too hard without it (LAN8742A table 5-17: 495 to 505 ohm for 100 uW crystals).")
     # line side
     b.group("RJ45 and line termination", sheet)
     j = add(b, "J", "HR911105A", {"TD+": "ETH_TXP", "TD-": "ETH_TXN", "RD+": "ETH_RXP", "RD-": "ETH_RXN", "TCT": va, "RCT": va, "8": "ETH_SHIELD", "SH": "ETH_SHIELD",
@@ -117,8 +132,23 @@ def ethernet(b, mcu, vdd, edge="S", slide=(), sheet="Ethernet"):
     return u, j
 
 
+def _bus_guard(b, j, a, z, mm=9, weight=4):
+    """Both bus lines clamped at the terminal. The same part suits RS-485 and 3.3 V CAN: it leaves -7 to +12 V alone."""
+    add(b, "D", "PSM712-LF-T7", {"1": a, "2": z, "3": "GND"}, near=[at(j, "1", mm, weight, why="surge protection at the terminal"), at(j, "2", mm, weight, mine="2")], value="PSM712")
+    b.note("The TVS takes ESD and surges on the cable. It does not make the terminal safe for a steady 24 V: the transceiver is destroyed above its bus rating.")
+
+
+def _terminator(b, j, a, z, name):
+    """120 ohm that a jumper cap puts across the bus."""
+    mid = f"{name}_TERM"
+    b.net(mid, v=b.nets[a].v, weight=0.6)
+    R(b, "120", a, mid, near=at(j, "1", 14, 2))
+    jp = add(b, "JP", "PZ254V-11-02P", {"1": mid, "2": z}, value="120R", near=at(j, "2", 16, 1, mine="2"))
+    jp.note = "Needs a 2.54 mm jumper cap, fitted only on the two boards at the ends of the bus"
+
+
 def can(b, mcu, vdd, tx="CAN_TX", rx="CAN_RX", edge="W", slide=(), terminate=True, instances=("CAN1", "CAN2", "FDCAN1", "FDCAN2"), sheet="Interfaces", name="CAN"):
-    """3.3 V CAN transceiver to a screw terminal, with split termination behind a jumper-free 120 ohm."""
+    """3.3 V CAN transceiver to a screw terminal, with surge protection and a termination that a jumper switches on."""
     b.group("CAN bus", sheet)
     k = catalogue.part("SN65HVD230DR")
     b.pair(f"{name}_H", f"{name}_L", 120, edge_ns=25, weight=1.2)
@@ -128,10 +158,13 @@ def can(b, mcu, vdd, tx="CAN_TX", rx="CAN_RX", edge="W", slide=(), terminate=Tru
             draws={vdd: k["amps"]})
     C(b, "100n", vdd, near=at(u, "3", 2.6, 8))
     R(b, "10k", f"{name}_RS", "GND", near=at(u, "8", 5, 3))
+    R(b, "10k", vdd, tx, near=at(u, "1", 8, 2, mine="2"))
+    b.note("10 k holds TX at the recessive level while the controller is in reset. The transceiver's own 100 k is too weak (TI SN65HVD230, layout guidelines), and a "
+           "chip that pulls its pins down in reset would block the whole bus.")
     j = add(b, "J", "MKDS 1,5/3-5,08", {"1": f"{name}_H", "2": f"{name}_L", "3": "GND"}, edge=edge, slide=slide, labels={"1": "H", "2": "L", "3": "GND"}, value="CAN")
+    _bus_guard(b, j, f"{name}_H", f"{name}_L")
     if terminate:
-        r = R(b, "120", f"{name}_H", f"{name}_L", near=at(j, "1", 14, 2))
-        r.note = "leave out if this board is not at the end of the bus"
+        _terminator(b, j, f"{name}_H", f"{name}_L", name)
         b.calc("CAN termination heat", 3.0 ** 2 / 120, "W", None, 0.08, "V_diff^2 / R at 3 V", "0603 is rated 0.1 W")
     if mcu:
         options = [i for i in instances if f"{i}_TX" in mcu.funcs]
@@ -143,26 +176,29 @@ def can(b, mcu, vdd, tx="CAN_TX", rx="CAN_RX", edge="W", slide=(), terminate=Tru
 
 
 def rs485(b, mcu, vdd, edge="W", slide=(), name="RS485", sheet="Interfaces"):
-    """Half-duplex RS-485 with termination and fail-safe bias."""
+    """Half-duplex RS-485 whose receiver reads an idle, open or shorted bus as high, so that the bus needs no bias resistors."""
     b.group("RS-485", sheet)
-    k = catalogue.part("SP3485EN")
-    b.pair(f"{name}_A", f"{name}_B", 120, edge_ns=20, weight=1.2)
+    k = catalogue.part("THVD1400DR")
+    b.pair(f"{name}_A", f"{name}_B", 120, edge_ns=100, weight=1.2)
     for n in ("A", "B"):
         b.nets[f"{name}_{n}"].v = (-7, 12)
-    u = add(b, "U", "SP3485EN", {"RO": f"{name}_RX", "~{RE}": f"{name}_DE", "DE": f"{name}_DE", "DI": f"{name}_TX", "GND": "GND", "A": f"{name}_A", "B": f"{name}_B", "VCC": vdd},
+        b.net(f"{name}_{n}_U", v=(-7, 12), weight=1.0)
+    u = add(b, "U", "THVD1400DR", {"RO": f"{name}_RX", "~{RE}": f"{name}_DE", "DE": f"{name}_DE", "DI": f"{name}_TX", "GND": "GND", "A": f"{name}_A_U", "B": f"{name}_B_U", "VCC": vdd},
             draws={vdd: k["amps"]})
     C(b, "100n", vdd, near=at(u, "8", 2.6, 8))
     R(b, "10k", f"{name}_DE", "GND")
     R(b, "10k", vdd, f"{name}_RX")                              # the receiver lets go of this line while the board transmits
     j = add(b, "J", "MKDS 1,5/3-5,08", {"1": f"{name}_A", "2": f"{name}_B", "3": "GND"}, edge=edge, slide=slide, labels={"1": "A", "2": "B", "3": "GND"}, value="RS-485")
-    R(b, "120", f"{name}_A", f"{name}_B", near=at(j, "1", 14, 2)).note = "leave out if this board is not at the end of the bus"
-    R(b, "680", vdd, f"{name}_A")
-    R(b, "680", f"{name}_B", "GND")
-    v = 3.3 * 60 / (60 + 1360)
-    b.calc("Idle bus voltage from bias resistors", v * 1000, "mV", 120, None, "3.3 V * 60 / (60 + 2 * 680), both ends terminated", "receiver threshold is within +-200 mV; EN edges read high above about 50 mV")
+    _bus_guard(b, j, f"{name}_A", f"{name}_B", 8, 8)
+    _terminator(b, j, f"{name}_A", f"{name}_B", name)
+    for n, pin in (("A", "6"), ("B", "7")):
+        R(b, "10", f"{name}_{n}", f"{name}_{n}_U", near=at(u, pin, 6, 4, mine="2", why="between the TVS and the bus pin"))
+    b.note("In a surge the TVS lets up to 26 V through and the bus pins stand 16 V. 10 ohm in each line limits what is left (TI THVD1400, figure 8-5).")
+    b.calc("Bus level left after the 10 ohm resistors", 1.5 * 60 / 80, "V", 0.5, None, "1.5 V x 60 / (60 + 2 x 10), both ends terminated", "a receiver needs 0.2 V, 0.5 V leaves room for the cable")
+    b.calc("Idle bus above the receiver's switching point", 0 - (-45), "mV", 30, None, "0 V - V_IT+(max)", "TI THVD1400: V_IT+ is -45 mV at most", why="so no bias resistors, which would burn when 12 V touches the bus and may exist only once per bus")
     mcu.uart("RS-485", f"{name}_TX", f"{name}_RX")
     mcu.io(f"{name}_DE")
-    b.note("DE is pulled low: the board listens until firmware takes the bus.")
+    b.note("DE is pulled low: the board listens until firmware takes the bus. Up to 500 kbit/s.")
     return u, j
 
 

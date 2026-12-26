@@ -66,6 +66,24 @@ about = "TVS 15 V standoff, 24.4 V clamp at 24.6 A, 600 W"
 standoff = 15.0
 clamp = 24.4
 
+["BAT54S,215"]
+symbol = "Diode:BAT54S"
+footprint = "Package_TO_SOT_SMD:SOT-23"
+lcsc = "C47546"
+maker = "Nexperia"
+seen = "jlc"
+about = "Two Schottky diodes in series, 0.4 V at 10 mA, 2 uA at 25 V"
+vf = 0.4
+leak = 2e-6
+
+["PSM712-LF-T7"]
+symbol = "Diode:SM712_SOT23"
+footprint = "Package_TO_SOT_SMD:SOT-23"
+lcsc = "C32677"
+maker = "ProTek"
+seen = "jlc"
+about = "TVS for two bus lines, -7 V and +12 V standoff, 75 pF"
+
 [SMBJ33A]
 symbol = "Device:D_Zener"
 footprint = "Diode_SMD:D_SMB"
@@ -112,7 +130,27 @@ maker = "Semtech"
 seen = "jlc"
 about = "Signal diode 100 V"
 
+["0466002.NRHF"]
+symbol = "Device:Fuse"
+footprint = "Fuse:Fuse_1206_3216Metric"
+lcsc = "C3105"
+maker = "Littelfuse"
+seen = "jlc"
+about = "2 A very fast 1206 fuse, melting I2t 0.23 A2s"
+amps = 2.0
+
+["EEHZA1V101P"]
+symbol = "Device:C_Polarized"
+footprint = "Capacitor_SMD:CP_Elec_8x10.5"
+lcsc = "C454289"
+maker = "Panasonic"
+seen = "jlc"
+about = "100 uF 35 V hybrid capacitor, 27 milliohm, 2.3 A ripple at 100 kHz"
+volts = 35
+ripple = 2.3
+
 [fuses]                 # Littelfuse 451 series, 2410 size: rating -> order code
+"1" = "C3099"
 "2" = "C99547"
 "5" = "C48467"
 
@@ -152,6 +190,7 @@ seen = "jlc"
 about = "USB-C 2.0 receptacle, 16 pin, mid height"
 face = "S"
 overhang = 0.4
+metal = [-4.47, -2.2, 4.47, 3.65]        # grounded shell resting on the board: no other track on top under it
 
 ["LAN8742AI-CZ-TR"]
 symbol = "Interface_Ethernet:LAN8742A"
@@ -179,11 +218,23 @@ footprint = "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm"
 lcsc = "C9002"
 maker = "YXC"
 seen = "jlc"
-about = "12 MHz 20 pF 10 ppm crystal"
+about = "12 MHz 20 pF 10 ppm crystal. Its 80 ohm leave no start-up margin on an STM32F4"
 freq = 12e6
 cl = 20.0
-esr = 60.0
+esr = 80.0
 c0 = 5.0
+
+["ABM8-272-T3"]
+symbol = "Device:Crystal_GND24"
+footprint = "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm"
+lcsc = "C20625731"
+maker = "Abracon"
+seen = "jlc"
+about = "12 MHz 10 pF 50 ohm crystal, the one in Raspberry Pi's RP2040 design guide"
+freq = 12e6
+cl = 10.0
+esr = 50.0
+c0 = 7.0               # largest shunt capacitance usual for this family
 
 ["X322525MMB4SI"]
 symbol = "Device:Crystal_GND24"
@@ -276,6 +327,14 @@ seen = "jlc"
 about = "3.3 V CAN transceiver, 1 Mbit/s"
 amps = 0.07
 
+[THVD1400DR]
+symbol = "Interface_UART:THVD1400D"
+lcsc = "C3235232"
+maker = "Texas Instruments"
+seen = "jlc"
+about = "RS-485 transceiver, 500 kbit/s, 3-5.5 V, idle bus reads high without bias, bus pins +-16 V and 12 kV contact"
+amps = 0.06
+
 [SP3485EN]
 symbol = "Interface_UART:SP3485EN"
 lcsc = "C8963"
@@ -358,6 +417,15 @@ seen = "jlc"
 about = "Pin header 1x6, 2.54 mm"
 assemble = "hand"
 
+["PZ254V-11-02P"]
+symbol = "Connector_Generic:Conn_01x02"
+footprint = "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
+lcsc = "C492401"
+maker = "XFCN"
+seen = "jlc"
+about = "Pin header 1x2, 2.54 mm, for a jumper cap"
+assemble = "hand"
+
 ["PZ254V-11-03P"]
 symbol = "Connector_Generic:Conn_01x03"
 footprint = "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical"
@@ -410,6 +478,7 @@ farad = 100e-6
 # --- chip passives: value -> order code. JLCPCB "basic" parts where one exists (no feeder fee).
 [R0603]
 "0" = "C21189"
+"10" = "C22859"
 "33" = "C23140"
 "49.9" = "C23185"
 "68" = "C27592"
@@ -418,7 +487,9 @@ farad = 100e-6
 "220" = "C22962"
 "270" = "C22966"
 "330" = "C23138"
+"390" = "C23151"
 "470" = "C23179"
+"499" = "C23065"
 "680" = "C23228"
 "1k" = "C21190"
 "1.5k" = "C22843"
@@ -443,7 +514,7 @@ farad = 100e-6
 "1M" = "C22935"
 
 [R0603.seen]
-jlc = ["33", "49.9", "120", "220", "270", "680", "1k", "1.5k", "2.2k", "4.7k", "5.1k", "10k", "12.1k", "22k", "27", "1M"]
+jlc = ["10", "33", "49.9", "120", "220", "270", "390", "499", "680", "1k", "1.5k", "2.2k", "4.7k", "5.1k", "10k", "12.1k", "22k", "27", "1M"]
 
 [C0603]
 "12p" = "C38523"
