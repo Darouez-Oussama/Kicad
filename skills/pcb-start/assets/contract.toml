@@ -1,0 +1,42 @@
+# What this board must be. Written from datasheets, before the schematic.
+# See docs/contract.md in github.com/Darouez-Oussama/Kicad for every key.
+
+[board]
+name = "My board"
+ground = ["GND"]
+
+# [[part]]
+# ref = "U1"
+# value = "exact name shown on the schematic"
+# footprint = "Library:Footprint"
+# datasheet = "https://manufacturer/file.pdf"
+# pinout = "page 5, table 3, SOIC-8 column"
+# pins = { 1 = "SDA", 2 = "SCL", 3 = "VCC=VDD" }     # datasheet name, or "datasheet=symbol"
+# supply = { pins = ["3"], min = 2.8, max = 5.5 }
+
+# [[net]]
+# name = "+3V3"
+# pins = ["U1.3", "C1.1"]
+# why = ""
+
+# [[nc]]
+# pins = ["U1.7"]
+# why = "datasheet p. 6: leave open"
+
+# [[rail]]
+# net = "+3V3"
+# volts = 3.3
+# source_ma = 500
+# loads = { U1 = 20 }
+
+# [[decouple]]
+# pin = "U1.3"
+# cap = "C1"
+# max_mm = 3
+
+# [[calc]]
+# name = "3V3 regulator output"
+# expr = "0.8 * (1 + R1/R2)"
+# min = 3.2
+# max = 3.4
+# tol = 0.01

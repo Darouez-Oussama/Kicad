@@ -1,0 +1,39 @@
+"""Every lesson's guard, and every relative link, must exist."""
+import re
+import unittest
+from pathlib import Path
+
+from pcbgate import contract, signoff
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+class Docs(unittest.TestCase):
+    def test_every_lesson_has_a_guard(self):
+        tests = "".join(p.read_text() for p in (ROOT / "tests").glob("test_*.py"))
+        rows = re.findall(r"^\| (\d+) \|.*\| (\w+):(\w+) \|$", (ROOT / "LESSONS.md").read_text(), re.M)
+        self.assertEqual([int(n) for n, *_ in rows], list(range(1, len(rows) + 1)))
+        for number, kind, name in rows:
+            exists = {"test": f"def {name}(" in tests, "contract": name in contract.SCHEMA,
+                      "sign": name in signoff.BOARD or name == "pinout"}[kind]
+            self.assertTrue(exists, f"lesson {number}: no guard {kind}:{name}")
+
+    def test_links(self):
+        for page in ROOT.rglob("*.md"):
+            for link in re.findall(r"\]\((?!https?:|#)([^)#]+)", page.read_text()):
+                self.assertTrue((page.parent / link).exists(), f"{page.relative_to(ROOT)} -> {link}")
+
+    def test_template_contract_loads(self):
+        assets = ROOT / "skills" / "pcb-start" / "assets"
+        contract.load(assets / "contract.toml")
+        text = "\n".join(re.sub(r"^# ?(?=\[|\w+ = )", "", l) for l in (assets / "contract.toml").read_text().splitlines())
+        path = ROOT / "tests" / "tmp-contract.toml"
+        try:
+            path.write_text(text)
+            self.assertIn("calc", contract.load(path))
+        finally:
+            path.unlink()
+
+
+if __name__ == "__main__":
+    unittest.main()

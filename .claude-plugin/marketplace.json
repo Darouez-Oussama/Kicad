@@ -1,0 +1,8 @@
+{
+  "name": "kicad-process",
+  "description": "A PCB design process for people working with Claude, with a fail-closed gate before ordering",
+  "owner": { "name": "Darouez-Oussama" },
+  "plugins": [
+    { "name": "pcb", "source": "./", "description": "Start, build, review, bring up and learn from KiCad boards" }
+  ]
+}

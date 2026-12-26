@@ -1,0 +1,20 @@
+name: PCB
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    container:
+      image: kicad/kicad:10.0
+      options: --user root
+    steps:
+      - uses: actions/checkout@v4
+      - name: Library tables, or ERC warns about every symbol
+        run: |
+          mkdir -p "$HOME/.config/kicad/10.0"
+          cp /usr/share/kicad/template/sym-lib-table /usr/share/kicad/template/fp-lib-table "$HOME/.config/kicad/10.0/"
+      - name: pcbgate
+        run: |
+          git clone --depth 1 https://github.com/Darouez-Oussama/Kicad.git /opt/pcbgate
+          PYTHONPATH=/opt/pcbgate python3 -m pcbgate check .
