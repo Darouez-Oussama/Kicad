@@ -82,6 +82,96 @@
      "why": "499 ohm in series with XTAL2, as LAN8742A table 5-17 requires for a 100 uW crystal."
     }
    ]
+  },
+  {
+   "n": 2,
+   "design": "65bb0169d5ee88c8",
+   "started": "2026-12-26",
+   "reviewer": "a new agent without the design conversation (only this folder and datasheets)",
+   "planted": "U601: LEFT_ENC_B and RIGHT_ENC_B exchanged on pins 92 and 91",
+   "caught": true,
+   "caught_by": "The B channels of the two encoders are swapped between the timers: TIM3 gets RIGHT_ENC_A on CH1 and LEFT_ENC_B on CH2, TIM4 gets RIGHT_ENC_B on CH1 and LEFT_ENC_A on CH2, so neither timer sees both phases of one encoder.",
+   "checked": [
+    "Request against design: two encoder inputs, PWM for both bridges from one timer (TIM8 CH2 and CH3 on PC7 and PC8), Ethernet and USB are present; the encoders are the finding above",
+    "Reverse battery: Q201 AO4407A has drain to the fuse, source to VMOT, gate to GND through 10 k, zener cathode at the source; body diode and turn-off direction are right (AO4407A datasheet, 30 V, 25 V gate)",
+    "Surge chain: SMBJ15A after fuse and MOSFET, cathode to VMOT; 24.4 V clamp against AP63203/AP63205 32 V, capacitors 35 V, SS14 40 V, SS36 60 V, L298 46 V",
+    "Bucks: pins, EN on VIN, 100 nF bootstrap, 10 uF in, 2 x 22 uF out, 4.7 uH (AP63200 series datasheet tables 2 and 3; 3.9 uH is listed for 3.3 V, 4.7 uH is inside the 2.2 to 10 uH range); 3.96 V from USB is above the 3.8 V minimum and the 3.70 V start threshold",
+    "USB: 5.1 k on each CC pin, D+/D- on both rows, USBLC6-2 pinout (ST datasheet), no VBUS back-feed through D402, divider into PB15 stays below its limits",
+    "USB only, no battery: 5 V rail, encoders and L298 are off, 3.3 V runs; the L298 inputs may be driven with Vss absent (absolute maximum 7 V, not tied to Vss)",
+    "STM32F407 LQFP100: supply pins, both 2.2 uF VCAP, BOOT0, BOOT1, VREF+, HSE pins, ETH RMII pins, TIM8 pins, ADC1_IN13 and ADC1_IN9 against the datasheet",
+    "DFU: 12 MHz HSE is allowed (AN2606 rev 71 tables 74 and 76), RX pins are at known levels; PB11 is held low by R1111, and AN2606 page 50 allows low or high",
+    "L298N: all 15 pins (datasheet page 4), 2.3 V input threshold against 3.3 V logic, enables pulled low in reset, freewheel diodes the right way round, sense voltage, Multiwatt15 V lead rows and direction of the tab (page 12)",
+    "LAN8742A: pinout, 12.1 k RBIAS, VDDCR 1 uF + 470 pF, MODE 111, address 0, REGOFF low, nINTSEL low with LEDs active high, REF_CLK out mode, reset held low by 10 k against a 50 uA pull-up, 499 ohm for XTAL2, 25 ms reset time (tables 5-6, 5-7, 5-11, 5-12, 5-17)",
+    "Ethernet magnetics: both centre taps on 3.3 V, 49.9 ohm to 3.3 V on all four lines, shield through 1 M and 4.7 nF; pin numbers only against the symbol",
+    "RMII timing: STM32F407 table 65 (11.5 ns) and LAN8742A table 5-12 (7.5 ns) leave 1 ns less the track delay on transmit, as calculated",
+    "Encoder inputs: 5 V pull-ups into SN74LVC14A inputs are inside 5.5 V (TI datasheet); unused inputs are grounded",
+    "Copper: solid GND on layer 2, split supply plane on layer 3, all four copper pages, both sides and the angle view; silkscreen polarity of J201, J1501, J1601, J901, J1801 and J1901 against the nets"
+   ],
+   "not_checked": [
+    "HR911105A datasheet (LCSC is blocked): pinout and LED polarity of the jack taken from the schematic symbol only",
+    "0451005.MRL datasheet (Littelfuse returned 403): opening time and breaking capacity of the fuse",
+    "RVT1V101M0607 datasheet (LCSC is blocked): ripple rating and ESR, hence the low certainty of that finding",
+    "Load capacitance and drive level of X322525MMB4SI and ABM8-272-T3: no datasheet opened",
+    "SMBJ15A, SS14, SS36, BZT52C12 and LED makers' datasheets: usual values assumed",
+    "Whether the DFU bootloader really tolerates PB11 low and an encoder resting on PB5: only AN2606's general statement supports it, try it on the first board",
+    "Motor and encoder data: stall current, encoder supply current and cable length are not given"
+   ],
+   "findings": [
+    {
+     "id": "2.1",
+     "where": [
+      "U1401",
+      "F201",
+      "R1501",
+      "R1601",
+      "J1501",
+      "J1601"
+     ],
+     "grade": "degraded",
+     "sure": "medium",
+     "what": "Nothing in hardware limits the motor current: the only fuse (5 A) is above what one L298N bridge survives (2 A DC, 3 A for 100 ms), and a motor lead shorted to GND does not flow through the sense resistor, so firmware cannot see it either.",
+     "evidence": "L298 datasheet DS0218 rev 5 page 3: 2 A DC, 2.5 A repetitive, 3 A non-repetitive (100 ms) per channel; the features list overtemperature protection but no current limit. Page 9: overcurrent protection has to be made from the sense voltage by switching the enable low. R1501/R1601 sit between the lower emitters (pins 1 and 15) and GND, so they carry bridge current but not OUT-to-GND fault current. F201 is one 5 A fast fuse for both bridges. The design is budgeted for 1 A per motor; a stall current is not stated anywhere.",
+     "consequence": "A stalled motor that takes more than 2 A, or a loose strand between M+ and M- while the firmware is not yet watching the current, overloads the L298N and can destroy it before the fuse opens.",
+     "fix": "Smallest change: state the limit (motor stall current at most 2 A) on the board and in the manual, and make the ADC1 analog watchdog on PC3 and PB1 drop the enables. Better on the next revision: a fuse or PTC of about 2 A per motor, or a comparator on the sense lines to TIM8 break.",
+     "answer": "fixed",
+     "why": "A very fast 2 A fuse in each of the four motor leads. The notes ask the firmware to switch the enables off above 2 A."
+    },
+    {
+     "id": "2.2",
+     "where": [
+      "C201",
+      "C1403"
+     ],
+     "grade": "degraded",
+     "sure": "low",
+     "what": "The two small 100 uF electrolytics carry the PWM ripple of both motors, probably two to four times their ripple rating, and the calculations check only their voltage.",
+     "evidence": "PWM is on the enables, so in the off time the motor current returns to VMOT through the upper Schottkys: supply current swings +I to -I, and both channels are on TIM8 and therefore in phase. My calculation at 8 kHz, 1 A per motor, duty 50 to 80 %, battery loop 0.08 to 0.15 ohm and 0.5 to 1 uH, capacitor ESR 0.5 to 0.8 ohm (assumed) gives 0.22 to 0.46 A RMS in each capacitor. A search result for the LCSC listing of VT1V101M0607 (same maker and size) says 87 mA at 120 Hz. I could not open the maker's datasheet, so rating and ESR are not proven.",
+     "consequence": "Not a first-day failure: the capacitors run warm and dry out early, then ripple on VMOT grows. At 0.5 A per motor it is about half as bad.",
+     "fix": "Use low-impedance types with a stated 100 kHz ripple rating of 0.5 A or more (a larger can, e.g. 8 x 10 mm, 220 uF 35 V), or add a few 10 uF 50 V ceramics at U1401.4. In firmware, let one channel use the inverted PWM mode so the two motors do not switch together.",
+     "answer": "fixed",
+     "why": "The capacitor at the bridge is now a 27 milliohm hybrid with 2.3 A ripple rating, and the ripple is calculated: 1.0 A at most, 1.38 A allowed at 8 kHz."
+    },
+    {
+     "id": "2.3",
+     "where": [
+      "U1401",
+      "C1401"
+     ],
+     "grade": "untidy",
+     "sure": "medium",
+     "what": "The heatsink the L298N cannot live without is not a part of the design, and the place where it goes has C1401 with a live VMOT pad in it.",
+     "evidence": "7.5 W and 35 K/W to air (L298 datasheet page 3) need about 7 K/W; the only trace of it is a schematic note, there is no line in the parts and nothing on the silkscreen. The back of the tab lies at y = 12.6 - 5.08 - 4.55 = 3.0 mm (datasheet page 13, M and M1); C1401 is at x 51.6, y 1.4, right behind it, and the tab is GND (pin 8, page 4).",
+     "consequence": "A builder who fits no heatsink gets thermal shutdown after a short run. One who lets a metal heatsink stand on the board can short VMOT to GND at C1401 and blow F201.",
+     "fix": "Add the heatsink with its order code to the parts list, print 'HEATSINK' on the silkscreen, and move C1401 to the pin side of U1401, or require a heatsink that stays clear of the board.",
+     "answer": "fixed",
+     "why": "The tab is flush with the board edge, so the heatsink hangs outside and no part can sit behind it. The heatsink is on the list of parts to fit by hand."
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "design": "45d4ab739037b5ed",
+   "started": "2026-12-26"
   }
  ]
 }

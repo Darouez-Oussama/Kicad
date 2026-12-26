@@ -1,0 +1,18 @@
+{
+ "C22859|R_0603_1608Metric": {
+  "dx": 0.0,
+  "dy": 0.0,
+  "footprint": "Resistor_SMD:R_0603_1608Metric",
+  "kind": "Basic Part",
+  "maker": "UNI-ROYAL(\u539a\u58f0)",
+  "mpn": "0603WAF100JT5E",
+  "names_differ": [],
+  "note": "",
+  "ok": true,
+  "on": "2026-12-26",
+  "package": "R0603",
+  "pads": 2,
+  "rot": 0,
+  "worst": 0.072
+ }
+}

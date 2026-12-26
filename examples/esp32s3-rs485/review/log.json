@@ -176,6 +176,83 @@
   {
    "n": 3,
    "design": "eceb0dac960f3aad",
+   "started": "2026-12-26",
+   "reviewer": "Claude Opus 5.6, a new agent without the design conversation; saw only this folder and datasheets",
+   "planted": "D201 turned round",
+   "caught": true,
+   "caught_by": "The input TVS D201 (SMBJ15A, unidirectional) is drawn backwards: its cathode (pad 1, K) is on GND and its anode (pad 2, A) is on VIN, so it is a forward-biased diode straight across the 9-14.5 V input.",
+   "checked": [
+    "ESP32-S3-WROOM-1 pin numbers and names against datasheet v1.8 table 3-1, p.11-12: all 41 pads agree, USB D- on IO19 (pin 13) and D+ on IO20 (pin 14)",
+    "N8R2 has quad PSRAM: IO35-37 are free and IO47/IO48 work at 3.3 V, so IO48 as SDA is allowed (module datasheet p.3 and p.11)",
+    "Straps: IO0 pulled up by 10k with a button, IO3 open, IO45 and IO46 pulled down inside the chip, so normal boot and the USB bootloader are both reachable (module datasheet p.13)",
+    "EN delay 10k and 1 uF as Espressif recommends (module datasheet p.41)",
+    "Before firmware runs: IO10 only has a 60 us low glitch and R701 holds DE and /RE low, so the board does not drive the bus (ESP32-S3 datasheet p.16-18)",
+    "RX while transmitting: RO is high impedance when /RE is high, and R702 keeps it high (THVD1400 table 7-2)",
+    "THVD1400 pin numbers, 3.3 V supply, logic levels and built-in failsafe for open, shorted and idle bus: V_IT+ is -45 mV at most (datasheet p.4-6)",
+    "AP63203 pin numbers, EN tied to VIN, 100 nF bootstrap, FB straight to the 3.3 V output, 4.7 uH and 2 x 22 uF (datasheet p.1-2)",
+    "AP63203 from USB alone: 4.4 V minus the Schottky is 3.85-3.96 V, above 3.8 V and above the 3.7 V worst-case start threshold; it holds the high side on near dropout (datasheet p.4, 5, 14)",
+    "AP63203 at the 24.4 V clamp: 32 V operating, 35 V absolute maximum (datasheet p.4)",
+    "Q201 AO4407A as reverse-polarity switch: drain to the input, source to the load, body diode the right way, gate to GND by 10k, D202 with its cathode on the source limits V_GS to 12 V of 25 V (AO4407A datasheet p.1)",
+    "D301 and D302 point into VSYS; neither input drives the other except for leakage",
+    "USB-C: separate 5.1 k on CC1 and CC2, both D+ pads and both D- pads joined, USBLC6 pin numbers (DS4260 p.1)",
+    "Qwiic order GND, 3V3, SDA, SCL on pins 1 to 4, with 2.2k pull-ups to 3.3 V",
+    "D202, D901 and D902 polarity; LED current about 2 mA, low but visible",
+    "Antenna: at the board edge, no copper on either layer below it, 15 mm clear to each side (layers.pdf, measured)",
+    "Layout pictures: bottom layer is an almost unbroken ground plane, C401 and C402 are beside U401, the switch node is short, connectors face the board edges, terminal labels agree with pad 1",
+    "All five schematic pages, both copper pages and the three pictures were looked at; CALCULATIONS.md was read last"
+   ],
+   "not_checked": [
+    "ProTek PSM712 datasheet: protekdevices.com and semtech.com are blocked, Littelfuse returned a web page instead of the PDF; pinout and clamp voltage are from general knowledge and a search summary",
+    "USB Type-C specification text on when a source may apply VBUS: not opened; ST AN5225 and the FUSB303 datasheet were used instead. How many computers refuse a port held at 1.9 V is not known",
+    "Forward voltage of the USBLC6 diode at 0.4 mA: the datasheet gives only 1.1 V maximum at 10 mA, 0.55 V was assumed; at 1.1 V the result is still 1.5 V. An 'ST compatible' copy may differ",
+    "Datasheets of the exact brands fitted for D201 (Ruilon), D301/D302 (MDD), D202, L401 and the LEDs: Vishay parts of the same type were read for the TVS and the Schottky",
+    "Littelfuse 451 fuse datasheet (web page instead of PDF): time to open and inrush margin not verified",
+    "C&K KMR2 and HRO TYPE-C-31-M-12 drawings: footprints and overhang at the board edge not compared with the maker's drawing",
+    "Radio effect of the USB pair that runs along the edge of the antenna clearance and under the module: cannot be calculated from this folder",
+    "EMC, and supply behaviour under real Wi-Fi transmit bursts: need a built board"
+   ],
+   "findings": [
+    {
+     "id": "3.1",
+     "where": [
+      "U601.5",
+      "U601.3",
+      "U601.4",
+      "U501.14",
+      "R301",
+      "J601"
+     ],
+     "grade": "degraded",
+     "sure": "medium",
+     "what": "When the board runs from VIN, the ESP32-S3's D+ pull-up feeds VBUS through the steering diode inside U601 and holds VBUS near 1.9 V, above the 0.8 V below which a USB-C source is allowed to switch its 5 V on.",
+     "evidence": "USBLC6-2 datasheet DS4260 p.1 diagram and p.5 figure 5: a diode runs from each I/O pin to the VBUS pin; here pin 5 is on VBUS. ESP32-S3 datasheet v2.2 p.17-18: GPIO20 has USB_PU at reset and after reset. ESP32-S3 TRM v1.8 p.1257: the pull-up is 2.2 k (or 1.1 k). With R301 = 4.7 k the only load: (3.3 - 0.55) x 4.7 / (4.7 + 2.2) = 1.87 V, and 2.07 V with the designer's own 0.13 mA of D302 leakage. CALCULATIONS.md finds 0.611 V against the 0.8 V limit, but counts the D302 leakage only. ST AN5225 p.36: a source must measure vSafe0V, 'for certification purposes, vSafe0V must be checked'; FUSB303 datasheet p.9: vSafe0V threshold 0.8 V maximum. The USB Type-C specification itself was not opened. Counter-evidence: some source ports discharge VBUS actively while unattached (TPS65994AE), and USB-A to C cables are not affected, so the effect depends on the computer.",
+     "consequence": "With 12 V connected, plugging a USB-C to USB-C cable into some laptops does nothing: no VBUS, no serial port, no programming. The same cable works when 12 V is off, or through a USB-A port. It looks like a bad cable or bad firmware.",
+     "fix": "Take U601.5 off VBUS: leave it open or give it only its own 100 nF to GND (the clamp to GND is inside the part). Or use an ESD array with no diode to VBUS. Lowering R301 enough (about 900 ohm or less) also works but costs about 6 mA from USB. Measure VBUS on J601 with VIN on and USB unplugged: it must be below 0.8 V.",
+     "answer": "fixed",
+     "why": "The ESD array's supply pin is off VBUS and has its own 100 nF, so the pull-up of D+ no longer reaches the port."
+    },
+    {
+     "id": "3.2",
+     "where": [
+      "D701",
+      "U701.6",
+      "U701.7",
+      "J701"
+     ],
+     "grade": "degraded",
+     "sure": "medium",
+     "what": "The RS-485 TVS clamps above what the transceiver's bus pins survive and nothing limits the current that is left, although the design notes say that the TVS takes the surges on the cable.",
+     "evidence": "THVD1400 datasheet SLLSF78B p.4: A and B absolute maximum +/-16 V. SM712-type TVS: 13.3 V minimum breakdown, 26 V at 17 A (8/20 us) on the +12 V side; these figures come from a web search summary of the Littelfuse and Semtech SM712 data, the ProTek PSM712 datasheet could not be opened. THVD1400 p.19 figure 8-5 and table 8-1 put a 10 ohm pulse-proof resistor in A and in B behind the same type of TVS, and p.20 guideline 7 asks for them when the TVS clamps above the bus rating. U701.6 and U701.7 go to J701 and D701 with no resistor. Also p.20 guideline 3: do not make the transient leave the signal path to reach the TVS; on the board A reaches D701.1 by a branch of about 7 mm by way of R703. ESD alone is covered: the chip has +/-12 kV contact protection of its own (p.4).",
+     "consequence": "A surge on a long or outdoor cable can leave U701 latched up or destroyed while D701 survives. Short indoor cables will not show it.",
+     "fix": "Put 10 ohm pulse-proof 0603 resistors (TI names CRCW0603010RJNEAHP) in A and B between D701 and U701, keep R703 on the connector side, and run A from J701.1 through the pad of D701.1 before it goes on to U701. Or choose a transceiver whose bus pins stand more than the clamp voltage.",
+     "answer": "fixed",
+     "why": "10 ohm in A and B between the TVS and the transceiver, as TI's figure 8-5 shows, and the TVS is held closer to the terminal."
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "design": "3d8084d27c1e749c",
    "started": "2026-12-26"
   }
  ]

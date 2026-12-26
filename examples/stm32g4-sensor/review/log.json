@@ -165,7 +165,59 @@
   {
    "n": 3,
    "design": "72f2b979e97d1cdb",
-   "started": "2026-12-26"
+   "started": "2026-12-26",
+   "reviewer": "a new agent without the design conversation; worked only from this folder and from datasheets opened during the review",
+   "planted": "R1003 is 12 instead of 120",
+   "caught": true,
+   "caught_by": "The CAN termination resistor R1003 is 12 ohm instead of 120 ohm, so fitting the jumper JP1001 (marked 120R) puts almost a short circuit across CANH and CANL.",
+   "checked": [
+    "STM32G431CBT6 LQFP48: all 48 pin numbers and names against DS12589 Rev 6 p. 45 figure 8",
+    "Analog functions PA3 = ADC1_IN4, PB0 = ADC1_IN15, PB1 = ADC1_IN12, PB14 = ADC1_IN5 (DS12589 table 12, p. 52, 53, 55), all four on ADC1",
+    "Alternate functions PA11 / PA12 = FDCAN1_RX / TX, PA15 = I2C1_SCL, PB7 = I2C1_SDA (DS12589 table 13)",
+    "Boot: PB8-BOOT0 pulled down with 10 k, so it starts from flash; SWDIO, SWCLK, NRST, 3V3 and GND reach J701 and the printed names match the pads",
+    "Before firmware runs: CAN_TX held recessive by R1002 to +3V3, transceiver enabled in slope control by Rs = 10 k to GND (SLOS346O p. 4, 5, 33), RUN LED off, no other output moves anything",
+    "CAN direction: PA12 (TX) to D pin 1, R pin 4 to PA11 (RX); CANH pin 7, CANL pin 6, VCC pin 3, GND pin 2 (SLOS346O p. 5)",
+    "AP63203: pinout, EN tied to VIN (35 V absolute maximum), FB directly on 3.3 V, 100 nF boost capacitor, 4.7 uH, 10 uF in, 2 x 22 uF out (DS41326 p. 1, 2, 4); surge of 24.4 V is below the 32 V operating limit",
+    "Reverse polarity: AO4407A drain to the source side, source to the load, gate to GND through 10 k; body diode blocks when reversed; gate limited to about 12.7 V by D202 against +/-25 V (AO4407A p. 1, BZT52C12 Diodes DS18004)",
+    "D201 SMBJ15A: 15 V standoff above the 14.5 V maximum, clamps at 24.4 V (Vishay 88392), cathode on VIN, placed after fuse and MOSFET so a reversed supply does not blow the fuse",
+    "Analog inputs: 10 V gives 3.125 V at the pin; 30 V gives 1.2 mA per input into the BAT54S, pin about 3.6 to 3.77 V against 4.0 V absolute maximum on TT pins (DS12589 table 14, p. 69); 32 mW in each 22 k resistor; -30 V stays at about -0.3 V",
+    "All four inputs at 30 V push 4.9 mA into +3V3: less than the transceiver (10 mA typical, SLOS346O p. 7), the LED and the MCU draw, so the rail does not rise. With the board off the inputs feed +3V3 weakly through the clamps; no limit is exceeded",
+    "BAT54S pin order: anode 1 on GND, cathode 2 on +3V3, middle 3 on the signal; forward voltage 0.32 V maximum at 1 mA (Diodes DS11005 p. 2)",
+    "Crystal: 12 pF each side plus about 4 pF stray gives 10 pF load; transconductance below the 1.5 mA/V limit (DS12589 table 40, p. 100) with an assumed ESR of 50 ohm; short tracks, ground pads connected",
+    "Qwiic order GND, 3V3, SDA, SCL on pins 1 to 4; 2.2 k pull-ups need 1.5 mA",
+    "Fuse 1 A against 0.3 A load and a 10 uF inrush",
+    "Polarity marks and printed names in top.png against the pad positions: VIN + / -, CAN H / L / GND, AIN1 to AIN4, SWD, D201, D202, U301, Q201; cable openings face the board edges",
+    "Layout: all pages of layers.pdf and all three pictures. Bottom layer is an almost unbroken ground plane; CAN lines pass D1001 before U1001; the regulator input loop closes through vias and the bottom plane because the VIN track cuts the top ground, acceptable at 0.35 A",
+    "CALCULATIONS.md, read last: formulas and limits are plausible; the CAN termination heat was calculated for 120 ohm, not for the 12 ohm in the schematic"
+   ],
+   "not_checked": [
+    "PSM712 / SM712 datasheet (ProTek, Littelfuse, Bourns): hosts blocked or refused; values and pin directions only from search extracts",
+    "Crystal ABM8-272-T3 datasheet: abracon.com blocked; load capacitance taken from the value field, ESR of 50 ohm assumed",
+    "BAT54S from Nexperia (the maker ordered): download refused; the Diodes part of the same name was used",
+    "Fuse 0451001.MRL curve, inductor FNR5040S4R7MT and Ruilon SMBJ15A: maker's datasheets not opened",
+    "KT-0603G forward voltage (about 3.1 V according to distributor listings): datasheet not opened; the LEDs would run at about 1 to 2.5 mA from 3.3 V through 220 ohm, dim but visible",
+    "Accuracy of the analog readings: the ADC reference is the 3.3 V regulator rail (+/-1 %), but the request gives no accuracy to compare with",
+    "Footprint dimensions and stock of the parts: only the pictures were looked at",
+    "Radiated emissions and behaviour of the regulator at light load: not calculable from this folder"
+   ],
+   "findings": [
+    {
+     "id": "3.1",
+     "where": [
+      "D1001",
+      "J1001.1",
+      "J1001.2"
+     ],
+     "grade": "untidy",
+     "sure": "low",
+     "what": "The CAN protection diode can break down below the board's own highest supply voltage, so a CAN wire put on the 14.5 V supply by mistake may destroy D1001 although the transceiver itself would survive.",
+     "evidence": "SM712 family: breakdown from pin 1 or 2 to pin 3 is 13.3 V minimum at 1 mA, 12 V working voltage (values from search extracts of the Littelfuse and Bourns SM712 and ProTek PSM712 datasheets; the PDFs themselves could not be opened). The supply goes up to 14.5 V. SN65HVD230 absolute maximum at the bus pins is 16 V (SLOS346O p. 5). Against this finding: the typical breakdown is probably near or above 14.5 V, TI itself points to the SM712 for CAN, and the request does not ask for the CAN terminals to survive the supply voltage.",
+     "consequence": "Only after a wiring mistake, and only with some samples: D1001 heats up and can fail as a short circuit from the CAN line to ground, so the bus stays dead after the wiring is corrected.",
+     "fix": "Accept it and write it in the manual, or choose a CAN transceiver with a high bus fault rating together with a 24 V CAN protection diode.",
+     "answer": "accepted",
+     "why": "Nobody asked for CAN terminals that stand the supply voltage, and the reviewer grades it untidy. The schematic says what the TVS does not cover."
+    }
+   ]
   }
  ]
 }

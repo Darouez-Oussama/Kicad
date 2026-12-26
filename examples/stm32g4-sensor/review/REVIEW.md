@@ -1,6 +1,6 @@
 # Reviews of CAN sensor node, revision A
 
-**Round 2 was clean, but the design has changed since.**
+**Reviewed in 3 rounds. The last reviewer found the planted fault and nothing else that matters.**
 
 Made by `boardc review`. Every round was done by a reviewer who had not seen the design conversation or the earlier rounds. One fault was planted
 in each pack: a reviewer who misses it is replaced.
@@ -28,6 +28,12 @@ Planted: U301 pin 2 (EN) tied to GND. Found: "The enable pin EN of the 3.3 V buc
 
 Checked by the reviewer: 16 items. Not checked: PSM712 (D1001): the ProTek and Littelfuse datasheets are on blocked hosts. A distributor listing gives 13.3 V minimum breakdown on the 12 V side, so CAN_H or CAN_L shorted to a 14.5 V supply may make it conduct continuously. My estimate is that it heats to about its limit and may survive. Not proven, so not listed as a finding; AO4407A: the datasheet is on a blocked host (www.aosmd.com). 30 V, +/-25 V gate and SO-8 package come from a search result; the pin order S-S-S-G-D-D-D-D is from memory; Littelfuse 451 fuse: melting I2t and opening times not opened (blocked host); Datasheets not opened for ABM8-272-T3 crystal, FNR5040S inductor, KT-0603G LED, KMR231 button, Phoenix terminals and JST SM04B; land patterns against maker drawings were not checked; ADC accuracy: the reference is the buck output through a ferrite bead (+/-1 % in continuous mode, AP63203 page 5, plus light-load ripple). The request states no accuracy, so it was not judged; Fast supply transients of a vehicle (load dump, ISO 7637 pulses): not in the request and not assessed; ERC, DRC, copper heating and order codes were not repeated, as the brief says.
 
-## Round 3
+## Round 3, 2026-12-26
 
-Packed, waiting for a reviewer.
+Planted: R1003 is 12 instead of 120. Found: "The CAN termination resistor R1003 is 12 ohm instead of 120 ohm, so fitting the jumper JP1001 (marked 120R) puts almost a short circuit across CANH and CANL."
+
+| | Where | Grade | Finding | Evidence | Answer |
+|---|---|---|---|---|---|
+| 3.1 | D1001, J1001.1, J1001.2 | untidy | The CAN protection diode can break down below the board's own highest supply voltage, so a CAN wire put on the 14.5 V supply by mistake may destroy D1001 although the transceiver itself would survive. | SM712 family: breakdown from pin 1 or 2 to pin 3 is 13.3 V minimum at 1 mA, 12 V working voltage (values from search extracts of the Littelfuse and Bourns SM712 and ProTek PSM712 datasheets; the PDFs themselves could not be opened). The supply goes up to 14.5 V. SN65HVD230 absolute maximum at the bus pins is 16 V (SLOS346O p. 5). Against this finding: the typical breakdown is probably near or above 14.5 V, TI itself points to the SM712 for CAN, and the request does not ask for the CAN terminals to survive the supply voltage. | **accepted**: Nobody asked for CAN terminals that stand the supply voltage, and the reviewer grades it untidy. The schematic says what the TVS does not cover. |
+
+Checked by the reviewer: 18 items. Not checked: PSM712 / SM712 datasheet (ProTek, Littelfuse, Bourns): hosts blocked or refused; values and pin directions only from search extracts; Crystal ABM8-272-T3 datasheet: abracon.com blocked; load capacitance taken from the value field, ESR of 50 ohm assumed; BAT54S from Nexperia (the maker ordered): download refused; the Diodes part of the same name was used; Fuse 0451001.MRL curve, inductor FNR5040S4R7MT and Ruilon SMBJ15A: maker's datasheets not opened; KT-0603G forward voltage (about 3.1 V according to distributor listings): datasheet not opened; the LEDs would run at about 1 to 2.5 mA from 3.3 V through 220 ohm, dim but visible; Accuracy of the analog readings: the ADC reference is the 3.3 V regulator rail (+/-1 %), but the request gives no accuracy to compare with; Footprint dimensions and stock of the parts: only the pictures were looked at; Radiated emissions and behaviour of the regulator at light load: not calculable from this folder.

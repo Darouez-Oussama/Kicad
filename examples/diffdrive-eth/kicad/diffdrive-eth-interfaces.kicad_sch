@@ -1494,146 +1494,6 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Device:R"
-			(pin_numbers
-				(hide yes)
-			)
-			(pin_names
-				(offset 0)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "R"
-				(at 2.032 0 90)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "R"
-				(at 0 0 90)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" ""
-				(at -1.778 0 90)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "Resistor"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "R res resistor"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_fp_filters" "R_*"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "R_0_1"
-				(rectangle
-					(start -1.016 -2.54)
-					(end 1.016 2.54)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "R_1_1"
-				(pin passive line
-					(at 0 3.81 270)
-					(length 1.27)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 -3.81 90)
-					(length 1.27)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
 		(symbol "Device:C"
 			(pin_numbers
 				(hide yes)
@@ -1791,6 +1651,146 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Device:R"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "R"
+				(at 2.032 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "R"
+				(at 0 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at -1.778 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Resistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "R res resistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "R_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "R_0_1"
+				(rectangle
+					(start -1.016 -2.54)
+					(end 1.016 2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "R_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 	)
 	(text "USB-C device"
 		(exclude_from_sim no)
@@ -1806,7 +1806,7 @@
 	)
 	(rectangle
 		(start 11.43 11.43)
-		(end 162.56 127)
+		(end 170.18 130.81)
 		(stroke
 			(width 0.15)
 			(type dash)
@@ -2340,7 +2340,7 @@
 	)
 	(symbol
 		(lib_id "Power_Protection:USBLC6-2SC6")
-		(at 88.9 35.56 0)
+		(at 88.9 40.64 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2348,7 +2348,7 @@
 		(dnp no)
 		(uuid "7b8423f8-d863-5705-9762-eadb37bf63b5")
 		(property "Reference" "U1001"
-			(at 85.86 27.066 0)
+			(at 85.86 32.146 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2357,7 +2357,7 @@
 			)
 		)
 		(property "Value" "USBLC6"
-			(at 85.86 29.066 0)
+			(at 85.86 34.146 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2366,7 +2366,7 @@
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
-			(at 88.9 35.56 0)
+			(at 88.9 40.64 0)
 			(hide yes)
 			(effects
 				(font
@@ -2375,7 +2375,7 @@
 			)
 		)
 		(property "Datasheet" "https://www.st.com/resource/en/datasheet/usblc6-2.pdf"
-			(at 88.9 35.56 0)
+			(at 88.9 40.64 0)
 			(hide yes)
 			(effects
 				(font
@@ -2384,7 +2384,7 @@
 			)
 		)
 		(property "Description" "Very low capacitance ESD protection diode, 2 data-line, SOT-23-6"
-			(at 88.9 35.56 0)
+			(at 88.9 40.64 0)
 			(hide yes)
 			(effects
 				(font
@@ -2393,7 +2393,7 @@
 			)
 		)
 		(property "MPN" "USBLC6-2SC6"
-			(at 88.9 35.56 0)
+			(at 88.9 40.64 0)
 			(hide yes)
 			(effects
 				(font
@@ -2402,7 +2402,7 @@
 			)
 		)
 		(property "Manufacturer" "ST compatible"
-			(at 88.9 35.56 0)
+			(at 88.9 40.64 0)
 			(hide yes)
 			(effects
 				(font
@@ -2411,7 +2411,7 @@
 			)
 		)
 		(property "LCSC" "C2827654"
-			(at 88.9 35.56 0)
+			(at 88.9 40.64 0)
 			(hide yes)
 			(effects
 				(font
@@ -2448,8 +2448,8 @@
 	)
 	(wire
 		(pts
-			(xy 83.82 35.56)
-			(xy 78.74 35.56)
+			(xy 83.82 40.64)
+			(xy 78.74 40.64)
 		)
 		(stroke
 			(width 0)
@@ -2459,7 +2459,7 @@
 	)
 	(global_label "USB_DM"
 		(shape bidirectional)
-		(at 78.74 35.56 180)
+		(at 78.74 40.64 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2469,7 +2469,7 @@
 		)
 		(uuid "0f96077e-da74-5eea-b1f6-bcda514080b1")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 78.74 35.56 0)
+			(at 78.74 40.64 0)
 			(hide yes)
 			(effects
 				(font
@@ -2480,8 +2480,8 @@
 	)
 	(wire
 		(pts
-			(xy 83.82 38.1)
-			(xy 78.74 38.1)
+			(xy 83.82 43.18)
+			(xy 78.74 43.18)
 		)
 		(stroke
 			(width 0)
@@ -2491,7 +2491,7 @@
 	)
 	(global_label "USB_DP"
 		(shape bidirectional)
-		(at 78.74 38.1 180)
+		(at 78.74 43.18 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2501,7 +2501,7 @@
 		)
 		(uuid "2690623a-e9d7-5e7d-8005-328185642056")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 78.74 38.1 0)
+			(at 78.74 43.18 0)
 			(hide yes)
 			(effects
 				(font
@@ -2512,8 +2512,8 @@
 	)
 	(wire
 		(pts
-			(xy 93.98 38.1)
-			(xy 99.06 38.1)
+			(xy 93.98 43.18)
+			(xy 99.06 43.18)
 		)
 		(stroke
 			(width 0)
@@ -2523,7 +2523,7 @@
 	)
 	(global_label "USB_DP"
 		(shape bidirectional)
-		(at 99.06 38.1 0)
+		(at 99.06 43.18 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2533,7 +2533,7 @@
 		)
 		(uuid "7f192aa6-71b8-5f8a-b97c-96efb4ff2901")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 99.06 38.1 0)
+			(at 99.06 43.18 0)
 			(hide yes)
 			(effects
 				(font
@@ -2544,8 +2544,8 @@
 	)
 	(wire
 		(pts
-			(xy 93.98 35.56)
-			(xy 99.06 35.56)
+			(xy 93.98 40.64)
+			(xy 99.06 40.64)
 		)
 		(stroke
 			(width 0)
@@ -2555,7 +2555,7 @@
 	)
 	(global_label "USB_DM"
 		(shape bidirectional)
-		(at 99.06 35.56 0)
+		(at 99.06 40.64 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2565,7 +2565,7 @@
 		)
 		(uuid "26f40522-4d7c-56c9-b01e-6deaf5a56f1e")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 99.06 35.56 0)
+			(at 99.06 40.64 0)
 			(hide yes)
 			(effects
 				(font
@@ -2576,8 +2576,8 @@
 	)
 	(wire
 		(pts
-			(xy 88.9 30.48)
-			(xy 88.9 27.94)
+			(xy 88.9 35.56)
+			(xy 88.9 33.02)
 		)
 		(stroke
 			(width 0)
@@ -2585,84 +2585,38 @@
 		)
 		(uuid "6471446f-a1d0-5b57-a15a-d96f004b28f8")
 	)
-	(symbol
-		(lib_id "power:VBUS")
-		(at 88.9 27.94 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "52a43899-a857-5e89-a127-c9e06782fac5")
-		(property "Reference" "#PWR5034"
-			(at 88.9 27.94 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
+	(label "USB_CLAMP"
+		(at 88.9 33.02 90)
+		(effects
+			(font
+				(size 1.27 1.27)
 			)
+			(justify left bottom)
 		)
-		(property "Value" "VBUS"
-			(at 88.9 24.34 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 88.9 27.94 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 88.9 27.94 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "f23fab76-90c8-53b0-9d7d-af4732ee1c75")
-		)
-		(instances
-			(project "diffdrive-eth"
-				(path "/28329a04-5976-5c76-9353-66085afc5623/4f6f54da-3cfd-5fa5-8fa7-9f2855bdea23"
-					(reference "#PWR5034")
-					(unit 1)
-				)
-			)
-		)
+		(uuid "5adb1521-0a79-51bc-b062-44605a706592")
 	)
 	(wire
 		(pts
-			(xy 88.9 43.18)
-			(xy 88.9 45.72)
+			(xy 88.9 48.26)
+			(xy 88.9 50.8)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "a922fa6c-9d23-53c8-8b7c-4a322b2f7e02")
+		(uuid "332ff04a-7edb-5b3b-a23d-55bfa630016f")
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 88.9 45.72 0)
+		(at 88.9 50.8 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "7f0da54c-7004-553d-bf21-e7e796b75b2c")
-		(property "Reference" "#PWR5037"
-			(at 88.9 45.72 0)
+		(uuid "7efc4a56-0d48-5a30-ae87-3f25a42b919c")
+		(property "Reference" "#PWR5036"
+			(at 88.9 50.8 0)
 			(hide yes)
 			(effects
 				(font
@@ -2671,7 +2625,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 88.9 50.12 0)
+			(at 88.9 55.2 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2679,7 +2633,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 88.9 45.72 0)
+			(at 88.9 50.8 0)
 			(hide yes)
 			(effects
 				(font
@@ -2688,7 +2642,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 88.9 45.72 0)
+			(at 88.9 50.8 0)
 			(hide yes)
 			(effects
 				(font
@@ -2697,31 +2651,42 @@
 			)
 		)
 		(pin "1"
-			(uuid "6c26785a-0434-56da-b8cb-d07460bf1d6a")
+			(uuid "728e0bb2-a609-51f5-a85b-7f4bbaadcd12")
 		)
 		(instances
 			(project "diffdrive-eth"
 				(path "/28329a04-5976-5c76-9353-66085afc5623/4f6f54da-3cfd-5fa5-8fa7-9f2855bdea23"
-					(reference "#PWR5037")
+					(reference "#PWR5036")
 					(unit 1)
 				)
 			)
 		)
 	)
-	(label "CC1"
-		(at 123.19 22.86 180)
+	(label "USB_CLAMP"
+		(at 129.54 22.86 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right bottom)
 		)
-		(uuid "57c8dedc-acd3-54d0-a260-1a1e222c2410")
+		(uuid "bd9846ca-9ccf-5624-9e38-39bed166e49d")
 	)
 	(wire
 		(pts
-			(xy 123.19 22.86)
-			(xy 125.73 22.86)
+			(xy 129.54 22.86)
+			(xy 132.08 22.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2dd7896f-9923-5851-bca5-5ae3f2bf6752")
+	)
+	(wire
+		(pts
+			(xy 132.08 22.86)
+			(xy 132.08 25.4)
 		)
 		(stroke
 			(width 0)
@@ -2729,28 +2694,17 @@
 		)
 		(uuid "ff18fe9b-f831-5c06-a0bd-6654b6ab2ead")
 	)
-	(wire
-		(pts
-			(xy 125.73 22.86)
-			(xy 125.73 25.4)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "82ff447c-177e-5a8e-82f8-36f964cf6ab5")
-	)
 	(symbol
-		(lib_id "Device:R")
-		(at 125.73 29.21 0)
+		(lib_id "Device:C")
+		(at 132.08 29.21 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "7d40d82e-df37-5f65-9f6b-de7d8bace08c")
-		(property "Reference" "R1001"
-			(at 127.93 27.91 0)
+		(uuid "01419553-f310-593b-ae28-0216ff36466a")
+		(property "Reference" "C1001"
+			(at 134.28 27.91 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2758,8 +2712,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "5.1k"
-			(at 127.93 30.51 0)
+		(property "Value" "100n"
+			(at 134.28 30.51 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2767,8 +2721,8 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 125.73 29.21 0)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 132.08 29.21 0)
 			(hide yes)
 			(effects
 				(font
@@ -2777,7 +2731,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 125.73 29.21 0)
+			(at 132.08 29.21 0)
 			(hide yes)
 			(effects
 				(font
@@ -2785,8 +2739,8 @@
 				)
 			)
 		)
-		(property "Description" "Resistor"
-			(at 125.73 29.21 0)
+		(property "Description" "Unpolarized capacitor"
+			(at 132.08 29.21 0)
 			(hide yes)
 			(effects
 				(font
@@ -2794,8 +2748,8 @@
 				)
 			)
 		)
-		(property "MPN" "5.1k 1% 0603"
-			(at 125.73 29.21 0)
+		(property "MPN" "100n 50V 0603"
+			(at 132.08 29.21 0)
 			(hide yes)
 			(effects
 				(font
@@ -2804,7 +2758,191 @@
 			)
 		)
 		(property "Manufacturer" ""
-			(at 125.73 29.21 0)
+			(at 132.08 29.21 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C14663"
+			(at 132.08 29.21 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "838a0425-51b9-5cee-9290-422235a40a51")
+		)
+		(pin "2"
+			(uuid "14f020c1-2c1d-578f-8df7-55b23e1f95ca")
+		)
+		(instances
+			(project "diffdrive-eth"
+				(path "/28329a04-5976-5c76-9353-66085afc5623/4f6f54da-3cfd-5fa5-8fa7-9f2855bdea23"
+					(reference "C1001")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 132.08 33.02 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "424ffa9a-5b79-56f8-b48b-840d7337b288")
+		(property "Reference" "#PWR5041"
+			(at 132.08 33.02 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 132.08 37.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 132.08 33.02 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 132.08 33.02 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "676e5a76-fda8-54c0-8c24-ab7dc0bcc226")
+		)
+		(instances
+			(project "diffdrive-eth"
+				(path "/28329a04-5976-5c76-9353-66085afc5623/4f6f54da-3cfd-5fa5-8fa7-9f2855bdea23"
+					(reference "#PWR5041")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "CC1"
+		(at 153.67 22.86 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "751c06e3-b2ed-5c7a-8042-28acc80d571d")
+	)
+	(wire
+		(pts
+			(xy 153.67 22.86)
+			(xy 156.21 22.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "60cd557e-6692-59cd-b77a-a23ddb26de6a")
+	)
+	(wire
+		(pts
+			(xy 156.21 22.86)
+			(xy 156.21 25.4)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "99f8b829-4002-5397-ae51-ce1b5091aa30")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 156.21 29.21 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "7d40d82e-df37-5f65-9f6b-de7d8bace08c")
+		(property "Reference" "R1001"
+			(at 158.41 27.91 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "5.1k"
+			(at 158.41 30.51 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 156.21 29.21 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 156.21 29.21 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 156.21 29.21 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "5.1k 1% 0603"
+			(at 156.21 29.21 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" ""
+			(at 156.21 29.21 0)
 			(hide yes)
 			(effects
 				(font
@@ -2813,7 +2951,7 @@
 			)
 		)
 		(property "LCSC" "C23186"
-			(at 125.73 29.21 0)
+			(at 156.21 29.21 0)
 			(hide yes)
 			(effects
 				(font
@@ -2838,15 +2976,15 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 125.73 33.02 0)
+		(at 156.21 33.02 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "b674e425-1f63-5957-a429-ad2a4bf860d1")
-		(property "Reference" "#PWR5042"
-			(at 125.73 33.02 0)
+		(uuid "b495ad96-f778-5bea-83c7-d2f6bbffcd1f")
+		(property "Reference" "#PWR5046"
+			(at 156.21 33.02 0)
 			(hide yes)
 			(effects
 				(font
@@ -2855,7 +2993,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 125.73 37.42 0)
+			(at 156.21 37.42 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2863,7 +3001,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 125.73 33.02 0)
+			(at 156.21 33.02 0)
 			(hide yes)
 			(effects
 				(font
@@ -2872,7 +3010,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 125.73 33.02 0)
+			(at 156.21 33.02 0)
 			(hide yes)
 			(effects
 				(font
@@ -2881,52 +3019,52 @@
 			)
 		)
 		(pin "1"
-			(uuid "e53e13db-1dc6-5e51-94e9-35b59f2a2771")
+			(uuid "c2bc0278-e586-5550-82c8-9672f65c1a03")
 		)
 		(instances
 			(project "diffdrive-eth"
 				(path "/28329a04-5976-5c76-9353-66085afc5623/4f6f54da-3cfd-5fa5-8fa7-9f2855bdea23"
-					(reference "#PWR5042")
+					(reference "#PWR5046")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(label "CC2"
-		(at 146.05 22.86 180)
+		(at 21.59 83.82 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right bottom)
 		)
-		(uuid "cfb4a0bb-d061-5d47-86e4-09f47439d8a3")
+		(uuid "0c3dfb05-4cbe-55e4-a69d-dd0b811e168c")
 	)
 	(wire
 		(pts
-			(xy 146.05 22.86)
-			(xy 148.59 22.86)
+			(xy 21.59 83.82)
+			(xy 24.13 83.82)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "99f8b829-4002-5397-ae51-ce1b5091aa30")
+		(uuid "398dd582-f188-55ba-bc1d-f1e1f027abbc")
 	)
 	(wire
 		(pts
-			(xy 148.59 22.86)
-			(xy 148.59 25.4)
+			(xy 24.13 83.82)
+			(xy 24.13 86.36)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "68d5e7bf-48af-5935-bfc5-455c9799a1e3")
+		(uuid "d661a12e-31db-5bde-94cb-4061137a0eca")
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 148.59 29.21 0)
+		(at 24.13 90.17 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2934,7 +3072,7 @@
 		(dnp no)
 		(uuid "b108da62-f471-5416-b949-ee88cc1fc575")
 		(property "Reference" "R1002"
-			(at 150.79 27.91 0)
+			(at 26.33 88.87 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2943,7 +3081,7 @@
 			)
 		)
 		(property "Value" "5.1k"
-			(at 150.79 30.51 0)
+			(at 26.33 91.47 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2952,7 +3090,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 148.59 29.21 0)
+			(at 24.13 90.17 0)
 			(hide yes)
 			(effects
 				(font
@@ -2961,7 +3099,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 148.59 29.21 0)
+			(at 24.13 90.17 0)
 			(hide yes)
 			(effects
 				(font
@@ -2970,7 +3108,7 @@
 			)
 		)
 		(property "Description" "Resistor"
-			(at 148.59 29.21 0)
+			(at 24.13 90.17 0)
 			(hide yes)
 			(effects
 				(font
@@ -2979,7 +3117,7 @@
 			)
 		)
 		(property "MPN" "5.1k 1% 0603"
-			(at 148.59 29.21 0)
+			(at 24.13 90.17 0)
 			(hide yes)
 			(effects
 				(font
@@ -2988,7 +3126,7 @@
 			)
 		)
 		(property "Manufacturer" ""
-			(at 148.59 29.21 0)
+			(at 24.13 90.17 0)
 			(hide yes)
 			(effects
 				(font
@@ -2997,7 +3135,7 @@
 			)
 		)
 		(property "LCSC" "C23186"
-			(at 148.59 29.21 0)
+			(at 24.13 90.17 0)
 			(hide yes)
 			(effects
 				(font
@@ -3022,15 +3160,15 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 148.59 33.02 0)
+		(at 24.13 93.98 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "f787e35f-e616-5f02-a18f-903e8466e8f2")
-		(property "Reference" "#PWR5047"
-			(at 148.59 33.02 0)
+		(uuid "0e11580a-7aa3-5635-8ba5-615dc65301fe")
+		(property "Reference" "#PWR5051"
+			(at 24.13 93.98 0)
 			(hide yes)
 			(effects
 				(font
@@ -3039,7 +3177,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 148.59 37.42 0)
+			(at 24.13 98.38 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3047,7 +3185,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 148.59 33.02 0)
+			(at 24.13 93.98 0)
 			(hide yes)
 			(effects
 				(font
@@ -3056,7 +3194,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 148.59 33.02 0)
+			(at 24.13 93.98 0)
 			(hide yes)
 			(effects
 				(font
@@ -3065,12 +3203,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "5ff6bd04-e720-5261-aee9-3d18f1dc5ba7")
+			(uuid "50d5269c-d99d-54bb-8701-ac7da84ea1a1")
 		)
 		(instances
 			(project "diffdrive-eth"
 				(path "/28329a04-5976-5c76-9353-66085afc5623/4f6f54da-3cfd-5fa5-8fa7-9f2855bdea23"
-					(reference "#PWR5047")
+					(reference "#PWR5051")
 					(unit 1)
 				)
 			)
@@ -3078,7 +3216,7 @@
 	)
 	(global_label "VBUS_SENSE"
 		(shape bidirectional)
-		(at 33.02 97.79 180)
+		(at 57.15 97.79 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3086,9 +3224,9 @@
 			)
 			(justify right)
 		)
-		(uuid "2aadba7d-b6f0-5780-8889-2f6300fff63f")
+		(uuid "ea9beb5e-5395-5a84-87e5-8df1272f4ab2")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 33.02 97.79 0)
+			(at 57.15 97.79 0)
 			(hide yes)
 			(effects
 				(font
@@ -3099,29 +3237,29 @@
 	)
 	(wire
 		(pts
-			(xy 33.02 97.79)
-			(xy 35.56 97.79)
+			(xy 57.15 97.79)
+			(xy 59.69 97.79)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "d661a12e-31db-5bde-94cb-4061137a0eca")
+		(uuid "3b716f5c-6356-56ea-bfce-79e82b3c7efc")
 	)
 	(wire
 		(pts
-			(xy 35.56 97.79)
-			(xy 35.56 95.25)
+			(xy 59.69 97.79)
+			(xy 59.69 95.25)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "415fbd3f-f6e3-5358-8ae4-051033649823")
+		(uuid "c62e6fb0-9bd1-5f22-98bf-0d63f949dc0e")
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 35.56 91.44 0)
+		(at 59.69 91.44 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -3129,7 +3267,7 @@
 		(dnp no)
 		(uuid "312957c7-cc4f-5b44-ba63-8e4e0ab7fe2b")
 		(property "Reference" "R1003"
-			(at 37.76 90.14 0)
+			(at 61.89 90.14 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3138,7 +3276,7 @@
 			)
 		)
 		(property "Value" "33k"
-			(at 37.76 92.74 0)
+			(at 61.89 92.74 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3147,7 +3285,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 35.56 91.44 0)
+			(at 59.69 91.44 0)
 			(hide yes)
 			(effects
 				(font
@@ -3156,7 +3294,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 35.56 91.44 0)
+			(at 59.69 91.44 0)
 			(hide yes)
 			(effects
 				(font
@@ -3165,7 +3303,7 @@
 			)
 		)
 		(property "Description" "Resistor"
-			(at 35.56 91.44 0)
+			(at 59.69 91.44 0)
 			(hide yes)
 			(effects
 				(font
@@ -3174,7 +3312,7 @@
 			)
 		)
 		(property "MPN" "33k 1% 0603"
-			(at 35.56 91.44 0)
+			(at 59.69 91.44 0)
 			(hide yes)
 			(effects
 				(font
@@ -3183,7 +3321,7 @@
 			)
 		)
 		(property "Manufacturer" ""
-			(at 35.56 91.44 0)
+			(at 59.69 91.44 0)
 			(hide yes)
 			(effects
 				(font
@@ -3192,7 +3330,7 @@
 			)
 		)
 		(property "LCSC" "C4216"
-			(at 35.56 91.44 0)
+			(at 59.69 91.44 0)
 			(hide yes)
 			(effects
 				(font
@@ -3217,15 +3355,15 @@
 	)
 	(symbol
 		(lib_id "power:VBUS")
-		(at 35.56 87.63 0)
+		(at 59.69 87.63 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "a1b7dd99-3c1c-5301-adb7-7cf357c6dfee")
-		(property "Reference" "#PWR5052"
-			(at 35.56 87.63 0)
+		(uuid "0722f601-b1d1-5a9c-8d06-53c66b047d1d")
+		(property "Reference" "#PWR5056"
+			(at 59.69 87.63 0)
 			(hide yes)
 			(effects
 				(font
@@ -3234,7 +3372,7 @@
 			)
 		)
 		(property "Value" "VBUS"
-			(at 35.56 84.03 0)
+			(at 59.69 84.03 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3242,7 +3380,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 35.56 87.63 0)
+			(at 59.69 87.63 0)
 			(hide yes)
 			(effects
 				(font
@@ -3251,7 +3389,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 35.56 87.63 0)
+			(at 59.69 87.63 0)
 			(hide yes)
 			(effects
 				(font
@@ -3260,12 +3398,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "25ddcca4-d766-512c-bede-5aa960e6ddf9")
+			(uuid "d6163d6d-f0c6-5444-8174-56f1e6caf6bd")
 		)
 		(instances
 			(project "diffdrive-eth"
 				(path "/28329a04-5976-5c76-9353-66085afc5623/4f6f54da-3cfd-5fa5-8fa7-9f2855bdea23"
-					(reference "#PWR5052")
+					(reference "#PWR5056")
 					(unit 1)
 				)
 			)
@@ -3273,18 +3411,18 @@
 	)
 	(wire
 		(pts
-			(xy 35.56 97.79)
-			(xy 35.56 100.33)
+			(xy 59.69 97.79)
+			(xy 59.69 100.33)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "3b716f5c-6356-56ea-bfce-79e82b3c7efc")
+		(uuid "865e4e62-c4bf-536b-bc76-529e6f7cc53e")
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 35.56 104.14 0)
+		(at 59.69 104.14 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -3292,7 +3430,7 @@
 		(dnp no)
 		(uuid "29e589ef-e2b7-5e45-93f2-c661371f42fe")
 		(property "Reference" "R1004"
-			(at 37.76 102.84 0)
+			(at 61.89 102.84 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3301,7 +3439,7 @@
 			)
 		)
 		(property "Value" "56k"
-			(at 37.76 105.44 0)
+			(at 61.89 105.44 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3310,7 +3448,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 35.56 104.14 0)
+			(at 59.69 104.14 0)
 			(hide yes)
 			(effects
 				(font
@@ -3319,7 +3457,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 35.56 104.14 0)
+			(at 59.69 104.14 0)
 			(hide yes)
 			(effects
 				(font
@@ -3328,7 +3466,7 @@
 			)
 		)
 		(property "Description" "Resistor"
-			(at 35.56 104.14 0)
+			(at 59.69 104.14 0)
 			(hide yes)
 			(effects
 				(font
@@ -3337,7 +3475,7 @@
 			)
 		)
 		(property "MPN" "56k 1% 0603"
-			(at 35.56 104.14 0)
+			(at 59.69 104.14 0)
 			(hide yes)
 			(effects
 				(font
@@ -3346,7 +3484,7 @@
 			)
 		)
 		(property "Manufacturer" ""
-			(at 35.56 104.14 0)
+			(at 59.69 104.14 0)
 			(hide yes)
 			(effects
 				(font
@@ -3355,7 +3493,7 @@
 			)
 		)
 		(property "LCSC" "C23206"
-			(at 35.56 104.14 0)
+			(at 59.69 104.14 0)
 			(hide yes)
 			(effects
 				(font
@@ -3380,15 +3518,15 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 35.56 107.95 0)
+		(at 59.69 107.95 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "170e9a8c-4654-569c-a9fd-53b65db3ba40")
-		(property "Reference" "#PWR5055"
-			(at 35.56 107.95 0)
+		(uuid "5f31bbda-1c2c-5450-849a-34c7182409f2")
+		(property "Reference" "#PWR5059"
+			(at 59.69 107.95 0)
 			(hide yes)
 			(effects
 				(font
@@ -3397,7 +3535,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 35.56 112.35 0)
+			(at 59.69 112.35 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3405,7 +3543,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 35.56 107.95 0)
+			(at 59.69 107.95 0)
 			(hide yes)
 			(effects
 				(font
@@ -3414,7 +3552,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 35.56 107.95 0)
+			(at 59.69 107.95 0)
 			(hide yes)
 			(effects
 				(font
@@ -3423,45 +3561,45 @@
 			)
 		)
 		(pin "1"
-			(uuid "c74ffa69-4da9-5a24-b101-795fa9dd8457")
+			(uuid "07777cab-9b97-51d1-a774-49fa0e7888f0")
 		)
 		(instances
 			(project "diffdrive-eth"
 				(path "/28329a04-5976-5c76-9353-66085afc5623/4f6f54da-3cfd-5fa5-8fa7-9f2855bdea23"
-					(reference "#PWR5055")
+					(reference "#PWR5059")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(junction
-		(at 35.56 97.79)
+		(at 59.69 97.79)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "dfe9354a-3189-5c67-b29c-9067a190cabd")
+		(uuid "40c14d4f-5e2d-528d-9e6f-3737e9e5ac3d")
 	)
 	(wire
 		(pts
-			(xy 54.61 88.9)
-			(xy 54.61 91.44)
+			(xy 78.74 88.9)
+			(xy 78.74 91.44)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "865e4e62-c4bf-536b-bc76-529e6f7cc53e")
+		(uuid "d3146489-5f5d-56a4-80b9-2b633dbd9f4d")
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 54.61 95.25 0)
+		(at 78.74 95.25 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "01419553-f310-593b-ae28-0216ff36466a")
-		(property "Reference" "C1001"
-			(at 56.81 93.95 0)
+		(uuid "8ce1a2ff-5d92-5518-a1ba-da8bd05a746d")
+		(property "Reference" "C1002"
+			(at 80.94 93.95 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3470,7 +3608,7 @@
 			)
 		)
 		(property "Value" "1u"
-			(at 56.81 96.55 0)
+			(at 80.94 96.55 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3479,7 +3617,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 54.61 95.25 0)
+			(at 78.74 95.25 0)
 			(hide yes)
 			(effects
 				(font
@@ -3488,7 +3626,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 54.61 95.25 0)
+			(at 78.74 95.25 0)
 			(hide yes)
 			(effects
 				(font
@@ -3497,7 +3635,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
-			(at 54.61 95.25 0)
+			(at 78.74 95.25 0)
 			(hide yes)
 			(effects
 				(font
@@ -3506,7 +3644,7 @@
 			)
 		)
 		(property "MPN" "1u 50V 0603"
-			(at 54.61 95.25 0)
+			(at 78.74 95.25 0)
 			(hide yes)
 			(effects
 				(font
@@ -3515,7 +3653,7 @@
 			)
 		)
 		(property "Manufacturer" ""
-			(at 54.61 95.25 0)
+			(at 78.74 95.25 0)
 			(hide yes)
 			(effects
 				(font
@@ -3524,7 +3662,7 @@
 			)
 		)
 		(property "LCSC" "C15849"
-			(at 54.61 95.25 0)
+			(at 78.74 95.25 0)
 			(hide yes)
 			(effects
 				(font
@@ -3533,15 +3671,15 @@
 			)
 		)
 		(pin "1"
-			(uuid "838a0425-51b9-5cee-9290-422235a40a51")
+			(uuid "d4a92833-f7da-50f6-8e0e-5b2b2ce3092c")
 		)
 		(pin "2"
-			(uuid "14f020c1-2c1d-578f-8df7-55b23e1f95ca")
+			(uuid "46afc64b-97a2-567c-8a69-e1056fc985cd")
 		)
 		(instances
 			(project "diffdrive-eth"
 				(path "/28329a04-5976-5c76-9353-66085afc5623/4f6f54da-3cfd-5fa5-8fa7-9f2855bdea23"
-					(reference "C1001")
+					(reference "C1002")
 					(unit 1)
 				)
 			)
@@ -3549,37 +3687,37 @@
 	)
 	(wire
 		(pts
-			(xy 54.61 99.06)
-			(xy 54.61 101.6)
+			(xy 78.74 99.06)
+			(xy 78.74 101.6)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "478e2a94-2d9f-5a28-902f-fdf029c9f0f1")
+		(uuid "c690106d-6d0e-5abb-ab54-0bbcecb98123")
 	)
 	(wire
 		(pts
-			(xy 54.61 87.63)
-			(xy 54.61 88.9)
+			(xy 78.74 87.63)
+			(xy 78.74 88.9)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "30f61be4-1f1b-5c8f-b6dd-5743628504f7")
+		(uuid "afbdff8b-87af-5dd7-a0ec-23baff7299bb")
 	)
 	(symbol
 		(lib_id "power:VBUS")
-		(at 54.61 87.63 0)
+		(at 78.74 87.63 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "be9b3f99-55a8-5eba-aab9-de7d4753af9b")
-		(property "Reference" "#PWR5061"
-			(at 54.61 87.63 0)
+		(uuid "07c64f02-eeb3-505a-9776-8d908254ca11")
+		(property "Reference" "#PWR5065"
+			(at 78.74 87.63 0)
 			(hide yes)
 			(effects
 				(font
@@ -3588,7 +3726,7 @@
 			)
 		)
 		(property "Value" "VBUS"
-			(at 54.61 84.03 0)
+			(at 78.74 84.03 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3596,7 +3734,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 54.61 87.63 0)
+			(at 78.74 87.63 0)
 			(hide yes)
 			(effects
 				(font
@@ -3605,7 +3743,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 54.61 87.63 0)
+			(at 78.74 87.63 0)
 			(hide yes)
 			(effects
 				(font
@@ -3614,12 +3752,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "7553326a-5097-538e-a5ec-2f0523976649")
+			(uuid "65d3d079-0ba4-583f-8758-b1dfb97ab6f9")
 		)
 		(instances
 			(project "diffdrive-eth"
 				(path "/28329a04-5976-5c76-9353-66085afc5623/4f6f54da-3cfd-5fa5-8fa7-9f2855bdea23"
-					(reference "#PWR5061")
+					(reference "#PWR5065")
 					(unit 1)
 				)
 			)
@@ -3627,15 +3765,15 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 54.61 101.6 0)
+		(at 78.74 101.6 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "a08c6b24-9eae-565a-9968-1b66dd590eb0")
-		(property "Reference" "#PWR5063"
-			(at 54.61 101.6 0)
+		(uuid "d7c1779f-c3c7-55ff-86d8-e584ebba3be5")
+		(property "Reference" "#PWR5067"
+			(at 78.74 101.6 0)
 			(hide yes)
 			(effects
 				(font
@@ -3644,7 +3782,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 54.61 106 0)
+			(at 78.74 106 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3652,7 +3790,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 54.61 101.6 0)
+			(at 78.74 101.6 0)
 			(hide yes)
 			(effects
 				(font
@@ -3661,7 +3799,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 54.61 101.6 0)
+			(at 78.74 101.6 0)
 			(hide yes)
 			(effects
 				(font
@@ -3670,27 +3808,27 @@
 			)
 		)
 		(pin "1"
-			(uuid "ad57b6ed-8c21-527e-bac0-2192783e14f5")
+			(uuid "694554d1-f4bf-56ec-a1eb-b28e7814969f")
 		)
 		(instances
 			(project "diffdrive-eth"
 				(path "/28329a04-5976-5c76-9353-66085afc5623/4f6f54da-3cfd-5fa5-8fa7-9f2855bdea23"
-					(reference "#PWR5063")
+					(reference "#PWR5067")
 					(unit 1)
 				)
 			)
 		)
 	)
-	(text "5.1 k on each CC pin asks a USB-C source for 5 V. The board never drives VBUS."
+	(text "The ESD array's supply pin is not on VBUS. Through its inner diodes the pull-up of D+ would feed an open port to about\n1.9 V while the board runs from its other supply, and a USB-C source waits for less than 0.8 V.\n5.1 k on each CC pin asks a USB-C source for 5 V. The board never drives VBUS."
 		(exclude_from_sim no)
-		(at 16.336 117.76 0)
+		(at 16.51 117.76 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left top)
 		)
-		(uuid "7a5698ab-61ae-541b-bcdf-e4065a76579a")
+		(uuid "9b560ea2-2ff5-5f86-81a2-a1fc0e17b869")
 	)
 	(embedded_fonts no)
 )

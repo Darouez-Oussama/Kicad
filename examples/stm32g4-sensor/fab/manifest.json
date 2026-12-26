@@ -12,7 +12,7 @@
   },
   "sha256": {
     "BRINGUP.md": "276ae4a92424fe0d424147dd7b8ba03f50b4fcfcaf54f0fbe0d7ed89f051b28f",
-    "ORDER.md": "17e5b8d2886dc93880ef6d988f8dee2408b2fae53a65466b62d347dfc2a778b2",
+    "ORDER.md": "a931c9470138b7e8b3d06143ea3b404d9f69dc644ee1060a9174c7108d259cf3",
     "stm32g4-sensor-bom-jlc.csv": "6773f3913d2154586ce068a1accf27ca97228665c18e69680197010b899a13f0",
     "stm32g4-sensor-cpl-jlc.csv": "af11ef178b1af5837e9cdbde6452d4e0fc7f1075b5551deb9087533bfdfc7183",
     "stm32g4-sensor-revA-gerbers.zip": "4025af767d32e31979f4ba34c722f821d9b583fc726d894e1ad7353897a37180",

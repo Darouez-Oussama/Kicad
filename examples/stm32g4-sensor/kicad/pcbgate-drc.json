@@ -1,7 +1,7 @@
 {
     "$schema": "https://schemas.kicad.org/drc.v1.json",
     "coordinate_units": "mm",
-    "date": "2026-12-26T19:39:22",
+    "date": "2026-12-26T19:58:02",
     "ignored_checks": [
         {
             "description": "Footprint has no courtyard defined",
@@ -51,7 +51,7 @@
                         "x": 104.34,
                         "y": 110.12
                     },
-                    "uuid": "cef41e99-62f4-402f-985e-317f6f557f3c"
+                    "uuid": "714f8324-58ae-4280-b0ed-2b37a0ad63ed"
                 }
             ],
             "severity": "warning",
@@ -74,7 +74,7 @@
                         "x": 114.74,
                         "y": 100.08
                     },
-                    "uuid": "92387832-1d50-4887-b864-ea2731f84008"
+                    "uuid": "89a6ba7d-2b2b-4752-893d-9c38dab61d9e"
                 }
             ],
             "severity": "warning",
@@ -97,7 +97,7 @@
                         "x": 49.88,
                         "y": 85.74
                     },
-                    "uuid": "bf00a194-93a8-4700-982e-1e044180dba4"
+                    "uuid": "2fe258d3-68ab-4fe7-84c2-c61fa104dc2a"
                 }
             ],
             "severity": "warning",
@@ -120,7 +120,7 @@
                         "x": 59.92,
                         "y": 101.22
                     },
-                    "uuid": "94a3799a-9eee-4afb-974b-1029a0a98cb2"
+                    "uuid": "2587e57c-4e28-4858-a081-1441425ab677"
                 }
             ],
             "severity": "warning",
@@ -143,7 +143,7 @@
                         "x": 49.88,
                         "y": 69.34
                     },
-                    "uuid": "bd7e7b19-e277-4597-a8e6-6d8561e7fa0e"
+                    "uuid": "f0ac704a-2560-448e-99cd-9d6b38f5d844"
                 }
             ],
             "severity": "warning",
@@ -166,7 +166,7 @@
                         "x": 59.92,
                         "y": 84.82
                     },
-                    "uuid": "7326e718-2d4d-4981-b804-4efb86715edc"
+                    "uuid": "1ed84fb3-9cb3-410a-99ce-32d9095d2f97"
                 }
             ],
             "severity": "warning",
@@ -189,7 +189,7 @@
                         "x": 126.12,
                         "y": 73.66
                     },
-                    "uuid": "42631ae1-95d4-4f23-9cb8-6eae9a8290ee"
+                    "uuid": "f38b4d4c-fc11-4d2b-8a50-ce6c381ede5a"
                 }
             ],
             "severity": "warning",
@@ -212,7 +212,7 @@
                         "x": 116.08,
                         "y": 58.18
                     },
-                    "uuid": "9506dc6d-9507-48bc-a61a-05b803038a4c"
+                    "uuid": "e0520c17-2ef8-4e5d-8748-fa26187410a0"
                 }
             ],
             "severity": "warning",

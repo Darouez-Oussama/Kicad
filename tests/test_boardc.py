@@ -131,15 +131,37 @@ class Reviewed(unittest.TestCase):
         c = next(c for c in b.calcs if "Idle bus" in c.title)
         self.assertGreater(c.lo, 0)
         self.assertTrue(c.ok)
+        u = next(p for p in b.parts.values() if p.value == "THVD1400DR")
+        for pin, line in (("6", "RS485_A"), ("7", "RS485_B")):                     # the TVS clamps above what the pins stand
+            self.assertTrue(self.pulled(b, line, u.pins[pin]) and u.pins[pin] != line)
         self.assertFalse(any(self.pulled(b, n, r) for n in ("RS485_A", "RS485_B") for r in ("GND", "+3V3")), "bias resistors burn when 12 V touches the bus")
 
+    def test_motor_bridge_survives_its_surroundings(self):
+        """A shorted lead has its own fuse, the capacitor stands the ripple, and nothing can sit where the heatsink goes."""
+        from boardc.blocks import l298, stm32
+        b = Board("t", size=(90, 90), holes=None)
+        b.rail("+3V3", (3.23, 3.37), 0.5), b.rail("+5V", (4.9, 5.1), 0.2), b.rail("VM", (9, 24.4), 3.0)
+        b.nets["VM"].work = (9, 12.6)
+        m = stm32(b, "STM32F407VGT6", "+3V3", vcap=("VCAP_1", "VCAP_2"))
+        u, outs = l298(b, m, "VM", "+5V", 1.0)
+        for j in outs:
+            for net in j.pins.values():
+                self.assertEqual({p.ref[0] for p, _ in b.on(net)}, {"J", "F"})
+        self.assertTrue(next(c for c in b.calcs if "Ripple current" in c.title).ok)
+        self.assertGreaterEqual(u.overhang, 0)
+        self.assertIn("heatsink", u.note)
+
     def test_an_open_usb_port_is_empty(self):
-        from boardc.blocks import diode_or
+        from boardc.blocks import diode_or, usb_c
         b = small()
         b.rail("VIN", (9, 24), 1.0), b.net("VBUS", kind="power", v=(4.4, 5.5), amps=0.5)
         diode_or(b, "VSYS", ["VIN", "VBUS"], 0.4)
         self.assertTrue(self.pulled(b, "VBUS", "GND"))
         self.assertFalse(self.pulled(b, "VIN", "GND"))
+        usb_c(b, "DP", "DM")
+        guard = next(p for p in b.parts.values() if p.value == "USBLC6")
+        self.assertNotEqual(guard.pins["5"], "VBUS")                              # D+ would feed the port through the array's inner diode
+        self.assertEqual(sorted(p.ref[0] for p, _ in b.on("VBUS")), ["C", "D", "J", "J", "J", "J", "R"])
 
     def test_nothing_but_ground_under_a_metal_shell(self):
         """The router may not pass a supply under the USB-C shell, where only solder mask would keep them apart."""

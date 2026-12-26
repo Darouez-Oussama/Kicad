@@ -1,7 +1,7 @@
 {
     "$schema": "https://schemas.kicad.org/drc.v1.json",
     "coordinate_units": "mm",
-    "date": "2026-12-26T19:41:19",
+    "date": "2026-12-26T19:54:50",
     "ignored_checks": [
         {
             "description": "Footprint has no courtyard defined",
@@ -49,9 +49,9 @@
                     "description": "Segment of J201 on F.Silkscreen",
                     "pos": {
                         "x": 49.88,
-                        "y": 86.14
+                        "y": 86.04
                     },
-                    "uuid": "2a9e3c8d-b684-45f9-be90-608a93d706bc"
+                    "uuid": "941e67e7-b00f-40af-b14e-35ad97804288"
                 }
             ],
             "severity": "warning",
@@ -72,9 +72,9 @@
                     "description": "Segment of J201 on F.Silkscreen",
                     "pos": {
                         "x": 59.92,
-                        "y": 96.54
+                        "y": 96.44
                     },
-                    "uuid": "f6b7a44e-268c-4bbb-a881-4ace564e936b"
+                    "uuid": "d66b4054-6883-4f81-8d3c-c8cf40b3c1d5"
                 }
             ],
             "severity": "warning",
@@ -141,7 +141,7 @@
                     "description": "Segment of J601 on F.Silkscreen",
                     "pos": {
                         "x": 126.75,
-                        "y": 70.7
+                        "y": 82.7
                     },
                     "uuid": "099c1770-3ae2-5e5b-83d6-48a3fac5ceba"
                 }
@@ -164,7 +164,7 @@
                     "description": "Segment of J601 on F.Silkscreen",
                     "pos": {
                         "x": 126.75,
-                        "y": 61.3
+                        "y": 73.3
                     },
                     "uuid": "bca412b5-0168-5f31-a422-b15b9c6a5d30"
                 }
@@ -186,10 +186,10 @@
                 {
                     "description": "Segment of J701 on F.Silkscreen",
                     "pos": {
-                        "x": 91.74,
+                        "x": 97.94,
                         "y": 108.12
                     },
-                    "uuid": "9fb22a8e-6ff8-4d92-a1c7-4ca2a77e9b3b"
+                    "uuid": "30fb1a1c-baf6-43a4-8324-245b1d49cf10"
                 }
             ],
             "severity": "warning",
@@ -209,10 +209,10 @@
                 {
                     "description": "Segment of J701 on F.Silkscreen",
                     "pos": {
-                        "x": 107.22,
+                        "x": 113.42,
                         "y": 98.08
                     },
-                    "uuid": "c8b6dd7a-7f4d-44ad-9a66-c736ba0c6b65"
+                    "uuid": "f193da85-c057-4389-879a-d92bc0fa3c41"
                 }
             ],
             "severity": "warning",

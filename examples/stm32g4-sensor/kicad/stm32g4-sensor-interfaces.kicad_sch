@@ -2645,7 +2645,7 @@
 				)
 			)
 		)
-		(property "Note" "jumper cap: fit it only on the two boards at the ends of the bus"
+		(property "Note" "Needs a 2.54 mm jumper cap, fitted only on the two boards at the ends of the bus"
 			(at 36.83 64.77 0)
 			(hide yes)
 			(effects

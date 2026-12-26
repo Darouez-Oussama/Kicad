@@ -38,9 +38,9 @@ encoder(b, mcu, buf, "LEFT", v5, edge="S")
 | `diode_or(b, out, sources, amps)` | two supplies, neither feeding the other | |
 | `stm32(b, key, vdd, ...)` | capacitor per supply pin, analogue filter, crystal, reset, boot, SWD | load capacitors, oscillator margin |
 | `rp2040(b, vdd)`, `esp32s3(b, vdd)` | the same for those families | |
-| `usb_c`, `ethernet`, `can`, `rs485`, `qwiic` | from the chip to the connector | impedances, terminations, pull-ups, straps |
-| `l298`, `encoder`, `Schmitt` | motor bridge, quadrature input, buffer | heatsink, filter, which gate and which timer |
-| `analog_in` | two 0-10 V inputs that survive 30 V | divider corners, filter, fault current |
+| `usb_c`, `ethernet`, `can`, `rs485`, `qwiic` | from the chip to the connector | impedances, terminations with a jumper, surge protection, pull-ups, straps |
+| `l298`, `encoder`, `Schmitt` | motor bridge, quadrature input, buffer | heatsink, a fuse in each motor lead, ripple current, filter, which gate and which timer |
+| `analog_in` | two 0-10 V inputs that survive 30 V | divider corners, filter, clamp |
 | `led`, `test_points` | | LED resistor |
 
 `usb_c(..., sense=mcu)` adds the divider that lets the chip see whether a cable is plugged in. A board that does not run from USB needs it.

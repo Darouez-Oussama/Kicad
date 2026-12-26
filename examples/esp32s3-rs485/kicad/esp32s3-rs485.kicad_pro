@@ -112,10 +112,10 @@
         "schematic_color": "rgba(0, 0, 0, 0.000)"
       },
       {
-        "name": "Power_0.6mm",
+        "name": "Power_0.8mm",
         "priority": 3,
         "clearance": 0.132,
-        "track_width": 0.6,
+        "track_width": 0.8,
         "via_diameter": 0.6,
         "via_drill": 0.3,
         "diff_pair_width": 0.2,
@@ -222,6 +222,18 @@
       },
       {
         "netclass": "Signal",
+        "pattern": "/Interfaces/USB_CLAMP"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/Interfaces/RS485_A_U"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/Interfaces/RS485_B_U"
+      },
+      {
+        "netclass": "Signal",
         "pattern": "RS485_RX"
       },
       {
@@ -257,7 +269,7 @@
         "pattern": "/MCU/LED_NET"
       },
       {
-        "netclass": "Power_0.6mm",
+        "netclass": "Power_0.8mm",
         "pattern": "+3V3"
       },
       {

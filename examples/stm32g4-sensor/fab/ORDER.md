@@ -1,6 +1,6 @@
 # Ordering CAN sensor node, rev A
 
-> **Do not order yet.** Round 2 was clean, but the design has changed since.
+> Reviewed in 3 rounds. The last reviewer found the planted fault and nothing else that matters.
 
 Upload `stm32g4-sensor-revA-gerbers.zip` at jlcpcb.com, then set:
 

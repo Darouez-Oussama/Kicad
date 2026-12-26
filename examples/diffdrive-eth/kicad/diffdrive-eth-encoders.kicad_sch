@@ -1594,7 +1594,7 @@
 	)
 	(rectangle
 		(start 11.43 11.43)
-		(end 149.86 97.79)
+		(end 152.4 97.79)
 		(stroke
 			(width 0.15)
 			(type dash)
@@ -1607,7 +1607,7 @@
 	)
 	(symbol
 		(lib_id "74xx:74HC14")
-		(at 45.72 25.4 0)
+		(at 44.45 25.4 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -1615,7 +1615,7 @@
 		(dnp no)
 		(uuid "9213f982-8933-5913-8968-e62d7679cf1d")
 		(property "Reference" "U1701"
-			(at 41.91 18.39 0)
+			(at 40.64 18.39 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1624,7 +1624,7 @@
 			)
 		)
 		(property "Value" "SN74LVC14ADR"
-			(at 41.91 20.39 0)
+			(at 40.64 20.39 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1633,7 +1633,7 @@
 			)
 		)
 		(property "Footprint" "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm"
-			(at 45.72 25.4 0)
+			(at 44.45 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -1642,7 +1642,7 @@
 			)
 		)
 		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74HC14"
-			(at 45.72 25.4 0)
+			(at 44.45 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -1651,7 +1651,7 @@
 			)
 		)
 		(property "Description" "Hex inverter schmitt trigger"
-			(at 45.72 25.4 0)
+			(at 44.45 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -1660,7 +1660,7 @@
 			)
 		)
 		(property "MPN" "SN74LVC14ADR"
-			(at 45.72 25.4 0)
+			(at 44.45 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -1669,7 +1669,7 @@
 			)
 		)
 		(property "Manufacturer" "TI"
-			(at 45.72 25.4 0)
+			(at 44.45 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -1678,7 +1678,7 @@
 			)
 		)
 		(property "LCSC" "C133541"
-			(at 45.72 25.4 0)
+			(at 44.45 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -1739,8 +1739,8 @@
 	)
 	(wire
 		(pts
-			(xy 38.1 25.4)
-			(xy 33.02 25.4)
+			(xy 36.83 25.4)
+			(xy 31.75 25.4)
 		)
 		(stroke
 			(width 0)
@@ -1748,8 +1748,8 @@
 		)
 		(uuid "3ceb80d9-385e-55d2-a3c8-d5adcf70317a")
 	)
-	(label "RIGHT_ENC_A_F"
-		(at 33.02 25.4 180)
+	(label "LEFT_ENC_B_F"
+		(at 31.75 25.4 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -1760,8 +1760,8 @@
 	)
 	(wire
 		(pts
-			(xy 53.34 25.4)
-			(xy 58.42 25.4)
+			(xy 52.07 25.4)
+			(xy 57.15 25.4)
 		)
 		(stroke
 			(width 0)
@@ -1769,9 +1769,9 @@
 		)
 		(uuid "869a293c-b12c-549a-b52d-86c8f7845145")
 	)
-	(global_label "RIGHT_ENC_A"
+	(global_label "LEFT_ENC_B"
 		(shape bidirectional)
-		(at 58.42 25.4 0)
+		(at 57.15 25.4 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -1781,7 +1781,7 @@
 		)
 		(uuid "8ae5cb50-062f-532e-b4c0-82c71f074cf4")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 58.42 25.4 0)
+			(at 57.15 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -1792,7 +1792,7 @@
 	)
 	(symbol
 		(lib_id "74xx:74HC14")
-		(at 111.76 25.4 0)
+		(at 109.22 25.4 0)
 		(unit 2)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -1800,7 +1800,7 @@
 		(dnp no)
 		(uuid "92b62689-11b4-5037-a867-2b96a9222084")
 		(property "Reference" "U1701"
-			(at 107.95 18.39 0)
+			(at 105.41 18.39 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1809,7 +1809,7 @@
 			)
 		)
 		(property "Value" "SN74LVC14ADR"
-			(at 107.95 20.39 0)
+			(at 105.41 20.39 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1818,7 +1818,7 @@
 			)
 		)
 		(property "Footprint" "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm"
-			(at 111.76 25.4 0)
+			(at 109.22 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -1827,7 +1827,7 @@
 			)
 		)
 		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74HC14"
-			(at 111.76 25.4 0)
+			(at 109.22 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -1836,7 +1836,7 @@
 			)
 		)
 		(property "Description" "Hex inverter schmitt trigger"
-			(at 111.76 25.4 0)
+			(at 109.22 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -1845,7 +1845,7 @@
 			)
 		)
 		(property "MPN" "SN74LVC14ADR"
-			(at 111.76 25.4 0)
+			(at 109.22 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -1854,7 +1854,7 @@
 			)
 		)
 		(property "Manufacturer" "TI"
-			(at 111.76 25.4 0)
+			(at 109.22 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -1863,7 +1863,7 @@
 			)
 		)
 		(property "LCSC" "C133541"
-			(at 111.76 25.4 0)
+			(at 109.22 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -1924,8 +1924,8 @@
 	)
 	(wire
 		(pts
-			(xy 104.14 25.4)
-			(xy 99.06 25.4)
+			(xy 101.6 25.4)
+			(xy 96.52 25.4)
 		)
 		(stroke
 			(width 0)
@@ -1934,7 +1934,7 @@
 		(uuid "b5310047-c331-5e68-a770-608fb05038a6")
 	)
 	(label "LEFT_ENC_A_F"
-		(at 99.06 25.4 180)
+		(at 96.52 25.4 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -1945,8 +1945,8 @@
 	)
 	(wire
 		(pts
-			(xy 119.38 25.4)
-			(xy 124.46 25.4)
+			(xy 116.84 25.4)
+			(xy 121.92 25.4)
 		)
 		(stroke
 			(width 0)
@@ -1956,7 +1956,7 @@
 	)
 	(global_label "LEFT_ENC_A"
 		(shape bidirectional)
-		(at 124.46 25.4 0)
+		(at 121.92 25.4 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -1966,7 +1966,7 @@
 		)
 		(uuid "4e7f397e-0b08-58a1-9838-38d363d5b5e6")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 124.46 25.4 0)
+			(at 121.92 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -1977,7 +1977,7 @@
 	)
 	(symbol
 		(lib_id "74xx:74HC14")
-		(at 34.29 39.37 0)
+		(at 45.72 39.37 0)
 		(unit 3)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -1985,7 +1985,7 @@
 		(dnp no)
 		(uuid "c129999a-a2fe-5b24-b3a0-89b547c8f098")
 		(property "Reference" "U1701"
-			(at 30.48 32.36 0)
+			(at 41.91 32.36 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1994,7 +1994,7 @@
 			)
 		)
 		(property "Value" "SN74LVC14ADR"
-			(at 30.48 34.36 0)
+			(at 41.91 34.36 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2003,7 +2003,7 @@
 			)
 		)
 		(property "Footprint" "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm"
-			(at 34.29 39.37 0)
+			(at 45.72 39.37 0)
 			(hide yes)
 			(effects
 				(font
@@ -2012,7 +2012,7 @@
 			)
 		)
 		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74HC14"
-			(at 34.29 39.37 0)
+			(at 45.72 39.37 0)
 			(hide yes)
 			(effects
 				(font
@@ -2021,7 +2021,7 @@
 			)
 		)
 		(property "Description" "Hex inverter schmitt trigger"
-			(at 34.29 39.37 0)
+			(at 45.72 39.37 0)
 			(hide yes)
 			(effects
 				(font
@@ -2030,7 +2030,7 @@
 			)
 		)
 		(property "MPN" "SN74LVC14ADR"
-			(at 34.29 39.37 0)
+			(at 45.72 39.37 0)
 			(hide yes)
 			(effects
 				(font
@@ -2039,7 +2039,7 @@
 			)
 		)
 		(property "Manufacturer" "TI"
-			(at 34.29 39.37 0)
+			(at 45.72 39.37 0)
 			(hide yes)
 			(effects
 				(font
@@ -2048,7 +2048,7 @@
 			)
 		)
 		(property "LCSC" "C133541"
-			(at 34.29 39.37 0)
+			(at 45.72 39.37 0)
 			(hide yes)
 			(effects
 				(font
@@ -2109,8 +2109,8 @@
 	)
 	(wire
 		(pts
-			(xy 26.67 39.37)
-			(xy 24.13 39.37)
+			(xy 38.1 39.37)
+			(xy 33.02 39.37)
 		)
 		(stroke
 			(width 0)
@@ -2118,70 +2118,51 @@
 		)
 		(uuid "281cc4d9-ff06-538c-bc18-fc52b2f7bf08")
 	)
-	(symbol
-		(lib_id "power:GND")
-		(at 24.13 39.37 270)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "91fc1cdb-01dc-5355-a072-90852e071238")
-		(property "Reference" "#PWR8011"
-			(at 24.13 39.37 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
+	(label "RIGHT_ENC_A_F"
+		(at 33.02 39.37 180)
+		(effects
+			(font
+				(size 1.27 1.27)
 			)
+			(justify right bottom)
 		)
-		(property "Value" "GND"
-			(at 20.73 39.37 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" ""
-			(at 24.13 39.37 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 24.13 39.37 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "ac51f381-ab25-5186-be15-dd26123e12eb")
-		)
-		(instances
-			(project "diffdrive-eth"
-				(path "/28329a04-5976-5c76-9353-66085afc5623/da86605a-dae5-5331-ae9a-bff7dd30edee"
-					(reference "#PWR8011")
-					(unit 1)
-				)
-			)
-		)
+		(uuid "08bbceb4-f041-501f-8188-2a393f364695")
 	)
-	(no_connect
-		(at 41.91 39.37)
-		(uuid "7347dd8d-7043-5f30-853c-cf4b7f5937b9")
+	(wire
+		(pts
+			(xy 53.34 39.37)
+			(xy 58.42 39.37)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "35e99dc2-130b-5ec3-8cf2-61129422b21a")
+	)
+	(global_label "RIGHT_ENC_A"
+		(shape bidirectional)
+		(at 58.42 39.37 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "a14f278b-b53d-58f1-82b3-8930fcfa700f")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 58.42 39.37 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 	)
 	(symbol
 		(lib_id "74xx:74HC14")
-		(at 78.74 39.37 0)
+		(at 101.6 39.37 0)
 		(unit 4)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2189,7 +2170,7 @@
 		(dnp no)
 		(uuid "1449c482-2bde-5893-8421-ada98ef6c7b5")
 		(property "Reference" "U1701"
-			(at 74.93 32.36 0)
+			(at 97.79 32.36 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2198,7 +2179,7 @@
 			)
 		)
 		(property "Value" "SN74LVC14ADR"
-			(at 74.93 34.36 0)
+			(at 97.79 34.36 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2207,7 +2188,7 @@
 			)
 		)
 		(property "Footprint" "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm"
-			(at 78.74 39.37 0)
+			(at 101.6 39.37 0)
 			(hide yes)
 			(effects
 				(font
@@ -2216,7 +2197,7 @@
 			)
 		)
 		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74HC14"
-			(at 78.74 39.37 0)
+			(at 101.6 39.37 0)
 			(hide yes)
 			(effects
 				(font
@@ -2225,7 +2206,7 @@
 			)
 		)
 		(property "Description" "Hex inverter schmitt trigger"
-			(at 78.74 39.37 0)
+			(at 101.6 39.37 0)
 			(hide yes)
 			(effects
 				(font
@@ -2234,7 +2215,7 @@
 			)
 		)
 		(property "MPN" "SN74LVC14ADR"
-			(at 78.74 39.37 0)
+			(at 101.6 39.37 0)
 			(hide yes)
 			(effects
 				(font
@@ -2243,7 +2224,7 @@
 			)
 		)
 		(property "Manufacturer" "TI"
-			(at 78.74 39.37 0)
+			(at 101.6 39.37 0)
 			(hide yes)
 			(effects
 				(font
@@ -2252,7 +2233,7 @@
 			)
 		)
 		(property "LCSC" "C133541"
-			(at 78.74 39.37 0)
+			(at 101.6 39.37 0)
 			(hide yes)
 			(effects
 				(font
@@ -2311,29 +2292,31 @@
 			)
 		)
 	)
+	(no_connect
+		(at 109.22 39.37)
+		(uuid "cceddda9-8c4c-5c8a-8466-74b2a42ddbb1")
+	)
 	(wire
 		(pts
-			(xy 86.36 39.37)
+			(xy 93.98 39.37)
 			(xy 91.44 39.37)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "12f14f6b-1938-5cd3-a818-873ef3441fcf")
+		(uuid "d05cf9ee-489a-5896-a9ff-e5acbf35b4b0")
 	)
-	(global_label "RIGHT_ENC_B"
-		(shape bidirectional)
-		(at 91.44 39.37 0)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "c1fcf717-35fc-5b29-ae6e-978c0fa5fc5b")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+	(symbol
+		(lib_id "power:GND")
+		(at 91.44 39.37 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "f15196e0-3d36-5644-be52-f7b5f1b8a65c")
+		(property "Reference" "#PWR8016"
 			(at 91.44 39.37 0)
 			(hide yes)
 			(effects
@@ -2342,31 +2325,48 @@
 				)
 			)
 		)
-	)
-	(wire
-		(pts
-			(xy 71.12 39.37)
-			(xy 66.04 39.37)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "7aeb05df-b9e9-5a7c-9035-7250aec1bb36")
-	)
-	(label "RIGHT_ENC_B_F"
-		(at 66.04 39.37 180)
-		(effects
-			(font
-				(size 1.27 1.27)
+		(property "Value" "GND"
+			(at 88.04 39.37 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
 			)
-			(justify right bottom)
 		)
-		(uuid "bbbadb62-12f9-5ba0-b9e9-1d0a29c9a87a")
+		(property "Footprint" ""
+			(at 91.44 39.37 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 91.44 39.37 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "8ce32e24-c23e-53cf-b445-35c263e34acd")
+		)
+		(instances
+			(project "diffdrive-eth"
+				(path "/28329a04-5976-5c76-9353-66085afc5623/da86605a-dae5-5331-ae9a-bff7dd30edee"
+					(reference "#PWR8016")
+					(unit 1)
+				)
+			)
+		)
 	)
 	(symbol
 		(lib_id "74xx:74HC14")
-		(at 44.45 53.34 0)
+		(at 45.72 53.34 0)
 		(unit 5)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2374,7 +2374,7 @@
 		(dnp no)
 		(uuid "71e5ef19-27a6-57ae-90d8-3de11387216a")
 		(property "Reference" "U1701"
-			(at 40.64 46.33 0)
+			(at 41.91 46.33 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2383,7 +2383,7 @@
 			)
 		)
 		(property "Value" "SN74LVC14ADR"
-			(at 40.64 48.33 0)
+			(at 41.91 48.33 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2392,7 +2392,7 @@
 			)
 		)
 		(property "Footprint" "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm"
-			(at 44.45 53.34 0)
+			(at 45.72 53.34 0)
 			(hide yes)
 			(effects
 				(font
@@ -2401,7 +2401,7 @@
 			)
 		)
 		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74HC14"
-			(at 44.45 53.34 0)
+			(at 45.72 53.34 0)
 			(hide yes)
 			(effects
 				(font
@@ -2410,7 +2410,7 @@
 			)
 		)
 		(property "Description" "Hex inverter schmitt trigger"
-			(at 44.45 53.34 0)
+			(at 45.72 53.34 0)
 			(hide yes)
 			(effects
 				(font
@@ -2419,7 +2419,7 @@
 			)
 		)
 		(property "MPN" "SN74LVC14ADR"
-			(at 44.45 53.34 0)
+			(at 45.72 53.34 0)
 			(hide yes)
 			(effects
 				(font
@@ -2428,7 +2428,7 @@
 			)
 		)
 		(property "Manufacturer" "TI"
-			(at 44.45 53.34 0)
+			(at 45.72 53.34 0)
 			(hide yes)
 			(effects
 				(font
@@ -2437,7 +2437,7 @@
 			)
 		)
 		(property "LCSC" "C133541"
-			(at 44.45 53.34 0)
+			(at 45.72 53.34 0)
 			(hide yes)
 			(effects
 				(font
@@ -2498,8 +2498,8 @@
 	)
 	(wire
 		(pts
-			(xy 52.07 53.34)
-			(xy 57.15 53.34)
+			(xy 53.34 53.34)
+			(xy 58.42 53.34)
 		)
 		(stroke
 			(width 0)
@@ -2507,9 +2507,9 @@
 		)
 		(uuid "fda62ba7-d00f-5249-a613-b63d27fba16a")
 	)
-	(global_label "LEFT_ENC_B"
+	(global_label "RIGHT_ENC_B"
 		(shape bidirectional)
-		(at 57.15 53.34 0)
+		(at 58.42 53.34 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2519,7 +2519,7 @@
 		)
 		(uuid "d71b80b2-0037-50ed-8c64-3a9278035cef")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 57.15 53.34 0)
+			(at 58.42 53.34 0)
 			(hide yes)
 			(effects
 				(font
@@ -2530,8 +2530,8 @@
 	)
 	(wire
 		(pts
-			(xy 36.83 53.34)
-			(xy 31.75 53.34)
+			(xy 38.1 53.34)
+			(xy 33.02 53.34)
 		)
 		(stroke
 			(width 0)
@@ -2539,8 +2539,8 @@
 		)
 		(uuid "9e62d97a-afd0-5ccb-8aa0-395cdd9fbbcf")
 	)
-	(label "LEFT_ENC_B_F"
-		(at 31.75 53.34 180)
+	(label "RIGHT_ENC_B_F"
+		(at 33.02 53.34 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -2551,7 +2551,7 @@
 	)
 	(symbol
 		(lib_id "74xx:74HC14")
-		(at 99.06 53.34 0)
+		(at 101.6 53.34 0)
 		(unit 6)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2559,7 +2559,7 @@
 		(dnp no)
 		(uuid "91037ad7-f618-57d6-8615-32e886c5fc5d")
 		(property "Reference" "U1701"
-			(at 95.25 46.33 0)
+			(at 97.79 46.33 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2568,7 +2568,7 @@
 			)
 		)
 		(property "Value" "SN74LVC14ADR"
-			(at 95.25 48.33 0)
+			(at 97.79 48.33 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2577,7 +2577,7 @@
 			)
 		)
 		(property "Footprint" "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm"
-			(at 99.06 53.34 0)
+			(at 101.6 53.34 0)
 			(hide yes)
 			(effects
 				(font
@@ -2586,7 +2586,7 @@
 			)
 		)
 		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74HC14"
-			(at 99.06 53.34 0)
+			(at 101.6 53.34 0)
 			(hide yes)
 			(effects
 				(font
@@ -2595,7 +2595,7 @@
 			)
 		)
 		(property "Description" "Hex inverter schmitt trigger"
-			(at 99.06 53.34 0)
+			(at 101.6 53.34 0)
 			(hide yes)
 			(effects
 				(font
@@ -2604,7 +2604,7 @@
 			)
 		)
 		(property "MPN" "SN74LVC14ADR"
-			(at 99.06 53.34 0)
+			(at 101.6 53.34 0)
 			(hide yes)
 			(effects
 				(font
@@ -2613,7 +2613,7 @@
 			)
 		)
 		(property "Manufacturer" "TI"
-			(at 99.06 53.34 0)
+			(at 101.6 53.34 0)
 			(hide yes)
 			(effects
 				(font
@@ -2622,7 +2622,7 @@
 			)
 		)
 		(property "LCSC" "C133541"
-			(at 99.06 53.34 0)
+			(at 101.6 53.34 0)
 			(hide yes)
 			(effects
 				(font
@@ -2682,13 +2682,13 @@
 		)
 	)
 	(no_connect
-		(at 106.68 53.34)
+		(at 109.22 53.34)
 		(uuid "3333cf8b-891e-521a-a5d4-475c3de65110")
 	)
 	(wire
 		(pts
+			(xy 93.98 53.34)
 			(xy 91.44 53.34)
-			(xy 88.9 53.34)
 		)
 		(stroke
 			(width 0)
@@ -2698,7 +2698,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 88.9 53.34 270)
+		(at 91.44 53.34 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2706,7 +2706,7 @@
 		(dnp no)
 		(uuid "493de37c-0b9e-585b-880c-5139d130fdf3")
 		(property "Reference" "#PWR8024"
-			(at 88.9 53.34 0)
+			(at 91.44 53.34 0)
 			(hide yes)
 			(effects
 				(font
@@ -2715,7 +2715,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 85.5 53.34 90)
+			(at 88.04 53.34 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2724,7 +2724,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 88.9 53.34 0)
+			(at 91.44 53.34 0)
 			(hide yes)
 			(effects
 				(font
@@ -2733,7 +2733,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 88.9 53.34 0)
+			(at 91.44 53.34 0)
 			(hide yes)
 			(effects
 				(font
@@ -2755,7 +2755,7 @@
 	)
 	(symbol
 		(lib_id "74xx:74HC14")
-		(at 120.65 71.12 0)
+		(at 123.19 71.12 0)
 		(unit 7)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2763,7 +2763,7 @@
 		(dnp no)
 		(uuid "9b21c5f2-201d-544a-a74e-30cfffd8b530")
 		(property "Reference" "U1701"
-			(at 115.07 57.8 0)
+			(at 117.61 57.8 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2772,7 +2772,7 @@
 			)
 		)
 		(property "Value" "SN74LVC14ADR"
-			(at 115.07 59.8 0)
+			(at 117.61 59.8 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2781,7 +2781,7 @@
 			)
 		)
 		(property "Footprint" "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm"
-			(at 120.65 71.12 0)
+			(at 123.19 71.12 0)
 			(hide yes)
 			(effects
 				(font
@@ -2790,7 +2790,7 @@
 			)
 		)
 		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74HC14"
-			(at 120.65 71.12 0)
+			(at 123.19 71.12 0)
 			(hide yes)
 			(effects
 				(font
@@ -2799,7 +2799,7 @@
 			)
 		)
 		(property "Description" "Hex inverter schmitt trigger"
-			(at 120.65 71.12 0)
+			(at 123.19 71.12 0)
 			(hide yes)
 			(effects
 				(font
@@ -2808,7 +2808,7 @@
 			)
 		)
 		(property "MPN" "SN74LVC14ADR"
-			(at 120.65 71.12 0)
+			(at 123.19 71.12 0)
 			(hide yes)
 			(effects
 				(font
@@ -2817,7 +2817,7 @@
 			)
 		)
 		(property "Manufacturer" "TI"
-			(at 120.65 71.12 0)
+			(at 123.19 71.12 0)
 			(hide yes)
 			(effects
 				(font
@@ -2826,7 +2826,7 @@
 			)
 		)
 		(property "LCSC" "C133541"
-			(at 120.65 71.12 0)
+			(at 123.19 71.12 0)
 			(hide yes)
 			(effects
 				(font
@@ -2887,8 +2887,8 @@
 	)
 	(wire
 		(pts
-			(xy 120.65 58.42)
-			(xy 120.65 55.88)
+			(xy 123.19 58.42)
+			(xy 123.19 55.88)
 		)
 		(stroke
 			(width 0)
@@ -2898,7 +2898,7 @@
 	)
 	(symbol
 		(lib_id "power:+3V3")
-		(at 120.65 55.88 0)
+		(at 123.19 55.88 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2906,7 +2906,7 @@
 		(dnp no)
 		(uuid "b179408b-d480-5f6d-85e6-5f0c155c6b0b")
 		(property "Reference" "#PWR8027"
-			(at 120.65 55.88 0)
+			(at 123.19 55.88 0)
 			(hide yes)
 			(effects
 				(font
@@ -2915,7 +2915,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 120.65 52.28 0)
+			(at 123.19 52.28 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2923,7 +2923,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 120.65 55.88 0)
+			(at 123.19 55.88 0)
 			(hide yes)
 			(effects
 				(font
@@ -2932,7 +2932,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 120.65 55.88 0)
+			(at 123.19 55.88 0)
 			(hide yes)
 			(effects
 				(font
@@ -2954,8 +2954,8 @@
 	)
 	(wire
 		(pts
-			(xy 120.65 83.82)
-			(xy 120.65 86.36)
+			(xy 123.19 83.82)
+			(xy 123.19 86.36)
 		)
 		(stroke
 			(width 0)
@@ -2965,7 +2965,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 120.65 86.36 0)
+		(at 123.19 86.36 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2973,7 +2973,7 @@
 		(dnp no)
 		(uuid "228892e7-1bbf-53ca-be5f-5369b0f4018f")
 		(property "Reference" "#PWR8030"
-			(at 120.65 86.36 0)
+			(at 123.19 86.36 0)
 			(hide yes)
 			(effects
 				(font
@@ -2982,7 +2982,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 120.65 90.76 0)
+			(at 123.19 90.76 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2990,7 +2990,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 120.65 86.36 0)
+			(at 123.19 86.36 0)
 			(hide yes)
 			(effects
 				(font
@@ -2999,7 +2999,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 120.65 86.36 0)
+			(at 123.19 86.36 0)
 			(hide yes)
 			(effects
 				(font
@@ -3021,8 +3021,8 @@
 	)
 	(wire
 		(pts
-			(xy 135.89 57.15)
-			(xy 135.89 59.69)
+			(xy 138.43 57.15)
+			(xy 138.43 59.69)
 		)
 		(stroke
 			(width 0)
@@ -3032,7 +3032,7 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 135.89 63.5 0)
+		(at 138.43 63.5 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -3040,7 +3040,7 @@
 		(dnp no)
 		(uuid "b413c403-5cf4-543b-bd01-799736b3ea09")
 		(property "Reference" "C1701"
-			(at 138.09 62.2 0)
+			(at 140.63 62.2 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3049,7 +3049,7 @@
 			)
 		)
 		(property "Value" "100n"
-			(at 138.09 64.8 0)
+			(at 140.63 64.8 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3058,7 +3058,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 135.89 63.5 0)
+			(at 138.43 63.5 0)
 			(hide yes)
 			(effects
 				(font
@@ -3067,7 +3067,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 135.89 63.5 0)
+			(at 138.43 63.5 0)
 			(hide yes)
 			(effects
 				(font
@@ -3076,7 +3076,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
-			(at 135.89 63.5 0)
+			(at 138.43 63.5 0)
 			(hide yes)
 			(effects
 				(font
@@ -3085,7 +3085,7 @@
 			)
 		)
 		(property "MPN" "100n 50V 0603"
-			(at 135.89 63.5 0)
+			(at 138.43 63.5 0)
 			(hide yes)
 			(effects
 				(font
@@ -3094,7 +3094,7 @@
 			)
 		)
 		(property "Manufacturer" ""
-			(at 135.89 63.5 0)
+			(at 138.43 63.5 0)
 			(hide yes)
 			(effects
 				(font
@@ -3103,7 +3103,7 @@
 			)
 		)
 		(property "LCSC" "C14663"
-			(at 135.89 63.5 0)
+			(at 138.43 63.5 0)
 			(hide yes)
 			(effects
 				(font
@@ -3128,8 +3128,8 @@
 	)
 	(wire
 		(pts
-			(xy 135.89 67.31)
-			(xy 135.89 69.85)
+			(xy 138.43 67.31)
+			(xy 138.43 69.85)
 		)
 		(stroke
 			(width 0)
@@ -3139,8 +3139,8 @@
 	)
 	(wire
 		(pts
-			(xy 135.89 55.88)
-			(xy 135.89 57.15)
+			(xy 138.43 55.88)
+			(xy 138.43 57.15)
 		)
 		(stroke
 			(width 0)
@@ -3150,7 +3150,7 @@
 	)
 	(symbol
 		(lib_id "power:+3V3")
-		(at 135.89 55.88 0)
+		(at 138.43 55.88 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -3158,7 +3158,7 @@
 		(dnp no)
 		(uuid "bdab650a-ab0b-5f4c-8cc5-7127c8d1d5c5")
 		(property "Reference" "#PWR8035"
-			(at 135.89 55.88 0)
+			(at 138.43 55.88 0)
 			(hide yes)
 			(effects
 				(font
@@ -3167,7 +3167,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 135.89 52.28 0)
+			(at 138.43 52.28 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3175,7 +3175,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 135.89 55.88 0)
+			(at 138.43 55.88 0)
 			(hide yes)
 			(effects
 				(font
@@ -3184,7 +3184,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 135.89 55.88 0)
+			(at 138.43 55.88 0)
 			(hide yes)
 			(effects
 				(font
@@ -3206,7 +3206,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 135.89 69.85 0)
+		(at 138.43 69.85 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -3214,7 +3214,7 @@
 		(dnp no)
 		(uuid "5873c49a-7179-5988-9590-fb26713a29d2")
 		(property "Reference" "#PWR8037"
-			(at 135.89 69.85 0)
+			(at 138.43 69.85 0)
 			(hide yes)
 			(effects
 				(font
@@ -3223,7 +3223,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 135.89 74.25 0)
+			(at 138.43 74.25 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3231,7 +3231,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 135.89 69.85 0)
+			(at 138.43 69.85 0)
 			(hide yes)
 			(effects
 				(font
@@ -3240,7 +3240,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 135.89 69.85 0)
+			(at 138.43 69.85 0)
 			(hide yes)
 			(effects
 				(font

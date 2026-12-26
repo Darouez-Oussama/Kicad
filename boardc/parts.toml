@@ -130,6 +130,25 @@ maker = "Semtech"
 seen = "jlc"
 about = "Signal diode 100 V"
 
+["0466002.NRHF"]
+symbol = "Device:Fuse"
+footprint = "Fuse:Fuse_1206_3216Metric"
+lcsc = "C3105"
+maker = "Littelfuse"
+seen = "jlc"
+about = "2 A very fast 1206 fuse, melting I2t 0.23 A2s"
+amps = 2.0
+
+["EEHZA1V101P"]
+symbol = "Device:C_Polarized"
+footprint = "Capacitor_SMD:CP_Elec_8x10.5"
+lcsc = "C454289"
+maker = "Panasonic"
+seen = "jlc"
+about = "100 uF 35 V hybrid capacitor, 27 milliohm, 2.3 A ripple at 100 kHz"
+volts = 35
+ripple = 2.3
+
 [fuses]                 # Littelfuse 451 series, 2410 size: rating -> order code
 "1" = "C3099"
 "2" = "C99547"
@@ -459,6 +478,7 @@ farad = 100e-6
 # --- chip passives: value -> order code. JLCPCB "basic" parts where one exists (no feeder fee).
 [R0603]
 "0" = "C21189"
+"10" = "C22859"
 "33" = "C23140"
 "49.9" = "C23185"
 "68" = "C27592"
@@ -494,7 +514,7 @@ farad = 100e-6
 "1M" = "C22935"
 
 [R0603.seen]
-jlc = ["33", "49.9", "120", "220", "270", "390", "499", "680", "1k", "1.5k", "2.2k", "4.7k", "5.1k", "10k", "12.1k", "22k", "27", "1M"]
+jlc = ["10", "33", "49.9", "120", "220", "270", "390", "499", "680", "1k", "1.5k", "2.2k", "4.7k", "5.1k", "10k", "12.1k", "22k", "27", "1M"]
 
 [C0603]
 "12p" = "C38523"

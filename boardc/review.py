@@ -125,8 +125,8 @@ def _plant(b, n):
     if what == "pins":
         bad.parts[ref].pins.update(new)
     else:
-        bad.parts[ref].value = new
-        bad.parts[ref].mpn = bad.parts[ref].lcsc = ""
+        p = bad.parts[ref]
+        p.mpn, p.value = p.mpn.replace(p.value.split()[0], new), new          # nothing about the row may give it away
     nets = list(new.values()) if what == "pins" else [new]
     return bad, dict(where=where, what=text, words=nets)
 
