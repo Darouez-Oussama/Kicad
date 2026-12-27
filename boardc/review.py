@@ -191,10 +191,10 @@ def _tables(bad, hide, placed=True):
     return "\n".join(t) + "\n"
 
 
-def _calcs(b, supply, hide=()):
+def _calcs(b, supply, hide=(), skip=()):
     t = ["# The designer's calculations", "", "Read these after you have formed your own view. Check the formula, the inputs and the limit, not only the result. Not every block is listed.", ""]
     for g in b.groups:
-        rows = [c for c in b.calcs if c.group == g]
+        rows = [c for c in b.calcs if c.group == g and not any(s in f"{c.title} {c.formula} {c.source} {c.why}" for s in skip)]          # a sentence elsewhere can name the true part
         if rows and g not in hide:
             t += [f"## {g}", "", "| Quantity | Result | Allowed | Formula | Limit from | Why |", "|---|---|---|---|---|---|"]
             t += [f"| {c.title} | {c.value:.4g} {c.unit} | {'' if c.lo is None else f'{c.lo:.4g}'} .. {'' if c.hi is None else f'{c.hi:.4g}'} | {c.formula} | {c.source} | {c.why} |".replace("\n", " ") for c in rows] + [""]
@@ -350,7 +350,7 @@ def pack(b, pro, supply=None, count=None):
         carried = log.get("carried", [])
         (folder / "BRIEF.md").write_text(_brief(b, n, bad, have, lost, carried), encoding="utf-8")
         (folder / "DESIGN.md").write_text(_tables(bad, hide), encoding="utf-8")
-        (folder / "CALCULATIONS.md").write_text(_calcs(b, supply, hide), encoding="utf-8")
+        (folder / "CALCULATIONS.md").write_text(_calcs(b, supply, hide, [b.parts[r].mpn for r in fault.where if r in b.parts and b.parts[r].mpn] if fault.kind == "part" else ()), encoding="utf-8")
         _draw(b, pro, folder, bad, fault)
         subj = list(datasheets.subjects(bad))
         real = _names(b, bad, fault, subj)

@@ -131,8 +131,9 @@ def l298(b, mcu, vmotor, v5, amps, names=("LEFT", "RIGHT"), edge="N", slide=(), 
     return u, outs
 
 
-def drv8833(b, mcu, vm, vdd, names=("LEFT", "RIGHT"), khz=20, edge="S", slides=((), ()), sheet="Motors"):
-    """Two small gear motors with their encoders, one 6-pin JST-PH each. MOSFETs lose a tenth of what an L298N loses, and the chip ends every short by itself.
+def drv8833(b, mcu, vm, vdd, names=("LEFT", "RIGHT"), khz=20, edge="S", slides=(((), ()), ((), ())), sheet="Motors"):
+    """Two small gear motors and their encoders. A 3-pin plug for each motor and a 4-pin plug for each encoder: ready-made 6-way cables for such motors come in several pin
+    orders, and one that fits would put a motor output on the encoder. The battery has 2 pins, so nothing can be mixed up. MOSFETs lose a tenth of what an L298N loses, and the chip ends every short by itself.
 
     The current limit is 0.2 V across the sense resistor: 0.36 A for each motor, 0.43 A at most, whatever the firmware does."""
     k, rs = catalogue.part("DRV8833PWPR"), catalogue.part("RL1206FR-070R56L")
@@ -171,15 +172,18 @@ def drv8833(b, mcu, vm, vdd, names=("LEFT", "RIGHT"), khz=20, edge="S", slides=(
     b.calc("DRV8833PWPR junction", calc.junction(b.ambient[1] + b.board_rise, heat, k["theta"]), "C", None, 125, "T_ambient + board rise + 2 I^2 R_DS(on) theta_JA", "TI SLVSAR1E p. 5 and 6")
     b.calc("Motor supply at the lowest cell voltage", b.nets[vm].v[0], "V", k["vm"][0], None, "cell minus all drops", "TI SLVSAR1E p. 5")
     b.note(f"Speed: PWM of {khz} kHz on IN1 or IN2, the other one low. Both motors stop when MOTOR_EN is low, which it is until firmware raises it. MOTOR_FAULT_N low: short, overload or heat.")
-    b.note("Solder 100 nF across each motor, at the motor, against the noise of its brushes.")
+    b.note("Solder 100 nF across each motor, at the motor, against the noise of its brushes. The third pin of its plug is for the motor case or a shield.")
     mcu.pwm("motor PWM", [m for q in sig for m in (q["i1"], q["i2"])])
-    mcu.io("MOTOR_EN", "MOTOR_FAULT_N")
+    mcu.io("MOTOR_EN", quiet=True)
+    mcu.io("MOTOR_FAULT_N")
     for n, q, slide in zip(names, sig, slides):
         b.group(f"{n.title()} motor and encoder", sheet)
         raw = [f"{n}_ENC_A_IN", f"{n}_ENC_B_IN"]
-        j = add(b, "J", "S6B-PH-SM4-TB(LF)(SN)", {"1": q["a"], "2": q["b"], "3": "GND", "4": vdd, "5": raw[0], "6": raw[1], "MP": "GND"}, edge=edge, slide=slide,
-                labels={"1": "M+", "2": "M-", "3": "GND", "4": "3V3", "5": "A", "6": "B"}, value=f"{n} MOTOR", draws={q["a"]: top, q["b"]: top, vdd: 0.02})
-        for net, pin in zip(raw, "56"):
+        add(b, "J", "A2001WR-S-3P", {"1": q["a"], "2": q["b"], "3": "GND", "MP": "GND"}, edge=edge, slide=slide[0], labels={"1": "M+", "2": "M-", "3": "GND"},
+            value=f"{n} MOTOR", draws={q["a"]: top, q["b"]: top})
+        j = add(b, "J", "A2001WR-S-4P", {"1": vdd, "2": raw[0], "3": raw[1], "4": "GND", "MP": "GND"}, edge=edge, slide=slide[1],
+                labels={"1": "3V3", "2": "A", "3": "B", "4": "GND"}, value=f"{n} ENC", draws={vdd: 0.02})
+        for net, pin in zip(raw, "23"):
             out = net[:-3]
             b.net(net, v=(0, 3.4), weight=0.8)
             R(b, "10k", vdd, net, near=at(j, pin, 12, 1.5, mine="2"))

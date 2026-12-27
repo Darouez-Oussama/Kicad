@@ -53,7 +53,9 @@ def charger(b, vin, cell_, out="VSYS", vdd="+3V3", amps=1.8, charge=0.4, sheet="
         b.net(net, kind="analog", weight=0.8)
         R(b, value, net, "GND", near=at(u, pin, 5, 4))
     C(b, "1u", vin, near=at(u, "IN", 3, 8))
-    C(b, "10u", cell_, near=at(u, "BAT", 3, 8))
+    C(b, "4.7u", cell_, near=at(u, "BAT", 3, 8))
+    b.calc("Pulse through the battery MOSFET when a reversed cell is plugged in while USB is on", 21.6, "A", None, 27 * 0.85, "simulated: 4.7 uF at 4.2 V into a cell at -4.2 V, 0.15 uH and 0.1 ohm of wire", "AOS AO3401A p. 1: 27 A pulsed",
+           why="with 10 uF it would be 26.6 A. After 2 us the MOSFET has opened by itself, and BAT stays above 0.9 V")
     C(b, "10u", out, near=at(u, "OUT", 3, 8))
     b.calc("Charge current, highest", k["kiset"][2] / iset * 1000, "mA", None, 500, f"K_ISET(max) / {text}", "TI SLUS810K p. 9. Fine for cells of 500 mAh and more")
     b.calc("Safety timer", 10 * 36 * 68 / 3600, "h", 6, 10, "10 x K_TMR(min) x 68k", "TI SLUS810K p. 23", why="a cell of 2000 mAh takes about 5 h at 0.4 A")
@@ -78,8 +80,8 @@ def switch(b, supply, on="PWR_ON", edge="W", slide=(), sheet="Power"):
     b.net(on, v=(0, 4.5), weight=0.6)
     s = add(b, "SW", "PCM12SMTR", {"1": supply, "2": on, "3": "GND"}, edge=edge, slide=slide, labels={"1": "ON", "3": "OFF"}, value="POWER")
     R(b, "1M", on, "GND")
-    off = 6.5 + 4.2 + 2.5 + 1.0
-    b.calc("Drain of the cell while switched off", off, "uA", None, 50, "charger 6.5 + gate resistor 4.2 + motor driver asleep 2.5 + converter 1.0", "TI datasheets, highest figures at 85 C", why="1000 mAh last for years, the cell's own ageing is faster")
+    off = 6.5 + 4.2 / 0.285 + 4.2 + 2.5 + 1.0
+    b.calc("Drain of the cell while switched off", off, "uA", None, 50, "charger 6.5 + 4.2 V / 285 k inside its EN1 pin + gate resistor 4.2 + motor driver asleep 2.5 + converter 1.0", "TI datasheets, highest figures at 85 C", why="1000 mAh last for years, the cell's own ageing is faster")
     b.note("Lever towards terminal 1 is ON. 1 M holds the converter off while the lever moves.")
     return s
 

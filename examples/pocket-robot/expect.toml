@@ -42,22 +42,22 @@ to = "ESP32-S3-WROOM-1-N8R2:TIM1_CH?"
 
 [[path]]
 name = "Left encoder A"
-from = "LEFT MOTOR:A"
+from = "LEFT ENC:A"
 to = "ESP32-S3-WROOM-1-N8R2:GPIO"
 
 [[path]]
 name = "Left encoder B"
-from = "LEFT MOTOR:B"
+from = "LEFT ENC:B"
 to = "ESP32-S3-WROOM-1-N8R2:GPIO"
 
 [[path]]
 name = "Right encoder A"
-from = "RIGHT MOTOR:A"
+from = "RIGHT ENC:A"
 to = "ESP32-S3-WROOM-1-N8R2:GPIO"
 
 [[path]]
 name = "Right encoder B"
-from = "RIGHT MOTOR:B"
+from = "RIGHT ENC:B"
 to = "ESP32-S3-WROOM-1-N8R2:GPIO"
 
 [[path]]
@@ -92,7 +92,7 @@ net = "PWR_ON"
 
 [[volts]]
 name = "Encoders run from 3.3 V, like the processor that reads them"
-pin = "LEFT MOTOR:3V3"
+pin = "LEFT ENC:3V3"
 net = "+3V3"
 
 [[volts]]

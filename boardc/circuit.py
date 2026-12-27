@@ -261,7 +261,7 @@ def pack(b):
     asks = [c for c in log.get("carried", []) if c["id"] not in told]                  # each only once
     (folder / "BRIEF.md").write_text(_brief(b, new, subj, have, asks, "the new part" if victim.group in new else "this circuit, outside the new part"), encoding="utf-8")
     (folder / "DESIGN.md").write_text(review._tables(bad, hide, placed=False), encoding="utf-8")
-    (folder / "CALCULATIONS.md").write_text(review._calcs(b, None, hide), encoding="utf-8")
+    (folder / "CALCULATIONS.md").write_text(review._calcs(b, None, hide, skip), encoding="utf-8")
     (folder / "CARDS.md").write_text(_cards(b, new, skip), encoding="utf-8")
     (folder / "BENCH.md").write_text(_bench(r, skip), encoding="utf-8")
     real = review._names(b, bad, fault, subj)

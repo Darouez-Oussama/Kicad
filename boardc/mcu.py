@@ -98,10 +98,12 @@ class Mcu:
                        if re.fullmatch(rf"ADC{unit}_IN\d+", f) for p in self._free(pads) if p not in self.avoid]
             self._add(f"ADC {net}", [str(net)], options, f"ADC{unit}")
 
-    def io(self, *nets):
-        """Plain inputs and outputs: any free pin."""
+    def io(self, *nets, quiet=False):
+        """Plain inputs and outputs: any free pin. quiet: this output starts something, so not a pin that moves by itself at power-up."""
+        from .bench import card
+        bad = {self._pad(n) for n in (card(self.b, self.part) or {}).get("restless", [])} if quiet else set()
         for net in nets:
-            options = [((p,), frozenset(), ("GPIO",)) for p in self._free(self.gpio) if p not in self.avoid]
+            options = [((p,), frozenset(), ("GPIO",)) for p in self._free(self.gpio) if p not in self.avoid | bad]
             self._add(f"GPIO {net}", [str(net)], options, "GPIO")
 
     def uart(self, name, tx, rx, instances=range(0, 11)):

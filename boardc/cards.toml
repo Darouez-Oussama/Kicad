@@ -9,6 +9,7 @@
 #   run      {pin: [lowest, highest]} range in normal use
 #   reset    {pin: "up 40k" | "down 50k" | "open"} what a pin does until firmware runs
 #   pull     {pin: "up 36k VCC"} resistors inside the part, at their weakest
+#   restless  pins that move or pull by themselves at power-up: mcu.io(net, quiet=True) avoids them
 #   quiet    {pin: ["high", "0.7*VCC"]} level the pin needs while nobody drives it, so that nothing happens by itself
 #   asks     demands. Each has a check that the tool can do, or needs an answer in the block: b.answer("part", "id", "how it is met")
 #     cap     {pin, min, max}       capacitors from that pin's net to ground, together
@@ -342,12 +343,13 @@ asks = [
 ]
 
 ["ESP32-S3-WROOM-1-N8R2"]
-doc = "Espressif ESP32-S3-WROOM-1, p. 13 to 16 and 26"
+doc = "Espressif ESP32-S3-WROOM-1, p. 13 to 16 and 26; ESP32-S3 datasheet, tables 2-1 and 2-2"
 model = "mcu"
 supply = "3V3"
 abs = { 3V3 = [-0.3, 3.6], "*" = [-0.3, "3V3+0.3"] }
 run = { 3V3 = [3.0, 3.6] }
-reset = { IO0 = "up 45k", IO45 = "down 45k", IO46 = "down 45k", RXD0 = "up 45k", "*" = "open" }
+restless = ["IO18", "IO39"]              # high for 60 us at power-up, and pulled up after reset (MTCK). Never for a signal that must stay quiet
+reset = { IO0 = "up 45k", IO39 = "up 45k", IO45 = "down 45k", IO46 = "down 45k", RXD0 = "up 45k", "*" = "open" }
 asks = [
     { id = "bulk", text = "22 uF at 3V3 for the transmit bursts, p. 26", cap = { pin = "3V3", min = "22u" } },
     { id = "enable", text = "EN rises only after the supply is stable: 10 k and 1 uF, p. 26", calc = "Reset delay" },
