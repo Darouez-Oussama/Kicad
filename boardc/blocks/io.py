@@ -37,6 +37,8 @@ def imu(b, mcu, vdd, bus="I2C", sheet="Sensors"):
     b.group("Motion sensor", sheet)
     u = add(b, "U", "LSM6DS3TR-C", {"VDD": vdd, "VDDIO": vdd, "GND": "GND", "CS": vdd, "SDO/SA0": "GND", "SDX": "GND", "SCX": "GND", "SCL": f"{bus}_SCL", "SDA": f"{bus}_SDA", "INT1": "IMU_INT"},
             nc={"INT2": "one interrupt is enough", "NC": "left open and soldered, as the datasheet asks"}, draws={vdd: 0.001}, gap=0.3)
+    for n, what in ((1, "low for address 0x6A"), (2, "unused sensor hub"), (3, "unused sensor hub")):
+        b.accept("erc", "pin_to_pin", f"[Symbol {u.ref} Pin {n} ", f"strapped to ground as the datasheet asks, {what}", optional=True)
     C(b, "100n", vdd, near=at(u, "VDD", 3, 8))
     C(b, "100n", vdd, near=at(u, "VDDIO", 3, 8))
     mcu.io("IMU_INT")

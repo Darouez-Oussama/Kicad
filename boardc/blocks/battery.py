@@ -60,9 +60,12 @@ def charger(b, vin, cell_, out="VSYS", vdd="+3V3", amps=1.8, charge=0.4, sheet="
     b.calc("Charge current, highest", k["kiset"][2] / iset * 1000, "mA", None, 500, f"K_ISET(max) / {text}", "TI SLUS810K p. 9. Fine for cells of 500 mAh and more")
     b.calc("Safety timer", 10 * 36 * 68 / 3600, "h", 6, 10, "10 x K_TMR(min) x 68k", "TI SLUS810K p. 23", why="a cell of 2000 mAh takes about 5 h at 0.4 A")
     b.calc("Drop across the battery switch", amps * 100, "mV", None, 195, f"{amps:g} A x 100 mV / A, the highest", "TI SLUS810K p. 8: 200 mV cuts the output off", why="this decides how much the motors may take")
-    heat = (5.5 - CELL[0]) * k["kiset"][2] / iset + (5.5 - 4.4) * max(0.0, 0.5 - k["kiset"][2] / iset)
+    fill = (5.5 - CELL[0]) * k["kiset"][2] / iset + (5.5 - 4.4) * max(0.0, 0.5 - k["kiset"][2] / iset)
+    feed = (5.5 - CELL[0] + 0.1) * 0.5                       # the board takes more than USB gives, so OUT sinks to the cell and USB is led down to it
+    heat = max(fill, feed)
     u.watts = heat
-    b.calc("BQ24074RGTR junction", calc.junction(b.ambient[1] + b.board_rise, heat, k["theta"]), "C", None, 125, "T_ambient + board rise + P theta_JA, 5.5 V in, cell at 3.2 V", "above 125 C it charges slower by itself")
+    b.calc("BQ24074RGTR junction", calc.junction(b.ambient[1] + b.board_rise, heat, k["theta"]), "C", None, 125, f"T_ambient + board rise + P theta_JA, 5.5 V in, cell at 3.2 V: {fill:.2f} W while it charges, {feed:.2f} W while it helps to drive",
+           "TI SLUS810K p. 24: above 125 C it charges slower, at 155 C it leaves the board to the cell")
     b.nets[out].source = (u.ref, "OUT")
     R(b, "10k", vdd, "USB_OK_N")
     b.net("CHG_LED", weight=0.4)

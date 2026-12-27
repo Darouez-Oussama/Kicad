@@ -73,3 +73,9 @@ Lessons 15 to 36 come from about a month of generated boards. The details are in
 | 63 | A claim about a terminal ("stands 24 V") holds only if everything on that wire was asked, not only the parts that are there to protect it. | test:test_everything_on_a_bus_terminal_stands_the_supply_beside_it |
 | 64 | The tool said that two reviewers had missed a fault which both had described. A judge that compares words must know how people write. | test:test_a_fault_is_recognised_as_people_write_it |
 | 65 | A surge clamp close to the terminal is not yet in the way of the surge: the track decides. | test:test_a_clamp_behind_the_chip_is_measured |
+| 66 | All 23 serious faults that 44 reviews found were in the circuit, and the circuit was checked last. Finish it before anything is placed. | test:test_nobody_reviews_a_circuit_that_fails_on_the_bench |
+| 67 | A live USB plug rings to 8.2 V. The regulator behind it stood 6.5 V, and six reviewers had left it open. | test:test_a_live_plug_against_a_regulator_for_six_volts |
+| 68 | A board was placed and routed three times before a gate said that it was too hot. Watts over area had known it, to the kelvin. Ask first what no layout can change. | test:test_heat_is_judged_before_the_layout |
+| 69 | How far a plug has to sit back from the edge was a number to remember, and a new plug forgot it. Compute it from its pads. | test:test_the_tabs_of_a_plug_stay_on_the_board |
+| 70 | "The battery has 2 pins, so nothing can be mixed up" was written without trying it. A 2-pin plug goes into a wider socket of the same series. | test:test_a_battery_plug_in_a_wider_socket_of_its_series |
+| 71 | The usual reverse-polarity MOSFET is held open by a charger behind it. The battery's own side has to decide. | test:test_a_battery_plug_with_exchanged_wires |

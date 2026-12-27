@@ -48,19 +48,22 @@ def replay(board, pos, lock):
         pads, names, _ = jlcpart.read(jlcpart.fetch(p.lcsc))
         ours = []
         for q in p.fp.pads:
-            if q.number:
+            if q.kind != "np_thru_hole":
                 a, b_ = turn(q.x, q.y, p.rot)
                 w, h = (q.w, q.h) if round((p.rot + q.angle) / 90) % 2 == 0 else (q.h, q.w)
                 ours.append((q.number, p.x + a, p.y + b_, w / 2, h / 2))
         off = lambda at, o: math.hypot(max(0, abs(at[0] - o[1]) - o[3]), max(0, abs(at[1] - o[2]) - o[4]))      # 0 on the pad
         n += 1
-        same_numbers = {a[0] for a in pads} == {o[0] for o in ours}
+        mine, theirs = {o[0] for o in ours if o[0]}, {a[0] for a in pads}
+        loose = [o for o in ours if not o[0]] if mine < theirs and len(mine) >= 3 else []        # a shell without a number in KiCad
+        ours = [o for o in ours if o[0]] + loose
+        same_numbers = mine == theirs or bool(loose)
         for num, px, py in pads:
             u, v = jlcpart.spin(px, py, rot)
             at = (x + u, H - y + v)
-            hit = min(ours, key=lambda o: (off(at, o), math.dist(at, o[1:3])))
+            hit = min(loose if loose and num not in mine else ours, key=lambda o: (off(at, o), math.dist(at, o[1:3])))
             # two-pin parts with a polarity may be numbered the other way round on purpose: measure() mapped them by pin name
-            if off(at, hit) > 0.15 or (same_numbers and hit[0] != num and not jlcpart.is_polar(p) and len(ours) > 2):
+            if off(at, hit) > 0.15 or (same_numbers and num in mine and hit[0] != num and not jlcpart.is_polar(p) and len(ours) > 2):
                 bad.append(f"{ref} pad {num} lands on pad {hit[0]}, {off(at, hit):.2f} mm outside it")
                 break
     return n, bad

@@ -15,6 +15,7 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.linalg import spsolve
 
 from . import calc
+from .model import STILL_AIR
 from .place import turn
 from .sexp import kid, kids, parse, val
 
@@ -427,11 +428,13 @@ def signals(board, cu, names):
     return rows, pairs
 
 
-def heat(board, cu, h=11.0, g=1.0):
-    """Board temperature above ambient, K, as an image. Both faces cool to still air; copper spreads the heat, FR-4 barely does."""
+COVER = {"outer": 0.7, "inner": 0.9}      # how much of a finished board of this tool is copper, for a board that is only placed
+
+
+def _spread(cu, nx, ny, g):
+    """W/K per square of the board: copper spreads the heat, FR-4 barely does."""
     W, H = cu.size
-    nx, ny = int(W / g), int(H / g)
-    kt = np.full((ny, nx), 0.3e-3 * 1.6 * 1000 / 1000)                         # W/K per square: FR-4, 0.3 W/mK x 1.6 mm
+    kt = np.full((ny, nx), 0.3e-3 * 1.6 * 1000 / 1000)                         # FR-4, 0.3 W/mK x 1.6 mm
     f = 0.25
     for l in cu.layers:
         im = np.zeros((int(H / f) + 1, int(W / f) + 1), bool)
@@ -452,9 +455,20 @@ def heat(board, cu, h=11.0, g=1.0):
         q = int(g / f)
         part = im[:ny * q, :nx * q].reshape(ny, q, nx, q).mean((1, 3))
         kt += 390e-3 * cu.t[l] * part
+    return kt
+
+
+def heat(board, cu=None, h=STILL_AIR, g=1.0, state=None):
+    """Board temperature above ambient, K, as an image, in one state of the board. Both faces cool to still air. Without cu: an estimate from the placement alone."""
+    nx, ny = int(board.size[0] / g), int(board.size[1] / g)
+    if cu:
+        kt = _spread(cu, nx, ny, g)
+    else:
+        kt = np.full((ny, nx), 0.48e-3 + 390e-3 * sum(t * COVER["outer" if l in ("F.Cu", "B.Cu") else "inner"] for l, t in ((c.name, c.um / 1000) for c in board.stack.copper)))
     P = np.zeros((ny, nx))
+    watts = board.burning(state)
     for p in board.parts.values():
-        w = p.watts * (0.05 if p.heatsink else 1.0)
+        w = watts[p.ref]
         if w:
             x0, y0, x1, y1 = footing(p)
             a, b, c, d = max(0, int(y0 / g)), min(ny, int(y1 / g) + 1), max(0, int(x0 / g)), min(nx, int(x1 / g) + 1)

@@ -45,8 +45,8 @@ def pin_pitch(p):
 
 
 def printable(p):
-    """1 mm letters need at least this much room per pin. Finer connectors get their name only."""
-    return bool(p.labels) and pin_pitch(p) >= 1.6
+    """1 mm letters, turned if they are long, and 0.4 mm between two of them. Finer connectors get their name only."""
+    return bool(p.labels) and pin_pitch(p) >= 1.4
 
 
 def _rects(p):
@@ -686,6 +686,18 @@ def edge_rotation(p):
     raise DesignError(p.ref)
 
 
+def _stick_out(p, rot, body):
+    """How far the part may reach over its edge: what it wants, but its pads stay on the board. The tabs of many plugs reach the front of their body."""
+    sx, sy = EDGE[p.edge]
+    front = max(sx * x + sy * y for x in (body[0], body[2]) for y in (body[1], body[3]))
+    copper = -1e9
+    for q in p.fp.pads:
+        x, y = turn(q.x, q.y, rot)
+        w, h = (q.w, q.h) if rot % 180 == 0 else (q.h, q.w)
+        copper = max(copper, sx * x + sy * y + (abs(sx) * w + abs(sy) * h) / 2)
+    return min(p.overhang, front - copper - 0.35)
+
+
 def solve(board, seconds=30, seeds=None, moves=None, log=print, weights=None, lap=0):
     """Place every part that is not fixed and decide every open pin choice. Returns good solutions, best first, with the best applied."""
     W, H = board.size
@@ -736,15 +748,16 @@ def solve(board, seconds=30, seeds=None, moves=None, log=print, weights=None, la
             x0, x1 = sorted((bx[0][0], bx[1][0]))
             y0, y1 = sorted((bx[0][1], bx[1][1]))
             edge[i] = "NESW".index(p.edge)
+            over = _stick_out(p, rot, (x0, y0, x1, y1))
             if p.edge in "NS":
                 locky[i] = True
-                Y[i] = -p.overhang - y0 if p.edge == "N" else H + p.overhang - y1
+                Y[i] = -over - y0 if p.edge == "N" else H + over - y1
                 lo, hi = span[i] = p.slide or (0, W)
                 X[i] = (lo + hi) / 2
                 lockx[i] = hi - lo < 0.01
             else:
                 lockx[i] = True
-                X[i] = -p.overhang - x0 if p.edge == "W" else W + p.overhang - x1
+                X[i] = -over - x0 if p.edge == "W" else W + over - x1
                 lo, hi = span[i] = p.slide or (0, H)
                 Y[i] = (lo + hi) / 2
                 locky[i] = hi - lo < 0.01

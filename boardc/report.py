@@ -109,7 +109,7 @@ def write(board, pro, checks, extra, path, lock):
         out.append("<div class=wrap><table><tr><th>Finding<th>What was measured<th>Limit</tr>" + "".join(f"<tr><td class={c.verdict}>{e(c.area)}: {e(c.name)}<td>{e(c.detail)}<td>{e(c.limit)}</tr>" for c in bad) + "</table></div>")
     out.append("<h2>The board</h2><div class=grid>" + "".join(f"<figure><img alt='{t}' src='{b64(i, 'JPEG')}'><figcaption>{t}, rendered by KiCad</figcaption></figure>" for t, i in pics) + "</div>")
     out.append("<h2>What the copper does</h2><p>Solved on the finished layout: every track, via and pour as a resistor network, and the whole board as a cooling fin.</p><div class=grid>")
-    out.append(f"<figure><img alt='Temperature map' src='{b64(heat_map(board, T, g))}'><figcaption><div class=bar></div>Board temperature, 0 to {T.max():.0f} K above ambient, {sum(p.watts for p in board.parts.values() if not p.heatsink):.1f} W into the board in still air</figcaption></figure>")
+    out.append(f"<figure><img alt='Temperature map' src='{b64(heat_map(board, T, g))}'><figcaption><div class=bar></div>Board temperature, 0 to {T.max():.0f} K above ambient, {sum(board.burning(extra.get('state')).values()):.1f} W into the board in still air{', ' + e(extra['state']) if extra.get('state') else ''}</figcaption></figure>")
     rows = [r for r in extra["supply"] if "error" not in r and r["result"]["grids"] or r.get("amps", 0) >= 0.5 and "error" not in r]
     for r in sorted(rows, key=lambda r: -r["amps"])[:5]:
         out.append(f"<figure><img alt='Voltage drop of {e(r['net'])}' src='{b64(drop_map(board, extra['cu'], r))}'><figcaption><div class=bar></div>{e(r['net'])}: 0 to {r['drop'] * 1000:.1f} mV lost with {r['amps']:.2g} A, worst at {e(r['where'])}</figcaption></figure>")

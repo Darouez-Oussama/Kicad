@@ -133,7 +133,8 @@ def l298(b, mcu, vmotor, v5, amps, names=("LEFT", "RIGHT"), edge="N", slide=(), 
 
 def drv8833(b, mcu, vm, vdd, names=("LEFT", "RIGHT"), khz=20, edge="S", slides=(((), ()), ((), ())), sheet="Motors"):
     """Two small gear motors and their encoders. A 3-pin plug for each motor and a 4-pin plug for each encoder: ready-made 6-way cables for such motors come in several pin
-    orders, and one that fits would put a motor output on the encoder. The battery has 2 pins, so nothing can be mixed up. MOSFETs lose a tenth of what an L298N loses, and the chip ends every short by itself.
+    orders, and one that fits would put a motor output on the encoder. They are JST ZH with 1.5 mm pitch, because a 2-pin battery
+    plug (JST PH, 2 mm) can be pushed into a wider PH socket, and there it puts -4 V on the motor driver. MOSFETs lose a tenth of what an L298N loses, and the chip ends every short by itself.
 
     The current limit is 0.2 V across the sense resistor: 0.36 A for each motor, 0.43 A at most, whatever the firmware does."""
     k, rs = catalogue.part("DRV8833PWPR"), catalogue.part("RL1206FR-070R56L")
@@ -168,6 +169,7 @@ def drv8833(b, mcu, vm, vdd, names=("LEFT", "RIGHT"), khz=20, edge="S", slides=(
     u.watts = heat
     b.calc("Motor current limit, lowest", 0.16 / ohm, "A", 0.25, None, "0.16 V / 0.56 ohm", "TI SLVSAR1E p. 7", why="what a small gear motor needs to start")
     b.calc("Motor current limit, highest", top, "A", None, 1.0, "0.24 V / 0.56 ohm", "TI SLVSAR1E p. 7. The bridge stands 1.5 A")
+    b.calc("Motor plug current", top, "A", None, catalogue.part("S3B-ZR-SM4A-TF(LF)(SN)")["amps"] * 0.6, "the highest current limit", "JST ZH: 1 A with AWG 26, takes AWG 32 to 26, so 60 % used")
     b.calc("Sense resistor heat", top ** 2 * ohm, "W", None, rs["watts"] * 0.6, "I^2 R", "60 % of the 250 mW rating")
     b.calc("DRV8833PWPR junction", calc.junction(b.ambient[1] + b.board_rise, heat, k["theta"]), "C", None, 125, "T_ambient + board rise + 2 I^2 R_DS(on) theta_JA", "TI SLVSAR1E p. 5 and 6")
     b.calc("Motor supply at the lowest cell voltage", b.nets[vm].v[0], "V", k["vm"][0], None, "cell minus all drops", "TI SLVSAR1E p. 5")
@@ -179,9 +181,9 @@ def drv8833(b, mcu, vm, vdd, names=("LEFT", "RIGHT"), khz=20, edge="S", slides=(
     for n, q, slide in zip(names, sig, slides):
         b.group(f"{n.title()} motor and encoder", sheet)
         raw = [f"{n}_ENC_A_IN", f"{n}_ENC_B_IN"]
-        add(b, "J", "A2001WR-S-3P", {"1": q["a"], "2": q["b"], "3": "GND", "MP": "GND"}, edge=edge, slide=slide[0], labels={"1": "M+", "2": "M-", "3": "GND"},
+        add(b, "J", "S3B-ZR-SM4A-TF(LF)(SN)", {"1": q["a"], "2": q["b"], "3": "GND", "MP": "GND"}, edge=edge, slide=slide[0], labels={"1": "M+", "2": "M-", "3": "GND"},
             value=f"{n} MOTOR", draws={q["a"]: top, q["b"]: top})
-        j = add(b, "J", "A2001WR-S-4P", {"1": vdd, "2": raw[0], "3": raw[1], "4": "GND", "MP": "GND"}, edge=edge, slide=slide[1],
+        j = add(b, "J", "S4B-ZR-SM4A-TF(LF)(SN)", {"1": vdd, "2": raw[0], "3": raw[1], "4": "GND", "MP": "GND"}, edge=edge, slide=slide[1],
                 labels={"1": "3V3", "2": "A", "3": "B", "4": "GND"}, value=f"{n} ENC", draws={vdd: 0.02})
         for net, pin in zip(raw, "23"):
             out = net[:-3]

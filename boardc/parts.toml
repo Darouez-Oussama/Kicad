@@ -611,25 +611,25 @@ about = "JST PH compatible, 2 pins, 2 A, side entry"
 face = "S"
 amps = 2.0
 
-["A2001WR-S-3P"]
+["S3B-ZR-SM4A-TF(LF)(SN)"]
 symbol = "Connector_Generic_MountingPin:Conn_01x03_MountingPin"
-footprint = "Connector_JST:JST_PH_S3B-PH-SM4-TB_1x03-1MP_P2.00mm_Horizontal"
-lcsc = "C225234"
-maker = "CJT"
+footprint = "Connector_JST:JST_ZH_S3B-ZR-SM4A-TF_1x03-1MP_P1.50mm_Horizontal"
+lcsc = "C72591"
+maker = "JST"
 seen = "jlc"
-about = "JST PH compatible, 3 pins, 2 A, side entry"
+about = "JST ZH, 1.5 mm, 3 pins, 1 A with AWG 26, side entry"
 face = "S"
-amps = 2.0
+amps = 1.0
 
-["A2001WR-S-4P"]
+["S4B-ZR-SM4A-TF(LF)(SN)"]
 symbol = "Connector_Generic_MountingPin:Conn_01x04_MountingPin"
-footprint = "Connector_JST:JST_PH_S4B-PH-SM4-TB_1x04-1MP_P2.00mm_Horizontal"
-lcsc = "C225235"
-maker = "CJT"
+footprint = "Connector_JST:JST_ZH_S4B-ZR-SM4A-TF_1x04-1MP_P1.50mm_Horizontal"
+lcsc = "C485354"
+maker = "JST"
 seen = "jlc"
-about = "JST PH compatible, 4 pins, 2 A, side entry"
+about = "JST ZH, 1.5 mm, 4 pins, 1 A with AWG 26, side entry"
 face = "S"
-amps = 2.0
+amps = 1.0
 
 [RL1206FR-070R56L]
 symbol = "Device:R"

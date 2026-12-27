@@ -25,13 +25,13 @@ def git_state(folder):
 
 
 def cmd_build(a):
-    b, pro = build.build(a.board, seconds=a.seconds, again=a.replace, log=quiet, easyeda=a.easyeda_models)
+    b, pro = build.build(a.board, seconds=a.seconds, again=a.replace, log=quiet, easyeda=a.easyeda_models, offline=a.offline)
     if not a.offline:
         lock = jlcpart.survey(b, log=lambda s: None)
     else:
         lock = jlcpart.lock(b.folder)
     checks, extra = gates.run(b, pro, rules=not a.fast)
-    known(b, lock, checks)
+    gates.known(b, lock, checks)
     drawn(b, pro, checks, a.offline)
     good = gates.show(checks)
     from . import report
@@ -57,20 +57,7 @@ def drawn(b, pro, checks, offline):
     names = {Path(x).stem for x in lost}
     bare = [p.ref for p in b.parts.values() if p.footprint.split(":")[1] in names or p.assemble != "none" and p.footprint not in shapes.DRAWN and "model" not in [n[0] for n in p.fp.raw if isinstance(n, list)]]
     checks.append(gates.Check("Layout", "Every part can be seen in the pictures", "warn" if bare else "pass",
-                              f"no 3D body for {', '.join(bare)}. Go online once, use --easyeda-models, or put <footprint name>.step in the board's 3d/ folder" if bare else "a body for every part"))
-
-
-def known(b, lock, checks):
-    """Order codes: exist, fit the footprint, and are what we think they are."""
-    miss = sorted({f"{p.value} ({p.ref})" for p in b.parts.values() if p.assemble == "jlc" and not p.lcsc})
-    unread = sorted({f"{p.lcsc} {p.value}" for p in b.parts.values() if p.assemble == "jlc" and p.lcsc and jlcpart.key(p) not in lock})
-    wrong = sorted({f"{p.lcsc} {p.value}: {lock[jlcpart.key(p)]['note'] or 'pads do not fit'}" for p in b.parts.values() if p.lcsc and jlcpart.key(p) in lock and not lock[jlcpart.key(p)]["ok"] and p.assemble == "jlc"})
-    alien = sorted({f"{p.ref} {p.lcsc}: {why}" for p in b.parts.values() if p.lcsc and jlcpart.key(p) in lock for why in [jlcpart.same_part(p, lock[jlcpart.key(p)]["mpn"])] if why})
-    c = gates.Check
-    checks.append(c("Parts", "Each order code is the part it should be", "fail" if alien else "pass", "; ".join(alien[:10]) or "maker's name or coded value read from every record"))
-    checks.append(c("Parts", "Every machine-placed part has an order code", "fail" if miss else "pass", "; ".join(miss[:12]) or "yes"))
-    checks.append(c("Parts", "JLCPCB's own record was read for every order code", "warn" if unread else "pass", f"{len(unread)} not read: " + "; ".join(unread[:14]) if unread else "package, pin names and pads compared"))
-    checks.append(c("Parts", "JLCPCB's footprint lands on ours", "fail" if wrong else "pass", "; ".join(wrong[:8]) or "for every record read"))
+                              f"no 3D body for {', '.join(bare)}. Go online once, use --easyeda-models, or put <footprint name>.step in the board's 3d/ folder" if bare else "a body for every part" + (f", a plain one from the footprint's outline for {', '.join(p.ref for p in b.parts.values() if p.footprint in b.plain)}" if b.plain else "")))
 
 
 def cmd_check(a):
@@ -88,7 +75,7 @@ def cmd_check(a):
     b.routing = dict(classes=rules.compile_rules(b, masks), masks=masks)
     b.net_names, _ = sch.verify(b, kicad.read_netlist(pro))
     checks, _ = gates.run(b, pro, rules=not a.fast)
-    known(b, jlcpart.lock(b.folder), checks)
+    gates.known(b, jlcpart.lock(b.folder), checks)
     return 0 if gates.show(checks) else 1
 
 

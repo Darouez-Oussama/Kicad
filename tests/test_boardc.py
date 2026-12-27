@@ -7,7 +7,7 @@ from unittest import mock
 
 import numpy as np
 
-from boardc import build, calc, expect, jlcpart, physics, place, planes, route, rules
+from boardc import bench, build, calc, expect, jlcpart, physics, place, planes, route, rules
 from boardc.blocks import C, R, add, at
 from boardc.mcu import Mcu
 from boardc.model import Board, DesignError
@@ -255,6 +255,67 @@ class Reviewed(unittest.TestCase):
                 c = next(c for c in b.calcs if "on a wire of" in c.title)
                 self.assertAlmostEqual(c.value, 14.5 ** 2 / 120, 2)
                 self.assertEqual(c.ok, not weak)
+
+    def test_heat_is_judged_before_the_layout(self):
+        """The pocket robot was placed and routed three times before the last gate said that 3 W are too much for its size. Watts over area had known it."""
+        b = build.load(Path(__file__).parents[1] / "examples/pocket-robot")
+        self.assertEqual(b.problems(), [])
+        b.warm.clear()                                       # every part at its worst at once
+        self.assertIn("warm the board by", " ".join(b.problems()))
+
+    def test_plugs_that_a_person_wires_have_their_pins_named(self):
+        """The change to a finer plug silently took its pin names off the board. A reviewer saw it."""
+        for name in ("pocket-robot", "diffdrive-eth", "esp32s3-rs485", "stm32g4-sensor", "rp2040-can"):
+            b = build.load(Path(__file__).parents[1] / "examples" / name)
+            for p in b.parts.values():
+                if bench.wired(p) and "JST_SH" not in p.footprint:                       # Qwiic has one order and ready-made cables
+                    self.assertTrue(place.printable(p), f"{name} {p.ref} {p.value}")
+
+    def test_the_request_is_tested_before_the_layout(self):
+        """Two motor wires had names that the check did not know, and it said so after placing and routing. On paper the pins are still open, so only what is lost for certain counts."""
+        for name in ("pocket-robot", "diffdrive-eth"):
+            b = build.load(Path(__file__).parents[1] / "examples" / name)
+            want = expect.load(b.folder / "expect.toml")
+            self.assertEqual(expect.ahead(b, want), [], name)
+        j = next(p for p in b.parts.values() if p.value == "LEFT ENC")
+        a = next(n for n, t in j.labels.items() if t == "A")
+        j.pins[a] = "GND"
+        self.assertIn("Left encoder A reaches a timer", [r[0] for r in expect.ahead(b, want)])
+
+    def test_a_placement_that_gets_too_hot_is_not_routed(self):
+        from boardc import gates
+        b = build.load(Path(__file__).parents[1] / "examples/pocket-robot")
+        place.apply(b, json.loads((b.folder / "placement.json").read_text()))
+        self.assertIsNone(gates.too_hot(b))
+        u = next(p for p in b.parts.values() if p.mpn == "BQ24074RGTR")
+        u.x, u.y = 2.5, 2.5                                  # in the corner, only a quarter of the copper round it
+        self.assertGreater(gates.too_hot(b)[0], 2.5)
+
+    def test_a_shell_without_a_number_in_kicad(self):
+        """The switch fits to a tenth of a millimetre, but its four tabs have no number in KiCad, so every pad was matched by shape and it did not fit."""
+        pads = lambda *q: [["pad", n, x, y] for n, x, y in q]
+        ours = [("1", -2.25, -1.43), ("2", .75, -1.43), ("3", 2.25, -1.43)]
+        tabs = [("4", s * 3.65, y) for s in (-1, 1) for y in (-.7, 1.4)]
+        with mock.patch.object(jlcpart, "read", lambda rec: ([(n, x, y) for _, n, x, y in pads(*ours, *tabs)], {}, {})):
+            m = jlcpart.measure({}, "Button_Switch_SMD:SW_SPDT_PCM12", {}, False)
+            self.assertTrue(m["ok"], m)
+        with mock.patch.object(jlcpart, "read", lambda rec: ([(n, x, y) for _, n, x, y in pads(*ours, ("4", 6.0, 0.0))], {}, {})):
+            self.assertFalse(jlcpart.measure({}, "Button_Switch_SMD:SW_SPDT_PCM12", {}, False)["ok"])
+
+    def test_the_tabs_of_a_plug_stay_on_the_board(self):
+        """KiCad found ten pads on the edge of the first layout, because nobody had written down how far these plugs have to be set back."""
+        b = build.load(Path(__file__).parents[1] / "examples/pocket-robot")
+        W, H = b.size
+        for p in (p for p in b.parts.values() if p.edge and p.ref[0] == "J"):
+            rot = place.edge_rotation(p)
+            u, v = place.turn(*p.fp.body[:2], rot), place.turn(*p.fp.body[2:], rot)
+            box = min(u[0], v[0]), min(u[1], v[1]), max(u[0], v[0]), max(u[1], v[1])
+            front = dict(N=-box[1], S=box[3], W=-box[0], E=box[2])[p.edge]
+            sx, sy = place.EDGE[p.edge]
+            for q in p.fp.pads:
+                x, y = place.turn(q.x, q.y, rot)
+                half = q.h / 2 if (p.edge in "NS") == (rot % 180 == 0) else q.w / 2
+                self.assertGreaterEqual(front - place._stick_out(p, rot, box) - (sx * x + sy * y + half), 0.349, f"{p.ref} {q.number}")
 
     def test_a_hazard_keeps_the_order_sheet_closed(self):
         from boardc import fab, review

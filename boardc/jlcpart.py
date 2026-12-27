@@ -107,6 +107,9 @@ def measure(rec, footprint, pins, polar):
             note = "polarity not stated in JLCPCB's record: look at the preview"
     common = [n for n in K if n in E]
     byshape = set(K) != set(E)
+    loose = [(p.x, p.y) for p in fp.pads if not p.number and p.kind != "np_thru_hole"]          # shells and tabs that KiCad leaves without a number
+    if byshape and set(K) < set(E) and len(common) >= 3 and loose:
+        byshape = False
     best = None
     if not byshape:
         for th in (0, 90, 180, 270):
@@ -126,6 +129,10 @@ def measure(rec, footprint, pins, polar):
             if best is None or err < best[0] - 1e-6:
                 best = (err, th, t)
         note = (note + " pads are numbered differently, matched by position").strip()
+    if not byshape and len(common) < len(E):             # what they number and we do not must still meet a pad
+        R = [(x, y) for n, x, y in theirs if n and n not in K for x, y in [spin(x, y, best[1])]]
+        best = (max([best[0]] + [min(math.dist((x + best[2][0], y + best[2][1]), a) for a in loose) for x, y in R]), *best[1:])
+        note = (note + " the shell has no number in KiCad, matched by position").strip()
     # do the pin names agree?
     clean = lambda s: re.sub(r"[^A-Z0-9+\-]", "", re.sub(r"~\{|\}|_\{", "", s.upper()))
     odd = []

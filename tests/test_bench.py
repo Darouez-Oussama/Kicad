@@ -45,6 +45,19 @@ class Simulator(unittest.TestCase):
         self.assertAlmostEqual(r["c"], 10.0, 1)
 
 
+class WrongSocket(unittest.TestCase):
+    def test_a_battery_plug_in_a_wider_socket_of_its_series(self):
+        """A 2-pin plug can be pushed into a 4-pin socket of the same series. A reviewer asked, and nobody had tried."""
+        b = build.load(ROOT / "examples/pocket-robot")
+        self.assertFalse([c for c in bench.run(b).cases if c.cells])                       # battery JST PH, the rest JST ZH and SH
+        for p in b.parts.values():
+            if p.value.endswith((" ENC", " MOTOR")):
+                p.footprint = "Connector_JST:JST_PH_S4B-PH-SM4-TB_1x04-1MP_P2.00mm_Horizontal"
+        r = bench.run(b)
+        self.assertFalse(r.ok)
+        self.assertIn("plug in the LEFT ENC socket", " ".join(r.lines()))
+
+
 class Finished(unittest.TestCase):
     def test_the_examples_pass(self):
         for name in ("rp2040-can", "stm32g4-sensor", "esp32s3-rs485", "diffdrive-eth", "pocket-robot"):

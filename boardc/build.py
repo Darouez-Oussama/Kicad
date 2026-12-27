@@ -7,7 +7,7 @@ from pathlib import Path
 
 from pcbgate import kicad
 
-from . import bench, catalogue, gates, pcb, place, planes, route, rules, sch, shapes
+from . import bench, catalogue, expect, gates, jlcpart, pcb, place, planes, route, rules, sch, shapes
 from .blocks import whole
 from .model import Board, DesignError  # noqa: F401
 from .sexp import kid, kids, parse
@@ -103,6 +103,8 @@ def prove(b, candidates, log, again=None, most=4, laps=3):
     again(lap) searches for new candidates when all of these fail. Leaves the best one on the board and returns its faults."""
     best = None
     for lap in range(laps):
+        if again:
+            candidates = _cool(b, candidates, log)
         far = {id(s): _too_far(b, s) for s in candidates}
         for sol in sorted(candidates, key=lambda s: far[id(s)] > 0)[:most]:           # stable: the cheapest first among equals
             place.apply(b, sol)
@@ -122,6 +124,22 @@ def prove(b, candidates, log, again=None, most=4, laps=3):
     b.routing = best[2]
     save_placement(b, best[1])
     return best[3]
+
+
+def _cool(b, candidates, log):
+    """Only placements that can keep the heat limits are worth routing."""
+    hot = {}
+    for s in candidates:
+        place.apply(b, s)
+        hot[id(s)] = gates.too_hot(b)
+    good = [s for s in candidates if not hot[id(s)]]
+    if not good:
+        over, state = min(hot.values())
+        raise Stop(f"every placement is too hot{' ' + state if state else ''}: the best one misses the limit by about {over:.0f} K. No layout cures that. A larger board, less loss, "
+                   "or an area of the floor plan further from the edge for the hottest part")
+    if len(good) < len(candidates):
+        log(f"  {len(candidates) - len(good)} of {len(candidates)} placements would get too hot, not routed")
+    return good
 
 
 def _too_far(b, sol):
@@ -168,7 +186,7 @@ def write(b, log):
     names, pin_net = sch.verify(b, netlist)
     log(f"schematic: {len(b.parts)} parts, {len(names)} nets, KiCad's netlist equals board.py")
     r = b.routing
-    w = pcb.Writer(b, names, pin_net, where, shapes.choose(b, out, getattr(b, "easyeda_models", False), log))
+    w = pcb.Writer(b, names, pin_net, where, shapes.choose(b, out, getattr(b, "easyeda_models", False), log, getattr(b, "offline", False)))
     w.outline()
     refs, legends, plate = w.plan_silk(r["vias"])
     for p in b.parts.values():
@@ -202,15 +220,27 @@ def write(b, log):
     return pro
 
 
-def build(folder, seconds=60, again=False, log=print, easyeda=False):
+def on_paper(b, offline=False):
+    """What no layout can change: the request, the order codes, and the pads that JLCPCB will use. Found out now, it costs seconds."""
+    data = expect.load(b.folder / "expect.toml")
+    out = [f"the request: {name}: {detail}" for name, _, detail in expect.ahead(b, data)] if data else ["expect.toml is missing. Write the wiring tests from the request, before the design"]
+    checks = []
+    gates.known(b, jlcpart.lock(b.folder) if offline else jlcpart.survey(b, log=lambda s: None), checks)
+    return out + [f"{c.name}: {c.detail}" for c in checks if c.verdict == "fail"]
+
+
+def build(folder, seconds=60, again=False, log=print, easyeda=False, offline=False):
     t0 = time.time()
     b = load(folder)
-    b.easyeda_models = easyeda
+    b.easyeda_models, b.offline = easyeda, offline
     log(f"{b.title}: {len(b.parts)} parts, {len(b.nets)} nets, {len(b.calcs)} calculations, {b.size[0]:g} x {b.size[1]:g} mm, {len(b.layers)} layers")
     bad = b.problems()
     if bad:
         raise Stop("the description does not hold together:\n  - " + "\n  - ".join(bad))
     try_out(b, log)
+    bad = on_paper(b, offline)
+    if bad:
+        raise Stop("not worth a layout yet:\n  - " + "\n  - ".join(bad))
     candidates = do_place(b, seconds, log, again)
     bad = b.problems()
     if bad:

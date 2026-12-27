@@ -80,6 +80,7 @@ class Case:
     feeds: dict                              # net -> volts, a supply that is connected
     wires: tuple = ()                        # (net, volts) a stray wire, 0 = ground
     ties: tuple = ()                         # (net, net) two wires that touch
+    cells: tuple = ()                        # (net +, net -, volts) a supply plugged in where it does not belong
     pressed: str = ""
     jumpers: bool = False
     running: bool = True
@@ -129,6 +130,8 @@ class Circuit:
                 out += [f"Vfeed{i} f{i} 0 {v:g}", f"Rfeed{i} f{i} {n[net]} 0.05"]
         for i, (net, v) in enumerate(case.wires):
             out += [f"Vwire{i} w{i} 0 {v:g}", f"Rwire{i} w{i} {n[net]} 0.05"]
+        for i, (x, y, v) in enumerate(case.cells):
+            out += [f"Vcell{i} cell{i} {self.node[y]} {v}", f"Rcell{i} cell{i} {self.node[x]} 0.05"]
         for i, (x, y) in enumerate(case.ties):
             out.append(f"Rtie{i} {n[x]} {n[y]} 0.05")
         for p in b.parts.values():
@@ -454,6 +457,12 @@ def wired(p):
     return p.ref[0] == "J" and p.assemble != "none" and (screw(p) or "JST" in p.footprint)
 
 
+def family(p):
+    """Plugs of one series and pitch, whatever their number of pins: JST_PH 2.00 mm."""
+    m = re.search(r"(JST_[A-Z]+).*?_P([\d.]+)mm", p.footprint)
+    return m and m.groups()
+
+
 def cases(b, c):
     feeds, out = supplies(b), []
     tag = lambda net: net.removesuffix("_IN")
@@ -478,6 +487,16 @@ def cases(b, c):
             others = {n: h for _, n, _, h in feeds if n != net}
             for on in [{}] + ([others] if others else []):
                 out.append(Case(f"{tag(net)} connected the wrong way round" + (", " + ", ".join(f"{tag(n)} {h:g} V" for n, h in on.items()) if on else ""), "accident", {**on, net: -hi}, group="Reversed supply"))
+    for p, net, _, hi in feeds:                              # the plug of a supply, pushed into a wider socket of the same series
+        two = [k for k in p.pins if k.isdigit()]
+        for j in (j for j in b.parts.values() if len(two) == 2 and j is not p and j.ref[0] == "J" and family(p) and family(j) == family(p)):
+            pins = sorted((k for k in j.pins if k.isdigit()), key=int)
+            plus = 0 if p.pins[min(two, key=int)] == net else 1
+            for pair in zip(pins, pins[1:]):
+                x, y = j.pins[pair[plus]], j.pins[pair[1 - plus]]
+                for on in [{}] + ([{n: h for _, n, _, h in feeds if n != net}] if len(feeds) > 1 else []):
+                    out.append(Case(f"the {tag(net)} plug in the {j.value} socket, on {j.labels.get(pair[0], pair[0])} and {j.labels.get(pair[1], pair[1])}" + (", " + ", ".join(f"{tag(n)} {h:g} V" for n, h in on.items()) if on else ""),
+                                    "accident", on, cells=((x, y, hi),), running=bool(on), group="A supply in the wrong socket"))
     top = max([hi for p, _, _, hi in feeds if wired(p)] + [12.0])
     driven = {net for ref, card_ in c.card.items() if card_ and card_["model"] == "bridge" for names, net in c.names[ref] if fnmatch.fnmatchcase(names[0], card_["outputs"]["pins"])}
     behind = _behind_fuses(b)

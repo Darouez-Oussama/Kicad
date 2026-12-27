@@ -2,11 +2,11 @@
   "board": "stm32g4-sensor",
   "revision": "A",
   "commit": "",
-  "made": "2026-12-27T13:04:42Z",
+  "made": "2026-12-27T19:14:17Z",
   "kicad": "10.0.8",
   "boardc": "0.1.0",
   "verdict": {
-    "pass": 82,
+    "pass": 100,
     "warn": 0,
     "fail": 0
   },
@@ -15,8 +15,8 @@
     "ORDER.md": "a204e5f05a6795174d710739c7af6d8465c4c751f110ba508b24fc18fd9e0425",
     "stm32g4-sensor-bom-jlc.csv": "0fd2a592b844e8e35c8597d06d100d21a031de723af78fd7a7d763aae87f7d0b",
     "stm32g4-sensor-cpl-jlc.csv": "d3eb4e606329d3fcea889ad5082d5773ea6bec08898ba0daed7972e5c168367c",
-    "stm32g4-sensor-revA-gerbers.zip": "6d482a0a9cd1680ba76683c0c6a34467c91c601baeedf4069f5e75292ca6d9f4",
-    "stm32g4-sensor-schematic.pdf": "2f62187694699fd8d89c2045555356c6f7f1195821a7b71aecc26029298d7127",
+    "stm32g4-sensor-revA-gerbers.zip": "b02422332b10e2477727eff39c27122026dfdc678a41ec747cc6c08d2cbe9756",
+    "stm32g4-sensor-schematic.pdf": "700f6fbcc0e24505de5eab01bb1a368101aef4cd8cc360f944f8e2fe8828079c",
     "stm32g4-sensor-solder-by-hand.csv": "ba8e484cfb911bf6109613e360d56bcac7bb98b607c783a07d1d64b9dd1023c0"
   }
 }

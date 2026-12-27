@@ -41,6 +41,9 @@ encoder(b, mcu, buf, "LEFT", v5, edge="S")
 | `usb_c`, `ethernet`, `can`, `rs485`, `qwiic` | from the chip to the connector | impedances, terminations with a jumper, surge protection, pull-ups, straps |
 | `l298`, `encoder`, `Schmitt` | motor bridge, quadrature input, buffer | heatsink, a fuse in each motor lead, ripple current, filter, which gate and which timer |
 | `analog_in` | two 0-10 V inputs that survive 30 V | divider corners, filter, clamp |
+| `cell`, `charger`, `switch`, `buckboost`, `cell_sense` | one Li-ion cell: a plug that may be wired backwards, charging from USB while the board runs, on/off, 3.3 V from 3.0 to 4.2 V, its voltage | charge current, safety timer, heat, what the motors may take |
+| `drv8833` | two small gear motors with encoders | current limit, plugs that the battery does not fit into |
+| `imu` | motion sensor on I2C | |
 | `led`, `test_points` | | LED resistor |
 
 `usb_c(..., sense=mcu)` adds the divider that lets the chip see whether a cable is plugged in. A board that does not run from USB needs it.
@@ -77,6 +80,7 @@ Put `<footprint name>.step` or `.wrl` into a folder `3d/` beside `board.py`. It 
 | exactly here | `fixed=(x, y, rotation)` |
 | leave room round this chip | `gap=1.0` |
 | keep these apart | `b.apart.append(("U1", "U7", 25, 1.0))` |
+| this block goes there | `b.floor({"USB-C": (0, 8, 14, 25), ...})`, areas in mm by the first words of a block's title. For reasons that wire length does not show |
 | what a net carries | `b.net(name, kind=, v=, amps=, dT=, edge_ns=, z0=, max_mm=, layers=)`, `b.rail(...)`, `b.pair(p, n, 90)` |
 
 `kind` is `signal`, `power`, `ground`, `switch`, `clock` or `analog`. `amps` sets the width. `edge_ns` decides whether length, impedance and return path matter.
@@ -88,6 +92,18 @@ b.calc("LED current", 2.1, "mA", lo=0.3, hi=8, formula="(V - Vf) / R", source="d
 ```
 
 Outside its limits the build stops, unless you pass `level="warn"`. The formula, limit and source appear in the report and must be enough for someone else to check.
+
+## What the bench cannot know
+
+`boardc bench` tries the circuit by itself. Tell it what only you know:
+
+| Say | With |
+|---|---|
+| this net ends a short, in time | `b.guard("SENSE_L", 0.5, 20e-6)`: above 0.5 V it switches off within 20 us |
+| this demand of a datasheet is met, but no check can see how | `b.answer("U7", "reset", "R73 and C75 hold it for 30 ms")` |
+| the board cannot do this, and may not have to | `b.limit("no BATT, VBUS", "On USB without a cell a Wi-Fi burst may restart it.")`. It is printed for the reviewer and for the user |
+| two worst cases exclude each other | `b.heat("driving on the cell", {"BQ24074RGTR": 0.31})`: a state, and what a part burns in it when that is not its worst case. `ends="..."` for an accident that nobody stays in |
+| this can hurt somebody | `b.hazard("Lithium charging can start a fire.")`. The order sheet stays closed until the user quotes who released it |
 
 ## expect.toml
 

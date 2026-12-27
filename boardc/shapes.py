@@ -4,7 +4,8 @@ Where a body comes from, first match wins:
   1. <board>/3d/<footprint name>.step or .wrl: your own
   2. with --easyeda-models: JLCPCB's model, fetched by easyeda2kicad. EasyEDA owns it, so it stays in a folder that git ignores
   3. DRAWN below: simple boxes, for footprints whose model KiCad's library names but does not contain
-  4. KiCad's library: the installed one, else the single file from KiCad's own server"""
+  4. KiCad's library: the installed one, else the single file from KiCad's own server
+  5. a plain box from the footprint's outline, where KiCad's library names a body that does not exist"""
 import math
 import os
 import re
@@ -69,6 +70,28 @@ DRAWN = {
 }
 
 
+# Height above the board in mm, roughly: these boxes show where a part is and which way it looks, not what it is.
+HIGH = (("JST_PH", 5.5), ("JST_ZH", 3.7), ("JST_", 3.0), ("TerminalBlock", 10), ("QFN|DFN|SON|LGA|BGA", 0.9), ("TSSOP|SSOP|MSOP", 1.1), ("SOIC|SO-", 1.6), ("SOT|SC-", 1.1), ("_0402", 0.5), ("_0603", 0.8), ("_0805", 1.2), ("_12", 1.6))
+
+
+def plain(name):
+    """A box with the outline of the footprint, its pads as leads, pin 1 marked, and the mouth of a plug dark."""
+    fp = library.footprint(name, _extra())
+    x0, y0, x1, y1 = fp.body
+    h = next((v for k, v in HIGH if re.search(k, name)), 1.5)
+    plug = "Horizontal" in name and name.startswith("Connector")
+    out = [(x0, y0, .05, x1, y1, h, WHITE if plug else BLACK)]
+    pads = [q for q in fp.pads if q.number and q.kind != "np_thru_hole" and not (abs(q.x) < .3 and abs(q.y) < .3 and len(fp.pads) > 4)]
+    out += [(q.x - q.w * .4, q.y - q.h * .4, 0, q.x + q.w * .4, q.y + q.h * .4, .15, TIN) for q in pads]
+    if plug:
+        out.append((x0 + 1, y1, h * .25, x1 - 1, y1 + .02, h * .85, DARK))
+    elif pads:
+        one = next((q for q in pads if q.number == "1"), pads[0])
+        cx, cy = x0 + .5 if one.x < (x0 + x1) / 2 else x1 - .5, y0 + .5 if one.y < (y0 + y1) / 2 else y1 - .5
+        out.append((cx - .2, cy - .2, h, cx + .2, cy + .2, h + .02, (.75, .75, .75)))
+    return out
+
+
 def vrml(boxes):
     """KiCad reads VRML in tenths of an inch, with y pointing up."""
     out = ["#VRML V2.0 utf8", "# Simplified body drawn by boardc"]
@@ -83,9 +106,26 @@ def vrml(boxes):
 
 # --- which body a footprint gets ------------------------------------------------------------------------------------
 
-def choose(board, folder, easyeda=False, log=print):
+def missing(name, offline=False):
+    """Does KiCad's library name a body for this footprint that nobody has? False while we cannot know."""
+    m = kid(library.footprint(name, _extra()).raw, "model")
+    rel = re.sub(r"^\$\{\w+\}/", "", str(m[1])) if m else ""
+    if not rel or (CACHE / rel).exists() or (library.share() / "3dmodels" / rel).exists() or any(os.environ.get(v) and (Path(os.environ[v]) / rel).exists() for v in ("KICAD10_3DMODEL_DIR", "KICAD9_3DMODEL_DIR")):
+        return False
+    no = CACHE / (rel + ".nobody")
+    if no.exists():
+        return True
+    dead = []
+    (CACHE / rel).parent.mkdir(parents=True, exist_ok=True)
+    if offline or _download(rel, CACHE / rel, "master", dead) or dead:
+        return False
+    no.touch()
+    return True
+
+
+def choose(board, folder, easyeda=False, log=print, offline=False):
     """Put the bodies that KiCad's library lacks into <folder>/3d. Returns {footprint: model node for the board file}."""
-    out, note = {}, []
+    out, note, board.plain = {}, [], []
     here = folder / "3d"
     shutil.rmtree(here / "easyeda", ignore_errors=True)
     for name in DRAWN:                                                  # only what this module wrote: other files in there are the user's
@@ -114,6 +154,11 @@ def choose(board, folder, easyeda=False, log=print):
             here.mkdir(parents=True, exist_ok=True)
             (here / f"{short}.wrl").write_text(vrml(DRAWN[name]()))
             out[name] = _node(f"3d/{short}.wrl")
+        elif missing(name, offline):
+            here.mkdir(parents=True, exist_ok=True)
+            (here / f"{short}.wrl").write_text(vrml(plain(name)))
+            out[name] = _node(f"3d/{short}.wrl")
+            board.plain.append(name)
     for t in note:
         log(f"  no EasyEDA model for {t}")
     return out

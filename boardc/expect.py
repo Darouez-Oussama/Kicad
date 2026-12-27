@@ -4,6 +4,7 @@ expect.toml says things like "pin A of the left encoder connector reaches a time
 netlist from pin to pin, through resistors, fuses, buffers and ESD arrays, so a crossed wire anywhere on the way is found."""
 import re
 import tomllib
+from types import SimpleNamespace
 
 from .library import symbol
 from .model import DesignError, library_paths
@@ -64,7 +65,7 @@ class Wiring:
             self.by_value.setdefault(p.value, []).append(r)
         self.chosen = {}                                  # what the pin plan uses a pin for, out of all it could do
         for c in board.choices:
-            if getattr(c, "picked", None) is not None:
+            if c.picked >= 0:
                 pads, _, labels = c.options[c.picked]
                 self.chosen.update({f"{c.ref}.{q}": f for q, f in zip(pads, labels)})
 
@@ -109,12 +110,55 @@ class Wiring:
         s = self.syms[ref]
         q = next(q for q in s.pins if q.number == num)
         can = functions(s.lib_id, q)
-        return [q.name, self.chosen[pin]] if self.chosen.get(pin) in can else [q.name, *can]
+        printed = [self.b.parts[ref].labels[num]] if num in self.b.parts[ref].labels else []
+        return [q.name, *printed, self.chosen[pin]] if self.chosen.get(pin) in can else [q.name, *printed, *can]
 
 
-def check(board, netlist, data):
+class Ahead(Wiring):
+    """The same walk on board.py alone, while the placer has not chosen the pins yet: a signal reaches every pin that it may still get."""
+
+    def __init__(self, board):
+        nets = {}
+        for p in board.parts.values():
+            for num, net in p.pins.items():
+                nets.setdefault(net, []).append(f"{p.ref}.{num}")
+        self.maybe = {}
+        for c in board.choices:
+            if c.picked < 0:
+                for pads, *_ in c.options:
+                    for net, pad in zip(c.nets, pads):
+                        self.maybe.setdefault(net, set()).add(f"{c.ref}.{pad}")
+        super().__init__(board, SimpleNamespace(nets=nets, pin_net={q: n for n, qs in nets.items() for q in qs}))
+        self.gate = {}                                    # net -> nets behind a buffer whose gate is still open
+        for c in board.choices:
+            if c.picked < 0:
+                pads = c.options[0][0]
+                way = _through(c.ref, self.syms[c.ref], pads)
+                for net, pad in zip(c.nets, pads):
+                    self.gate.setdefault(net, set()).update(n for n, q in zip(c.nets, pads) if q in way.get(pad, []))
+
+    def reach(self, start, limit=8):
+        seen = super().reach(start, limit)
+        for net in {n for q in list(seen) for n in self.gate.get(self.pin_net.get(q), ())}:
+            for q in [q for q in self.nl.nets.get(net, []) if q not in seen]:
+                for k, d in super().reach(q, limit).items():
+                    seen.setdefault(k, d)
+            for q in self.maybe.get(net, ()):
+                seen.setdefault(q, limit)
+        for net in {self.pin_net.get(q) for q in seen}:
+            for q in self.maybe.get(net, ()):
+                seen.setdefault(q, limit)
+        return seen
+
+
+def ahead(board, data):
+    """What of the request fails already on paper. Whether two signals share a timer, and what must never touch, is decided on the finished board."""
+    return [r for r in check(board, None, {k: v for k, v in data.items() if k in ("path", "volts")}, Ahead(board)) if not r[1]]
+
+
+def check(board, netlist, data, w=None):
     """A list of (name, ok, detail)."""
-    w, out, found = Wiring(board, netlist), [], {}
+    w, out, found = w or Wiring(board, netlist), [], {}
     for r in data.get("path", []) + [{**n, "never": True} for n in data.get("never", [])]:
         ends = [q for s in w.find(r["from"]) for q in w.reach(s)]
         who, _, want = r["to"].partition(":")
@@ -135,6 +179,6 @@ def check(board, netlist, data):
         out.append((r["name"], bool(common), " and ".join(r["of"]) + f" share {', '.join(sorted(common)) or 'nothing'}"))
     for r in data.get("volts", []):
         pins = w.find(r["pin"])
-        ok = all(w.pin_net.get(p) == r["net"] for p in pins)
+        ok = all(str(w.pin_net.get(p)).rpartition("/")[2] == r["net"].rpartition("/")[2] for p in pins)            # KiCad puts the sheet before the name of a local net
         out.append((r["name"], ok, f"{r['pin']} is on {', '.join(sorted({str(w.pin_net.get(p)) for p in pins}))}"))
     return out

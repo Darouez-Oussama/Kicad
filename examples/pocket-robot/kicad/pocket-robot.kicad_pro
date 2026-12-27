@@ -1,0 +1,405 @@
+{
+  "board": {
+    "design_settings": {
+      "defaults": {},
+      "diff_pair_dimensions": [],
+      "drc_exclusions": [],
+      "rules": {
+        "min_clearance": 0.127,
+        "min_track_width": 0.127,
+        "min_via_diameter": 0.499,
+        "min_through_hole_diameter": 0.2,
+        "min_via_annular_width": 0.099,
+        "min_hole_to_hole": 0.25,
+        "min_hole_clearance": 0.2,
+        "min_copper_edge_clearance": 0.3,
+        "min_text_height": 0.59,
+        "min_text_thickness": 0.08,
+        "min_silk_clearance": 0.0,
+        "min_resolved_spokes": 1,
+        "min_connection": 0.0,
+        "solder_mask_to_copper_clearance": 0.0
+      },
+      "track_widths": [],
+      "via_dimensions": [],
+      "rule_severities": {},
+      "meta": {
+        "version": 2
+      }
+    }
+  },
+  "boards": [],
+  "libraries": {
+    "pinned_footprint_libs": [],
+    "pinned_symbol_libs": []
+  },
+  "meta": {
+    "filename": "pocket-robot.kicad_pro",
+    "version": 3
+  },
+  "net_settings": {
+    "classes": [
+      {
+        "name": "Default",
+        "priority": 2147483647,
+        "clearance": 0.132,
+        "track_width": 0.15,
+        "via_diameter": 0.5,
+        "via_drill": 0.3,
+        "diff_pair_width": 0.2,
+        "diff_pair_gap": 0.2,
+        "diff_pair_via_gap": 0.25,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "bus_width": 12,
+        "wire_width": 6,
+        "line_style": 0,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)"
+      },
+      {
+        "name": "GND",
+        "priority": 0,
+        "clearance": 0.132,
+        "track_width": 0.3,
+        "via_diameter": 0.5,
+        "via_drill": 0.3,
+        "diff_pair_width": 0.2,
+        "diff_pair_gap": 0.2,
+        "diff_pair_via_gap": 0.25,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "bus_width": 12,
+        "wire_width": 6,
+        "line_style": 0,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)"
+      },
+      {
+        "name": "Power_0.8mm",
+        "priority": 1,
+        "clearance": 0.132,
+        "track_width": 0.8,
+        "via_diameter": 0.5,
+        "via_drill": 0.3,
+        "diff_pair_width": 0.2,
+        "diff_pair_gap": 0.2,
+        "diff_pair_via_gap": 0.25,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "bus_width": 12,
+        "wire_width": 6,
+        "line_style": 0,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)"
+      },
+      {
+        "name": "Signal",
+        "priority": 2,
+        "clearance": 0.132,
+        "track_width": 0.15,
+        "via_diameter": 0.5,
+        "via_drill": 0.3,
+        "diff_pair_width": 0.2,
+        "diff_pair_gap": 0.2,
+        "diff_pair_via_gap": 0.25,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "bus_width": 12,
+        "wire_width": 6,
+        "line_style": 0,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)"
+      },
+      {
+        "name": "Power_0.3mm",
+        "priority": 3,
+        "clearance": 0.132,
+        "track_width": 0.3,
+        "via_diameter": 0.5,
+        "via_drill": 0.3,
+        "diff_pair_width": 0.2,
+        "diff_pair_gap": 0.2,
+        "diff_pair_via_gap": 0.25,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "bus_width": 12,
+        "wire_width": 6,
+        "line_style": 0,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)"
+      },
+      {
+        "name": "Pair_90R",
+        "priority": 4,
+        "clearance": 0.127,
+        "track_width": 0.239,
+        "via_diameter": 0.5,
+        "via_drill": 0.3,
+        "diff_pair_width": 0.239,
+        "diff_pair_gap": 0.127,
+        "diff_pair_via_gap": 0.25,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "bus_width": 12,
+        "wire_width": 6,
+        "line_style": 0,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)"
+      },
+      {
+        "name": "Analog",
+        "priority": 5,
+        "clearance": 0.132,
+        "track_width": 0.2,
+        "via_diameter": 0.5,
+        "via_drill": 0.3,
+        "diff_pair_width": 0.2,
+        "diff_pair_gap": 0.2,
+        "diff_pair_via_gap": 0.25,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "bus_width": 12,
+        "wire_width": 6,
+        "line_style": 0,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)"
+      }
+    ],
+    "meta": {
+      "version": 5
+    },
+    "net_colors": null,
+    "netclass_assignments": null,
+    "netclass_patterns": [
+      {
+        "netclass": "GND",
+        "pattern": "GND"
+      },
+      {
+        "netclass": "Power_0.8mm",
+        "pattern": "/Power/BATT_IN"
+      },
+      {
+        "netclass": "Power_0.8mm",
+        "pattern": "BATT_F"
+      },
+      {
+        "netclass": "Power_0.8mm",
+        "pattern": "VBAT"
+      },
+      {
+        "netclass": "Power_0.8mm",
+        "pattern": "VSYS"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/Power/BATT_GATE"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/Power/BATT_OK"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/Interfaces/CC1"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/Interfaces/CC2"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/Interfaces/USB_CLAMP"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/Power/CHG_LED"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "USB_OK_N"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/Power/LED_CHARGE_K"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/Power/PWR_ON"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/MCU/BOOT"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "LEFT_IN1"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "LEFT_IN2"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "RIGHT_IN1"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "RIGHT_IN2"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "MOTOR_EN"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "MOTOR_FAULT_N"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/Motors/LEFT_ENC_A_IN"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/Motors/LEFT_ENC_B_IN"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "LEFT_ENC_A"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "LEFT_ENC_B"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/Motors/RIGHT_ENC_A_IN"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/Motors/RIGHT_ENC_B_IN"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "RIGHT_ENC_A"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "RIGHT_ENC_B"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "I2C_SDA"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "I2C_SCL"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "IMU_INT"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/MCU/LED_RUN_K"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/MCU/LED_RUN"
+      },
+      {
+        "netclass": "Power_0.3mm",
+        "pattern": "VBUS"
+      },
+      {
+        "netclass": "Power_0.3mm",
+        "pattern": "+3V3"
+      },
+      {
+        "netclass": "Power_0.3mm",
+        "pattern": "/Power/BB_L1"
+      },
+      {
+        "netclass": "Power_0.3mm",
+        "pattern": "/Power/BB_L2"
+      },
+      {
+        "netclass": "Power_0.3mm",
+        "pattern": "/Motors/LEFT_M+"
+      },
+      {
+        "netclass": "Power_0.3mm",
+        "pattern": "/Motors/LEFT_M-"
+      },
+      {
+        "netclass": "Power_0.3mm",
+        "pattern": "/Motors/LEFT_ISEN"
+      },
+      {
+        "netclass": "Power_0.3mm",
+        "pattern": "/Motors/RIGHT_M+"
+      },
+      {
+        "netclass": "Power_0.3mm",
+        "pattern": "/Motors/RIGHT_M-"
+      },
+      {
+        "netclass": "Power_0.3mm",
+        "pattern": "/Motors/RIGHT_ISEN"
+      },
+      {
+        "netclass": "Pair_90R",
+        "pattern": "USB_DP"
+      },
+      {
+        "netclass": "Pair_90R",
+        "pattern": "USB_DM"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Power/CHG_TS"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Power/CHG_ISET"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Power/CHG_ILIM"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Power/CHG_TMR"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Power/BB_VINA"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/MCU/EN"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "VCELL_SENSE"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Motors/DRV_VCP"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Motors/DRV_VINT"
+      }
+    ]
+  },
+  "pcbnew": {
+    "page_layout_descr_file": ""
+  },
+  "sheets": [],
+  "text_variables": {},
+  "erc": {
+    "rule_severities": {}
+  }
+}

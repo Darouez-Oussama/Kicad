@@ -164,6 +164,9 @@ def _block():
     return name
 
 
+STILL_AIR = 11.0                 # W/m2K, convection and radiation of a level board
+
+
 class Board:
     def __init__(self, name, size, stackup="JLC04161H-7628", title="", rev="A", ambient=(0, 40), corner=2.0,
                  holes="M3", company="", rise_limit=45.0, board_rise=15.0):
@@ -176,9 +179,11 @@ class Board:
         self.pours = []                  # extra copper areas: dict(net, layer, points)
         self.after_placement = []        # called once the pins are known
         self.accepted = []               # KiCad findings that are right to ignore, each with a reason
+        self.plain = []                  # footprints whose body in the pictures is only a box
         self.homes = {}                  # part -> area of the floor plan
         self.guards = []                 # nets that end a short in time: dict(net, level, seconds)
         self.hazards = []                # (what can hurt somebody, who released it, in their own words)
+        self.warm = OrderedDict()        # state -> (watts per part where it differs from the part's worst case, why nobody stays in it)
         self.excused = []                # situations that this board does not have to master, each with a reason for the user
         self.answers = {}                # (part, demand) -> how it is met, where only words can say it
         self._group, self._count = "", {}
@@ -339,6 +344,20 @@ class Board:
         """A part of the board that can hurt somebody. The order sheet stays closed until a qualified person has released it. released: their name and words, given by the user."""
         self.hazards.append((what, released))
 
+    def heat(self, state, watts, ends=""):
+        """A state in which the board stays long enough to get warm. watts: {part number or reference: W} where a part does not burn its worst case in it, because the worst
+        cases of two parts may exclude each other. ends: why nobody stays in it. Then nothing may break, but the board may get warmer than in use."""
+        known = {p.ref for p in self.parts.values()} | {p.mpn for p in self.parts.values()}
+        strange = [k for k in watts if k not in known]
+        if strange:
+            raise DesignError(f"heat({state!r}): no part {', '.join(strange)}")
+        self.warm[state] = (watts, ends)
+
+    def burning(self, state=None):
+        """{reference: watts into the board}, in this state, or every part at its worst."""
+        w = self.warm[state][0] if state else {}
+        return {p.ref: w.get(p.ref, w.get(p.mpn, p.watts)) * (0.05 if p.heatsink else 1.0) for p in self.parts.values()}
+
     def limit(self, case, why, what=""):
         """Say openly what the board cannot do: the situation (part of its name on the bench) and why. It is printed for the reviewer and for the user."""
         if len(why.split()) < 6:
@@ -382,6 +401,12 @@ class Board:
             n = self.nets.get(net)
             if n and n.kind == "power" and n.amps and a > n.amps * 1.0001:
                 out.append(f"rail {net}: parts draw {a:.3g} A but it is sized for {n.amps:.3g} A")
+        for s in self.warm or [None]:                            # what the copper cannot change: watts over area
+            watts = sum(self.burning(s).values())
+            rise = watts / (2 * STILL_AIR * self.size[0] * self.size[1] * 1e-6)
+            if rise > self.board_rise and not (s and self.warm[s][1]):
+                out.append(f"heat{', ' + s if s else ''}: {watts:.2f} W on {self.size[0]:g} x {self.size[1]:g} mm warm the board by {rise:.0f} K on average, and the calculations assume {self.board_rise:g} K. "
+                           "Less loss, a larger board, or a higher board_rise= if every junction stands it. b.heat() says which worst cases exclude each other")
         out += [f"calculation failed: {c.title} = {c.value:.4g} {c.unit}, allowed {c.lo} to {c.hi}. {c.why}"
                 for c in self.calcs if c.verdict == "fail"]
         return out
