@@ -81,8 +81,10 @@ def switch(b, supply, on="PWR_ON", edge="W", slide=(), sheet="Power"):
     """Slide switch that only carries a signal: it enables the 3.3 V converter. Everything behind that is off, and the charger is not."""
     b.group("Power switch", sheet)
     b.net(on, v=(0, 4.5), weight=0.6)
-    s = add(b, "SW", "PCM12SMTR", {"1": supply, "2": on, "3": "GND"}, edge=edge, slide=slide, labels={"1": "ON", "3": "OFF"}, value="POWER")
+    s = add(b, "SW", "PCM12SMTR", {"1": supply, "2": on, "3": "SW_OFF"}, edge=edge, slide=slide, labels={"1": "ON", "3": "OFF"}, value="POWER")
     R(b, "1M", on, "GND")
+    R(b, "1k", "SW_OFF", "GND")                            # the sheet does not say that it opens before it closes. Straight to ground, a bridging lever would blow the battery fuse
+    b.net("SW_OFF", weight=0.4)
     off = 6.5 + 4.2 / 0.285 + 4.2 + 2.5 + 1.0
     b.calc("Drain of the cell while switched off", off, "uA", None, 50, "charger 6.5 + 4.2 V / 285 k inside its EN1 pin + gate resistor 4.2 + motor driver asleep 2.5 + converter 1.0", "TI datasheets, highest figures at 85 C", why="1000 mAh last for years, the cell's own ageing is faster")
     b.note("Lever towards terminal 1 is ON. 1 M holds the converter off while the lever moves.")

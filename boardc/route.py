@@ -307,6 +307,11 @@ def _conflicts(occ, path, kv, hist, bump):
 
 # --- the router --------------------------------------------------------------------------------------
 
+def cooling_pad(p, q):
+    """The pad under the middle of a chip. Any other pad would lose its solder down a via."""
+    return p.ref[0] == "U" and abs(q.x) < 0.4 and abs(q.y) < 0.4 and min(q.w, q.h) >= 1.4 and len(p.fp.pads) > 4
+
+
 class Router:
     def __init__(self, board, classes, planes, clearance=0.15, seed=1):
         """planes: {net: boolean raster of where its plane is, or True for everywhere}."""
@@ -1005,10 +1010,11 @@ class Router:
                 if any(q.number == num and q.kind == "thru_hole" for q in p.fp.pads):
                     continue                           # the footprint brings its own thermal holes
                 for q in p.fp.pads:
-                    if q.number != num or q.kind != "smd" or min(q.w, q.h) < 2.0:
+                    small = min(q.w, q.h) < 2.0
+                    if q.number != num or q.kind != "smd" or small and not cooling_pad(p, q):
                         continue
-                    pitch = 1.1
-                    nx, ny = max(1, int((q.w - 0.7) / pitch) + 1), max(1, int((q.h - 0.7) / pitch) + 1)
+                    pitch = 0.8 if small else 1.1
+                    nx, ny = max(1, int((q.w - 0.7) / pitch + 1e-6) + 1), max(1, int((q.h - 0.7) / pitch + 1e-6) + 1)
                     nx, ny = min(nx, 4), min(ny, 4)
                     for i in range(nx):
                         for j in range(ny):

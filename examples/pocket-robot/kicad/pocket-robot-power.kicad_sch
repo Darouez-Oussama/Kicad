@@ -8337,7 +8337,7 @@
 	)
 	(text "Power switch"
 		(exclude_from_sim no)
-		(at 325.12 15.24 0)
+		(at 13.97 114.3 0)
 		(effects
 			(font
 				(size 2 2)
@@ -8348,8 +8348,8 @@
 		(uuid "c1582c5a-8bfd-56c2-9183-b9cde3ac1aa5")
 	)
 	(rectangle
-		(start 322.58 11.43)
-		(end 403.86 53.34)
+		(start 11.43 110.49)
+		(end 109.22 152.4)
 		(stroke
 			(width 0.15)
 			(type dash)
@@ -8362,7 +8362,7 @@
 	)
 	(symbol
 		(lib_id "Switch:SW_SPDT")
-		(at 345.44 25.4 0)
+		(at 34.29 124.46 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -8370,7 +8370,7 @@
 		(dnp no)
 		(uuid "e5dc32ff-5e6e-5f79-9060-ac835f5c2b1c")
 		(property "Reference" "SW501"
-			(at 342.265 18.39 0)
+			(at 31.115 117.45 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8379,7 +8379,7 @@
 			)
 		)
 		(property "Value" "POWER"
-			(at 342.265 20.39 0)
+			(at 31.115 119.45 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8388,7 +8388,7 @@
 			)
 		)
 		(property "Footprint" "Button_Switch_SMD:SW_SPDT_PCM12"
-			(at 345.44 25.4 0)
+			(at 34.29 124.46 0)
 			(hide yes)
 			(effects
 				(font
@@ -8397,7 +8397,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 345.44 25.4 0)
+			(at 34.29 124.46 0)
 			(hide yes)
 			(effects
 				(font
@@ -8406,7 +8406,7 @@
 			)
 		)
 		(property "Description" "Switch, single pole double throw"
-			(at 345.44 25.4 0)
+			(at 34.29 124.46 0)
 			(hide yes)
 			(effects
 				(font
@@ -8415,7 +8415,7 @@
 			)
 		)
 		(property "MPN" "PCM12SMTR"
-			(at 345.44 25.4 0)
+			(at 34.29 124.46 0)
 			(hide yes)
 			(effects
 				(font
@@ -8424,7 +8424,7 @@
 			)
 		)
 		(property "Manufacturer" "C&K"
-			(at 345.44 25.4 0)
+			(at 34.29 124.46 0)
 			(hide yes)
 			(effects
 				(font
@@ -8433,7 +8433,7 @@
 			)
 		)
 		(property "LCSC" "C221841"
-			(at 345.44 25.4 0)
+			(at 34.29 124.46 0)
 			(hide yes)
 			(effects
 				(font
@@ -8461,8 +8461,8 @@
 	)
 	(wire
 		(pts
-			(xy 350.52 22.86)
-			(xy 353.06 22.86)
+			(xy 39.37 121.92)
+			(xy 41.91 121.92)
 		)
 		(stroke
 			(width 0)
@@ -8472,7 +8472,7 @@
 	)
 	(symbol
 		(lib_id "power:VCC")
-		(at 353.06 22.86 270)
+		(at 41.91 121.92 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -8480,7 +8480,7 @@
 		(dnp no)
 		(uuid "e33dc136-a957-5e4f-a077-c3e13fa2dfc1")
 		(property "Reference" "#PWR3148"
-			(at 353.06 22.86 0)
+			(at 41.91 121.92 0)
 			(hide yes)
 			(effects
 				(font
@@ -8489,7 +8489,7 @@
 			)
 		)
 		(property "Value" "VSYS"
-			(at 356.46 22.86 90)
+			(at 45.31 121.92 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8498,7 +8498,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 353.06 22.86 0)
+			(at 41.91 121.92 0)
 			(hide yes)
 			(effects
 				(font
@@ -8507,7 +8507,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 353.06 22.86 0)
+			(at 41.91 121.92 0)
 			(hide yes)
 			(effects
 				(font
@@ -8529,8 +8529,8 @@
 	)
 	(wire
 		(pts
-			(xy 340.36 25.4)
-			(xy 335.28 25.4)
+			(xy 29.21 124.46)
+			(xy 24.13 124.46)
 		)
 		(stroke
 			(width 0)
@@ -8539,7 +8539,7 @@
 		(uuid "5f19b6ef-8e30-57c5-b723-c5e86f79934b")
 	)
 	(label "PWR_ON"
-		(at 335.28 25.4 180)
+		(at 24.13 124.46 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -8550,8 +8550,8 @@
 	)
 	(wire
 		(pts
-			(xy 350.52 27.94)
-			(xy 353.06 27.94)
+			(xy 39.37 127)
+			(xy 44.45 127)
 		)
 		(stroke
 			(width 0)
@@ -8559,77 +8559,41 @@
 		)
 		(uuid "f4cff201-a673-5680-aba8-097f947d7670")
 	)
-	(symbol
-		(lib_id "power:GND")
-		(at 353.06 27.94 90)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "c4154638-cf3b-51e4-a489-c89493b5cae4")
-		(property "Reference" "#PWR3153"
-			(at 353.06 27.94 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
+	(label "SW_OFF"
+		(at 44.45 127 0)
+		(effects
+			(font
+				(size 1.27 1.27)
 			)
+			(justify left bottom)
 		)
-		(property "Value" "GND"
-			(at 356.46 27.94 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" ""
-			(at 353.06 27.94 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 353.06 27.94 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "ae17acf6-1a76-58c4-beab-a0f5343eb764")
-		)
-		(instances
-			(project "pocket-robot"
-				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#PWR3153")
-					(unit 1)
-				)
-			)
-		)
+		(uuid "6d20e692-3bda-5d4e-997c-0b75b52b6929")
 	)
 	(label "PWR_ON"
-		(at 377.19 22.86 180)
+		(at 68.58 121.92 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right bottom)
 		)
-		(uuid "76785935-b9c7-5328-b7dd-5f804ec5a1bf")
+		(uuid "1b0d0ad2-a3f9-582a-8a76-654fc7499354")
 	)
 	(wire
 		(pts
-			(xy 377.19 22.86)
-			(xy 379.73 22.86)
+			(xy 68.58 121.92)
+			(xy 71.12 121.92)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "016d1b5b-44b0-54d9-b9b8-e7a810d1a847")
+	)
+	(wire
+		(pts
+			(xy 71.12 121.92)
+			(xy 71.12 124.46)
 		)
 		(stroke
 			(width 0)
@@ -8637,20 +8601,9 @@
 		)
 		(uuid "8b1e831e-7289-5a5a-9ffc-cadfefe04e8b")
 	)
-	(wire
-		(pts
-			(xy 379.73 22.86)
-			(xy 379.73 25.4)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "805cacb1-721f-5158-a0af-0413069eae7f")
-	)
 	(symbol
 		(lib_id "Device:R")
-		(at 379.73 29.21 0)
+		(at 71.12 128.27 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -8658,7 +8611,7 @@
 		(dnp no)
 		(uuid "745b8b35-d13b-5a21-8886-453aca854594")
 		(property "Reference" "R501"
-			(at 381.93 27.91 0)
+			(at 73.32 126.97 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8667,7 +8620,7 @@
 			)
 		)
 		(property "Value" "1M"
-			(at 381.93 30.51 0)
+			(at 73.32 129.57 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8676,7 +8629,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 379.73 29.21 0)
+			(at 71.12 128.27 0)
 			(hide yes)
 			(effects
 				(font
@@ -8685,7 +8638,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 379.73 29.21 0)
+			(at 71.12 128.27 0)
 			(hide yes)
 			(effects
 				(font
@@ -8694,7 +8647,7 @@
 			)
 		)
 		(property "Description" "Resistor"
-			(at 379.73 29.21 0)
+			(at 71.12 128.27 0)
 			(hide yes)
 			(effects
 				(font
@@ -8703,7 +8656,7 @@
 			)
 		)
 		(property "MPN" "1M 1% 0603"
-			(at 379.73 29.21 0)
+			(at 71.12 128.27 0)
 			(hide yes)
 			(effects
 				(font
@@ -8712,7 +8665,7 @@
 			)
 		)
 		(property "Manufacturer" ""
-			(at 379.73 29.21 0)
+			(at 71.12 128.27 0)
 			(hide yes)
 			(effects
 				(font
@@ -8721,7 +8674,7 @@
 			)
 		)
 		(property "LCSC" "C22935"
-			(at 379.73 29.21 0)
+			(at 71.12 128.27 0)
 			(hide yes)
 			(effects
 				(font
@@ -8746,15 +8699,15 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 379.73 33.02 0)
+		(at 71.12 132.08 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "7f048cce-1272-5827-88d1-252ff3048845")
-		(property "Reference" "#PWR3158"
-			(at 379.73 33.02 0)
+		(uuid "d1d697e6-e964-5237-b62e-1af7fcbfe9d7")
+		(property "Reference" "#PWR3157"
+			(at 71.12 132.08 0)
 			(hide yes)
 			(effects
 				(font
@@ -8763,7 +8716,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 379.73 37.42 0)
+			(at 71.12 136.48 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8771,7 +8724,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 379.73 33.02 0)
+			(at 71.12 132.08 0)
 			(hide yes)
 			(effects
 				(font
@@ -8780,7 +8733,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 379.73 33.02 0)
+			(at 71.12 132.08 0)
 			(hide yes)
 			(effects
 				(font
@@ -8789,31 +8742,215 @@
 			)
 		)
 		(pin "1"
-			(uuid "729ffb55-61ea-520f-90ca-eb328706a4b7")
+			(uuid "b45b1100-a4ce-56b6-8155-a6ee9f018d7a")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#PWR3158")
+					(reference "#PWR3157")
 					(unit 1)
 				)
 			)
 		)
 	)
-	(text "Lever towards terminal 1 is ON. 1 M holds the converter off\nwhile the lever moves."
+	(label "SW_OFF"
+		(at 93.98 121.92 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "26ae940e-bef4-5eda-a121-0af2536902c1")
+	)
+	(wire
+		(pts
+			(xy 93.98 121.92)
+			(xy 96.52 121.92)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6e2e85e2-ea63-55d9-8b0c-50999f33b852")
+	)
+	(wire
+		(pts
+			(xy 96.52 121.92)
+			(xy 96.52 124.46)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a7d023d2-e4db-57f8-9a63-a4fad737bd1a")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 96.52 128.27 0)
+		(unit 1)
 		(exclude_from_sim no)
-		(at 327.2696 42.83 0)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "4d327df8-d2a0-5a15-b8a7-7f3a29c5d823")
+		(property "Reference" "R502"
+			(at 98.72 126.97 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "1k"
+			(at 98.72 129.57 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 96.52 128.27 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 96.52 128.27 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 96.52 128.27 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "1k 1% 0603"
+			(at 96.52 128.27 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" ""
+			(at 96.52 128.27 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C21190"
+			(at 96.52 128.27 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "ca6def99-1627-5183-bf67-482d39bf1f26")
+		)
+		(pin "2"
+			(uuid "9248f47f-f1ab-5d97-8557-9d8a68de99de")
+		)
+		(instances
+			(project "pocket-robot"
+				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
+					(reference "R502")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 96.52 132.08 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "43c1cc91-2809-5f36-bf8c-9d8448f21bf8")
+		(property "Reference" "#PWR3162"
+			(at 96.52 132.08 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 96.52 136.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 96.52 132.08 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 96.52 132.08 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "03f4a41e-aceb-502e-ad0b-c98532f65acc")
+		)
+		(instances
+			(project "pocket-robot"
+				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
+					(reference "#PWR3162")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(text "Lever towards terminal 1 is ON. 1 M holds the converter off while the\nlever moves."
+		(exclude_from_sim no)
+		(at 16.1196 141.89 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left top)
 		)
-		(uuid "adc7317c-6f94-5a2a-8676-9257dbabcc09")
+		(uuid "f7d54d9a-cf05-51e9-80eb-c94795858751")
 	)
 	(text "3.3 V buck-boost, 0.65 A"
 		(exclude_from_sim no)
-		(at 13.97 114.3 0)
+		(at 13.97 163.83 0)
 		(effects
 			(font
 				(size 2 2)
@@ -8821,11 +8958,11 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "aa958df7-677a-5bfb-9f3a-3754fc3f96b5")
+		(uuid "54daae35-fd4e-5fdf-9674-d53942c8272c")
 	)
 	(rectangle
-		(start 11.43 110.49)
-		(end 143.51 200.66)
+		(start 11.43 160.02)
+		(end 143.51 250.19)
 		(stroke
 			(width 0.15)
 			(type dash)
@@ -8834,11 +8971,11 @@
 		(fill
 			(type none)
 		)
-		(uuid "e7725ea0-f19e-541a-8b50-c35415505597")
+		(uuid "26603d32-8226-5a19-a316-97f9700c3071")
 	)
 	(symbol
 		(lib_id "Regulator_Switching:TPS63001")
-		(at 40.64 133.35 0)
+		(at 40.64 182.88 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -8846,7 +8983,7 @@
 		(dnp no)
 		(uuid "2db3f5fc-5979-5ce3-9911-45c1de9f1e3d")
 		(property "Reference" "U601"
-			(at 33.02 117.45 0)
+			(at 33.02 166.98 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8855,7 +8992,7 @@
 			)
 		)
 		(property "Value" "TPS63001DRCR"
-			(at 33.02 119.45 0)
+			(at 33.02 168.98 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8864,7 +9001,7 @@
 			)
 		)
 		(property "Footprint" "Package_SON:Texas_DRC0010J"
-			(at 40.64 133.35 0)
+			(at 40.64 182.88 0)
 			(hide yes)
 			(effects
 				(font
@@ -8873,7 +9010,7 @@
 			)
 		)
 		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tps63000.pdf"
-			(at 40.64 133.35 0)
+			(at 40.64 182.88 0)
 			(hide yes)
 			(effects
 				(font
@@ -8882,7 +9019,7 @@
 			)
 		)
 		(property "Description" "Buck-Boost Converter, 1.8-5.5V Input Voltage, 1.7A Switch Current, 3.3V Output Voltage, VSON-10"
-			(at 40.64 133.35 0)
+			(at 40.64 182.88 0)
 			(hide yes)
 			(effects
 				(font
@@ -8891,7 +9028,7 @@
 			)
 		)
 		(property "MPN" "TPS63001DRCR"
-			(at 40.64 133.35 0)
+			(at 40.64 182.88 0)
 			(hide yes)
 			(effects
 				(font
@@ -8900,7 +9037,7 @@
 			)
 		)
 		(property "Manufacturer" "Texas Instruments"
-			(at 40.64 133.35 0)
+			(at 40.64 182.88 0)
 			(hide yes)
 			(effects
 				(font
@@ -8909,7 +9046,7 @@
 			)
 		)
 		(property "LCSC" "C28060"
-			(at 40.64 133.35 0)
+			(at 40.64 182.88 0)
 			(hide yes)
 			(effects
 				(font
@@ -8961,26 +9098,26 @@
 	)
 	(wire
 		(pts
-			(xy 50.8 123.19)
-			(xy 53.34 123.19)
+			(xy 50.8 172.72)
+			(xy 53.34 172.72)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "999800eb-65c3-5e28-bcd3-e5f81b8ae25f")
+		(uuid "f7d30ae5-b817-5153-bc1f-a2b76a1750d9")
 	)
 	(symbol
 		(lib_id "power:+3V3")
-		(at 53.34 123.19 270)
+		(at 53.34 172.72 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "14c49ebc-f42e-5ebb-90ce-e911ae5f851b")
-		(property "Reference" "#PWR3164"
-			(at 53.34 123.19 0)
+		(uuid "4e7f55f0-a289-53d9-8160-f6798c04effe")
+		(property "Reference" "#PWR3168"
+			(at 53.34 172.72 0)
 			(hide yes)
 			(effects
 				(font
@@ -8989,7 +9126,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 56.74 123.19 90)
+			(at 56.74 172.72 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8998,7 +9135,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 53.34 123.19 0)
+			(at 53.34 172.72 0)
 			(hide yes)
 			(effects
 				(font
@@ -9007,7 +9144,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 53.34 123.19 0)
+			(at 53.34 172.72 0)
 			(hide yes)
 			(effects
 				(font
@@ -9016,12 +9153,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "b2f08249-fbfd-5550-bb41-9baa5d0a67bf")
+			(uuid "308ccb92-e4c1-5f2b-9756-9cf1fe4e4432")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#PWR3164")
+					(reference "#PWR3168")
 					(unit 1)
 				)
 			)
@@ -9029,50 +9166,8 @@
 	)
 	(wire
 		(pts
-			(xy 30.48 143.51)
-			(xy 25.4 143.51)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "6d940080-8014-5712-8468-d88d85fa7970")
-	)
-	(label "BB_L2"
-		(at 25.4 143.51 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "291e61ee-f94a-5c1f-bec1-da8f45918607")
-	)
-	(wire
-		(pts
-			(xy 30.48 133.35)
-			(xy 25.4 133.35)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "744180cc-9762-55ea-9ce9-313c62674711")
-	)
-	(label "BB_L1"
-		(at 25.4 133.35 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "60541c57-60f9-542c-8338-db68ed24313f")
-	)
-	(wire
-		(pts
-			(xy 30.48 123.19)
-			(xy 27.94 123.19)
+			(xy 30.48 193.04)
+			(xy 25.4 193.04)
 		)
 		(stroke
 			(width 0)
@@ -9080,17 +9175,59 @@
 		)
 		(uuid "0d8a59b1-8265-5f84-a436-27b783fadaf3")
 	)
+	(label "BB_L2"
+		(at 25.4 193.04 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "b2f206ee-3208-520b-831e-53813663d1db")
+	)
+	(wire
+		(pts
+			(xy 30.48 182.88)
+			(xy 25.4 182.88)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "47223847-5b47-5887-b2c4-2aa079fca3b8")
+	)
+	(label "BB_L1"
+		(at 25.4 182.88 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "06c74af7-d890-5cee-8798-3b3dd8852f59")
+	)
+	(wire
+		(pts
+			(xy 30.48 172.72)
+			(xy 27.94 172.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "abeac8f9-6617-5c54-ba27-6707ddb03730")
+	)
 	(symbol
 		(lib_id "power:VCC")
-		(at 27.94 123.19 90)
+		(at 27.94 172.72 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "54f48ccf-ae6c-5011-ae87-c98dbfe07ff3")
-		(property "Reference" "#PWR3171"
-			(at 27.94 123.19 0)
+		(uuid "d5e25feb-1c29-59a2-9cec-1ff26a6c4569")
+		(property "Reference" "#PWR3175"
+			(at 27.94 172.72 0)
 			(hide yes)
 			(effects
 				(font
@@ -9099,7 +9236,7 @@
 			)
 		)
 		(property "Value" "VSYS"
-			(at 24.54 123.19 90)
+			(at 24.54 172.72 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9108,7 +9245,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 27.94 123.19 0)
+			(at 27.94 172.72 0)
 			(hide yes)
 			(effects
 				(font
@@ -9117,7 +9254,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 27.94 123.19 0)
+			(at 27.94 172.72 0)
 			(hide yes)
 			(effects
 				(font
@@ -9126,12 +9263,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "9b2aa4b5-0acf-5528-8586-5d3cefe082e9")
+			(uuid "70de9cbd-15dd-5dc4-b3ca-2dee3a311ee4")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#PWR3171")
+					(reference "#PWR3175")
 					(unit 1)
 				)
 			)
@@ -9139,47 +9276,47 @@
 	)
 	(wire
 		(pts
-			(xy 30.48 128.27)
-			(xy 25.4 128.27)
+			(xy 30.48 177.8)
+			(xy 25.4 177.8)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "42f0e5d5-6971-559e-af93-ff0816054d08")
+		(uuid "ea6417f3-6707-5466-a915-6ac1905d062b")
 	)
 	(label "PWR_ON"
-		(at 25.4 128.27 180)
+		(at 25.4 177.8 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right bottom)
 		)
-		(uuid "fc275178-7627-536b-b5ba-826bbab33820")
+		(uuid "febd6e35-ef81-56b1-beb7-a2bececc658e")
 	)
 	(wire
 		(pts
-			(xy 30.48 130.81)
-			(xy 27.94 130.81)
+			(xy 30.48 180.34)
+			(xy 27.94 180.34)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "72e507f8-a55a-535d-a403-f6c97a3191ee")
+		(uuid "5c57994c-8cf7-5f31-81ff-a665f1ab6105")
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 27.94 130.81 270)
+		(at 27.94 180.34 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "bc3874dc-1bb8-5aaa-99b6-50f97a599a0d")
-		(property "Reference" "#PWR3176"
-			(at 27.94 130.81 0)
+		(uuid "bb78af2c-8072-5bfd-bed1-48bd0fc23b27")
+		(property "Reference" "#PWR3180"
+			(at 27.94 180.34 0)
 			(hide yes)
 			(effects
 				(font
@@ -9188,7 +9325,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 24.54 130.81 90)
+			(at 24.54 180.34 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9197,7 +9334,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 27.94 130.81 0)
+			(at 27.94 180.34 0)
 			(hide yes)
 			(effects
 				(font
@@ -9206,7 +9343,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 27.94 130.81 0)
+			(at 27.94 180.34 0)
 			(hide yes)
 			(effects
 				(font
@@ -9215,12 +9352,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "b5131c3f-7276-58eb-856c-ff6871e96837")
+			(uuid "bcfe010b-c80c-577c-90b7-c76c6d7bbb22")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#PWR3176")
+					(reference "#PWR3180")
 					(unit 1)
 				)
 			)
@@ -9228,47 +9365,47 @@
 	)
 	(wire
 		(pts
-			(xy 30.48 125.73)
-			(xy 25.4 125.73)
+			(xy 30.48 175.26)
+			(xy 25.4 175.26)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "9968f386-eef9-5c04-964f-efb1664924e3")
+		(uuid "0199cc25-5067-5758-8757-73ffb2f7d418")
 	)
 	(label "BB_VINA"
-		(at 25.4 125.73 180)
+		(at 25.4 175.26 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right bottom)
 		)
-		(uuid "5c222184-a6ab-5344-a8ed-99b0882235c6")
+		(uuid "ba3c7a04-18ca-5a03-878f-cbce22140089")
 	)
 	(wire
 		(pts
-			(xy 50.8 130.81)
-			(xy 53.34 130.81)
+			(xy 50.8 180.34)
+			(xy 53.34 180.34)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "c266c04e-a442-51ed-a799-bf21c93a12f4")
+		(uuid "04814828-9fcc-53e8-bde1-f29a18c365cb")
 	)
 	(symbol
 		(lib_id "power:+3V3")
-		(at 53.34 130.81 270)
+		(at 53.34 180.34 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "b4011982-452a-52b3-b233-8dd543d411d3")
-		(property "Reference" "#PWR3181"
-			(at 53.34 130.81 0)
+		(uuid "8f79fc0d-62a8-5900-ae8d-1c4c21a4bbab")
+		(property "Reference" "#PWR3185"
+			(at 53.34 180.34 0)
 			(hide yes)
 			(effects
 				(font
@@ -9277,7 +9414,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 56.74 130.81 90)
+			(at 56.74 180.34 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9286,7 +9423,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 53.34 130.81 0)
+			(at 53.34 180.34 0)
 			(hide yes)
 			(effects
 				(font
@@ -9295,7 +9432,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 53.34 130.81 0)
+			(at 53.34 180.34 0)
 			(hide yes)
 			(effects
 				(font
@@ -9304,12 +9441,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "4b5d6394-0d25-57ff-83f5-2c54249b99d9")
+			(uuid "c76b2c3f-dbc8-5031-9042-67a426e8bda2")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#PWR3181")
+					(reference "#PWR3185")
 					(unit 1)
 				)
 			)
@@ -9317,54 +9454,54 @@
 	)
 	(wire
 		(pts
-			(xy 38.1 148.59)
-			(xy 38.1 151.13)
+			(xy 38.1 198.12)
+			(xy 38.1 200.66)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "de7246d8-7db7-5689-9c89-6187f7e0ce01")
+		(uuid "392ed90c-a480-531b-89c5-255909cd284a")
 	)
 	(junction
-		(at 38.1 151.13)
+		(at 38.1 200.66)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "bd4d821f-4ebb-5127-8b36-3c4cd6ebca3c")
+		(uuid "c93e59da-ee64-5acc-8fad-b152cea96913")
 	)
 	(wire
 		(pts
-			(xy 40.64 148.59)
-			(xy 40.64 151.13)
+			(xy 40.64 198.12)
+			(xy 40.64 200.66)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "04e71926-fd50-539a-9aa1-72582d4675ce")
+		(uuid "ca533f97-2c1f-56d0-abdd-2326588edbcb")
 	)
 	(wire
 		(pts
-			(xy 38.1 151.13)
-			(xy 40.64 151.13)
+			(xy 38.1 200.66)
+			(xy 40.64 200.66)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "2481ad67-1358-5f73-ba79-fc6d96fbb7ed")
+		(uuid "bad18809-ad3e-5db5-825d-41b172d3f450")
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 38.1 151.13 0)
+		(at 38.1 200.66 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "b6850798-7285-50e0-9ee3-292c0a5f082b")
-		(property "Reference" "#PWR3187"
-			(at 38.1 151.13 0)
+		(uuid "30e6de6a-1bfc-5c86-999c-357f77a6d68e")
+		(property "Reference" "#PWR3191"
+			(at 38.1 200.66 0)
 			(hide yes)
 			(effects
 				(font
@@ -9373,7 +9510,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 38.1 155.53 0)
+			(at 38.1 205.06 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9381,7 +9518,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 38.1 151.13 0)
+			(at 38.1 200.66 0)
 			(hide yes)
 			(effects
 				(font
@@ -9390,7 +9527,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 38.1 151.13 0)
+			(at 38.1 200.66 0)
 			(hide yes)
 			(effects
 				(font
@@ -9399,30 +9536,30 @@
 			)
 		)
 		(pin "1"
-			(uuid "75c4c8b2-1d08-56d9-8657-afab44f81649")
+			(uuid "fe16b797-b960-5084-a0ba-8060bd55f387")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#PWR3187")
+					(reference "#PWR3191")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(label "BB_L1"
-		(at 76.2 125.73 180)
+		(at 76.2 175.26 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right bottom)
 		)
-		(uuid "7c916e36-19e4-52ad-b107-af7f3507edce")
+		(uuid "6e16ac36-52f9-5616-b150-1a4765c96612")
 	)
 	(symbol
 		(lib_id "Device:L")
-		(at 80.01 125.73 90)
+		(at 80.01 175.26 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -9430,7 +9567,7 @@
 		(dnp no)
 		(uuid "7e0481ee-0853-5361-9d55-d5a418d817a9")
 		(property "Reference" "L601"
-			(at 80.01 122.43 90)
+			(at 80.01 171.96 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9438,7 +9575,7 @@
 			)
 		)
 		(property "Value" "2.2u"
-			(at 80.01 128.93 90)
+			(at 80.01 178.46 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9446,7 +9583,7 @@
 			)
 		)
 		(property "Footprint" "Inductor_SMD:L_Changjiang_FNR5040S"
-			(at 80.01 125.73 0)
+			(at 80.01 175.26 0)
 			(hide yes)
 			(effects
 				(font
@@ -9455,7 +9592,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 80.01 125.73 0)
+			(at 80.01 175.26 0)
 			(hide yes)
 			(effects
 				(font
@@ -9464,7 +9601,7 @@
 			)
 		)
 		(property "Description" "Inductor"
-			(at 80.01 125.73 0)
+			(at 80.01 175.26 0)
 			(hide yes)
 			(effects
 				(font
@@ -9473,7 +9610,7 @@
 			)
 		)
 		(property "MPN" "FNR5040S2R2MT"
-			(at 80.01 125.73 0)
+			(at 80.01 175.26 0)
 			(hide yes)
 			(effects
 				(font
@@ -9482,7 +9619,7 @@
 			)
 		)
 		(property "Manufacturer" "cjiang"
-			(at 80.01 125.73 0)
+			(at 80.01 175.26 0)
 			(hide yes)
 			(effects
 				(font
@@ -9491,7 +9628,7 @@
 			)
 		)
 		(property "LCSC" "C167957"
-			(at 80.01 125.73 0)
+			(at 80.01 175.26 0)
 			(hide yes)
 			(effects
 				(font
@@ -9516,50 +9653,8 @@
 	)
 	(wire
 		(pts
-			(xy 83.82 125.73)
-			(xy 86.36 125.73)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "bad18809-ad3e-5db5-825d-41b172d3f450")
-	)
-	(label "BB_L2"
-		(at 86.36 125.73 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "42be3ec5-f0d9-5cbd-b175-ef055633018e")
-	)
-	(label "BB_VINA"
-		(at 110.49 137.16 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "a2edebd4-7d82-56ac-b6d4-f10c3df4c355")
-	)
-	(wire
-		(pts
-			(xy 110.49 137.16)
-			(xy 113.03 137.16)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "4561e423-f1fd-5fe1-838b-ad745bc86a2c")
-	)
-	(wire
-		(pts
-			(xy 113.03 137.16)
-			(xy 113.03 134.62)
+			(xy 83.82 175.26)
+			(xy 86.36 175.26)
 		)
 		(stroke
 			(width 0)
@@ -9567,9 +9662,51 @@
 		)
 		(uuid "8fb3287f-f168-593e-9de6-87fd2aae38b5")
 	)
+	(label "BB_L2"
+		(at 86.36 175.26 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "92f7bf94-236a-5e2b-ac50-640755cd0edb")
+	)
+	(label "BB_VINA"
+		(at 110.49 186.69 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "8802598e-b14e-5c6b-b5f5-eaa63bb71921")
+	)
+	(wire
+		(pts
+			(xy 110.49 186.69)
+			(xy 113.03 186.69)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f7a944a4-8a28-5c88-bd7b-58f98d92332e")
+	)
+	(wire
+		(pts
+			(xy 113.03 186.69)
+			(xy 113.03 184.15)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ab27a59d-ccb4-5d92-8782-98c9a39b8509")
+	)
 	(symbol
 		(lib_id "Device:R")
-		(at 113.03 130.81 0)
+		(at 113.03 180.34 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -9577,7 +9714,7 @@
 		(dnp no)
 		(uuid "296e0b37-1d8e-5b9d-9c2d-ce187cb7bd48")
 		(property "Reference" "R601"
-			(at 115.23 129.51 0)
+			(at 115.23 179.04 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9586,7 +9723,7 @@
 			)
 		)
 		(property "Value" "100"
-			(at 115.23 132.11 0)
+			(at 115.23 181.64 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9595,7 +9732,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 113.03 130.81 0)
+			(at 113.03 180.34 0)
 			(hide yes)
 			(effects
 				(font
@@ -9604,7 +9741,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 113.03 130.81 0)
+			(at 113.03 180.34 0)
 			(hide yes)
 			(effects
 				(font
@@ -9613,7 +9750,7 @@
 			)
 		)
 		(property "Description" "Resistor"
-			(at 113.03 130.81 0)
+			(at 113.03 180.34 0)
 			(hide yes)
 			(effects
 				(font
@@ -9622,7 +9759,7 @@
 			)
 		)
 		(property "MPN" "100 1% 0603"
-			(at 113.03 130.81 0)
+			(at 113.03 180.34 0)
 			(hide yes)
 			(effects
 				(font
@@ -9631,7 +9768,7 @@
 			)
 		)
 		(property "Manufacturer" ""
-			(at 113.03 130.81 0)
+			(at 113.03 180.34 0)
 			(hide yes)
 			(effects
 				(font
@@ -9640,7 +9777,7 @@
 			)
 		)
 		(property "LCSC" "C22775"
-			(at 113.03 130.81 0)
+			(at 113.03 180.34 0)
 			(hide yes)
 			(effects
 				(font
@@ -9665,15 +9802,15 @@
 	)
 	(symbol
 		(lib_id "power:VCC")
-		(at 113.03 127 0)
+		(at 113.03 176.53 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "7c4a8bbf-4af2-5619-a791-aa697159b5d6")
-		(property "Reference" "#PWR3195"
-			(at 113.03 127 0)
+		(uuid "d40f6e3c-15c6-5f0b-9f8e-26f0194e3ccb")
+		(property "Reference" "#PWR3199"
+			(at 113.03 176.53 0)
 			(hide yes)
 			(effects
 				(font
@@ -9682,7 +9819,7 @@
 			)
 		)
 		(property "Value" "VSYS"
-			(at 113.03 123.4 0)
+			(at 113.03 172.93 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9690,7 +9827,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 113.03 127 0)
+			(at 113.03 176.53 0)
 			(hide yes)
 			(effects
 				(font
@@ -9699,7 +9836,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 113.03 127 0)
+			(at 113.03 176.53 0)
 			(hide yes)
 			(effects
 				(font
@@ -9708,12 +9845,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "922fb397-3631-5322-8438-599298e1f418")
+			(uuid "1452c6e2-b4c3-5a77-a8ea-c5c90f5e58ba")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#PWR3195")
+					(reference "#PWR3199")
 					(unit 1)
 				)
 			)
@@ -9721,18 +9858,18 @@
 	)
 	(wire
 		(pts
-			(xy 113.03 137.16)
-			(xy 113.03 139.7)
+			(xy 113.03 186.69)
+			(xy 113.03 189.23)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "f7a944a4-8a28-5c88-bd7b-58f98d92332e")
+		(uuid "ce33e76c-3716-5f0d-bd95-4ddef387ab98")
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 113.03 143.51 0)
+		(at 113.03 193.04 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -9740,7 +9877,7 @@
 		(dnp no)
 		(uuid "9416622a-2ec2-5288-94b3-ee0c0069935d")
 		(property "Reference" "C604"
-			(at 115.23 142.21 0)
+			(at 115.23 191.74 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9749,7 +9886,7 @@
 			)
 		)
 		(property "Value" "100n"
-			(at 115.23 144.81 0)
+			(at 115.23 194.34 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9758,7 +9895,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 113.03 143.51 0)
+			(at 113.03 193.04 0)
 			(hide yes)
 			(effects
 				(font
@@ -9767,7 +9904,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 113.03 143.51 0)
+			(at 113.03 193.04 0)
 			(hide yes)
 			(effects
 				(font
@@ -9776,7 +9913,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
-			(at 113.03 143.51 0)
+			(at 113.03 193.04 0)
 			(hide yes)
 			(effects
 				(font
@@ -9785,7 +9922,7 @@
 			)
 		)
 		(property "MPN" "100n 50V 0603"
-			(at 113.03 143.51 0)
+			(at 113.03 193.04 0)
 			(hide yes)
 			(effects
 				(font
@@ -9794,7 +9931,7 @@
 			)
 		)
 		(property "Manufacturer" ""
-			(at 113.03 143.51 0)
+			(at 113.03 193.04 0)
 			(hide yes)
 			(effects
 				(font
@@ -9803,7 +9940,7 @@
 			)
 		)
 		(property "LCSC" "C14663"
-			(at 113.03 143.51 0)
+			(at 113.03 193.04 0)
 			(hide yes)
 			(effects
 				(font
@@ -9828,15 +9965,15 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 113.03 147.32 0)
+		(at 113.03 196.85 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "c5a32dca-c28e-504b-9891-0aa133c056a1")
-		(property "Reference" "#PWR3198"
-			(at 113.03 147.32 0)
+		(uuid "8fca657d-1c84-5116-996a-64706189252c")
+		(property "Reference" "#PWR3202"
+			(at 113.03 196.85 0)
 			(hide yes)
 			(effects
 				(font
@@ -9845,7 +9982,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 113.03 151.72 0)
+			(at 113.03 201.25 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9853,7 +9990,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 113.03 147.32 0)
+			(at 113.03 196.85 0)
 			(hide yes)
 			(effects
 				(font
@@ -9862,7 +9999,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 113.03 147.32 0)
+			(at 113.03 196.85 0)
 			(hide yes)
 			(effects
 				(font
@@ -9871,37 +10008,37 @@
 			)
 		)
 		(pin "1"
-			(uuid "6c8890a0-4d39-5795-96e7-ac957eb4e730")
+			(uuid "eec8b31c-398f-53b7-9ea3-8d42d8c3feaa")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#PWR3198")
+					(reference "#PWR3202")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(junction
-		(at 113.03 137.16)
+		(at 113.03 186.69)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "4d290824-22c8-5eaf-809c-3b7c1832dcbc")
+		(uuid "3a70d5f0-0331-5e75-a407-5e9cecb57896")
 	)
 	(wire
 		(pts
-			(xy 130.81 128.27)
-			(xy 130.81 130.81)
+			(xy 130.81 177.8)
+			(xy 130.81 180.34)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "ce33e76c-3716-5f0d-bd95-4ddef387ab98")
+		(uuid "eaaa8a5d-7d4b-52f7-a943-f12c223d8bbe")
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 130.81 134.62 0)
+		(at 130.81 184.15 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -9909,7 +10046,7 @@
 		(dnp no)
 		(uuid "f4e293d8-b553-56f4-92ab-917183cb52a2")
 		(property "Reference" "C601"
-			(at 133.01 133.32 0)
+			(at 133.01 182.85 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9918,7 +10055,7 @@
 			)
 		)
 		(property "Value" "10u"
-			(at 133.01 135.92 0)
+			(at 133.01 185.45 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9927,7 +10064,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
-			(at 130.81 134.62 0)
+			(at 130.81 184.15 0)
 			(hide yes)
 			(effects
 				(font
@@ -9936,7 +10073,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 130.81 134.62 0)
+			(at 130.81 184.15 0)
 			(hide yes)
 			(effects
 				(font
@@ -9945,7 +10082,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
-			(at 130.81 134.62 0)
+			(at 130.81 184.15 0)
 			(hide yes)
 			(effects
 				(font
@@ -9954,7 +10091,7 @@
 			)
 		)
 		(property "MPN" "10u 25V 0805"
-			(at 130.81 134.62 0)
+			(at 130.81 184.15 0)
 			(hide yes)
 			(effects
 				(font
@@ -9963,7 +10100,7 @@
 			)
 		)
 		(property "Manufacturer" ""
-			(at 130.81 134.62 0)
+			(at 130.81 184.15 0)
 			(hide yes)
 			(effects
 				(font
@@ -9972,7 +10109,7 @@
 			)
 		)
 		(property "LCSC" "C15850"
-			(at 130.81 134.62 0)
+			(at 130.81 184.15 0)
 			(hide yes)
 			(effects
 				(font
@@ -9997,37 +10134,37 @@
 	)
 	(wire
 		(pts
-			(xy 130.81 138.43)
-			(xy 130.81 140.97)
+			(xy 130.81 187.96)
+			(xy 130.81 190.5)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "25deaf4b-f65a-587c-b572-2a1546afa270")
+		(uuid "4dcf733a-71cd-5a62-a98c-47a472e87cd2")
 	)
 	(wire
 		(pts
-			(xy 130.81 127)
-			(xy 130.81 128.27)
+			(xy 130.81 176.53)
+			(xy 130.81 177.8)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "083cb390-fcf0-5292-b929-d4cd1414cab2")
+		(uuid "d9d65a3d-c793-514d-99f7-a226bdb2e832")
 	)
 	(symbol
 		(lib_id "power:VCC")
-		(at 130.81 127 0)
+		(at 130.81 176.53 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "da794a93-9acb-5ade-9369-4ea03fb8ee15")
-		(property "Reference" "#PWR3204"
-			(at 130.81 127 0)
+		(uuid "445f2704-e85c-500b-9c3b-aa0fdc8a0c11")
+		(property "Reference" "#PWR3208"
+			(at 130.81 176.53 0)
 			(hide yes)
 			(effects
 				(font
@@ -10036,7 +10173,7 @@
 			)
 		)
 		(property "Value" "VSYS"
-			(at 130.81 123.4 0)
+			(at 130.81 172.93 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10044,7 +10181,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 130.81 127 0)
+			(at 130.81 176.53 0)
 			(hide yes)
 			(effects
 				(font
@@ -10053,7 +10190,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 130.81 127 0)
+			(at 130.81 176.53 0)
 			(hide yes)
 			(effects
 				(font
@@ -10062,12 +10199,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "941935b5-17fa-5b40-9f2a-746adbb48f05")
+			(uuid "eedee007-6630-5d28-be96-5c1293efba1e")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#PWR3204")
+					(reference "#PWR3208")
 					(unit 1)
 				)
 			)
@@ -10075,15 +10212,15 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 130.81 140.97 0)
+		(at 130.81 190.5 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "d1b638c1-5db7-5559-af62-8ec0c9e07d30")
-		(property "Reference" "#PWR3206"
-			(at 130.81 140.97 0)
+		(uuid "434c58f3-8636-55e4-815a-dd9d016d6dbe")
+		(property "Reference" "#PWR3210"
+			(at 130.81 190.5 0)
 			(hide yes)
 			(effects
 				(font
@@ -10092,7 +10229,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 130.81 145.37 0)
+			(at 130.81 194.9 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10100,7 +10237,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 130.81 140.97 0)
+			(at 130.81 190.5 0)
 			(hide yes)
 			(effects
 				(font
@@ -10109,7 +10246,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 130.81 140.97 0)
+			(at 130.81 190.5 0)
 			(hide yes)
 			(effects
 				(font
@@ -10118,12 +10255,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "72987d90-0da3-5807-a171-1c6b3dfbcf98")
+			(uuid "a747bed2-f55f-54d8-8db3-e61fb75b07e5")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#PWR3206")
+					(reference "#PWR3210")
 					(unit 1)
 				)
 			)
@@ -10131,18 +10268,18 @@
 	)
 	(wire
 		(pts
-			(xy 19.05 170.18)
-			(xy 19.05 172.72)
+			(xy 19.05 219.71)
+			(xy 19.05 222.25)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "983ec6d4-590d-5f0c-963d-33e8a20d2714")
+		(uuid "f0723efb-b0fe-5ceb-b9a8-0e6038fb0fda")
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 19.05 176.53 0)
+		(at 19.05 226.06 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -10150,7 +10287,7 @@
 		(dnp no)
 		(uuid "5efaea3d-7a37-5eb9-8ba3-3d015d0533a2")
 		(property "Reference" "C602"
-			(at 21.25 175.23 0)
+			(at 21.25 224.76 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10159,7 +10296,7 @@
 			)
 		)
 		(property "Value" "22u"
-			(at 21.25 177.83 0)
+			(at 21.25 227.36 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10168,7 +10305,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
-			(at 19.05 176.53 0)
+			(at 19.05 226.06 0)
 			(hide yes)
 			(effects
 				(font
@@ -10177,7 +10314,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 19.05 176.53 0)
+			(at 19.05 226.06 0)
 			(hide yes)
 			(effects
 				(font
@@ -10186,7 +10323,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
-			(at 19.05 176.53 0)
+			(at 19.05 226.06 0)
 			(hide yes)
 			(effects
 				(font
@@ -10195,7 +10332,7 @@
 			)
 		)
 		(property "MPN" "22u 25V 0805"
-			(at 19.05 176.53 0)
+			(at 19.05 226.06 0)
 			(hide yes)
 			(effects
 				(font
@@ -10204,7 +10341,7 @@
 			)
 		)
 		(property "Manufacturer" ""
-			(at 19.05 176.53 0)
+			(at 19.05 226.06 0)
 			(hide yes)
 			(effects
 				(font
@@ -10213,7 +10350,7 @@
 			)
 		)
 		(property "LCSC" "C45783"
-			(at 19.05 176.53 0)
+			(at 19.05 226.06 0)
 			(hide yes)
 			(effects
 				(font
@@ -10238,29 +10375,29 @@
 	)
 	(wire
 		(pts
-			(xy 19.05 180.34)
-			(xy 19.05 182.88)
+			(xy 19.05 229.87)
+			(xy 19.05 232.41)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "e2b41cf1-b2a5-5369-b505-972a22a16cde")
+		(uuid "32ab5312-f923-50b0-a5e5-cd15f78a5ae2")
 	)
 	(wire
 		(pts
-			(xy 31.75 170.18)
-			(xy 31.75 172.72)
+			(xy 31.75 219.71)
+			(xy 31.75 222.25)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "bf947e02-cfaf-55ae-b235-f18fbc0d64aa")
+		(uuid "e117175b-a7a4-5135-962e-c2fe177c7c90")
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 31.75 176.53 0)
+		(at 31.75 226.06 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -10268,7 +10405,7 @@
 		(dnp no)
 		(uuid "49aac0ae-9dfb-5354-b2a5-60f22e1c075b")
 		(property "Reference" "C603"
-			(at 33.95 175.23 0)
+			(at 33.95 224.76 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10277,7 +10414,7 @@
 			)
 		)
 		(property "Value" "22u"
-			(at 33.95 177.83 0)
+			(at 33.95 227.36 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10286,7 +10423,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
-			(at 31.75 176.53 0)
+			(at 31.75 226.06 0)
 			(hide yes)
 			(effects
 				(font
@@ -10295,7 +10432,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 31.75 176.53 0)
+			(at 31.75 226.06 0)
 			(hide yes)
 			(effects
 				(font
@@ -10304,7 +10441,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
-			(at 31.75 176.53 0)
+			(at 31.75 226.06 0)
 			(hide yes)
 			(effects
 				(font
@@ -10313,7 +10450,7 @@
 			)
 		)
 		(property "MPN" "22u 25V 0805"
-			(at 31.75 176.53 0)
+			(at 31.75 226.06 0)
 			(hide yes)
 			(effects
 				(font
@@ -10322,7 +10459,7 @@
 			)
 		)
 		(property "Manufacturer" ""
-			(at 31.75 176.53 0)
+			(at 31.75 226.06 0)
 			(hide yes)
 			(effects
 				(font
@@ -10331,7 +10468,7 @@
 			)
 		)
 		(property "LCSC" "C45783"
-			(at 31.75 176.53 0)
+			(at 31.75 226.06 0)
 			(hide yes)
 			(effects
 				(font
@@ -10356,59 +10493,59 @@
 	)
 	(wire
 		(pts
-			(xy 31.75 180.34)
-			(xy 31.75 182.88)
+			(xy 31.75 229.87)
+			(xy 31.75 232.41)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "aabecabe-6a48-5a26-91f4-c46d1070968c")
+		(uuid "d950a41b-4709-577b-aed8-e65615db7e55")
 	)
 	(wire
 		(pts
-			(xy 19.05 170.18)
-			(xy 31.75 170.18)
+			(xy 19.05 219.71)
+			(xy 31.75 219.71)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "f0723efb-b0fe-5ceb-b9a8-0e6038fb0fda")
+		(uuid "0594cf95-36e3-59e8-9ee9-348cb01f540b")
 	)
 	(wire
 		(pts
-			(xy 19.05 182.88)
-			(xy 31.75 182.88)
+			(xy 19.05 232.41)
+			(xy 31.75 232.41)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "32ab5312-f923-50b0-a5e5-cd15f78a5ae2")
+		(uuid "b1cd701c-e0cb-52c9-9655-488845166fdd")
 	)
 	(wire
 		(pts
-			(xy 19.05 168.91)
-			(xy 19.05 170.18)
+			(xy 19.05 218.44)
+			(xy 19.05 219.71)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "e117175b-a7a4-5135-962e-c2fe177c7c90")
+		(uuid "ee304568-61ab-51e3-931c-20df634e0acb")
 	)
 	(symbol
 		(lib_id "power:+3V3")
-		(at 19.05 168.91 0)
+		(at 19.05 218.44 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "d7be2f68-e5a1-5090-a126-604b55d37928")
-		(property "Reference" "#PWR3215"
-			(at 19.05 168.91 0)
+		(uuid "0ef2e16b-4b5a-5e40-baec-a4972126c068")
+		(property "Reference" "#PWR3219"
+			(at 19.05 218.44 0)
 			(hide yes)
 			(effects
 				(font
@@ -10417,7 +10554,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 19.05 165.31 0)
+			(at 19.05 214.84 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10425,7 +10562,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 19.05 168.91 0)
+			(at 19.05 218.44 0)
 			(hide yes)
 			(effects
 				(font
@@ -10434,7 +10571,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 19.05 168.91 0)
+			(at 19.05 218.44 0)
 			(hide yes)
 			(effects
 				(font
@@ -10443,12 +10580,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "20f3e42d-3e48-547b-b6c1-8352a63ed2a4")
+			(uuid "4dd68bae-c428-5550-8302-e1affc9ac46b")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#PWR3215")
+					(reference "#PWR3219")
 					(unit 1)
 				)
 			)
@@ -10456,15 +10593,15 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 19.05 182.88 0)
+		(at 19.05 232.41 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "5344cbaa-4ef3-519f-9ae1-1cd1ad20d04a")
-		(property "Reference" "#PWR3217"
-			(at 19.05 182.88 0)
+		(uuid "1a4101ba-31f2-539a-ae1f-53222f6bfd93")
+		(property "Reference" "#PWR3221"
+			(at 19.05 232.41 0)
 			(hide yes)
 			(effects
 				(font
@@ -10473,7 +10610,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 19.05 187.28 0)
+			(at 19.05 236.81 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10481,7 +10618,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 19.05 182.88 0)
+			(at 19.05 232.41 0)
 			(hide yes)
 			(effects
 				(font
@@ -10490,7 +10627,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 19.05 182.88 0)
+			(at 19.05 232.41 0)
 			(hide yes)
 			(effects
 				(font
@@ -10499,39 +10636,39 @@
 			)
 		)
 		(pin "1"
-			(uuid "65ce41e3-574c-5b24-9d8d-b01ad758f492")
+			(uuid "a2bd82b8-43bd-51f3-8af5-8d9d423684f1")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#PWR3217")
+					(reference "#PWR3221")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(junction
-		(at 19.05 170.18)
+		(at 19.05 219.71)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "dd0f6f0c-6745-596c-bd9e-573e1c633082")
+		(uuid "d0586066-4df7-5484-b1e8-715f899475be")
 	)
 	(junction
-		(at 19.05 182.88)
+		(at 19.05 232.41)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "8f991ddb-8b3d-5218-9980-30c1651d67c0")
+		(uuid "b40e138e-4917-57cb-815b-ba1d68580517")
 	)
 	(text "Off means off: the converter disconnects its output, so nothing reaches the processor."
 		(exclude_from_sim no)
-		(at 16.2212 192.69 0)
+		(at 16.2212 242.22 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left top)
 		)
-		(uuid "19ddc708-9ece-5407-a475-7fa88dfe9bf3")
+		(uuid "2c413acc-a536-535c-8179-60363acd5602")
 	)
 	(text "Battery measurement"
 		(exclude_from_sim no)
@@ -10543,7 +10680,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "6361c204-bcf2-5ede-8f81-4478a98c2718")
+		(uuid "18e3195c-cf51-59d6-bf7d-d1ba510c7faa")
 	)
 	(rectangle
 		(start 151.13 162.56)
@@ -10556,7 +10693,7 @@
 		(fill
 			(type none)
 		)
-		(uuid "bd7c2766-afae-5abe-bfff-c88497c15084")
+		(uuid "e3bfa467-7e7d-587b-96bb-486f6fae1eba")
 	)
 	(symbol
 		(lib_id "Diode:BAT54S")
@@ -10666,7 +10803,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "b4d59923-e1b8-5b8d-8e26-9c13845f341d")
+		(uuid "c30a5055-16b6-5b97-b86d-535ea0ac7e6e")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -10676,8 +10813,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "e314e845-55f1-533b-b032-25e6739f15d2")
-		(property "Reference" "#PWR3225"
+		(uuid "1114452d-184a-5a1f-8dc9-49279fea364b")
+		(property "Reference" "#PWR3229"
 			(at 163.83 173.99 0)
 			(hide yes)
 			(effects
@@ -10714,12 +10851,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "ba85ddc5-ef86-5834-b9a4-0feeb7cb499c")
+			(uuid "74bcb722-0067-5d19-a619-e7aeff9fec0d")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#PWR3225")
+					(reference "#PWR3229")
 					(unit 1)
 				)
 			)
@@ -10734,7 +10871,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "bb26d9f7-a6c0-5079-b59e-b0862213143d")
+		(uuid "0b7def10-5b3e-5b6f-8696-eddbc85f5a76")
 	)
 	(symbol
 		(lib_id "power:+3V3")
@@ -10744,8 +10881,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "b41e28fc-8c28-54fd-b8a9-84e5695f6093")
-		(property "Reference" "#PWR3228"
+		(uuid "6c91ff18-e254-5b0e-9544-a9ef06c1a484")
+		(property "Reference" "#PWR3232"
 			(at 184.15 173.99 0)
 			(hide yes)
 			(effects
@@ -10782,12 +10919,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "536325ba-2a17-5dac-88e2-02856c6219e8")
+			(uuid "ed7d5e80-22fd-5644-a32f-ab2f15365f66")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#PWR3228")
+					(reference "#PWR3232")
 					(unit 1)
 				)
 			)
@@ -10802,7 +10939,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "c87bb0ce-3f94-5c0b-8eae-e5a7e5b9f909")
+		(uuid "89198358-c99a-5e17-89c2-32ddf6638e67")
 	)
 	(global_label "VCELL_SENSE"
 		(shape bidirectional)
@@ -10814,7 +10951,7 @@
 			)
 			(justify right)
 		)
-		(uuid "fa2a0cf3-818f-5347-aa59-68831a00dda5")
+		(uuid "dc00cf6e-eec7-5c85-bd31-abf421f46138")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 173.99 181.61 0)
 			(hide yes)
@@ -10833,7 +10970,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "33d3d592-5d87-506d-b75d-3f0f6bad454d")
+		(uuid "14593231-0a11-5ec5-b81f-d3e52ae3f8ed")
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -10938,7 +11075,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "5c4c6e46-ef82-5a94-a48c-51bbd7800fe2")
+		(uuid "c32e0c65-ba94-5152-b9e3-6068696aefae")
 	)
 	(wire
 		(pts
@@ -10949,7 +11086,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "89198358-c99a-5e17-89c2-32ddf6638e67")
+		(uuid "501464c9-ace6-5084-bf67-dc5c45b5e1b5")
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -11055,8 +11192,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "951831fb-f655-52db-830a-ddb4f5ba3f8a")
-		(property "Reference" "#PWR3235"
+		(uuid "f392efc7-b7f7-5965-9f28-d25fde61401b")
+		(property "Reference" "#PWR3239"
 			(at 218.44 187.96 0)
 			(hide yes)
 			(effects
@@ -11092,12 +11229,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "6da6a25c-2f42-5825-ab48-42a9d2ad2500")
+			(uuid "ee22d874-6ee1-50e8-9294-8121d75b99dd")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#PWR3235")
+					(reference "#PWR3239")
 					(unit 1)
 				)
 			)
@@ -11107,7 +11244,7 @@
 		(at 218.44 177.8)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "dbc7a4e5-0e2b-5770-a7a3-e0fb498d2542")
+		(uuid "3d549e86-be3f-5a53-b947-774e163dc6d8")
 	)
 	(wire
 		(pts
@@ -11118,7 +11255,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "501464c9-ace6-5084-bf67-dc5c45b5e1b5")
+		(uuid "d67b36a6-9bcb-576e-9d5a-41e6bf5e4507")
 	)
 	(wire
 		(pts
@@ -11129,7 +11266,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "016aefd7-ac97-5f1b-b1dc-0b5284387823")
+		(uuid "c00eac56-555e-5482-9811-43fdb3abdb41")
 	)
 	(symbol
 		(lib_id "Device:C")
@@ -11235,8 +11372,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "ca98bd5f-8c7a-5326-be31-3226b05b5cae")
-		(property "Reference" "#PWR3240"
+		(uuid "64365f64-8d5c-5a94-ac29-577a23be48ce")
+		(property "Reference" "#PWR3244"
 			(at 229.87 187.96 0)
 			(hide yes)
 			(effects
@@ -11272,12 +11409,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "63f4ca46-bfa1-585b-81c4-19ffd38a75d2")
+			(uuid "026e7302-1b79-5f8c-8e5b-f6fcccd9df5b")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#PWR3240")
+					(reference "#PWR3244")
 					(unit 1)
 				)
 			)
@@ -11293,7 +11430,7 @@
 			)
 			(justify left)
 		)
-		(uuid "b10438e5-261c-5572-ba9f-f31417bbdbab")
+		(uuid "39f60629-991f-5fd8-965e-b6ff00142295")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 229.87 177.8 0)
 			(hide yes)
@@ -11313,11 +11450,11 @@
 			)
 			(justify left top)
 		)
-		(uuid "914ecd40-bee6-5bf3-ad92-7fa52f72d7bf")
+		(uuid "2f72c537-4563-5551-bc90-d653651939d8")
 	)
 	(text "Test points"
 		(exclude_from_sim no)
-		(at 325.12 64.77 0)
+		(at 325.12 15.24 0)
 		(effects
 			(font
 				(size 2 2)
@@ -11325,11 +11462,11 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "6d6edd33-51d3-5ed8-8206-f9169ff9f0e0")
+		(uuid "dfc76ae5-45f3-5f34-a8b5-1c588abb3e8d")
 	)
 	(rectangle
-		(start 322.58 60.96)
-		(end 373.38 88.9)
+		(start 322.58 11.43)
+		(end 373.38 39.37)
 		(stroke
 			(width 0.15)
 			(type dash)
@@ -11338,11 +11475,11 @@
 		(fill
 			(type none)
 		)
-		(uuid "6fedbc9f-d61a-5cbd-947d-ecb8cf91113d")
+		(uuid "45af859c-efc5-5ec2-a998-bc488595cf65")
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 328.93 74.93 0)
+		(at 328.93 25.4 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -11350,7 +11487,7 @@
 		(dnp no)
 		(uuid "149ae3e6-08fa-57ba-bbd8-ef90b391e911")
 		(property "Reference" "TP1501"
-			(at 327.93 67.666 0)
+			(at 327.93 18.136 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11359,7 +11496,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 327.93 69.666 0)
+			(at 327.93 20.136 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11368,7 +11505,7 @@
 			)
 		)
 		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
-			(at 328.93 74.93 0)
+			(at 328.93 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -11377,7 +11514,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 328.93 74.93 0)
+			(at 328.93 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -11386,7 +11523,7 @@
 			)
 		)
 		(property "Description" "test point"
-			(at 328.93 74.93 0)
+			(at 328.93 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -11395,7 +11532,7 @@
 			)
 		)
 		(property "MPN" ""
-			(at 328.93 74.93 0)
+			(at 328.93 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -11404,7 +11541,7 @@
 			)
 		)
 		(property "Manufacturer" ""
-			(at 328.93 74.93 0)
+			(at 328.93 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -11413,7 +11550,7 @@
 			)
 		)
 		(property "LCSC" ""
-			(at 328.93 74.93 0)
+			(at 328.93 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -11435,26 +11572,26 @@
 	)
 	(wire
 		(pts
-			(xy 328.93 74.93)
-			(xy 328.93 77.47)
+			(xy 328.93 25.4)
+			(xy 328.93 27.94)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "90de08af-e2e0-5488-8283-ff5ed3e1de39")
+		(uuid "eef0ce82-b284-57c3-85ce-52db593c9752")
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 328.93 77.47 0)
+		(at 328.93 27.94 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "4349bb92-62dd-58a1-b871-cb493a267069")
-		(property "Reference" "#PWR3247"
-			(at 328.93 77.47 0)
+		(uuid "1286334a-f87f-55ec-8c4c-d07ecef3ef13")
+		(property "Reference" "#PWR3251"
+			(at 328.93 27.94 0)
 			(hide yes)
 			(effects
 				(font
@@ -11463,7 +11600,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 328.93 81.87 0)
+			(at 328.93 32.34 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11471,7 +11608,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 328.93 77.47 0)
+			(at 328.93 27.94 0)
 			(hide yes)
 			(effects
 				(font
@@ -11480,7 +11617,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 328.93 77.47 0)
+			(at 328.93 27.94 0)
 			(hide yes)
 			(effects
 				(font
@@ -11489,12 +11626,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "0cfcc53d-c4e0-5dd7-a9c2-62771e0bb380")
+			(uuid "13f7f99d-6398-5c3f-a6ff-a8f2eb8dd6fa")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#PWR3247")
+					(reference "#PWR3251")
 					(unit 1)
 				)
 			)
@@ -11502,7 +11639,7 @@
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 341.63 74.93 0)
+		(at 341.63 25.4 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -11510,7 +11647,7 @@
 		(dnp no)
 		(uuid "f023f466-994e-5db7-b299-cb0b3d04545a")
 		(property "Reference" "TP1502"
-			(at 340.63 67.666 0)
+			(at 340.63 18.136 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11519,7 +11656,7 @@
 			)
 		)
 		(property "Value" "VBAT"
-			(at 340.63 69.666 0)
+			(at 340.63 20.136 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11528,7 +11665,7 @@
 			)
 		)
 		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
-			(at 341.63 74.93 0)
+			(at 341.63 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -11537,7 +11674,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 341.63 74.93 0)
+			(at 341.63 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -11546,7 +11683,7 @@
 			)
 		)
 		(property "Description" "test point"
-			(at 341.63 74.93 0)
+			(at 341.63 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -11555,7 +11692,7 @@
 			)
 		)
 		(property "MPN" ""
-			(at 341.63 74.93 0)
+			(at 341.63 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -11564,7 +11701,7 @@
 			)
 		)
 		(property "Manufacturer" ""
-			(at 341.63 74.93 0)
+			(at 341.63 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -11573,7 +11710,7 @@
 			)
 		)
 		(property "LCSC" ""
-			(at 341.63 74.93 0)
+			(at 341.63 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -11595,26 +11732,26 @@
 	)
 	(wire
 		(pts
-			(xy 341.63 74.93)
-			(xy 341.63 77.47)
+			(xy 341.63 25.4)
+			(xy 341.63 27.94)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "a471f9a5-4c66-5698-a31a-8732900e19df")
+		(uuid "a17199ba-c6a3-5c25-9da1-272eeae87f44")
 	)
 	(symbol
 		(lib_id "power:VCC")
-		(at 341.63 77.47 180)
+		(at 341.63 27.94 180)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "b105ea08-e482-5f0b-b960-067a75b04855")
-		(property "Reference" "#PWR3250"
-			(at 341.63 77.47 0)
+		(uuid "8ce6eede-b2fc-56ed-a218-1f03f2073cf7")
+		(property "Reference" "#PWR3254"
+			(at 341.63 27.94 0)
 			(hide yes)
 			(effects
 				(font
@@ -11623,7 +11760,7 @@
 			)
 		)
 		(property "Value" "VBAT"
-			(at 341.63 81.87 0)
+			(at 341.63 32.34 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11631,7 +11768,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 341.63 77.47 0)
+			(at 341.63 27.94 0)
 			(hide yes)
 			(effects
 				(font
@@ -11640,7 +11777,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 341.63 77.47 0)
+			(at 341.63 27.94 0)
 			(hide yes)
 			(effects
 				(font
@@ -11649,12 +11786,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "22cf875d-3b3b-543a-abe1-e60ec85092f5")
+			(uuid "e0c2a16b-e086-5d12-92eb-5187235df423")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#PWR3250")
+					(reference "#PWR3254")
 					(unit 1)
 				)
 			)
@@ -11662,7 +11799,7 @@
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 353.06 74.93 0)
+		(at 353.06 25.4 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -11670,7 +11807,7 @@
 		(dnp no)
 		(uuid "a7499bf8-aef2-5c84-a60b-2cb90538cdb5")
 		(property "Reference" "TP1503"
-			(at 352.06 67.666 0)
+			(at 352.06 18.136 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11679,7 +11816,7 @@
 			)
 		)
 		(property "Value" "VSYS"
-			(at 352.06 69.666 0)
+			(at 352.06 20.136 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11688,7 +11825,7 @@
 			)
 		)
 		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
-			(at 353.06 74.93 0)
+			(at 353.06 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -11697,7 +11834,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 353.06 74.93 0)
+			(at 353.06 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -11706,7 +11843,7 @@
 			)
 		)
 		(property "Description" "test point"
-			(at 353.06 74.93 0)
+			(at 353.06 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -11715,7 +11852,7 @@
 			)
 		)
 		(property "MPN" ""
-			(at 353.06 74.93 0)
+			(at 353.06 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -11724,7 +11861,7 @@
 			)
 		)
 		(property "Manufacturer" ""
-			(at 353.06 74.93 0)
+			(at 353.06 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -11733,7 +11870,7 @@
 			)
 		)
 		(property "LCSC" ""
-			(at 353.06 74.93 0)
+			(at 353.06 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -11755,26 +11892,26 @@
 	)
 	(wire
 		(pts
-			(xy 353.06 74.93)
-			(xy 353.06 77.47)
+			(xy 353.06 25.4)
+			(xy 353.06 27.94)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "19b1b0db-3d80-5146-b667-437ccb14c2aa")
+		(uuid "92f2ad6a-e603-564c-ab94-098867681fcc")
 	)
 	(symbol
 		(lib_id "power:VCC")
-		(at 353.06 77.47 180)
+		(at 353.06 27.94 180)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "8267823e-2ba3-5eae-a8ad-75115bca12db")
-		(property "Reference" "#PWR3253"
-			(at 353.06 77.47 0)
+		(uuid "7eb9de09-0ace-5989-92e4-96102f4988b5")
+		(property "Reference" "#PWR3257"
+			(at 353.06 27.94 0)
 			(hide yes)
 			(effects
 				(font
@@ -11783,7 +11920,7 @@
 			)
 		)
 		(property "Value" "VSYS"
-			(at 353.06 81.87 0)
+			(at 353.06 32.34 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11791,7 +11928,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 353.06 77.47 0)
+			(at 353.06 27.94 0)
 			(hide yes)
 			(effects
 				(font
@@ -11800,7 +11937,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 353.06 77.47 0)
+			(at 353.06 27.94 0)
 			(hide yes)
 			(effects
 				(font
@@ -11809,12 +11946,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "6faafab4-912d-508d-ad13-49e261999490")
+			(uuid "491708cc-8e52-52d9-b4fe-42bdf0410b7d")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#PWR3253")
+					(reference "#PWR3257")
 					(unit 1)
 				)
 			)
@@ -11822,7 +11959,7 @@
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 365.76 74.93 0)
+		(at 365.76 25.4 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -11830,7 +11967,7 @@
 		(dnp no)
 		(uuid "879896f7-0cf1-5746-946e-6c68570b5e11")
 		(property "Reference" "TP1504"
-			(at 364.76 67.666 0)
+			(at 364.76 18.136 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11839,7 +11976,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 364.76 69.666 0)
+			(at 364.76 20.136 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11848,7 +11985,7 @@
 			)
 		)
 		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
-			(at 365.76 74.93 0)
+			(at 365.76 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -11857,7 +11994,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 365.76 74.93 0)
+			(at 365.76 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -11866,7 +12003,7 @@
 			)
 		)
 		(property "Description" "test point"
-			(at 365.76 74.93 0)
+			(at 365.76 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -11875,7 +12012,7 @@
 			)
 		)
 		(property "MPN" ""
-			(at 365.76 74.93 0)
+			(at 365.76 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -11884,7 +12021,7 @@
 			)
 		)
 		(property "Manufacturer" ""
-			(at 365.76 74.93 0)
+			(at 365.76 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -11893,7 +12030,7 @@
 			)
 		)
 		(property "LCSC" ""
-			(at 365.76 74.93 0)
+			(at 365.76 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -11915,26 +12052,26 @@
 	)
 	(wire
 		(pts
-			(xy 365.76 74.93)
-			(xy 365.76 77.47)
+			(xy 365.76 25.4)
+			(xy 365.76 27.94)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "f59854d8-674b-5633-84f8-8c1357897266")
+		(uuid "d6328777-cf92-56dd-af2e-40878fd8ccc6")
 	)
 	(symbol
 		(lib_id "power:+3V3")
-		(at 365.76 77.47 180)
+		(at 365.76 27.94 180)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "fc30b33e-872d-50b3-9858-f0a26f02015a")
-		(property "Reference" "#PWR3256"
-			(at 365.76 77.47 0)
+		(uuid "60dd119e-8ee2-537d-b1c7-7abb94c6864b")
+		(property "Reference" "#PWR3260"
+			(at 365.76 27.94 0)
 			(hide yes)
 			(effects
 				(font
@@ -11943,7 +12080,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 365.76 81.87 0)
+			(at 365.76 32.34 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11951,7 +12088,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 365.76 77.47 0)
+			(at 365.76 27.94 0)
 			(hide yes)
 			(effects
 				(font
@@ -11960,7 +12097,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 365.76 77.47 0)
+			(at 365.76 27.94 0)
 			(hide yes)
 			(effects
 				(font
@@ -11969,12 +12106,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "4e7e7f02-99ac-55cc-ae27-c41aba4f63d7")
+			(uuid "79fe2ea9-cd4b-5854-bcf8-3ebfdf5eaad0")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#PWR3256")
+					(reference "#PWR3260")
 					(unit 1)
 				)
 			)
@@ -11989,7 +12126,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "dce98af1-caab-59dd-a970-ea838ac26731")
+		(uuid "b18c74c0-cdf5-5919-a20b-57f1300ac71e")
 	)
 	(symbol
 		(lib_id "power:VCC")
@@ -11999,8 +12136,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "632690cc-ece5-53ed-a12b-424825325033")
-		(property "Reference" "#PWR3259"
+		(uuid "b379e69a-ef67-5727-808f-d07d31f4143c")
+		(property "Reference" "#PWR3263"
 			(at 19.05 269.24 0)
 			(hide yes)
 			(effects
@@ -12036,12 +12173,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "85cb2e9b-c7ae-58ab-8e72-44a73c5ef5c7")
+			(uuid "5610d910-61b4-53e9-9bb9-065d6e0c67a6")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#PWR3259")
+					(reference "#PWR3263")
 					(unit 1)
 				)
 			)
@@ -12055,8 +12192,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "014f5095-782c-543d-8dfa-a9e930305d96")
-		(property "Reference" "#FLG3261"
+		(uuid "9139e5d0-5c45-56f3-8477-94b0b9d85599")
+		(property "Reference" "#FLG3265"
 			(at 30.48 269.24 0)
 			(hide yes)
 			(effects
@@ -12092,12 +12229,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "562f402f-d170-50dd-b20f-3de9c4f2c33d")
+			(uuid "ec81e00f-bc27-5d25-966f-a774a823e71c")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#FLG3261")
+					(reference "#FLG3265")
 					(unit 1)
 				)
 			)
@@ -12112,7 +12249,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "1fa5047f-713a-5d64-8b13-28e25bdabaff")
+		(uuid "d8e3c981-b483-56ee-9742-1ec56d0c56f1")
 	)
 	(symbol
 		(lib_id "power:VBUS")
@@ -12122,8 +12259,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "49187a07-8abb-5893-a1e6-b082c00d51ff")
-		(property "Reference" "#PWR3264"
+		(uuid "cf9c00a4-4674-592e-9034-2a48d9497790")
+		(property "Reference" "#PWR3268"
 			(at 46.99 269.24 0)
 			(hide yes)
 			(effects
@@ -12159,12 +12296,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "4299b1fb-2195-5ef3-bf95-134ad9de2e55")
+			(uuid "584ad2a9-4df2-5e66-9d48-d07c38c415ad")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#PWR3264")
+					(reference "#PWR3268")
 					(unit 1)
 				)
 			)
@@ -12178,8 +12315,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "91cb2a2b-3870-59cf-9702-9eae1cf70307")
-		(property "Reference" "#FLG3266"
+		(uuid "485ed092-6b9d-5635-a61b-2ae6b4ca55d9")
+		(property "Reference" "#FLG3270"
 			(at 58.42 269.24 0)
 			(hide yes)
 			(effects
@@ -12215,12 +12352,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "693cf9d5-2238-56b6-b62f-4657a1b452b3")
+			(uuid "c8be000c-c6a2-5693-88e6-0550a03d33b8")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#FLG3266")
+					(reference "#FLG3270")
 					(unit 1)
 				)
 			)
@@ -12235,7 +12372,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "58807c56-3a9f-5d1e-8fdc-af0a87071a60")
+		(uuid "44c816fe-cb60-5374-aa9f-d990263382fa")
 	)
 	(label "BB_VINA"
 		(at 74.93 269.24 180)
@@ -12245,7 +12382,7 @@
 			)
 			(justify right)
 		)
-		(uuid "a6df69ce-9d08-5601-9e74-86004d58feb4")
+		(uuid "3479646f-9a42-57dd-806b-965456c396af")
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
@@ -12255,8 +12392,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "485ed092-6b9d-5635-a61b-2ae6b4ca55d9")
-		(property "Reference" "#FLG3270"
+		(uuid "4e94d9e3-5edf-53ef-9a6d-6cc3a325baa6")
+		(property "Reference" "#FLG3274"
 			(at 86.36 269.24 0)
 			(hide yes)
 			(effects
@@ -12292,12 +12429,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "c8be000c-c6a2-5693-88e6-0550a03d33b8")
+			(uuid "06ded8e8-d3c8-5b4d-ae75-3dc26f9a19eb")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#FLG3270")
+					(reference "#FLG3274")
 					(unit 1)
 				)
 			)

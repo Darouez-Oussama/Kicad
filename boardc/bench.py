@@ -88,6 +88,7 @@ class Case:
     nudge: float = 0.0                       # leakage pushed into every pin that needs a level
     open: tuple = ()                         # fuses that have blown
     off: bool = False                        # slide switches
+    lever: str = ""                          # a slide switch on its way, all three contacts bridged
     load: float = 0.2                        # share of its rated current that every part draws. Little load is the worst case for a voltage that rises
     group: str = ""
 
@@ -179,6 +180,8 @@ class Circuit:
     def _sw(self, p, case):
         if "3" in p.pins:                                    # a slide switch: 2 is the common terminal, towards 1 is on
             a, m, z = (self.node[p.pins[q]] for q in "123")
+            if case.lever == p.ref:
+                return [f"R{p.ref}a {a} {m} 0.07", f"R{p.ref}b {m} {z} 0.07"]
             return [f"R{p.ref}a {a} {m} {1e9 if case.off else 0.07}", f"R{p.ref}b {m} {z} {0.07 if case.off else 1e9}"]
         x, y = self.two(p)
         return [f"R{p.ref} {x} {y} {0.1 if case.pressed == p.ref else 1e9}"]
@@ -482,6 +485,8 @@ def cases(b, c):
     for p in b.parts.values():
         if p.ref.startswith("SW") and "3" not in p.pins:
             out.append(Case(f"{p.value} pressed", "button", lows, pressed=p.ref, running=False, group="Buttons"))
+        if p.ref.startswith("SW") and "3" in p.pins and not (c.card.get(p.ref) or {}).get("breaks_first"):          # unless its sheet promises to open first
+            out.append(Case(f"{p.value} lever on its way, all contacts bridged", "accident", all_hi, lever=p.ref, group="A slide switch is moved"))
     for p, net, _, hi in feeds:
         if wired(p):
             others = {n: h for _, n, _, h in feeds if n != net}
@@ -786,6 +791,10 @@ def run(b):
             if case.kind == "plug":
                 rows += ringing(b, c, case, v)
                 continue
+            if case.lever and not case.open:                 # it happens at every use, so no fuse may be needed for it
+                p = b.parts[case.lever]
+                amps, most = abs(v[p.pins["1"]] - v[p.pins["2"]]) / 0.07, c.cat[p.ref]["amps"]
+                rows.append(Row(case, f"{p.ref} ({p.value}) carries", amps, most, "A", amps <= most, amps / most))
             burst = [ref for ref, i in hot.items() if i > 2 * c.rating(b.parts[ref])] if case.kind != "normal" else []
             if case.kind == "short":
                 rows += bridge(b, c, case, v, hot)

@@ -209,6 +209,7 @@ i2t = 0.576
 doc = "C&K PCM, p. I-44"
 model = "slide"
 amps = 0.3
+breaks_first = false                     # the sheet says nothing about it, so the bench bridges all contacts while the lever moves
 
 # --- battery ---------------------------------------------------------------------------------------------------------------------
 

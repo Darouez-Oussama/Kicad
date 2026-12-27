@@ -299,6 +299,18 @@ class Reviewed(unittest.TestCase):
             with self.assertRaisesRegex(build.Stop, "every placement is too hot"):
                 build._cool(b, [corner], lambda s: None)
 
+    def test_warm_chips_have_vias_in_their_cooling_pads(self):
+        for name in ("pocket-robot", "diffdrive-eth", "rp2040-can"):
+            b = build.load(Path(__file__).parents[1] / "examples" / name)
+            build.from_kicad(b)
+            cu = physics.Copper(b.folder / "kicad" / f"{name}.kicad_pcb", origin=(50, 50))
+            pads = [(p, q) for p in b.parts.values() for q in p.fp.pads if p.watts > 0.2 and q.number and q.kind == "smd" and route.cooling_pad(p, q)]
+            self.assertTrue(pads, name)
+            for p, q in pads:
+                self.assertGreaterEqual(physics.vias_in(cu, p, q), 4, f"{name} {p.ref}")
+        r = next(p for p in b.parts.values() if p.ref[0] == "J")
+        self.assertFalse(any(route.cooling_pad(r, q) for q in r.fp.pads))                    # never in a pad that needs its solder
+
     def test_a_shell_without_a_number_in_kicad(self):
         """The switch fits to a tenth of a millimetre, but its four tabs have no number in KiCad, so every pad was matched by shape and it did not fit."""
         pads = lambda *q: [["pad", n, x, y] for n, x, y in q]

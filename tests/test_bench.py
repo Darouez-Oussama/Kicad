@@ -45,6 +45,16 @@ class Simulator(unittest.TestCase):
         self.assertAlmostEqual(r["c"], 10.0, 1)
 
 
+class Lever(unittest.TestCase):
+    def test_a_slide_switch_that_bridges_its_contacts(self):
+        """Its datasheet does not say that it opens first. With OFF tied to ground, the battery fuse would have blown at the first switching off."""
+        b = build.load(ROOT / "examples/pocket-robot")
+        s = next(p for p in b.parts.values() if p.mpn == "PCM12SMTR")
+        self.assertEqual(bench.run(b).lines(), [])
+        s.pins["3"] = "GND"
+        self.assertIn("SW501 (POWER) carries", " ".join(bench.run(b).lines()))
+
+
 class WrongSocket(unittest.TestCase):
     def test_a_battery_plug_in_a_wider_socket_of_its_series(self):
         """A 2-pin plug can be pushed into a 4-pin socket of the same series. A reviewer asked, and nobody had tried."""

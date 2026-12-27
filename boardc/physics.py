@@ -484,6 +484,13 @@ def heat(board, cu=None, h=STILL_AIR, g=1.0, state=None):
     return T, g
 
 
+def vias_in(cu, p, q):
+    """How many vias stand in pad q of part p."""
+    cx, cy = turn(q.x, q.y, p.rot)
+    w, h = (q.w, q.h) if p.rot % 180 == 0 else (q.h, q.w)
+    return sum(abs(x - p.x - cx) < w / 2 and abs(y - p.y - cy) < h / 2 for vias in cu.vias.values() for x, y, *_ in vias)
+
+
 def footing(p):
     """The area through which a part's heat enters the board: where its pads are, not its courtyard (a radio module's holds a bare antenna)."""
     pts = [turn(q.x + sx * q.w / 2, q.y + sy * q.h / 2, p.rot) for q in p.fp.pads if q.number for sx in (-1, 1) for sy in (-1, 1)]

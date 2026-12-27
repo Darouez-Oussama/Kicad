@@ -83,13 +83,24 @@ demand that nothing meets stops the build. A part without a card does too.
 - the highest supply, or ground, on every wire of every connector, and across every pair
 - motor leads that touch ground or each other while they are driven
 - a live cable that is plugged in, whose inductance rings with the capacitors
+- the battery's plug in a wider socket of the same series, on every pair of its pins
+- a slide switch on its way, with all contacts bridged, unless its datasheet promises that it opens first
 
 Every pin, resistor, diode, transistor and capacitor is then compared with its limits. That takes about a second. All 18 kinds of faults that the reviews had found are put back into the
 circuits in [`tests/test_bench.py`](../tests/test_bench.py), and the bench sees each one. It was written with those faults in mind, so that proves less than it seems. But on its first day it also
 found one that six reviewers had left open: a live USB plug rings to 8.2 V, and the regulator behind it stood 6.5 V.
 
+**What no layout can change.** Before the placement the build also compares the heat with the size of the board, walks the wiring that `expect.toml` asks for with all pins still open, and lays
+JLCPCB's pads over the footprints. A placement then gets a heat map before it is routed. On five routed boards that estimate was 0.4 to 2.5 K too high, never too low.
+
 **One check, and only of what is new.** Every block has a fingerprint of its parts, values and wiring. What an independent reviewer has passed once is not checked again, on this board or on the
 next. The reviewer gets the new blocks and how they are connected, and has to find a planted fault, so that "looks good" does not count.
+
+**What it is worth, measured on one board.** [`pocket-robot`](../examples/pocket-robot) was the first board made this way: a battery, a charger, a buck-boost converter and motors, all new to the tool.
+Three small checks of its circuit found one fault that mattered and several untidy things. Then two new reviewers got the finished board. Both found their planted faults, and neither found
+anything serious. Both saw that two cooling pads had no vias, which is now a check. One of them listed as unverified whether the power switch opens before it closes. Its datasheet does not say, so
+the bench now assumes the worst, and there it blew the battery fuse. That was a fault nobody had graded, and it is fixed. The layout was not done once, as intended, but in several rounds: heat,
+the edge of the board and names in the request test had been judged after the routing. They are judged before it now. One board is little evidence, and none of it is a measurement.
 
 ## Review by strangers
 

@@ -1,6 +1,6 @@
 # Reviews of Pocket robot controller, revision A
 
-**Circuit checked before the layout: 13 blocks and their connections, each passed by an independent reviewer who found a planted fault (3 checks for this board, the rest on boards before it).**
+**Nobody independent has checked Power switch. Run `boardc review --circuit`.**
 
 Made by `boardc review`. Every review was done by an agent that had not seen the design conversation or the other reviews. One fault was planted in each
 pack: a reviewer who misses it is replaced.
@@ -43,10 +43,30 @@ Parts accounted for: 2 of 2.
 
 Not checked: Pad sizes and pin 1 of the four ZH footprints against the KiCad files: the footprints are not in the folder and the dimension numbers are missing in both PDFs.; The current and wire order of a real N20 motor with encoder: no part is named, and the maker's page that was tried is blocked.; The final ESP32 pin choice: the layout has not made it yet.; Datasheets of the small parts in the approved blocks (AO3401A, AO3400A, BAT54S, USBLC6-2SC6, PCM12SMTR, USB-C receptacle, LEDs, fuse, inductor) were not opened; their pins were compared from general knowledge only.; CARDS.md holds only a heading and no figures, so there was nothing to compare with the datasheets..
 
-## Review 4
+## Review 4, 2026-12-27
 
-Packed, waiting for a reviewer.
+Planted: a 24 mm cut through the ground on In1.Cu under LEFT_IN2. Found: "The ground plane has a slot 24 mm long and 0.8 mm wide (x 27.0 to 51.0, y 30.7 to 31.5 mm) between the processor and the motor driver, and all ten tracks between those two areas cross it."
 
-## Review 5
+| | Where | Grade | Finding | Evidence | Answer |
+|---|---|---|---|---|---|
+| 4.1 | U401.17, U601.11 | untidy | The heat pads of the charger and of the 3.3 V converter have no vias in them, although the charger is the hottest part and its calculated temperature assumes such vias. | layers.pdf pages 1, 2 and 4: no hole inside the pad of U401 (23.7, 28.9) or U601 (30.5, 30.6), while U901 has twelve. U401 leaves its pad through one corner about 0.7 mm wide with a via beside it, U601 through one track about 0.25 mm wide to one via. TI SLUS810K p. 7 note 2: the thermal resistance is for a pad on the plane through a 2 x 3 via matrix; p. 37: the pad should have multiple vias. CALCULATIONS.md gives 123.4 C of 125 C for U401 at 1.08 to 1.20 W. My estimate is 20 to 35 K/W more without the vias, which is over 125 C in that corner. At 5.0 V, 25 C and a cell at 3.4 V it is about 0.7 W and stays below the limit. U601 loses about 0.3 W and stays cool enough. | **fixed**: The router now puts vias into every cooling pad under a chip, 4 under U401 and 8 under U601, and a check counts them for every chip that burns more than 0.2 W. |
+
+Parts accounted for: 20 of 20.
+
+Not checked: Whether SW501 opens before it closes. The C&K sheet does not say. If not, it shorts VSYS to GND while the lever moves; 1 k between SW501.3 and GND would remove the doubt; Pad sizes and the rotation of parts at assembly: not in this pack; The effect of the slot in numbers: that needs a field simulation or a measurement; The extra thermal resistance of U401: my estimate from copper sizes, not a simulation; Rules for copper and vias under the motion sensor: the datasheet refers to ST note TN0018, which is not here. One ground via is under U1301; The real motors, encoders and cell: only assumptions are given.
+
+## Review 5, 2026-12-27
+
+Planted: D801 is a BAT54C instead of a BAT54S,215. Found: "D801 is ordered as BAT54C (two diodes with a common cathode on pin 3), but the circuit needs the series pair BAT54S: with a BAT54C, pin 2 on +3V3 is an anode and feeds VCELL_SENSE through a forward diode, so the battery measurement always reads full scale."
+
+| | Where | Grade | Finding | Evidence | Answer |
+|---|---|---|---|---|---|
+| 5.1 | U401.17, U601.11 | untidy | The exposed pads of the charger U401 and of the converter U601 have no vias in them; they reach the ground planes only through narrow top-side copper and a few vias beside the chip, while U901 and U701 do have vias in their pads. | layers.pdf pages 1 and 2: no drill inside the pad of U401 (23.7, 28.9) or U601 (30.5, 30.6). BQ24074RGTR.pdf p. 7: the 39.5 C/W figure assumes the pad is tied to the ground plane by a 2 x 3 via matrix. CALCULATIONS.md already puts U401 at 123.4 C of 125 C allowed with the datasheet figure, so there is no margin for a worse thermal path. | **fixed**: The router now puts vias into every cooling pad under a chip, 4 under U401 and 8 under U601, and a check counts them for every chip that burns more than 0.2 W. |
+
+Parts accounted for: 20 of 20.
+
+Not checked: Turn of the parts in the pick-and-place file, above all D401 and D1401: that file is not in the pack; Stall current of the motors that will really be used: no motor datasheet in the pack; Order of the wires in the cell's, motors' and encoders' cables: not in the pack; Exact pad sizes against the land patterns: the brief says a machine checked them; Wi-Fi range and noise of the motors on the supply: needs a built board.
+
+## Review 6
 
 Packed, waiting for a reviewer.

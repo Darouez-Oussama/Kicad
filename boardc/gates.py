@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 from pcbgate import kicad
 
-from . import bench, calc, expect, jlcpart, physics, place
+from . import bench, calc, expect, jlcpart, physics, place, route
 
 
 @dataclass
@@ -114,6 +114,11 @@ def run(board, pro, log=print, rules=True, layout_only=False):
             f"{far:.0f} mm, which is too short to matter at {p['edge'] or 4:g} ns")
     for c in physics.clamps(board, cu, board.net_names):
         add("Signals", f"{c['ref']} in the way of a surge on {c['net']}", c["stub"] <= 6, f"hangs {c['stub']:.1f} mm beside the way from the connector to the chip", "6 mm, about 6 nH. Beyond that the chip needs an ESD rating of its own", soft=True)
+    for p in board.parts.values():
+        for q in (q for q in p.fp.pads if p.watts > 0.2 and q.number and q.kind == "smd" and route.cooling_pad(p, q)):
+            if not any(o.number == q.number and o.kind == "thru_hole" for o in p.fp.pads):       # else the footprint brings its own holes
+                n = physics.vias_in(cu, p, q)
+                add("Heat", f"Vias in the cooling pad of {p.ref}", n >= 4, f"{n} vias lead the heat of {p.value} to the planes", "4. Without them the thermal resistance of the datasheet does not hold")
     maps = {s: physics.heat(board, cu, state=s) for s in board.warm or [None]}
     for s, (T, g) in maps.items():
         hot = max(((physics.local_rise(T, g, p), p) for p in board.parts.values()), key=lambda q: q[0])
@@ -134,7 +139,7 @@ def hottest_allowed(board, state=None):
 
 
 def too_hot(board, sure=2.5):
-    """How far a board that is only placed misses its heat limit, K, and in which state. The estimate came out 0.4 to 2.5 K too high on five finished boards, so what misses by more is lost."""
+    """How far a board that is only placed misses its heat limit, K, and in which state. The estimate came out 0.4 to 2.5 K too high on five routed boards, so what misses by more is lost."""
     over = [(float(physics.heat(board, state=s)[0].max()) - hottest_allowed(board, s), s or "") for s in board.warm or [None]]
     return max((x, s) for x, s in over if x > sure) if any(x > sure for x, _ in over) else None
 

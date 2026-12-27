@@ -2,21 +2,21 @@
   "board": "pocket-robot",
   "revision": "A",
   "commit": "",
-  "made": "2026-12-27T19:27:37Z",
+  "made": "2026-12-27T19:39:39Z",
   "kicad": "10.0.8",
   "boardc": "0.1.0",
   "verdict": {
-    "pass": 158,
+    "pass": 163,
     "warn": 0,
     "fail": 0
   },
   "sha256": {
-    "BRINGUP.md": "96b2092d691f0cd6123a7148eab85e124dee53f201474fcf14461d2afc308300",
-    "ORDER.md": "0a32e59ab05593867f2a8b0ad2de93897adcf869db491e80cd6bdfcee9712ed1",
-    "pocket-robot-bom-jlc.csv": "bf6bca863ed9ee5d194c9f302312d00b64b5a464767447119c0c2a648c6fe83c",
-    "pocket-robot-cpl-jlc.csv": "aaeed520b0144b2824012e29c6713ec334bfd4a384ae8fb8665cd563453bff94",
-    "pocket-robot-revA-gerbers.zip": "709f3dc25f652717f24dbc8898dbdd4066c9ad590054880f1e0807d1fc0c8bff",
-    "pocket-robot-schematic.pdf": "6318548236e2e02df478db901689c93adb5729cf93f50c981f57ce3206cd129d",
+    "BRINGUP.md": "04cf373deb80fecd01f270ab3af8026c726f751795968157b3a78fd79c6cf02a",
+    "ORDER.md": "c87fc38551c83779cf5356695e163eb6e4b3af17f2c16ab140de2e3c0d29800c",
+    "pocket-robot-bom-jlc.csv": "00583a3b3fe9d79d906dd6a9a4b5df00fffd7fa837ef73d19457b67f2a247f42",
+    "pocket-robot-cpl-jlc.csv": "30f88f4f7a4129b7cd4b5f2c87f3138e7d0fcdc5616db795bfd2934b988a0710",
+    "pocket-robot-revA-gerbers.zip": "df993000360134b16ae417a8e6be3da2857796fb7aff14d937150a54fdc62e46",
+    "pocket-robot-schematic.pdf": "cc1c00e852be34aeaaed46942793db0d1c49cad6feb746c9b9aa0cf3547d0845",
     "pocket-robot-solder-by-hand.csv": "ce077e3d6282c3054278fc1cf50c7263d9a9b2370eaf3b3f4f30fef3ea7e65ef"
   }
 }

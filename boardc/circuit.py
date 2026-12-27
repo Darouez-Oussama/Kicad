@@ -280,7 +280,8 @@ def ship(folders):
     out = {}
     for folder in folders:
         b = load(folder)
-        for sig, title in passed(review._log(b))[0].items():
+        now = set(blocks(b).values())
+        for sig, title in ((s, t) for s, t in passed(review._log(b))[0].items() if s in now):          # a version that was replaced had a reason to be
             out.setdefault(sig, dict(title=title, boards=[]))["boards"].append(b.name)
         from_kicad(b)
         if review.twice(b):
