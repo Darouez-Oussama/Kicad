@@ -7,7 +7,7 @@ from pathlib import Path
 
 from pcbgate import kicad
 
-from . import catalogue, gates, pcb, place, planes, route, rules, sch, shapes
+from . import bench, catalogue, gates, pcb, place, planes, route, rules, sch, shapes
 from .blocks import whole
 from .model import Board, DesignError  # noqa: F401
 from .sexp import kid, kids, parse
@@ -46,6 +46,15 @@ def fingerprint(b):
     nets = [(n.name, n.kind, n.amps, n.weight, n.mate) for n in b.nets.values()]
     picks = [(c.ref, c.nets, len(c.options)) for c in b.choices]
     return hashlib.sha256(json.dumps([b.size, parts, nets, picks, b.apart], default=str).encode()).hexdigest()[:16]
+
+
+def try_out(b, log=print):
+    """The circuit is finished before anything is placed: every situation on the virtual bench, every demand of every datasheet."""
+    r = bench.run(b)
+    log(f"bench: {len(r.cases)} situations and accidents, {len(r.asks)} demands of datasheets" + (", all met" if r.ok else ""))
+    if not r.ok:
+        raise Stop("the circuit is not finished:\n  - " + "\n  - ".join(r.lines()))
+    return r
 
 
 def do_place(b, seconds, log, again=False):
@@ -201,6 +210,7 @@ def build(folder, seconds=60, again=False, log=print, easyeda=False):
     bad = b.problems()
     if bad:
         raise Stop("the description does not hold together:\n  - " + "\n  - ".join(bad))
+    try_out(b, log)
     candidates = do_place(b, seconds, log, again)
     bad = b.problems()
     if bad:

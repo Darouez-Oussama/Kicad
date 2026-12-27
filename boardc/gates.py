@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 from pcbgate import kicad
 
-from . import calc, expect, physics, place
+from . import bench, calc, expect, physics, place
 
 
 @dataclass
@@ -36,6 +36,8 @@ def _paper(board, netlist, add, out):
     else:
         for name, good, detail in expect.check(board, netlist, data):
             add("Request", name, good, detail)
+    for row in bench.run(board).checks():                  # again, now that every signal has its pin
+        add(*row)
     # --- the paper calculations
     for c in board.calcs:
         if c.verdict != "info":

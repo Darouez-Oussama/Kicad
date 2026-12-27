@@ -1,0 +1,173 @@
+"""The virtual bench, and a replay: every serious fault that 44 reviews found after the layout, put back into the circuit. The bench has to see each one before."""
+import copy
+import unittest
+from pathlib import Path
+
+from boardc import bench, build, spice
+
+ROOT = Path(__file__).resolve().parents[1]
+_KEEP = {}
+
+
+def board(name):
+    if name not in _KEEP:
+        _KEEP[name] = build.load(ROOT / "examples" / name)
+    return copy.deepcopy(_KEEP[name])
+
+
+def drop(b, *refs):
+    for r in refs:
+        del b.parts[r]
+
+
+def find(b, start, net=None):
+    return next(p for p in b.parts.values() if (p.mpn.startswith(start) or p.ref == start) and (net is None or net in p.pins.values()))
+
+
+def said(b):
+    return "\n".join(bench.run(b).lines())
+
+
+class Simulator(unittest.TestCase):
+    def test_a_divider(self):
+        r, = spice.solve([["* t", "V1 a 0 10", "R1 a b 1k", "R2 b 0 1k"]])
+        self.assertAlmostEqual(r["b"], 5.0, 6)
+
+    def test_a_circuit_that_cannot_be_solved_does_not_stop_the_others(self):
+        good = ["* t", "V1 a 0 1", "R1 a 0 1k"]
+        a, b, c = spice.solve([good, ["* t", "V1 a 0 5", "V2 a 0 3"], good])
+        self.assertIn("error", b)
+        self.assertAlmostEqual(c["a"], 1.0, 6)
+
+    def test_ringing_is_followed_through_time(self):
+        """A step on L and C without loss doubles. This is what a live plug does to a ceramic capacitor."""
+        r, = spice.solve([["* t", "V1 a 0 PWL(0 0 1u 0 1.01u 5)", "L1 a b 1u", "R1 b c 1m", "C1 c 0 2u", ".tran 20n 30u"]])
+        self.assertAlmostEqual(r["c"], 10.0, 1)
+
+
+class Finished(unittest.TestCase):
+    def test_the_examples_pass(self):
+        for name in ("rp2040-can", "stm32g4-sensor", "esp32s3-rs485", "diffdrive-eth"):
+            r = bench.run(board(name))
+            self.assertEqual(r.lines(), [], name)
+            self.assertGreater(len(r.cases), 20)
+
+    def test_the_bench_agrees_with_the_arithmetic(self):
+        r = bench.run(board("stm32g4-sensor"))
+        pin = max(x.value for x in r.rows if x.what.endswith("pin AIN1"))
+        self.assertAlmostEqual(pin, 3.3 + 0.3, 1)                                     # 30 V through 22k into the clamp
+        heat = max(x.value for x in r.rows if x.what.startswith("R1002"))
+        self.assertAlmostEqual(heat, 14.5 ** 2 / 120, 1)
+
+    def test_a_part_without_a_card_is_not_waved_through(self):
+        b = board("stm32g4-sensor")
+        find(b, "TCAN").mpn = "SOMETHING-ELSE"
+        self.assertIn("no card for", said(b))
+
+
+class Replay(unittest.TestCase):
+    """In the order in which the reviewers found them."""
+
+    def test_inputs_without_a_clamp(self):
+        b = board("stm32g4-sensor")
+        drop(b, find(b, "BAT54S", "AIN1").ref)
+        self.assertIn("STM32G431CBT6 pin AIN1: 9.3", said(b))
+
+    def test_termination_soldered_across_the_bus(self):
+        for name, h, l in (("stm32g4-sensor", "CAN_H", "CAN_L"), ("rp2040-can", "CAN_H", "CAN_L")):
+            b = board(name)
+            r = find(b, "RC2512")
+            r.pins = {"1": h, "2": l}
+            drop(b, next(p.ref for p in b.parts.values() if p.ref.startswith("JP")))
+            self.assertIn("soldered across", said(b), name)
+
+    def test_transmit_input_floats_while_the_processor_is_in_reset(self):
+        b = board("rp2040-can")
+        drop(b, next(p.ref for p in b.parts.values() if p.ref[0] == "R" and set(p.pins.values()) == {"CAN_TX", "+3V3"}))
+        self.assertIn("TXD must be high while nobody drives it", said(b))
+
+    def test_a_crystal_the_maker_never_tried(self):
+        b = board("rp2040-can")
+        find(b, "ABM8").mpn = "X322512MSB4SI"
+        self.assertIn("80 ohm, 20 pF", said(b))
+
+    def test_a_bus_without_surge_protection(self):
+        b = board("esp32s3-rs485")
+        drop(b, find(b, "NUP2105").ref)
+        self.assertIn("a clamp at the connector", said(b))
+
+    def test_diode_leakage_charges_an_open_usb_port(self):
+        b = board("esp32s3-rs485")
+        drop(b, next(p.ref for p in b.parts.values() if p.ref[0] == "R" and set(p.pins.values()) == {"VBUS", "GND"}))
+        self.assertIn("VBUS while nothing is plugged in", said(b))
+
+    def test_the_data_line_feeds_an_open_usb_port(self):
+        b = board("esp32s3-rs485")
+        a = find(b, "USBLC6")
+        a.pins["5"] = "VBUS"
+        self.assertIn("VBUS while nothing is plugged in: 2.", said(b))
+
+    def test_a_bus_clamp_below_the_supply_beside_it(self):
+        for name in ("stm32g4-sensor", "esp32s3-rs485"):
+            b = board(name)
+            find(b, "NUP2105").mpn = "PSM712-LF-T7"
+            self.assertIn("(NUP2105) heat", said(b), name)
+
+    def test_a_termination_that_burns(self):
+        b = board("esp32s3-rs485")
+        r = find(b, "RC2512")
+        r.mpn, r.footprint = "120 1% 0603", "Resistor_SMD:R_0603_1608Metric"
+        self.assertIn("(120) heat: 1.7", said(b))
+
+    def test_buttons_without_wetting_current(self):
+        b = board("esp32s3-rs485")
+        from unittest import mock
+        from boardc import catalogue
+        with mock.patch.dict(catalogue.table()["KMR232NGULCLFS"], wet=1.0):
+            self.assertIn("BOOT contact current: 0.39", said(b))
+
+    def test_nothing_limits_a_shorted_motor_lead(self):
+        b = board("diffdrive-eth")
+        b.guards.clear()
+        self.assertIn("melts", said(b))                                               # the 2 A fuse needs 800 us, the bridge survives 100
+        for f in [p.ref for p in b.parts.values() if p.mpn.startswith("0466")]:
+            find(b, f).mpn = "0451005.MRL"
+            find(b, f).value = "5A"
+        self.assertIn("melts", said(b))
+
+    def test_floating_inputs_of_the_boot_loader(self):
+        b = board("diffdrive-eth")
+        drop(b, next(p.ref for p in b.parts.values() if p.ref[0] == "R" and "BOOT_RX" in p.pins.values()))
+        self.assertIn("AN2606: the bootloader also listens on PA10", said(b))
+
+    def test_a_crystal_without_its_series_resistor(self):
+        b = board("diffdrive-eth")
+        next(p for p in b.parts.values() if p.ref[0] == "R" and p.value == "499" and any("X" in n or "OUT" in n for n in p.pins.values())).value = "0.1"
+        self.assertIn("500 ohm in series with XTAL2", said(b))
+
+    def test_demands_that_only_a_calculation_or_words_can_meet(self):
+        b = board("diffdrive-eth")
+        b.answers.clear()
+        b.calcs = [c for c in b.calcs if "Ripple current" not in c.title]
+        text = said(b)
+        self.assertIn("nRST stays low for 25 ms", text)
+        self.assertIn("its ripple rating counts", text)
+
+    def test_a_live_plug_against_a_regulator_for_six_volts(self):
+        """Six reviewers left this open. The bench does not."""
+        b = board("rp2040-can")
+        u = find(b, "LDL1117")
+        u.mpn, u.symbol, u.value = "AP7361C-33E-13", "Regulator_Linear:AP7361C-33E", "AP7361C-33E-13"
+        pins = {"GND": "GND", "VI": "VBUS", "VO": "+3V3"}
+        u.pins = {q.number: pins[q.name] for q in u.sym.pins if q.name in pins}
+        self.assertIn("while the plug rings: 8.", said(b))
+
+    def test_the_wrong_member_of_a_family(self):
+        """What a reviewer had to find in a table: the 5 V version on the 3.3 V rail."""
+        b = board("stm32g4-sensor")
+        find(b, "AP63203").mpn = "AP63205WU-7"
+        self.assertIn("STM32G431CBT6 supply VDD: 4.98", said(b))
+
+
+if __name__ == "__main__":
+    unittest.main()

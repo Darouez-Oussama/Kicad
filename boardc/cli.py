@@ -8,7 +8,7 @@ from pathlib import Path
 
 from pcbgate.kicad import GateError
 
-from . import __version__, build, fab, gates, jlcpart, library
+from . import __version__, bench, build, fab, gates, jlcpart, library
 from .model import DesignError
 
 
@@ -160,6 +160,17 @@ def cmd_calc(a):
     return 1 if bad else 0
 
 
+def cmd_bench(a):
+    """The circuit alone, plugged in and mistreated in a simulator. Seconds, no placement."""
+    b = build.load(a.board)
+    r = bench.run(b)
+    for area, name, ok, how, _ in r.checks():
+        if a.all or not ok or area == "Bench":
+            print(f"  {'PASS' if ok else 'FAIL'} {name}: {how}")
+    print(f"\n{len(r.cases)} situations, {len(r.asks)} demands. " + ("All met." if r.ok else "Not finished:\n  - " + "\n  - ".join(r.lines())))
+    return 0 if r.ok else 1
+
+
 def cmd_new(a):
     folder = Path(a.board)
     if (folder / "board.py").exists():
@@ -234,6 +245,7 @@ def main(argv=None):
         p.set_defaults(fn=fn)
     flag = dict(action="store_true")
     add("new", cmd_new, "start a board from the template")
+    add("bench", cmd_bench, "try the circuit in a simulator before it is placed: every supply, every wrong wire", (["--all"], dict(action="store_true", help="show the demands that are met, too")))
     add("calc", cmd_calc, "run the calculations only, in seconds")
     add("build", cmd_build, "calculate, place, route, check, solve the copper, write report and fab/",
         (["--seconds"], dict(type=float, default=60, help="time for the placement search, roughly")), (["--replace"], dict(**flag, help="search a new placement even if the design is unchanged")),

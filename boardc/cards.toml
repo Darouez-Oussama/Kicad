@@ -1,0 +1,328 @@
+# What the datasheets say, read once.
+#
+# A card belongs to an order name of parts.toml. The virtual bench (bench.py) uses it to judge every situation, and the circuit is not finished until
+# every demand under "asks" is met.
+#
+#   doc      which datasheet, and the pages the figures come from
+#   model    how the bench treats the part: mcu, buck, ldo, bridge, bus, schottky, zener, tvs, array, led, pmos, nmos, pnp, npn, fuse, button, load
+#   abs      {pin: [lowest, highest]} absolute maximum in volts to ground. "VDD+4" means above the net on that pin. Names may use * and ?
+#   run      {pin: [lowest, highest]} range in normal use
+#   reset    {pin: "up 40k" | "down 50k" | "open"} what a pin does until firmware runs
+#   pull     {pin: "up 36k VCC"} resistors inside the part, at their weakest
+#   quiet    {pin: ["high", "0.7*VCC"]} level the pin needs while nobody drives it, so that nothing happens by itself
+#   asks     demands. Each has a check that the tool can do, or needs an answer in the block: b.answer("part", "id", "how it is met")
+#     cap     {pin, min}            capacitors from that pin's net to ground, together
+#     res     {pin, lo, hi, to}     a resistor on that pin, to that net if given
+#     tied    {pin}                 a resistor or a direct connection to a supply or ground
+#     calc    "text"                a passing calculation whose title contains the text
+#     crystal {esr, cl}             the crystal on these pins may have at most this much
+#     switch  [pin, pin]            every resistor under 1k between the two goes through a jumper
+
+# --- regulators ------------------------------------------------------------------------------------------------------------------
+
+[AP63203WU-7]
+doc = "Diodes DS41326, p. 4 and 5"
+model = "buck"
+abs = { IN = [-0.3, 35.0], EN = [-0.3, 35.0], FB = [-0.3, 6.0] }
+run = { IN = [3.8, 32.0] }
+limit = 2.5
+asks = [
+    { id = "input", text = "10 uF at the input, p. 13", cap = { pin = "IN", min = "10u" } },
+    { id = "boot", text = "100 nF from BST to SW, p. 2", calc = "Output ripple" },
+]
+
+[AP63205WU-7]
+doc = "Diodes DS41326, p. 4 and 5"
+model = "buck"
+abs = { IN = [-0.3, 35.0], EN = [-0.3, 35.0], FB = [-0.3, 6.0] }
+run = { IN = [3.8, 32.0] }
+limit = 2.5
+asks = [{ id = "input", text = "10 uF at the input, p. 13", cap = { pin = "IN", min = "10u" } }]
+
+[LDL1117S33R]
+doc = "ST DS11675 (LDL1117), p. 8 to 10"
+model = "ldo"
+abs = { VI = [-0.3, 20.0], VO = [-0.3, "VI+0.3"] }
+run = { VI = [2.6, 18.0] }
+limit = 2.0
+asks = [
+    { id = "input", text = "at least 1 uF at the input, p. 10", cap = { pin = "VI", min = "1u" } },
+    { id = "output", text = "4.7 uF at the output for stability, p. 10", cap = { pin = "VO", min = "4.7u" } },
+]
+
+[AP7361C-33E-13]
+doc = "Diodes AP7361C, p. 4, 5 and 12"
+model = "ldo"
+abs = { VI = [-0.3, 6.5], VO = [-0.3, "VI+0.3"] }
+run = { VI = [2.2, 6.0] }
+limit = 1.5
+short = 0.4
+asks = [
+    { id = "input", text = "at least 1 uF at the input, p. 12", cap = { pin = "VI", min = "1u" } },
+    { id = "output", text = "at least 2.2 uF at the output or it oscillates, p. 12", cap = { pin = "VO", min = "2.2u" } },
+]
+
+# --- transistors, diodes, fuses -------------------------------------------------------------------------------------------------
+
+[AO4407A]
+doc = "AOS AO4407A, p. 1 and 2"
+model = "pmos"
+vds = 30.0
+vgs = 25.0
+vth = -1.7
+rds = 0.014
+watts = 1.1
+
+[SMBJ15A]
+doc = "SMBJ series, p. 2"
+model = "tvs"
+vbr = 16.7
+slope = 0.31                            # ohm: 24.4 V at 24.6 A
+watts = 1.0
+
+[SMBJ33A]
+doc = "SMBJ series"
+model = "tvs"
+vbr = 36.7
+slope = 1.5                             # ohm: 53.3 V at 11.3 A
+watts = 1.0
+
+[BZT52C12]
+doc = "BZT52 series, p. 1 and 2"
+model = "zener"
+vbr = 11.4
+slope = 25                              # ohm: at 5 mA
+watts = 0.35
+
+["BAT54S,215"]
+doc = "Nexperia BAT54 series, p. 2 and 3"
+model = "series pair"
+vf = [0.24, 0.0001, 0.4, 0.01]          # two points: volts, amps, volts, amps
+vr = 30.0
+amps = 0.2
+
+[SS14]
+doc = "MDD SS12-SS120, p. 1 and 2"
+model = "schottky"
+vf = [0.35, 0.01, 0.55, 1.0]
+vr = 40.0
+leak = 0.13e-3                          # at 14 V and 75 C, figure 2, typical
+amps = 1.0
+
+[SS36]
+doc = "MDD SS32-SS320, p. 1 and 2"
+model = "schottky"
+vf = [0.4, 0.03, 0.75, 3.0]
+vr = 60.0
+leak = 0.2e-3
+amps = 3.0
+
+[1N4148W]
+doc = "Semtech 1N4148W"
+model = "schottky"
+vf = [0.6, 0.001, 1.0, 0.1]
+vr = 75.0
+amps = 0.15
+
+[MMBT3906LT1G]
+doc = "onsemi MMBT3906L, p. 1 and 2"
+model = "pnp"
+vce = 40.0
+amps = 0.2
+
+[NUP2105LT1G]
+doc = "onsemi NUP2105L, p. 1 and 2"
+model = "tvs2"
+vbr = [26.2, 26.2]
+slope = 2.2                             # ohm: 44 V at 8 A
+watts = 0.225
+
+[PSM712-LF-T7]
+doc = "ProTek PSM712, p. 2"
+model = "tvs2"
+vbr = [13.3, 7.5]
+slope = 0.75                            # ohm: 26 V at 17 A
+watts = 0.3
+
+[USBLC6-2SC6]
+doc = "ST USBLC6-2, p. 2"
+model = "array"
+vbr = 6.0
+slope = 2.2                             # ohm: 17 V at 5 A
+watts = 0.2
+
+["0466002.NRHF"]
+doc = "Littelfuse 466, p. 2"
+model = "fuse"
+i2t = 0.2326
+ohm = 0.031
+
+[fuse451]                                # every rating of the 451 series that the entry block picks from
+doc = "Littelfuse 451, p. 2"
+model = "fuse"
+i2t = { "1" = 0.459, "2" = 0.53, "5" = 11.0 }
+
+["LED red 0603"]
+doc = "KENTO KT-0603R, p. 3"
+model = "led"
+vf = 2.0
+amps = 0.02
+
+["LED green 0603"]
+doc = "KENTO KT-0603G, p. 3"
+model = "led"
+vf = 2.9
+amps = 0.02
+
+[KMR232NGULCLFS]
+doc = "C&K KMR 2, p. 1"
+model = "button"
+amps = 0.05
+
+# --- connectors with rules of their own -----------------------------------------------------------------------------------------
+
+["TYPE-C-31-M-12"]
+doc = "USB Type-C 4.5.2.2 and 4.5.1.2.1"
+model = "socket"
+idle = { VBUS = 0.8 }                    # a source waits until VBUS is below this
+asks = [
+    { id = "cc1", text = "5.1 k on CC1, or a USB-C source gives nothing", res = { pin = "CC1", lo = 5000, hi = 5200, to = "GND" } },
+    { id = "cc2", text = "5.1 k on CC2, or the plug works one way round only", res = { pin = "CC2", lo = 5000, hi = 5200, to = "GND" } },
+    { id = "charge", text = "at most 10 uF behind the plug, USB 2.0 7.2.4.1", calc = "at plug-in" },
+]
+
+# --- processors -----------------------------------------------------------------------------------------------------------------
+
+[STM32G431CBT6]
+doc = "ST DS12589, tables 12, 14 and 15"
+model = "mcu"
+supply = "VDD"
+abs = { VDD = [-0.3, 4.0], "VDDA*" = [-0.3, 4.0], VBAT = [-0.3, 4.0], "VREF+" = [-0.3, 4.0], "PA[0-7]" = [-0.3, 4.0], "PB[0-2]" = [-0.3, 4.0], "PB1[0-4]" = [-0.3, 4.0], "P*" = [-0.3, "VDD+4"] }
+run = { VDD = [1.71, 3.6] }
+reset = { PA13 = "up 55k", PA14 = "down 55k", PA15 = "up 55k", PB4 = "up 55k", "PG10*" = "up 55k", "P*" = "open" }
+asks = [
+    { id = "crystal", text = "the crystal must not need more gain than Gm_crit_max, table HSE", calc = "critical transconductance" },
+    { id = "boot", text = "PB8 is BOOT0 and is sampled at reset", tied = { pin = "PB8*" } },
+]
+
+[STM32F407VGT6]
+doc = "ST DS8626, tables 7, 11 and 12; AN2606 for the bootloader"
+model = "mcu"
+supply = "VDD"
+abs = { VDD = [-0.3, 4.0], VDDA = [-0.3, 4.0], VBAT = [-0.3, 4.0], "VREF+" = [-0.3, 4.0], PA4 = [-0.3, 4.0], PA5 = [-0.3, 4.0], "P*" = [-0.3, "VDD+4"], BOOT0 = [-0.3, 9.0], NRST = [-0.3, 4.0] }
+run = { VDD = [1.8, 3.6] }
+reset = { PA13 = "up 50k", PA14 = "down 50k", PA15 = "up 50k", PB4 = "up 50k", NRST = "up 50k", "P*" = "open" }
+asks = [
+    { id = "vcap1", text = "2.2 uF on VCAP_1, table 16", cap = { pin = "VCAP_1", min = "2.2u" } },
+    { id = "vcap2", text = "2.2 uF on VCAP_2, table 16", cap = { pin = "VCAP_2", min = "2.2u" } },
+    { id = "crystal", text = "the crystal must not need more gain than Gm_crit_max, table HSE", calc = "critical transconductance" },
+    { id = "boot0", text = "BOOT0 may not float", tied = { pin = "BOOT0" } },
+    { id = "boot1", text = "PB2 is BOOT1 and decides where a pressed BOOT button leads", tied = { pin = "PB2" } },
+    { id = "dfu-pa10", text = "AN2606: the bootloader also listens on PA10, which may not float", when = "BOOT0", tied = { pin = "PA10" } },
+    { id = "dfu-pb11", text = "AN2606: the bootloader also listens on PB11: a pull-up inside, or a fixed level", when = "BOOT0", settled = { pin = "PB11" } },
+]
+
+[RP2040]
+doc = "RP2040 datasheet, 5.2.3 (p. 632) and Hardware design with RP2040"
+model = "mcu"
+supply = "IOVDD"
+abs = { IOVDD = [-0.5, 3.63], USB_VDD = [-0.5, 3.63], ADC_AVDD = [-0.5, 3.63], VREG_VIN = [-0.5, 5.5], DVDD = [-0.5, 1.21], "*" = [-0.5, "IOVDD+0.5"] }
+run = { IOVDD = [1.8, 3.6], USB_VDD = [3.135, 3.6], DVDD = [0.99, 1.21] }
+inner = { from = "VREG_VIN", to = "VREG_VOUT", volts = 1.1 }
+reset = { "GPIO*" = "down 50k", "~{QSPI_SS}" = "up 80k", RUN = "up 80k", "*" = "open" }
+asks = [
+    { id = "crystal", text = "the start-up was only proven for 50 ohm and 10 pF with 1 k in series", crystal = { pins = ["XIN", "XOUT"], esr = 50, cl = 10 } },
+    { id = "xout", text = "1 k in series with XOUT", res = { pin = "XOUT", lo = 900, hi = 1100 } },
+    { id = "vreg-in", text = "1 uF at VREG_VIN, 2.9.3", cap = { pin = "VREG_VIN", min = "1u" } },
+    { id = "vreg-out", text = "1 uF at VREG_VOUT, 2.9.3", cap = { pin = "VREG_VOUT", min = "1u" } },
+]
+
+["ESP32-S3-WROOM-1-N8R2"]
+doc = "Espressif ESP32-S3-WROOM-1, p. 13 to 16 and 26"
+model = "mcu"
+supply = "3V3"
+abs = { 3V3 = [-0.3, 3.6], "*" = [-0.3, "3V3+0.3"] }
+run = { 3V3 = [3.0, 3.6] }
+reset = { IO0 = "up 45k", IO45 = "down 45k", IO46 = "down 45k", RXD0 = "up 45k", "*" = "open" }
+asks = [
+    { id = "bulk", text = "22 uF at 3V3 for the transmit bursts, p. 26", cap = { pin = "3V3", min = "22u" } },
+    { id = "enable", text = "EN rises only after the supply is stable: 10 k and 1 uF, p. 26", calc = "Reset delay" },
+    { id = "enable-r", text = "EN may not float, p. 26", res = { pin = "EN", lo = 5000, hi = 20000 } },
+]
+
+[W25Q16JVSSIQ]
+doc = "Winbond W25Q16JV, p. 58"
+model = "load"
+supply = "VCC"
+abs = { VCC = [-0.6, 4.6], "*" = [-0.6, "VCC+0.4"] }
+run = { VCC = [2.7, 3.6] }
+quiet = { "~{CS}" = ["high", "0.7*VCC"] }
+
+# --- interfaces -----------------------------------------------------------------------------------------------------------------
+
+["LAN8742AI-CZ-TR"]
+doc = "Microchip DS00001989A, p. 12, 103, 109 and 114"
+model = "load"
+supply = "VDDIO"
+abs = { VDDIO = [-0.5, 3.6], "VDD?A" = [-0.5, 3.6], "XTAL1*" = [-0.5, 3.6], "*" = [-0.5, "VDDIO+2"] }
+run = { VDDIO = [1.62, 3.6], "VDD?A" = [3.0, 3.6] }
+asks = [
+    { id = "reset", text = "nRST stays low for 25 ms after every supply is good, p. 109", calc = "PHY reset" },
+    { id = "xtal2", text = "500 ohm in series with XTAL2 for a crystal of 100 uW, p. 114", res = { pin = "XTAL2", lo = 450, hi = 550 } },
+    { id = "bias", text = "12.1 k 1 % on RBIAS, p. 12", res = { pin = "RBIAS", lo = 12000, hi = 12200, to = "GND" } },
+    { id = "core", text = "1 uF and 470 pF on VDDCR", cap = { pin = "VDDCR", min = "1u" } },
+]
+
+[TCAN3414DR]
+doc = "TI SLLSFS8A, p. 3 to 8 and 29"
+model = "bus"
+supply = "VCC"
+abs = { VCC = [-0.3, 6.0], CANH = [-58.0, 58.0], CANL = [-58.0, 58.0], "*" = [-0.3, 6.0] }
+run = { VCC = [3.0, 3.6] }
+pull = { TXD = "up 165k VCC" }           # 20 uA at 0 V, the weakest
+quiet = { TXD = ["high", "0.7*VCC"] }    # low means dominant: it would block the bus for everyone
+bus = ["CANH", "CANL"]
+asks = [
+    { id = "supply", text = "100 nF at VCC, p. 29", cap = { pin = "VCC", min = "100n" } },
+    { id = "ends", text = "only the two ends of a bus carry 120 ohm, so it must be possible to take it off, p. 24", switch = ["CANH", "CANL"] },
+    { id = "surge", text = "a clamp at the connector, p. 29", clamp = ["CANH", "CANL"] },
+]
+
+[THVD2450DR]
+doc = "TI SLLSF20B, p. 3 to 7 and 21"
+model = "bus"
+supply = "VCC"
+abs = { VCC = [-0.5, 7.0], A = [-70.0, 70.0], B = [-70.0, 70.0], "*" = [-0.3, 5.7] }
+run = { VCC = [3.0, 5.5] }
+pull = { DE = "down 2M", "~{RE}" = "up 2M VCC" }
+quiet = { DE = ["low", "0.8"] }          # high means it drives the bus against everyone
+bus = ["A", "B"]
+asks = [
+    { id = "supply", text = "100 nF at VCC, p. 21", cap = { pin = "VCC", min = "100n" } },
+    { id = "ends", text = "only the two ends of a bus carry 120 ohm, so it must be possible to take it off", switch = ["A", "B"] },
+    { id = "surge", text = "a clamp at the connector, p. 21", clamp = ["A", "B"] },
+    { id = "idle", text = "what the receiver says while nobody drives", calc = "Idle bus" },
+]
+
+[SN74LVC14ADR]
+doc = "TI SCAS285, p. 5 and 6"
+model = "load"
+supply = "VCC"
+abs = { VCC = [-0.5, 6.5], "*" = [-0.5, 6.5] }
+run = { VCC = [1.65, 3.6] }
+
+[L298N]
+doc = "ST L298, p. 2, 3 and 6"
+model = "bridge"
+supply = "Vs"
+logic = "Vss"
+abs = { Vs = [-0.3, 50.0], Vss = [-0.3, 7.0], "IN*" = [-0.3, 7.0], "En*" = [-0.3, 7.0], "SENSE*" = [-1.0, 2.3], "OUT*" = [-2.0, 52.0] }
+run = { Vss = [4.5, 7.0] }
+quiet = { "En*" = ["low", "1.5"] }
+outputs = { pins = "OUT*", drop = 0.6, ohm = 0.55, survives = 3.0, seconds = 100e-6, protected = false, low = { OUT1 = "SENSE_A", OUT2 = "SENSE_A", OUT3 = "SENSE_B", OUT4 = "SENSE_B" } }
+asks = [
+    { id = "vs", text = "100 nF at Vs, close, p. 7", cap = { pin = "Vs", min = "100n" } },
+    { id = "vss", text = "100 nF at Vss, p. 7", cap = { pin = "Vss", min = "100n" } },
+    { id = "ripple", text = "the large capacitor carries the PWM current, so its ripple rating counts", calc = "Ripple current" },
+    { id = "heat", text = "35 K/W without a heatsink", calc = "Heatsink needed" },
+]

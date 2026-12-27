@@ -98,6 +98,7 @@ def ethernet(b, mcu, vdd, edge="S", slide=(), sheet="Ethernet"):
     b.note("The PHY stays in reset until firmware raises ETH_NRST. It needs 25 ms after its supplies are good (LAN8742A table 5-11), and the chip's own reset is over long "
            "before that. Raise it first, then start the MAC, whose clock comes from the PHY. TX_EN is held low until then.")
     R(b, "1.5k", vdd, "ETH_MDIO")
+    b.answer("LAN8742AI-CZ-TR", "reset", "ETH_NRST is pulled low and only firmware raises it, long after the chip's own reset is over")
     b.note("Straps: MODE = 111 (auto-negotiate), PHY address 0, REGOFF = 0 (internal 1.2 V on), nINTSEL = 0 (50 MHz out on pin 14).")
     b.calc("RMII series resistor + driver", 33 + 17, "ohm", 40, 60, "R + R_out (about 17 ohm)", "matches the 50 ohm track")
     fly = calc.delay_ns(60) * 2                       # the clock travels one way, the data the other

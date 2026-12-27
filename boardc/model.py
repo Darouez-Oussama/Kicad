@@ -176,6 +176,8 @@ class Board:
         self.pours = []                  # extra copper areas: dict(net, layer, points)
         self.after_placement = []        # called once the pins are known
         self.accepted = []               # KiCad findings that are right to ignore, each with a reason
+        self.guards = []                 # nets that end a short in time: dict(net, level, seconds)
+        self.answers = {}                # (part, demand) -> how it is met, where only words can say it
         self._group, self._count = "", {}
         self.net("GND", kind="ground", v=(0, 0))
         self.accept("drc", "silk_over_copper", "", "ink on a pad: the Gerber export removes ink over every solder mask opening", optional=True)
@@ -310,6 +312,16 @@ class Board:
         """Record a number, what it may be, and where that limit comes from. Returns the number."""
         self.calcs.append(Calc(self._group, title, float(value), unit, lo, hi, formula, source, why, level))
         return value
+
+    def guard(self, net, level, seconds):
+        """This net rises above level when something is shorted, and switches it off within so many seconds. The bench watches it."""
+        self.guards.append(dict(net=str(net), level=level, seconds=seconds))
+
+    def answer(self, part, demand, how):
+        """Meet a demand of a part's card (cards.toml) that no check can see."""
+        if len(how.split()) < 4:
+            raise DesignError("say how the demand is met, so that someone else can check it")
+        self.answers[part, demand] = how
 
     # --- consistency -----------------------------------------------------------
     def problems(self):

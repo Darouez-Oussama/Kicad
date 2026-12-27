@@ -19,7 +19,7 @@ def entry(b, out, v, amps, edge="W", slide=(), connector="MKDS 1,5/2-5,08", bulk
     b.net(raw, kind="power", v=(v[0], top), amps=amps)
     b.net(fused, kind="power", v=(v[0], top), amps=amps)
     b.rail(out, (v[0], top), amps, drop=0.02 * v[0])
-    b.nets[out].work = v
+    b.nets[out].work = b.nets[raw].work = b.nets[fused].work = v
     j = add(b, "J", connector, {"1": raw, "2": "GND"}, edge=edge, slide=slide, labels={"1": "+", "2": "-"}, value=f"{out} {v[0]:g}-{v[1]:g}V")
     b.calc(f"{connector} contact current", amps, "A", None, catalogue.part(connector)["amps"] * 0.7, "worst trunk current", "connector rating, 70 % used")
     if fuse:
@@ -100,14 +100,15 @@ def buck(b, vin, out, amps, key="AP63205WU-7", inductor="FNR5040S4R7MT"):
     return out
 
 
-def ldo(b, vin, out, amps, key="AP7361C-33E-13"):
+def ldo(b, vin, out, amps, key="LDL1117S33R"):
+    """3.3 V from a USB plug or another low supply. The regulator stands 20 V, because a live plug rings to 8 V and more with small ceramic capacitors."""
     k = catalogue.part(key)
     b.group(f"{k['vout']:g} V LDO, {amps * 1000:.0f} mA", "Power")
     lo, hi = b.nets[vin].v
     b.rail(out, (k["vout"] * 0.98, k["vout"] * 1.02), amps)
     u = add(b, "U", key, {"VI": vin, "GND": "GND", "VO": out})
-    C(b, k["cin"], vin, near=at(u, "1", 3, 5))
-    C(b, k["cout"], out, near=at(u, "2" if u.pins.get("2") == out else b.pin(u, "VO"), 3.5, 5))
+    C(b, k["cin"], vin, near=at(u, b.pin(u, "VI"), 3, 5))
+    C(b, k["cout"], out, near=at(u, b.pin(u, "VO"), 3.5, 5))
     b.nets[out].source = (u.ref, "VO")
     w = calc.ldo_watts(hi, k["vout"], amps)
     u.watts, u.draws[vin] = w, amps

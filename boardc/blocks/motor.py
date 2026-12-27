@@ -29,6 +29,7 @@ def _trip(b, mcu, u, vmotor, vs, amps, name, sheet):
     b.calc("Trip current, lowest", lo, "A", amps * 1.05, None, f"(0.60 V - 2 mV/K x {hot - 25:g} K) / 0.2 ohm", "above both motors at full load, so that it never trips in normal use")
     b.calc("Trip current, highest", hi, "A", None, 4.0, f"(0.70 V + 2 mV/K x {25 - cold:g} K) / 0.2 ohm", "both bridges together at their 2 A limit")
     b.calc("Time to switch off", 3 * 1e3 * 4.7e-9 * 1e6 + 3, "us", None, 100, "3 R C of the base filter + 3 us turn-off of the L298", "ST L298: 3 A for 100 us, not repetitive")
+    b.guard(net, 0.7 * 3.366, 3 * 1e3 * 4.7e-9 + 3e-6)
     b.calc("Trip level at the pin at the lowest supply", (big.work or big.v)[0] * 10 / 32, "V", 0.7 * 3.366, None, "V x 10k / (10k + 22k)", "STM32 V_IH = 0.7 V_DD")
     b.calc("Shunt heat", amps ** 2 * ohm, "W", None, 1.5, "I^2 R", "half of the 3 W rating")
     b.note("Above about 3 A the transistor raises the break input of the PWM timer, which switches both enables off without firmware. Set BKE, BKP = 1, AOE = 0, and re-arm by hand.")
