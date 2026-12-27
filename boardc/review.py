@@ -313,6 +313,12 @@ def _draw(b, pro, out, bad, fault=None):
     shutil.rmtree(tmp)
 
 
+def _names(b, bad, fault, subj):
+    """{name in the pack: true name}. Only the planted part goes by another name in the log."""
+    here = {datasheets.label(bad.parts[r]): datasheets.label(b.parts[r]) for r in fault.where if r in b.parts} if fault.kind != "slit" else {}
+    return {k: here.get(k, k) for k in subj}
+
+
 def pack(b, pro, supply=None, count=None):
     """Packs for the reviews that are still missing. Returns [(path, number)]."""
     log = _log(b)
@@ -347,7 +353,7 @@ def pack(b, pro, supply=None, count=None):
         (folder / "CALCULATIONS.md").write_text(_calcs(b, supply, hide), encoding="utf-8")
         _draw(b, pro, folder, bad, fault)
         subj = list(datasheets.subjects(bad))
-        real = dict(zip(subj, datasheets.subjects(b)))                                    # the planted part goes by its true name in the log
+        real = _names(b, bad, fault, subj)
         (keys / f"{n}.json").write_text(json.dumps(dict(fault.record(), ask=subj, names=real, carried=[x["id"] for x in carried])))
         rounds.append(dict(n=n, pack=name, design=d, copper=c, blocks=sigs, home={p.ref: p.group for p in b.parts.values()}, started=time.strftime("%Y-%m-%d"), sheets=[real.get(k, k) for k in have]))
         out.append((folder, n))

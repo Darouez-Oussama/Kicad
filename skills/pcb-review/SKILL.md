@@ -1,6 +1,6 @@
 ---
 name: pcb-review
-description: Independent review of a KiCad board by new agents that did not design it, two at a time, until both find nothing that matters. Use when a board passes its checks, before ordering, or when asked to check, criticise or approve a PCB.
+description: Independent review by new agents that did not design the board. One checks the circuit before the layout, and only what is new in it. Two can review the finished board. Use before the layout, before ordering, or when asked to check, criticise or approve a PCB.
 ---
 
 # Review before ordering
@@ -8,7 +8,15 @@ description: Independent review of a KiCad board by new agents that did not desi
 The designer, human or AI, reads what they meant instead of what is there. So a reviewer is always a **new agent**: not you, not a fork of this conversation, and
 never the same one twice.
 
-## The loop, for a board with `board.py`
+## Before the layout: one agent, only what is new
+
+`boardc review <board> --circuit` packs the blocks that no independent reviewer has passed yet, on this board or another, and prints one prompt. Then steps 4 to 7 below.
+When it is clean, those blocks are proven, here and on every later board. A real fault takes its block off that list until somebody has passed the corrected one. This
+is enough for `ORDER.md`, together with the machine's checks of the copper.
+
+## The finished board: two agents
+
+For a board that must not fail, or a kind of layout that is new here.
 
 1. `boardc build <board>` passes.
 2. `boardc review <board>` makes a pack for each review that is still missing, normally two, and prints one prompt per pack.

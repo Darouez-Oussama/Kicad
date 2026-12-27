@@ -132,6 +132,9 @@ def _reviewed(board):
     from . import review
     good, line = review.status(board)
     gone, _ = review.unchecked(board)
+    danger = [w for w, released in board.hazards if len(released.split()) < 3]
+    if danger:
+        return "> **Do not order yet.** A qualified person has to release this first: " + " ".join(danger) + " " + line + "."
     return ("> " if good else "> **Do not order yet.** ") + line + "." + (f" No reviewer could check {', '.join(gone)}: compare these with a datasheet or the part itself." if gone else "")
 
 

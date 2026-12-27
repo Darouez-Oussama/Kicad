@@ -40,7 +40,7 @@ def cell(b, out="VBAT", amps=1.8, edge="W", slide=(), sheet="Power"):
     return out
 
 
-def charger(b, vin, cell_, out="VSYS", amps=1.8, charge=0.4, sheet="Power"):
+def charger(b, vin, cell_, out="VSYS", vdd="+3V3", amps=1.8, charge=0.4, sheet="Power"):
     """BQ24074: charges the cell from USB and feeds the board from USB first. The board also runs with a flat cell, or without one."""
     k = catalogue.part("BQ24074RGTR")
     b.group(f"Charger, {charge:g} A", sheet)
@@ -62,9 +62,12 @@ def charger(b, vin, cell_, out="VSYS", amps=1.8, charge=0.4, sheet="Power"):
     u.watts = heat
     b.calc("BQ24074RGTR junction", calc.junction(b.ambient[1] + b.board_rise, heat, k["theta"]), "C", None, 125, "T_ambient + board rise + P theta_JA, 5.5 V in, cell at 3.2 V", "above 125 C it charges slower by itself")
     b.nets[out].source = (u.ref, "OUT")
+    R(b, "10k", vdd, "USB_OK_N")
     b.net("CHG_LED", weight=0.4)
     led(b, "CHG_LED", out, "red", name="CHARGE", sink=True)
     b.note("EN1 high, EN2 low: at most 500 mA from USB. The board comes first, the cell gets the rest, and helps when the board needs more. No thermistor: charge between 0 and 45 C only.")
+    b.hazard("Lithium charging: a wrong cell, a damaged one or a wrong charge current can start a fire.")
+    b.note("USB_OK_N is low while a usable USB supply is plugged in.")
     b.note("CHARGE lights while the cell charges, blinks when the timer has run out, and is dark when it is full. It also works while the robot is switched off.")
     return u
 

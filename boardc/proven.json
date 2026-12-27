@@ -5,7 +5,7 @@
    "diffdrive-eth"
   ]
  },
- "ad17af0f113847dc": {
+ "f3b3fbe4c1cadc2a": {
   "title": "5 V buck, 0.3 A",
   "boards": [
    "diffdrive-eth"
@@ -17,20 +17,20 @@
    "diffdrive-eth"
   ]
  },
- "e6a70df1bdd6a3ad": {
+ "3ece61f53a793fc6": {
   "title": "3.3 V buck, 0.45 A",
   "boards": [
    "diffdrive-eth",
    "esp32s3-rs485"
   ]
  },
- "3899c17d49dddb90": {
+ "68638c27d9d8152f": {
   "title": "STM32F407VGT6",
   "boards": [
    "diffdrive-eth"
   ]
  },
- "7352018ed2ab6eb8": {
+ "e1d306b30a8dfc8b": {
   "title": "Reset and boot",
   "boards": [
    "diffdrive-eth"
@@ -43,7 +43,7 @@
    "stm32g4-sensor"
   ]
  },
- "c581f5733bbf620c": {
+ "b95f7908fcc25f3e": {
   "title": "SWD debug header",
   "boards": [
    "diffdrive-eth",
@@ -56,7 +56,7 @@
    "diffdrive-eth"
   ]
  },
- "a138139629462dd0": {
+ "65d0c1a71092f054": {
   "title": "10/100 Ethernet PHY",
   "boards": [
    "diffdrive-eth"
@@ -68,19 +68,19 @@
    "diffdrive-eth"
   ]
  },
- "17847bf93f170027": {
+ "13ad90e4595c9779": {
   "title": "RJ45 and line termination",
   "boards": [
    "diffdrive-eth"
   ]
  },
- "89fb0741077d5b9f": {
+ "93740b36d1651d04": {
   "title": "L298N dual H-bridge",
   "boards": [
    "diffdrive-eth"
   ]
  },
- "a50aa1877f43dbfa": {
+ "607e7bb6a028012b": {
   "title": "Motor overcurrent trip",
   "boards": [
    "diffdrive-eth"
@@ -93,20 +93,20 @@
    "diffdrive-eth"
   ]
  },
- "37a3b0e12e1b7caf": {
+ "300404b6bcadd61e": {
   "title": "Schmitt-trigger inputs",
   "boards": [
    "diffdrive-eth"
   ]
  },
- "80f98f04d70b0605": {
+ "0d2ee97d66ada7ab": {
   "title": "Left encoder",
   "boards": [
    "diffdrive-eth",
    "diffdrive-eth"
   ]
  },
- "996c4adc9d78ce91": {
+ "fef2e5f3bfce7fff": {
   "title": "Status LEDs",
   "boards": [
    "diffdrive-eth"
@@ -125,13 +125,13 @@
    "esp32s3-rs485"
   ]
  },
- "1258616184acd4ae": {
+ "bfcb3ccd3c36c565": {
   "title": "3.3 V buck, 0.35 A",
   "boards": [
    "stm32g4-sensor"
   ]
  },
- "483ca453cb77ee06": {
+ "5383102d33a49750": {
   "title": "STM32G431CBT6",
   "boards": [
    "stm32g4-sensor"
@@ -143,28 +143,28 @@
    "stm32g4-sensor"
   ]
  },
- "e54cf72b1ce494ef": {
+ "5a97564296dd9e6b": {
   "title": "Analog inputs AIN1 AIN2",
   "boards": [
    "stm32g4-sensor",
    "stm32g4-sensor"
   ]
  },
- "6d1d27342767927d": {
+ "4fb5d5ad803530d9": {
   "title": "CAN bus",
   "boards": [
    "stm32g4-sensor",
    "rp2040-can"
   ]
  },
- "d2f76ca991f25707": {
+ "2a4d0c4748c54cef": {
   "title": "I2C connector (Qwiic)",
   "boards": [
    "stm32g4-sensor",
    "esp32s3-rs485"
   ]
  },
- "9e666a49aca391de": {
+ "69c6ed129e2e0b93": {
   "title": "Status LEDs",
   "boards": [
    "stm32g4-sensor",
@@ -184,7 +184,7 @@
    "esp32s3-rs485"
   ]
  },
- "4e8e5488c2a9502c": {
+ "9d5549a03b4e7180": {
   "title": "ESP32-S3 module",
   "boards": [
    "esp32s3-rs485"
@@ -196,7 +196,7 @@
    "esp32s3-rs485"
   ]
  },
- "4aa4d5454c1f4443": {
+ "c21e2b562e4a865d": {
   "title": "RS-485",
   "boards": [
    "esp32s3-rs485"
@@ -208,19 +208,19 @@
    "esp32s3-rs485"
   ]
  },
- "deb6e841f27c61af": {
+ "c9dd7d5cd63d8bdb": {
   "title": "3.3 V LDO, 220 mA",
   "boards": [
    "rp2040-can"
   ]
  },
- "839eb964ff5c73f0": {
+ "bfd9765f3a9a8b29": {
   "title": "RP2040",
   "boards": [
    "rp2040-can"
   ]
  },
- "69117afa904835ad": {
+ "b4b75694697873a6": {
   "title": "QSPI flash and BOOTSEL",
   "boards": [
    "rp2040-can"

@@ -5,7 +5,8 @@ description: Turn a situation ("a card that reads two encoders and drives two mo
 
 # Design a board from a situation
 
-You write two short files. `boardc` does the arithmetic, placement, pin assignment, routing, checks and fab files.
+Think once, lay out once. Of 23 serious faults that reviewers found in finished boards, all were in the circuit and none in the copper. So the circuit is finished, tried and
+checked before anything is placed. You do the thinking and write two short files. `boardc` does the arithmetic, simulation, placement, pin assignment, routing and fab files.
 
 - `expect.toml`: what must be connected to what, end to end, taken **from the request**
 - `board.py`: the design, built from blocks
@@ -21,24 +22,46 @@ Ask only what you cannot default, in one message, and say what you will assume o
 - each connector: what plugs in, and its pin order
 - size, fixed positions, height, ambient temperature
 
-Mains voltage, lithium charging, medical, or anything that can hurt someone: say that a qualified person must design that part, and stop there.
+Mains voltage, medical, or anything else that can hurt someone: say that a qualified person must design that part, and stop there. Lithium charging: only one cell with its
+own protection, only with the `charger` block. Say that a qualified person has to release it, and that the order sheet stays closed until the user quotes that release.
 
 ## 2. Write the tests first
 
 `boardc new boards/<name>`, then `expect.toml`: one `[[path]]` for every signal in the request, from connector pin to chip function, naming nothing in between.
 Write it before `board.py`. Written afterwards it only repeats the design's mistakes.
 
-## 3. Describe the board
+## 3. Read, then design
+
+For each new part, read its datasheet once as a whole, not by keyword: pins, limits, and the application pages. Write what you learn on its card (`pcb-block` skill). Then ask
+these four questions of every chip and every connector. They cover every serious fault so far.
+
+1. What does the datasheet demand that I have not drawn?
+2. What if a user does it wrong: polarity, wrong clamp, a short, a live plug, an empty or missing battery?
+3. What happens in reset, in the bootloader, on the other supply, while it is switched off?
+4. Will it do its job in the real system: other boards on the bus, the real motor, what the firmware cannot see?
+
+## 4. Describe the board
 
 Read `docs/describe-a-board.md` and the closest example in `examples/`. They are in the repository of this skill, two folders above this file. Use blocks from `boardc/blocks`. If one is missing, use the `pcb-block` skill.
 Never choose MCU pins yourself unless the user fixed them: `mcu.encoder(...)`, `mcu.pwm(...)`, `mcu.io(...)` leave the choice to the placer, which needs that freedom to avoid crossings.
+`b.floor({"Power entry": (x0, y0, x1, y1), ...})` when position matters for a reason that wire length does not show: heat, noise, an antenna, the hand that plugs a cable.
 
-## 4. `boardc calc`
+## 5. `boardc calc`
 
 Seconds. A failing line is information about the design: change the design, never the limit. Tell the user which decisions the numbers forced
 ("an LDO would sit at 143 °C, so this is a buck").
 
-## 5. `boardc build`
+## 6. `boardc bench`
+
+Seconds. It plugs the circuit in with every combination of supplies, connects every wrong wire, shorts the motors, plugs in a live cable, and compares every pin with its card.
+What it finds is cheap now. What the board honestly cannot do goes into `b.limit(situation, reason)`, in words a user understands. Then ask yourself which situation is missing.
+
+## 7. One stranger checks the circuit
+
+`boardc review <board> --circuit` packs only what is new. Start one new agent with the printed prompt, and follow the `pcb-review` skill for its findings. Pass its questions
+on to the user. Do not place anything before this is through.
+
+## 8. `boardc build`
 
 One to five minutes, longer when it has to search for another placement, so run it in the background. It stops at the first stage that does not hold.
 
@@ -54,15 +77,13 @@ One to five minutes, longer when it has to search for another placement, so run 
 
 After two attempts at the same finding, stop and tell the user what you believe is wrong.
 
-## 6. Look, then show
+## 9. Look, then show
 
 Open the pictures in `report.html`. A clean report can sit on a board with a connector facing inwards. Show the user the render, the numbers that surprised you,
 what is assumed, and what was not checked. Commit each good state.
 
-## 7. Let a stranger attack it
-
-A passing build is the start of the review, not the end of the work. Run the `pcb-review` skill now: new agents criticise the board, two at a time, until both find
-nothing that matters. Then `pcb-order`.
+Then `pcb-order`. A change afterwards brings back only the check of the block that changed. For a board that must not fail, the full review of the finished board by two agents
+is there too: `pcb-review`.
 
 ## Never
 

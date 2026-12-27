@@ -1,0 +1,18 @@
+{
+ "C435835|SOT-223-3_TabPin2": {
+  "dx": -0.158,
+  "dy": 0.0,
+  "footprint": "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
+  "kind": "Extended Part",
+  "maker": "ST(\u610f\u6cd5\u534a\u5bfc\u4f53)",
+  "mpn": "LDL1117S33R",
+  "names_differ": [],
+  "note": "pads are numbered differently, matched by position",
+  "ok": true,
+  "on": "2026-12-27",
+  "package": "SOT-223-4_L6.5-W3.5-P2.30-LS7.0-BR",
+  "pads": 4,
+  "rot": 180,
+  "worst": 0.473
+ }
+}

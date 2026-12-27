@@ -669,7 +669,7 @@ def _met(b, c, p, q):
             return "settled" in q, "left open, the pull-up inside holds it" if "settled" in q else f"{pin} is not connected"
         rails = {n.name for n in b.nets.values() if n.kind in ("power", "ground")}
         hit = [r for r in res if net in r.pins.values() and other(r, net) in rails]
-        return net in rails or bool(hit), f"{hit[0].ref} holds it" if hit else f"on {net}" + ("" if net in rails else ", which nothing holds")
+        return net in rails or bool(hit), f"on {net}" if net in rails else f"{hit[0].ref} holds it" if hit else f"on {net}, which nothing holds"
     if "calc" in q:
         hit = [k for k in b.calcs if q["calc"].lower() in k.title.lower()]
         return bool(hit) and all(k.verdict != "fail" for k in hit), f"{hit[0].title}: {hit[0].value:.4g} {hit[0].unit}" if hit else f"no calculation about \"{q['calc']}\""

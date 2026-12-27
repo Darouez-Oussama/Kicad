@@ -42,7 +42,7 @@ vin = [2.6, 18.0]
 vout = 3.3
 amps = 1.2
 dropout = 0.6
-theta = 110.0          # K/W, minimum copper
+theta = 120.0          # K/W, p. 8
 cin = "1u"                                      # what the datasheet recommends. Behind a USB plug more is too much
 cout = "4.7u"
 

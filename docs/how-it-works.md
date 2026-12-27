@@ -1,10 +1,10 @@
 # How it works
 
 ```
-board.py ─► calculate ─► place + assign pins ─► route ─► KiCad files ─► judge ─► report.html, fab/
-                              ▲                                          │
-                              └── a net is open or a limit is broken: ───┘
-                                  try the next placement
+board.py ─► calculate ─► bench ─► place + assign pins ─► route ─► KiCad files ─► judge ─► report.html, fab/
+                                      ▲                                          │
+                                      └── a net is open or a limit is broken: ───┘
+                                          try the next placement
 ```
 
 Each stage must hold before the next one starts. KiCad is the referee: its own netlist, ERC and DRC read the files that were written.
@@ -64,9 +64,36 @@ A placement you adopted from KiCad is yours: its faults are reported and nothing
 
 A check that cannot run counts as a failure.
 
+## The circuit first
+
+Reviewers have looked at finished boards of this tool 44 times. They found 23 serious faults, and every one was in the circuit. None was in the placement or in the copper. So the circuit
+now has to be finished before anything is placed, while a change costs a minute:
+
+```
+request ─► datasheets read once, facts on cards ─► circuit ─► virtual bench ─► one independent check of what is new ─► layout, once
+```
+
+**Cards.** [`cards.toml`](../boardc/cards.toml) holds what the datasheets say, with page numbers: the limits of every pin, what a pin does before firmware runs, and what the part demands around it. A
+demand that nothing meets stops the build. A part without a card does too.
+
+**The virtual bench.** [`bench.py`](../boardc/bench.py) turns the circuit into a simulation, with the ngspice that comes with KiCad, and mistreats it:
+
+- every combination of supplies, lowest and highest, in reset, running and switched off
+- a supply connected the wrong way round, with and without the others
+- the highest supply, or ground, on every wire of every connector, and across every pair
+- motor leads that touch ground or each other while they are driven
+- a live cable that is plugged in, whose inductance rings with the capacitors
+
+Every pin, resistor, diode, transistor and capacitor is then compared with its limits. That takes about a second. All 18 kinds of faults that the reviews had found are put back into the
+circuits in [`tests/test_bench.py`](../tests/test_bench.py), and the bench sees each one. It was written with those faults in mind, so that proves less than it seems. But on its first day it also
+found one that six reviewers had left open: a live USB plug rings to 8.2 V, and the regulator behind it stood 6.5 V.
+
+**One check, and only of what is new.** Every block has a fingerprint of its parts, values and wiring. What an independent reviewer has passed once is not checked again, on this board or on the
+next. The reviewer gets the new blocks and how they are connected, and has to find a planted fault, so that "looks good" does not count.
+
 ## Review by strangers
 
-Everything above checks a board against rules. None of it notices a wrong idea that the board follows perfectly. So [`review.py`](../boardc/review.py) runs a loop:
+None of the rules notices a wrong idea that the board follows perfectly. For a finished board that must not fail, [`review.py`](../boardc/review.py) runs a loop with two reviewers:
 
 ```
 boardc review ─► two packs, a different fault planted in each ─► two new agents ─► findings ─► answers ─► fix, build ─┐

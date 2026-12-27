@@ -178,6 +178,7 @@ class Board:
         self.accepted = []               # KiCad findings that are right to ignore, each with a reason
         self.homes = {}                  # part -> area of the floor plan
         self.guards = []                 # nets that end a short in time: dict(net, level, seconds)
+        self.hazards = []                # (what can hurt somebody, who released it, in their own words)
         self.excused = []                # situations that this board does not have to master, each with a reason for the user
         self.answers = {}                # (part, demand) -> how it is met, where only words can say it
         self._group, self._count = "", {}
@@ -333,6 +334,10 @@ class Board:
     def guard(self, net, level, seconds):
         """This net rises above level when something is shorted, and switches it off within so many seconds. The bench watches it."""
         self.guards.append(dict(net=str(net), level=level, seconds=seconds))
+
+    def hazard(self, what, released=""):
+        """A part of the board that can hurt somebody. The order sheet stays closed until a qualified person has released it. released: their name and words, given by the user."""
+        self.hazards.append((what, released))
 
     def limit(self, case, why, what=""):
         """Say openly what the board cannot do: the situation (part of its name on the bench) and why. It is printed for the reviewer and for the user."""

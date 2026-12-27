@@ -256,6 +256,17 @@ class Reviewed(unittest.TestCase):
                 self.assertAlmostEqual(c.value, 14.5 ** 2 / 120, 2)
                 self.assertEqual(c.ok, not weak)
 
+    def test_a_hazard_keeps_the_order_sheet_closed(self):
+        from boardc import fab, review
+        b, _ = self.g4()
+        b.folder = Path("/nowhere")
+        with mock.patch.object(review, "status", lambda *_: (True, "Reviewed")), mock.patch.object(review, "unchecked", lambda *_: ({}, [])):
+            self.assertNotIn("Do not order", fab._reviewed(b))
+            b.hazard("Lithium charging can start a fire.")
+            self.assertIn("qualified person", fab._reviewed(b))
+            b.hazards = [("Lithium charging can start a fire.", "released by J. Doe, battery engineer")]
+            self.assertNotIn("Do not order", fab._reviewed(b))
+
     def test_buttons_carry_the_current_their_contacts_need(self):
         """Six reviewers called 0.33 mA untidy, the seventh called it what it is: below the maker's limit."""
         from boardc.blocks import esp32s3, rp2040, stm32

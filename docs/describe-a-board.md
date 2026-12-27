@@ -109,6 +109,8 @@ The check walks KiCad's own netlist from pin to pin through resistors, fuses, bu
 |---|---|
 | `boardc new DIR` | template |
 | `boardc calc DIR` | arithmetic and consistency, in seconds |
+| `boardc bench DIR` | the circuit alone, plugged in and mistreated in a simulator, in seconds. `--all` lists every demand of the datasheets and how it is met |
+| `boardc review DIR --circuit` | before the layout: what is new in the circuit, packed for one independent reviewer |
 | `boardc build DIR` | everything, and `fab/` when it passes: Gerbers, BOM, CPL, `ORDER.md`, `BRINGUP.md`. `--seconds 150` searches longer, `--replace` looks for a new placement |
 | `boardc build DIR --easyeda-models` | the same, with JLCPCB's detailed 3D models where KiCad has none. Needs `pip install easyeda2kicad`. EasyEDA owns the models, so they go into a folder that git ignores: use them for yourself, do not publish them |
 | `boardc review DIR` | packs for two new reviewers. `--findings FILE` reads what one found, `--answer ID fixed "why"` answers it, `--judge` and `--verdict FILE` settle what the designer calls wrong, `--ask` and `--answers FILE` settle faults of other boards with one short question, `--status` says whether the board may be ordered |

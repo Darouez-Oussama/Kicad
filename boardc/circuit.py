@@ -42,6 +42,8 @@ def blocks(b):
         if n.kind == "ground":
             return "GND"
         volts = [round(x, 2) for x in (n.work or n.v)] if n.kind == "power" else ""
+        if volts and volts[0] > 0.9 * volts[1]:              # a regulated rail: its nominal voltage is what a circuit was checked for
+            volts = [round(sum(volts) / 2, 1)]
         return [n.kind, volts, sorted([p.mpn or p.value, pin] for g, p, pin in ends[net] if g == group)]
 
     out = {}
@@ -91,6 +93,8 @@ def fresh(b):
 
 def state(b):
     """(checked, one line) for a board as board.py describes it."""
+    if not (b.folder / "board.py").exists():
+        return False, "Not reviewed yet. Run `boardc review --circuit`"
     b = load(b.folder)
     new = fresh(b)
     if new:
@@ -135,7 +139,7 @@ def _bench(r, skip):
     return "\n".join(t) + "\n"
 
 
-def _brief(b, bad, new, subj, have, asks):
+def _brief(b, new, subj, have, asks, spot):
     old = [t for t in blocks(b) if t not in new and t != LINKS]
     rows = "\n".join(f"| {k} | {', '.join(p.ref for p in ps)} | {'`datasheets/' + have[k] + '`' if k in have else 'none could be fetched'} |" for k, ps in subj.items())
     carried = ("\n## Faults found on other boards\n\nSay for each in `carried` whether it applies here, and why.\n\n" + "\n".join(f"- `{c['id']}`: {c['what']}" for c in asks) + "\n") if asks else ""
@@ -165,7 +169,7 @@ Work only from this folder and from datasheets. Do not look at the project this 
 - `CALCULATIONS.md`: the arithmetic. Open it last
 - `datasheets/`: the datasheet of the very part that would be ordered, where one could be fetched
 
-**One serious fault was planted in the new part.** It is shown the same way in every document. A check that does not report it will be thrown away. Real faults may be there
+**One serious fault was planted in {spot}.** It is shown the same way in every document. A check that does not report it will be thrown away. Real faults may be there
 too, and they are what matters.
 
 ## Four questions
@@ -245,20 +249,26 @@ def pack(b):
         shutil.rmtree(folder)
     folder.mkdir(parents=True)
     victim = b.parts[fault.where[0]]
-    skip = {victim.ref, victim.mpn, victim.value, victim.mpn.split("-")[0]} - {""}
+    named = lambda p: {p.ref, p.mpn, p.value, p.mpn.split("-")[0]} - {""}
+    others = sorted({p.mpn for p in b.parts.values() if p.group in new and bench.card(b, p)} - {victim.mpn})
+    decoys = rng.sample(others, min(3, len(others) // 3))                              # a gap in the lists must not point at the fault
+    skip = set().union(named(victim), *(named(p) for p in b.parts.values() if p.mpn in decoys))
+    if fault.kind == "part" and sum(p.mpn == victim.mpn for p in b.parts.values()) > 1:          # its sisters keep their name, and may be seen
+        skip -= {victim.mpn, victim.value, victim.mpn.split("-")[0]}
     subj = {k: ps for k, ps in datasheets.subjects(bad).items() if any(p.group in new for p in ps)} or datasheets.subjects(bad)
     have, _ = datasheets.gather(bad, folder / "datasheets", only=set(subj))
-    asks = log.get("carried", [])
-    (folder / "BRIEF.md").write_text(_brief(b, bad, new, subj, have, asks), encoding="utf-8")
+    told = {k for q in log["rounds"] if q.get("caught") for k in q.get("carried", {})}
+    asks = [c for c in log.get("carried", []) if c["id"] not in told]                  # each only once
+    (folder / "BRIEF.md").write_text(_brief(b, new, subj, have, asks, "the new part" if victim.group in new else "this circuit, outside the new part"), encoding="utf-8")
     (folder / "DESIGN.md").write_text(review._tables(bad, hide, placed=False), encoding="utf-8")
     (folder / "CALCULATIONS.md").write_text(review._calcs(b, None, hide), encoding="utf-8")
     (folder / "CARDS.md").write_text(_cards(b, new, skip), encoding="utf-8")
     (folder / "BENCH.md").write_text(_bench(r, skip), encoding="utf-8")
-    real = dict(zip(datasheets.subjects(bad), datasheets.subjects(b)))
+    real = review._names(b, bad, fault, subj)
     keys = b.folder / "review" / "keys"
     keys.mkdir(parents=True, exist_ok=True)
     (keys / ".gitignore").write_text("*\n")
-    (keys / f"{n}.json").write_text(json.dumps(dict(fault.record(), ask=list(subj), names={k: real[k] for k in subj}, carried=[x["id"] for x in asks])))
+    (keys / f"{n}.json").write_text(json.dumps(dict(fault.record(), ask=list(subj), names=real, carried=[x["id"] for x in asks])))
     log["rounds"].append(dict(n=n, scope="circuit", pack=name, design=_hash(sigs), copper="", blocks={t: sigs[t] for t in new}, home={p.ref: p.group for p in b.parts.values()},
                               started=time.strftime("%Y-%m-%d"), sheets=[real.get(k, k) for k in have]))
     review._save(b, log)
