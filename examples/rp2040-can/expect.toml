@@ -11,21 +11,21 @@ to = "RP2040:USB_DM"
 [[path]]
 name = "CAN high"
 from = "CAN:H"
-to = "SN65HVD233DR:CANH"
+to = "TCAN3414DR:CANH"
 
 [[path]]
 name = "CAN low"
 from = "CAN:L"
-to = "SN65HVD233DR:CANL"
+to = "TCAN3414DR:CANL"
 
 [[path]]
 name = "Transmit from a GPIO"
-from = "SN65HVD233DR:D"
+from = "TCAN3414DR:TXD"
 to = "RP2040:GPIO?"
 
 [[path]]
 name = "Receive into a GPIO"
-from = "SN65HVD233DR:R"
+from = "TCAN3414DR:RXD"
 to = "RP2040:GPIO?"
 
 [[path]]

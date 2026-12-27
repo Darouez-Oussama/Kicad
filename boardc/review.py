@@ -154,7 +154,7 @@ def _tables(bad, hide):
             n = p.pins.get(q.number)
             also = [r for r in where.get(n, []) if r != f"{p.ref}.{q.number}"]
             use = chosen.get((p.ref, q.number))
-            t.append(f"| {q.number} | {q.name}{f' as {use}' if use else ''} | {p.labels.get(q.number, '')} | {n or 'not connected: ' + p.nc.get(q.number, '')} | {', '.join(also[:8])}{f' and {len(also) - 8} more' if len(also) > 8 else ''} |")
+            t.append(f"| {q.number} | {q.name}{f' as {use}' if use else ''} | {p.labels.get(q.number, '') if place.printable(p) else ''} | {n or 'not connected: ' + p.nc.get(q.number, '')} | {', '.join(also[:8])}{f' and {len(also) - 8} more' if len(also) > 8 else ''} |")
     t += ["", "## Two-pin parts", "", "Pad 1 of a diode is its cathode, pad 1 of a polarised capacitor its plus.", "", "| Part | Value | Rated | Pad 1 | Pad 2 | Maker's number | Footprint | Block |", "|---|---|---|---|---|---|---|---|"]
     for p in b.parts.values():
         if len(p.sym.pins) == 2 and p.ref[0] not in "J" and p.assemble != "none":
@@ -234,7 +234,7 @@ and they are what matters.
 4. Look at every picture and at every page of the PDFs, one layer at a time.
 5. Account for every part in the table below: does it do what this place needs, is it within its ratings, are its pins right?
 6. For each finding, try to prove yourself wrong before you write it down. A finding needs evidence: a datasheet and page, a pin and its net, or a
-   calculation.
+   calculation. A file in `datasheets/` can be for a relative of the part: check its title first.
 
 ## Parts to account for
 

@@ -1,6 +1,6 @@
 # Ordering CAN sensor node, rev A
 
-> **Do not order yet.** The design or its copper has changed since the last review. 2 more clean reviews needed.
+> **Do not order yet.** Review 5 found 1 real problems. They were fixed, and nobody has looked since. 2 more clean reviews needed.
 
 Upload `stm32g4-sensor-revA-gerbers.zip` at jlcpcb.com, then set:
 
@@ -23,8 +23,8 @@ Limits used in this design, to compare with JLCPCB's capability page today:
 
 Top side. Upload `stm32g4-sensor-bom-jlc.csv` and `stm32g4-sensor-cpl-jlc.csv`.
 
-- 27 order codes, 57 placements: 13 basic, 14 extended. Extended parts add a loading fee each.
-- 59 placements were replayed on JLCPCB's own footprints: all land on the right pads.
+- 27 order codes, 56 placements: 12 basic, 15 extended. Extended parts add a loading fee each.
+- 58 placements were replayed on JLCPCB's own footprints: all land on the right pads.
 
 In their preview, check pin 1 and polarity of these. Nothing to add: all were measured.
 

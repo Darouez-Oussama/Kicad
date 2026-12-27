@@ -23,8 +23,8 @@ Limits used in this design, to compare with JLCPCB's capability page today:
 
 Top side. Upload `esp32s3-rs485-bom-jlc.csv` and `esp32s3-rs485-cpl-jlc.csv`.
 
-- 26 order codes, 44 placements: 13 basic, 13 extended. Extended parts add a loading fee each.
-- 45 placements were replayed on JLCPCB's own footprints: all land on the right pads.
+- 25 order codes, 42 placements: 11 basic, 14 extended. Extended parts add a loading fee each.
+- 43 placements were replayed on JLCPCB's own footprints: all land on the right pads.
 
 In their preview, check pin 1 and polarity of these. Nothing to add: all were measured.
 

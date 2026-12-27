@@ -60,10 +60,52 @@ Made under the first rules, which did not ask for every part. It does not count 
 
 Not checked: Espressif ESP32-S3 hardware design guidelines: docs.espressif.com is blocked and documentation.espressif.com returned no text, so the antenna clearance and USB routing rules were not read at the source; PSM712 (ProTek): no datasheet opened, Littelfuse SM712 refused the download. Pins 1 and 2 as lines and 3 as common, and the 26 V clamp, rest on search extracts, on the schematic symbol and on the designer's note; SS14 from MDD: datasheet not opened, Vishay's was used instead; F201 (Littelfuse 451): datasheet refused, so inrush against its melting I2t was not verified; KT-0603G LED, FNR5040S4R7MT inductor, KMR231GLFS switches, TYPE-C-31-M-12, SM04B-SRSS-TB and Phoenix terminals: no datasheets opened; footprints judged from the pictures only; Whether a jumper cap for JP701 is ordered: the parts list shows only the header; Radio range, emissions and surge behaviour: need a measurement.
 
-## Review 5
+## Review 5, 2026-12-26
+
+Planted: a 24 mm cut through the ground on B.Cu under USB_DP and USB_DM. Found: "The bottom ground plane is cut by a 24 mm long, 0.75 mm wide diagonal slot under the ESP32-S3 module, exactly across the USB D+/D- pair, so the pair has no reference plane where it crosses and its return current must go around the slot."
+
+| | Where | Grade | Finding | Evidence | Answer |
+|---|---|---|---|---|---|
+| 5.1 | J601, D302, U401, J801.2 | untidy | From USB alone the 3.3 V budget of 0.7 A needs more than the 0.5 A that the board may take from an ordinary USB port, and the board can neither limit nor detect this because CC1/CC2 go only to 5.1k resistors. | DESIGN.md: +3V3 0.7 A, VBUS 0.5 A at 4.4 to 5.5 V. 0.7 A x 3.3 V / 0.88 = 2.63 W; / 3.96 V (VBUS 4.4 V less D302) = 0.66 A, or 0.58 A at 5.0 V. With 0.5 A the rail can give about 0.53 A at the low end; ESP32-S3 module datasheet p.28 table 6-4 gives 355 mA peak for Wi-Fi TX and the RS-485 driver up to 60 mA (THVD1400 p.5), which leaves about 0.1 A for the Qwiic connector. | **accepted**: The module draws at most 0.36 A at 3.3 V while it transmits, about 0.3 A from USB. Qwiic parts that need more than 0.2 A belong on the 9-14.5 V input. That is for the manual. |
+| 5.2 | R704, R705 | untidy | The two 10 ohm resistors that must limit the surge left over by the TVS are ordinary 1% 0603 chips, while the TI circuit they are copied from asks for pulse-proof types. | THVD1400 datasheet p.18 table 8-1 (parts of figure 8-5): R1, R2 = 10 ohm pulse-proof thick film CRCW0603010RJNEAHP; p.19 item 7 says the same. PSM712 datasheet p.2: 30 V at 30 A 8/20 us (19 V at 1 A), more than the 26 V in the designer's note; bus pins stand 16 V (THVD1400 p.4). (30 - 16) / 10 = 1.4 A, about 20 W peak in a 0.1 W part. | **accepted**: Ordinary resistors stand ESD and small surges. Order the pulse-proof CRCW0603010RJNEAHP, same footprint, when the port has to pass a surge test. |
+| 5.3 | SW501, SW502, R501, R502 | untidy | The buttons have silver contacts rated for at least 1 mA, but the 10k pull-ups let only 0.33 mA flow. | KMR2 datasheet p.1: silver (LFS) minimum current 1 mA, only the ULC version goes down to 1 uA; KMR231G LFS is the standard silver version. 3.3 V / 10k = 0.33 mA. On SW501 the discharge of C503 (1 uF) cleans the contact at each press; SW502 has no capacitor. | **accepted**: Reset and boot buttons are pressed a few times in a board's life, and a second press costs nothing. |
+
+Asked about faults of other boards:
+
+- diffdrive-eth/1.2: does not apply: that is an STM32 ROM that locks onto the first active interface. Here RXD0 (U501.36) is open but has an internal pull-up at reset (ESP32-S3 series datasheet, pin overview table: U0RXD WPU, IE), and the ESP32-S3 ROM offers UART0 and USB together in Joint Download Boot (module datasheet p.14).
+- diffdrive-eth/2.1: does not apply: no motor or bridge. The 1 A fuse is at the input, and an overload on +3V3 is caught by U401 (3.1 A peak limit, then hiccup, AP63203 p.5 and p.11).
+- diffdrive-eth/2.2: does not apply: no electrolytic capacitors. The input ripple of 0.7 A at 1.1 MHz is carried by the ceramic C401 (10 uF 50 V 1206) and C402.
+- stm32g4-sensor/1.1: does not apply: J701 carries only RS-485. D701 (PSM712) and 10 ohm stand before U701, whose bus pins take +/-16 V; no field wire reaches the ESP32-S3. A steady supply voltage above 12 V on A or B would still destroy D701, which the designer states.
+- stm32g4-sensor/1.2: does not apply: R703 (120 ohm) is in series with header JP701, open unless a jumper cap is fitted. The cap itself is not in the parts list.
+
+Parts accounted for: 18 of 18.
+
+Not checked: VBUS left by leakage of D302: 0.13 mA x 4.7k = 0.61 V uses the TYPICAL curve of the SS14 (p.3 fig. 4, 75 C). The guaranteed figure is 0.2 mA at 25 C and 6 mA at 100 C at 40 V (p.2), so a leaky diode on a hot board could pass the 0.8 V at which a USB-C source refuses to switch on. No maximum at 14.5 V is published. 2.2k for R301 would double the margin; Behaviour of U401 at 3.96 V in and full load (duty about 87 %, off time about 120 ns): the datasheet gives no minimum off time; Phoenix 1715721 and 1715734: drawing and wire range not seen, phoenixcontact.com is blocked from here; The datasheets of AO4407A and KT-0603G in the pack are for other parts (FDS9435A, KT-CITAPG): check that the order codes really fetch the parts named; Espressif's layout guide for the USB pair: docs.espressif.com is blocked from here; Radiated emission and actual USB error rate with the slot: needs a field solver or a built board; Real pulse rating of the 10 ohm 0603 that would be bought: no order code beyond '10 1% 0603'.
+
+## Review 6, 2026-12-26
+
+Planted: D301 (SS14) turned round. Found: "D301 is in backwards: its cathode (pad 1) is on VIN and its anode (pad 2) on VSYS, so the 9-14.5 V input is blocked and can never feed the buck converter."
+
+| | Where | Grade | Finding | Evidence | Answer |
+|---|---|---|---|---|---|
+| 6.1 | R704, R705 | untidy | The 10 ohm resistors that must take what the TVS leaves of a surge are ordered as ordinary 1% 0603 parts, while the TI circuit they are copied from asks for pulse-proof ones. | THVD1400DR.pdf p.18, table 8-1: R1 and R2 are '10 ohm pulse-proof thick film', CRCW0603010RJNEAHP; p.19 layout rule 7 says the same. DESIGN.md orders '10 1% 0603'. With the designer's figures, (26 V - 16 V) / 10 ohm = 1 A, so about 10 W for some 20 us in a 0.1 W part. No pulse curve of the part that would be fitted is in the pack, so whether it survives is open. | **accepted**: The same remark as 5.2, with the same answer: a part choice for boards that must pass a surge test. |
+
+Asked about faults of other boards:
+
+- diffdrive-eth/1.2: does not apply: that was an STM32 bootloader. Here the ROM also listens on UART0 (module datasheet p.14), and RXD0 (pin 36) is not connected, but the chip has a weak pull-up on U0RXD at and after reset (ESP32-S3 series datasheet v2.2, table 2-1, p.17), so it idles high. IO0 has an outside 10k pull-up.
+- diffdrive-eth/2.1: does not apply: no motor or other power output. J201 is only an input, 0.5 A behind a 1 A fuse; a short on 3.3 V is limited by U401 (peak 3.1 A at most, AP63203WU-7.pdf p.5).
+- diffdrive-eth/2.2: does not apply: no electrolytic capacitors and no PWM load. C401 is a 10 uF 50 V ceramic that carries about 0.35 A rms at most, half of the 0.7 A load.
+- stm32g4-sensor/1.1: does not apply: J701 goes to a transceiver, not to MCU pins. A and B have a TVS and 10 ohm in series, and U701 stands -16 to +16 V (THVD1400DR.pdf p.4). A steady 30 V would still destroy D701, but it is outside RS-485 and was not asked for.
+- stm32g4-sensor/1.2: does not apply: R703 (120 ohm) is in series with jumper JP701, so termination can be left off on nodes that are not at the end of the bus.
+
+Parts accounted for: 16 of 18.
+
+Not checked: Phoenix 1715721 and 1715734: no datasheet could be fetched, so pin diameter, drill and order code are not confirmed; Pulse rating of the 10 ohm resistors: no maker is named; Radio performance, EMI and heat on the real board: need a prototype; DESIGN.md lists GND, 3V3, SDA, SCL as printed beside J801, but top.png shows only 'QWIIC' there; harmless because the plug is keyed.
+
+## Review 7
 
 Packed, waiting for a reviewer.
 
-## Review 6
+## Review 8
 
 Packed, waiting for a reviewer.

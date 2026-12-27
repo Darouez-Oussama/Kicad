@@ -119,7 +119,7 @@ class Reviewed(unittest.TestCase):
         for block, lines, name in ((can, ("CAN_H", "CAN_L"), "CAN"), (rs485, ("RS485_A", "RS485_B"), "RS485")):
             b, m = self.g4()
             block(b, m, "+3V3")
-            tvs = next(p for p in b.parts.values() if "712" in p.value)
+            tvs = next(p for p in b.parts.values() if p.ref[0] == "D")
             self.assertEqual((tvs.pins["1"], tvs.pins["2"], tvs.pins["3"]), (*lines, "GND"))
             self.assertFalse(any(p.ref[0] == "R" and set(p.pins.values()) == set(lines) for p in b.parts.values()), "120 ohm fixed across the bus")
             self.assertTrue(any(p.ref.startswith("JP") for p, _ in b.on(f"{name}_TERM")))
@@ -132,19 +132,25 @@ class Reviewed(unittest.TestCase):
             b, m = self.g4()
             u, _ = block(b, m, "+3V3")
             direct = u.ref in [p.ref for p, _ in b.on(line)]
-            k = catalogue.part(u.mpn)
-            self.assertTrue(not direct or catalogue.part("PSM712-LF-T7")["lets"] <= k["bus"], u.mpn)
+            tvs = catalogue.part(next(p for p, _ in b.on(line) if p.ref[0] == "D").mpn)
+            self.assertTrue(not direct or tvs["lets"] <= catalogue.part(u.mpn)["bus"], u.mpn)
+
+    def test_a_bus_wire_may_touch_the_supply_beside_it(self):
+        """Four reviewers in a row found a 12 V TVS on a board that runs from 14.5 V."""
+        from boardc.blocks import can, entry, rs485
+        for block in (can, rs485):
+            b, m = self.g4()
+            entry(b, "VIN", (9, 14.5), 0.3, bulk="")
+            block(b, m, "+3V3")
+            c = next(c for c in b.calcs if "bus wire may touch" in c.title)
+            self.assertEqual(c.lo, 14.5)
+            self.assertTrue(c.ok)
 
     def test_rs485_idle_level_is_above_the_receiver_threshold(self):
         from boardc.blocks import rs485
         b, m = self.g4()
         rs485(b, m, "+3V3")
-        c = next(c for c in b.calcs if "Idle bus" in c.title)
-        self.assertGreater(c.lo, 0)
-        self.assertTrue(c.ok)
-        u = next(p for p in b.parts.values() if p.value == "THVD1400DR")
-        for pin, line in (("6", "RS485_A"), ("7", "RS485_B")):                     # the TVS clamps above what the pins stand
-            self.assertTrue(self.pulled(b, line, u.pins[pin]) and u.pins[pin] != line)
+        self.assertTrue(next(c for c in b.calcs if "Idle bus" in c.title).ok)
         self.assertFalse(any(self.pulled(b, n, r) for n in ("RS485_A", "RS485_B") for r in ("GND", "+3V3")), "bias resistors burn when 12 V touches the bus")
 
     def test_motor_bridge_survives_its_surroundings(self):
@@ -160,6 +166,14 @@ class Reviewed(unittest.TestCase):
                 self.assertEqual({p.ref[0] for p, _ in b.on(net)}, {"J", "F"})
         self.assertTrue(next(c for c in b.calcs if "Ripple current" in c.title).ok)
         self.assertGreaterEqual(u.overhang, 0)
+        supply = u.pins[b.pin(u, "Vs")]                                               # a short is switched off in hardware, and nothing can feed it past the shunt
+        self.assertNotEqual(supply, "VM")
+        self.assertEqual({p.ref[0] for p, _ in b.on(supply)}, {"U", "R", "C"})
+        self.assertLess(max(p.value for p, _ in b.on(supply) if p.ref[0] == "C"), "1u")
+        pwm = next(c for c in b.choices if "MOTOR_TRIP" in c.nets)
+        for _, timers, labels in pwm.options:
+            self.assertEqual({l.split("_")[0] for l in labels}, set(timers))          # the break input of the very timer that makes the PWM
+            self.assertTrue(labels[-1].endswith("_BKIN"))
         self.assertIn("heatsink", u.note)
 
     def test_an_open_usb_port_is_empty(self):

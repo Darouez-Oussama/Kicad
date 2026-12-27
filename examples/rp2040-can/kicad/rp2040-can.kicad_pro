@@ -254,10 +254,6 @@
       },
       {
         "netclass": "Signal",
-        "pattern": "/Interfaces/CAN_RS"
-      },
-      {
-        "netclass": "Signal",
         "pattern": "/Interfaces/CAN_TERM"
       },
       {

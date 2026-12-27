@@ -93,7 +93,7 @@ def stm32(b, key, vdd, hse="ABM8-272-T3", hse_pins=("PH0", "PH1"), vcap=(), vdda
     if boot0 and boot0 in names:
         b.connect(u, boot0, "BOOT0")
         b.net("BOOT0", weight=0.4)
-        R(b, "10k", "BOOT0", "GND")
+        R(b, "3.3k" if boot == "usb" else "10k", "BOOT0", "GND")          # silver contacts of the button want 1 mA
         if boot == "usb":
             add(b, "SW", "KMR231GLFS", {"1": "BOOT0", "2": vdd, "SH": "GND"}, value="BOOT")
             b.note("Hold BOOT, tap RESET: ST's ROM bootloader answers over USB (DFU).")

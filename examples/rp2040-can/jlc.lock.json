@@ -1,0 +1,34 @@
+{
+ "C14486|SOT-23": {
+  "dx": 0.021,
+  "dy": -0.0,
+  "footprint": "Package_TO_SOT_SMD:SOT-23",
+  "kind": "Extended Part",
+  "maker": "onsemi(\u5b89\u68ee\u7f8e)",
+  "mpn": "NUP2105LT1G",
+  "names_differ": [],
+  "note": "",
+  "ok": true,
+  "on": "2026-12-27",
+  "package": "SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BL-2",
+  "pads": 3,
+  "rot": 270,
+  "worst": 0.083
+ },
+ "C22396693|SOIC-8_3.9x4.9mm_P1.27mm": {
+  "dx": 0.0,
+  "dy": 0.0,
+  "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+  "kind": "Extended Part",
+  "maker": "TI(\u5fb7\u5dde\u4eea\u5668)",
+  "mpn": "TCAN3414DR",
+  "names_differ": [],
+  "note": "",
+  "ok": true,
+  "on": "2026-12-27",
+  "package": "SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL",
+  "pads": 8,
+  "rot": 270,
+  "worst": 0.125
+ }
+}

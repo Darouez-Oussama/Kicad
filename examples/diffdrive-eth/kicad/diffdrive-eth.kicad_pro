@@ -130,26 +130,8 @@
         "schematic_color": "rgba(0, 0, 0, 0.000)"
       },
       {
-        "name": "Power_0.4mm",
-        "priority": 4,
-        "clearance": 0.132,
-        "track_width": 0.4,
-        "via_diameter": 0.5,
-        "via_drill": 0.3,
-        "diff_pair_width": 0.2,
-        "diff_pair_gap": 0.2,
-        "diff_pair_via_gap": 0.25,
-        "microvia_diameter": 0.3,
-        "microvia_drill": 0.1,
-        "bus_width": 12,
-        "wire_width": 6,
-        "line_style": 0,
-        "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "schematic_color": "rgba(0, 0, 0, 0.000)"
-      },
-      {
         "name": "Analog",
-        "priority": 5,
+        "priority": 4,
         "clearance": 0.132,
         "track_width": 0.2,
         "via_diameter": 0.5,
@@ -167,7 +149,7 @@
       },
       {
         "name": "Pair_90R",
-        "priority": 6,
+        "priority": 5,
         "clearance": 0.127,
         "track_width": 0.239,
         "via_diameter": 0.5,
@@ -185,13 +167,49 @@
       },
       {
         "name": "Pair_100R",
-        "priority": 7,
+        "priority": 6,
         "clearance": 0.127,
         "track_width": 0.178,
         "via_diameter": 0.5,
         "via_drill": 0.3,
         "diff_pair_width": 0.178,
         "diff_pair_gap": 0.127,
+        "diff_pair_via_gap": 0.25,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "bus_width": 12,
+        "wire_width": 6,
+        "line_style": 0,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)"
+      },
+      {
+        "name": "Power_0.5mm",
+        "priority": 7,
+        "clearance": 0.132,
+        "track_width": 0.5,
+        "via_diameter": 0.5,
+        "via_drill": 0.3,
+        "diff_pair_width": 0.2,
+        "diff_pair_gap": 0.2,
+        "diff_pair_via_gap": 0.25,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "bus_width": 12,
+        "wire_width": 6,
+        "line_style": 0,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)"
+      },
+      {
+        "name": "Power_0.6mm",
+        "priority": 8,
+        "clearance": 0.132,
+        "track_width": 0.6,
+        "via_diameter": 0.5,
+        "via_drill": 0.3,
+        "diff_pair_width": 0.2,
+        "diff_pair_gap": 0.2,
         "diff_pair_via_gap": 0.25,
         "microvia_diameter": 0.3,
         "microvia_drill": 0.1,
@@ -394,6 +412,18 @@
       },
       {
         "netclass": "Signal",
+        "pattern": "/Motors/MOTOR_TRIP_B"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/Motors/MOTOR_TRIP_C"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "MOTOR_TRIP"
+      },
+      {
+        "netclass": "Signal",
         "pattern": "/Encoders/LEFT_ENC_A_IN"
       },
       {
@@ -474,6 +504,10 @@
       },
       {
         "netclass": "Power_0.3mm",
+        "pattern": "VBUS"
+      },
+      {
+        "netclass": "Power_0.3mm",
         "pattern": "VSYS"
       },
       {
@@ -541,20 +575,16 @@
         "pattern": "/Motors/RIGHT_M-"
       },
       {
-        "netclass": "Power_0.4mm",
-        "pattern": "VBUS"
-      },
-      {
-        "netclass": "Power_0.4mm",
-        "pattern": "/Motors/LEFT_SENSE"
-      },
-      {
-        "netclass": "Power_0.4mm",
+        "netclass": "Power_0.3mm",
         "pattern": "/Motors/RIGHT_SENSE"
       },
       {
         "netclass": "Analog",
         "pattern": "/MCU/NRST"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "VMOT_SENSE"
       },
       {
         "netclass": "Analog",
@@ -587,6 +617,14 @@
       {
         "netclass": "Pair_100R",
         "pattern": "/Ethernet/ETH_RXN"
+      },
+      {
+        "netclass": "Power_0.5mm",
+        "pattern": "/Motors/LEFT_SENSE"
+      },
+      {
+        "netclass": "Power_0.6mm",
+        "pattern": "VMOT_BRIDGE"
       }
     ]
   },

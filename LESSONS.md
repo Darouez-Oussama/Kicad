@@ -63,3 +63,5 @@ Lessons 15 to 36 come from about a month of generated boards. The details are in
 | 53 | Whoever made the fault must not be the one who dismisses it. | test:test_the_designer_cannot_call_a_serious_finding_wrong_alone |
 | 54 | "Not checked" was written in every review and read by nobody. | test:test_what_nobody_could_check_is_said_aloud |
 | 55 | A fault was fixed on the RS-485 board and left on two CAN boards, because fixing it would have reopened their reviews. A process must not reward silence. | test:test_a_real_fault_is_carried_to_boards_with_the_same_part |
+| 56 | A fuse saves the wires, not the transistor: 6 ms to open, 100 us to live. Protection that has to be fast must not need firmware either. | test:test_motor_bridge_survives_its_surroundings |
+| 57 | A 12 V TVS sat on a bus next to a 14.5 V supply terminal. Four reviewers found it independently, after two earlier ones had called it untidy. | test:test_a_bus_wire_may_touch_the_supply_beside_it |

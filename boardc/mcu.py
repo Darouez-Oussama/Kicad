@@ -70,17 +70,22 @@ class Mcu:
         """Quadrature decoder: CH1 and CH2 of one timer. A and B may be exchanged, that only reverses the count."""
         self.need(name, {a: "TIM{n}_CH1", b: "TIM{n}_CH2"}, ENCODER_TIMERS, swap=True)
 
-    def pwm(self, name, nets, timers=range(1, 21), complementary=False):
-        """Channels of one timer, so that all outputs share a frequency and update together."""
-        nets, options = [str(n) for n in nets], []
+    def pwm(self, name, nets, timers=range(1, 21), complementary=False, trip=None):
+        """Channels of one timer, so that all outputs share a frequency and update together.
+
+        trip: a net that must reach the break input of the same timer, which switches the outputs off without firmware."""
+        nets, options = [str(n) for n in nets] + ([str(trip)] if trip else []), []
+        count = len(nets) - bool(trip)
         for t in timers:
             chans = [(c, self._free(self.funcs.get(f"TIM{t}_CH{c}", []))) for c in range(1, 5)]
             chans = [(c, [p for p in pads if p not in self.avoid]) for c, pads in chans if pads]
-            for pick in itertools.permutations(chans, len(nets)):
-                for combo in itertools.product(*[pads for _, pads in pick]):
+            stops = [p for p in self._free(self.funcs.get(f"TIM{t}_BKIN", [])) if p not in self.avoid] if trip else [None]
+            for pick in itertools.permutations(chans, count):
+                for *combo, stop in itertools.product(*[pads for _, pads in pick], stops):
+                    combo = (*combo, stop) if trip else tuple(combo)
                     if len(set(combo)) == len(combo):
-                        options.append((combo, frozenset({f"TIM{t}"}), tuple(f"TIM{t}_CH{c}" for c, _ in pick)))
-        self._add(name, nets, options, f"{len(nets)} PWM channels of one timer")
+                        options.append((combo, frozenset({f"TIM{t}"}), (*(f"TIM{t}_CH{c}" for c, _ in pick), *([f"TIM{t}_BKIN"] if trip else []))))
+        self._add(name, nets, options, f"{count} PWM channels of one timer" + (" with a break input" if trip else ""))
 
     def adc(self, nets, unit=1):
         """One conversion input each, all on the same converter."""

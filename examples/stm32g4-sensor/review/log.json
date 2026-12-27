@@ -242,6 +242,78 @@
     "PZ254V-11-02P",
     "SM04B-SRSS-TB(LF)(SN)",
     "KT-0603G"
+   ],
+   "reviewer": "a new agent without the design conversation; worked only from this folder and one web lookup of the two Phoenix order codes",
+   "planted": "Q201 is a AO4406A instead of a AO4407A",
+   "caught": true,
+   "caught_by": "Q201 is an AO4406A, an N-channel MOSFET, in a high-side reverse-polarity circuit that only works with a P-channel part: with drain on the fuse, source on the load and gate pulled to GND it never turns on, and its body diode blocks the supply current too.",
+   "checked": [
+    "Both copper layers, enlarged: bottom is an almost unbroken GND plane with a few short links; the longest (AIN1 under U401, about 10 mm) cuts no return path of a fast signal. SW_3V3 stays between U301 and L301.",
+    "Printed text against pad nets for J201, J701, J801, J901 and J1001 in top.png and DESIGN.md: all agree.",
+    "Input scaling: 10 V x 10/32 = 3.125 V, 3.17 V at the 1 % corner, under the lowest VREF+ of 3.234 V. At 30 V, 22k carries 1.2 mA and heats by 32 mW.",
+    "30 V on all four inputs while the board is powered: about 3.4 mA into +3V3, less than U1001, the PWR LED and the MCU draw together. While unpowered: at most 5.5 mA in total, taken up by the same loads; the pins stay clamped to the rail.",
+    "State before firmware runs: CAN_TX held recessive by R1002, RS low through R1001, BOOT0 low through R501, LED_RUN off, I2C lines pulled up to +3V3.",
+    "D1001 hangs on a branch of about 4 mm beyond the point where the cable trace joins, not in line. Not a finding: that is a few nH, and U1001 has 16 kV HBM of its own on the bus pins (SN65HVD233DR.pdf page 6).",
+    "Mechanics: M3 lands clear of the terminal blocks, plug side of J1101 free, no hot part near a cable or an electrolytic.",
+    "CALCULATIONS.md, read last: the listed results hold. It has no entry for the power entry block, which is where Q201 is."
+   ],
+   "not_checked": [
+    "Hole size, pin diameter and body outline of the Phoenix terminal blocks: no drawing in the pack.",
+    "Real supply current of U1001 and of the MCU in a low-power mode, which decides how far +3V3 can rise with 30 V on all inputs: the datasheet gives only a maximum for U1001 and there is no firmware.",
+    "Behaviour of D1001 at 14.5 V beyond the maker's SPICE figures: no DC curve in the datasheet.",
+    "ADC accuracy: no figure was asked for. VREF+ is the filtered 3.3 V rail, so about +-2 % before calibration.",
+    "The replacement MOSFET (AO4407A) and the SM15 class TVS: named from general knowledge, their datasheets were not opened.",
+    "EMC and thermal behaviour: not measurable from these files."
+   ],
+   "parts": {
+    "1715721": "ok, no datasheet in the pack: a web lookup of the Phoenix Contact product page gives MKDS 1,5/2-5,08, 2 positions, 5.08 mm, 17.5 A, which fits the footprint name and 0.3 A. Pad 1 '+' and pad 2 '-' agree with top.png and the copper, cable leaves over the board edge. Hole and body dimensions not compared.",
+    "0451001.MRL": "ok: page 2, 1.00 A, 125 V, breaks 300 A at 32 VDC, 0.153 ohm, melting I2t 0.603 A2s. Load is 0.3 A at most. Charging C301 (10 uF to 14.5 V) through 0.2 ohm is about 0.005 A2s, so inrush does not open it. 1 A code, 2410 body.",
+    "AO4407A": "finding: N-channel part in a P-channel circuit (page 1). Pin order S 1-3, G 4, D 5-8 itself is right.",
+    "SMBJ15A": "ok: page 2, unidirectional, stand-off 15.0 V against 14.5 V, breakdown 16.7-18.5 V, 24.4 V at 24.6 A. That is below the 35 V limit of U301 (its page 4) and the 50 V of C301/C302. Cathode on VIN.",
+    "BZT52C12": "ok for the intended P-channel circuit: page 2, 11.4-12.6 V, 350 mW. Cathode on source, anode on gate; at 24.4 V only about 1.2 mA flows through R201. With the N-channel part now fitted it has no function.",
+    "AP63203WU-7": "ok: pinout on page 1 (FB 1, EN 2, VIN 3, GND 4, SW 5, BST 6) equals the design; fixed 3.3 V with FB on the output (page 9, figure 21); 3.8-32 V in; EN may be tied to VIN (page 2, limit 35 V page 4); 10 uF in, 2 x 22 uF out, 100 nF boot, 4.7 uH as in the application circuits. C302 and C301 sit within about 2 mm of VIN/GND.",
+    "FNR5040S4R7MT": "ok: page 13, 4.7 uH, 0.039 ohm, Isat 3.5 A, Irms 3.0 A against a peak of about 0.66 A. Note: this table lists the 4.7 uH part as FNR5040S4R7NT (+-30 %), not MT (+-20 %); confirm the code when ordering. At -30 % the peak is still under 1 A, so either works.",
+    "STM32G431CBT6": "ok: all 48 pins compared with figure 8 on page 45. ADC1_IN4 on PA3 (page 52), IN15 on PB0 (53), IN14 on PB11 (54), IN5 on PB14 (55), FDCAN1 on PA11/PA12, I2C1 SCL on PA15 and SDA on PB9 (pages 57-60). VBAT, three VDD, VDDA, VREF+ all supplied; decoupling n x 100 nF + 4.7 uF and 1 uF as in figure 16 (page 68). BOOT0 pulled low, NRST has 100 nF.",
+    "KMR231GLFS": "ok: page 2 (B-12): the two terminals along each long side are one contact, the pair on the ground-pin side is pad 1. On the board that pair is NRST and the other pair plus the ground pin are GND. Not permanently closed.",
+    "ABM8-272-T3": "ok: page 1, 12 MHz, CL 10 pF, ESR 50 ohm maximum, C0 3 pF; page 2, crystal on pads 1 and 3, 2 and 4 are case and go to GND. 12 pF / 2 + about 4 pF stray = 10 pF. Critical gm = 0.19 mA/V against 1.5 mA/V allowed (STM32G431CBT6.pdf, HSE table, about page 100).",
+    "PZ254V-11-06P": "ok: page 1, 6 pins at 2.54 mm, 1.02 mm holes. Order 3V3, CLK, GND, DIO, RST, GND matches the printing in top.png and the ST-Link SWD order.",
+    "1715734": "ok, no datasheet in the pack: a web lookup of the Phoenix Contact product page gives MKDS 1,5/3-5,08, 3 positions, 5.08 mm, 17.5 A. Printing beside each pole (AIN1 AIN2 GND, AIN3 AIN4 GND, H L GND) agrees with the pads for J801, J901 and J1001, and all three open over the board edge. Hole and body dimensions not compared.",
+    "BAT54S,215": "ok: page 1, series pair: pin 1 anode, pin 2 cathode, pin 3 common; so GND, +3V3, signal are right. 30 V reverse, VF 0.40 V at 10 mA (page 2). At 30 V in, about 0.84 mA per channel goes into +3V3 and the pin sees at most about 3.7 V, under the 4.0 V limit of the TT pins. The PDF in the pack is from Diodes Inc., while the ',215' code is Nexperia's; same standard pinout.",
+    "SN65HVD233DR": "ok: page 5 pinout D GND VCC R LBK CANL CANH RS equals the design. LBK low = normal mode, RS 10 k to GND = slope control about 15 V/us (page 4), loop delay 190 ns maximum. 3.3 V supply, 100 nF at the pin, D pulled up with 10 k as page 28 advises.",
+    "PSM712-LF-T7": "finding: 12 V stand-off is below the board's own supply voltage. Pins (1 and 2 lines, 3 common, page 1) and surge clamp (30 V at 30 A, page 2, under the 36 V of the transceiver) are right.",
+    "PZ254V-11-02P": "ok: page 1, 2 pins at 2.54 mm. In series with R1003 it switches the 120 ohm termination; labelled 120R on the board.",
+    "SM04B-SRSS-TB(LF)(SN)": "ok: side-entry 4-circuit SH header, 1.0 mm, 1 A (pages 1-2). Order GND, 3V3, SDA, SCL is the Qwiic order as I know it; plug opens over the board edge; both solder tabs are on GND.",
+    "KT-0603G": "ok: VF 2.5-3.0 V at 5 mA, 20 mA maximum (page 3). With 220 ohm on 3.3 V about 2 mA flows. Anode to +3V3 or PB12, cathode to the resistor. The maker's pin 1 is the anode while pad 1 of the footprint is the cathode, so check the rotation in the assembly preview."
+   },
+   "carried": {
+    "diffdrive-eth/1.1": "does not apply: there is no Ethernet PHY. NRST drives only the MCU, SW501, C501 and J701.5.",
+    "diffdrive-eth/1.2": "does not apply: BOOT0 is held low by R501, there is no BOOT button, and programming is over SWD on J701. The ROM bootloader is not used, so floating PA10 does no harm; PB11 is AIN3 with 10 k to GND.",
+    "diffdrive-eth/2.1": "does not apply: no motor or bridge. The only load is the 3.3 V buck, 0.3 A at most behind a 1 A fuse, and the buck has its own current limit (AP63203WU-7.pdf page 10).",
+    "diffdrive-eth/2.2": "does not apply: there are no electrolytic capacitors and no motor ripple. C301 is ceramic, 10 uF 50 V.",
+    "esp32s3-rs485/1.2": "does not apply: the CAN cable has a TVS (D1001) and the transceiver stands 16 kV HBM on the bus pins (SN65HVD233DR.pdf page 6). The analog terminals have 22 k in series and Schottky clamps.",
+    "esp32s3-rs485/3.2": "does not apply for surges: PSM712 clamps at 30 V at 30 A (page 2) and the SN65HVD233 bus pins stand +-36 V (page 5). The same TVS has another problem with a steady voltage, see the second finding.",
+    "rp2040-can/1.1": "does not apply: R1002, 10 k to +3V3, holds CAN_TX recessive, and there is no RP2040-style default pull-down on PA12.",
+    "rp2040-can/1.2": "does not apply: R1003 is in series with jumper JP1001, so the termination can be removed.",
+    "rp2040-can/1.3": "does not apply: ABM8-272-T3 has 50 ohm maximum ESR and 10 pF load (page 1). On the STM32G431 the critical gm is about 0.19 mA/V against 1.5 mA/V allowed."
+   },
+   "findings": [
+    {
+     "id": "4.1",
+     "where": [
+      "D1001",
+      "CAN_H",
+      "CAN_L",
+      "J1001"
+     ],
+     "grade": "degraded",
+     "sure": "medium",
+     "what": "The CAN TVS is an RS-485 type with 12 V stand-off, below this board's own 14.5 V supply, so a bus wire that touches the supply burns the TVS although the transceiver would survive it.",
+     "evidence": "PSM712-LF-T7.pdf page 2: VWM 12.0 V, V(BR) minimum 13.3 V at 1 mA; page 4 SPICE table for the 12 V side: BV 13.3 V, Rs 0.40 ohm. At 14.5 V: (14.5 - 13.3) / 0.40 = 3 A, about 43 W steady in a SOT-23, limited only by the supply; there is no resistor or fuse in the CAN lines. SN65HVD233DR.pdf page 5: bus pins stand -36 to +36 V. The designer's own note on schematic page 6 says that a steady voltage above 12 V burns it. Not certain: a part with a high breakdown voltage may draw much less at 12 to 13 V.",
+     "consequence": "One wiring mistake between the supply pair and the CAN pair (same style of screw terminal, same cable run) destroys D1001. If it fails shorted, CAN_H or CAN_L is tied to GND and the whole bus stops, not only this node.",
+     "fix": "Use a dual SOT-23 TVS with at least 15 to 16 V stand-off that still clamps below 36 V at the expected surge current (the SM15 class has the same pinout; check its table), instead of the PSM712.",
+     "answer": "fixed",
+     "why": "NUP2105L with 24 V standoff, and a TCAN3414 whose bus pins stand 58 V behind it. The TVS lets 44 V through at most. A bus wire may now touch 24 V."
+    }
    ]
   },
   {
@@ -264,6 +336,130 @@
     "BAT54S,215",
     "SN65HVD233DR",
     "PSM712-LF-T7",
+    "PZ254V-11-02P",
+    "SM04B-SRSS-TB(LF)(SN)",
+    "KT-0603G"
+   ],
+   "reviewer": "a new agent (Claude) without the design conversation; saw only this folder and datasheets",
+   "planted": "R801 is 2.2k instead of 22k",
+   "caught": true,
+   "caught_by": "R801, the top resistor of the AIN1 divider, is 2.2 k where the other three inputs (R803, R901, R903) have 22 k, so AIN1 can neither measure 0-10 V nor survive 30 V.",
+   "checked": [
+    "Reverse supply: Q201 body diode blocks, gate sits at GND, nothing after it sees the reversed voltage (circuit, AO4407A datasheet)",
+    "AIN2, AIN3, AIN4: 10 V gives 3.125 V; 30 V gives 1.2 mA and 32 mW in the 22 k resistor, pin at about 3.7 V against 4.0 V absolute maximum (STM32G431 table 14, p.69)",
+    "Pins PA3, PB0, PB14 (TT_a) and PB11 (FT_a) allow no positive injection (table 15, p.70); the Schottky clamps conduct first",
+    "Before firmware runs: CAN_TX is pulled recessive by R1002, BOOT0 low by R501, RUN LED off, Rs fixed by R1001",
+    "NRST: button, 100 nF, SWD header; internal pull-up is enough",
+    "SWD: SWDIO PA13, SWCLK PA14, NRST, 3V3 and GND on J701; firmware does not need the ROM bootloader",
+    "I2C pull-ups 2.2 k to 3.3 V: 1.5 mA, right for 400 kHz",
+    "R1003 120 ohm: 75 mW at 3 V differential, 0603 stands 0.1 W",
+    "Copper pages 1 and 2: ground plane on the bottom is cut only by a few short traces, the longest being AIN1 under U401; input capacitors beside U301; crystal beside pins 5 and 6; D1001 lies on the way from J1001 to U1001 for CANH, on a branch of about 7 mm for CANL",
+    "Printing on top.png: + and - at J201, AIN1 to AIN4, GND, H, L, SWD names agree with the pads; cathode bands of D201 and D202 at the VIN side",
+    "Reference: VREF+ is the buck's 3.3 V through a ferrite, 1 % by AP63203 p.5; accuracy was not asked for, and firmware can correct with the internal reference"
+   ],
+   "not_checked": [
+    "1715721 and 1715734: no datasheet, so contact ratings, hole sizes and wire range are not verified",
+    "Power rating of the exact 0603 resistors: no maker's number is given; 0.1 W assumed for R801",
+    "FB401 BLM18AG601SN1D and the capacitors: no datasheet in the pack; only values and voltage ratings compared",
+    "BAT54S from Nexperia: download refused, checked on the Diodes Inc. datasheet instead",
+    "ROM bootloader pins (AN2606): not in the pack; not needed because programming is over SWD",
+    "EMC, real thermal behaviour and firmware: cannot be judged from this pack"
+   ],
+   "parts": {
+    "1715721": "not checked: no datasheet could be fetched. From the pictures and DESIGN.md: pad 1 = VIN_IN printed +, pad 2 = GND printed -, wire openings face the south edge; 0.3 A load. Ratings not verified.",
+    "0451001.MRL": "ok: p.1-2: 1 A very fast, 125 V, breaks 300 A at 32 VDC, I2t 0.60 A2s, 0.153 ohm. Load is 0.3 A. Charging C301 (10 uF to 14.5 V) is well under 0.01 A2s, so plugging in does not blow it. It opens when D201 conducts on a steady overvoltage.",
+    "AO4407A": "ok, but the PDF in the pack is the wrong one: it is onsemi FDS9435A. Checked against the AO4407A datasheet from aosmd.com (Rev 11.1, p.1-2): -30 V, +-25 V gate, 13 mohm at -10 V, 17 mohm at -6 V; pins S 1-3, G 4, D 5-8. Drain to the fuse, source to the load, gate through R201 to GND: right way round for reverse polarity.",
+    "SMBJ15A": "ok: p.2: stand-off 15 V (supply up to 14.5 V), breakdown 16.7-18.5 V, clamp 24.4 V at 24.6 A. Unidirectional, cathode on VIN after the MOSFET, band drawn at the VIN pad. The clamp is below AP63203 35 V, C301/C302 50 V and Q201 30 V.",
+    "BZT52C12": "ok: p.2: 11.4-12.6 V at 5 mA, 350 mW. Cathode on source (VIN), anode on gate; at 24.4 V it takes 1.2 mA through R201, 15 mW. Keeps VGS under 25 V.",
+    "AP63203WU-7": "ok: p.1-5: FB1 EN2 VIN3 GND4 SW5 BST6 all match; 3.8-32 V in, 35 V absolute, EN may go straight to VIN; fixed 3.3 V so FB goes to the output (fig. 21, p.9); 100 nF bootstrap, 10 uF in and 2x22 uF out as in the maker's circuit; 1.1 MHz.",
+    "FNR5040S4R7MT": "ok: p.13: 4.7 uH, 39 mohm max, Isat 3.5 A, Irms 3.0 A against 0.35 A load and 0.66 A peak; Isat is also above the converter's 3.1 A peak limit. The table lists the 4R7 as suffix NT (30 %), the order code says MT (20 %).",
+    "STM32G431CBT6": "ok: all 48 pins against LQFP48 fig. 8, p.45. ADC1_IN4 PA3, IN15 PB0, IN14 PB11, IN5 PB14 on p.52-55. FDCAN1 on PA11/PA12, I2C1_SCL PA15, I2C1_SDA PB9 (AF tables p.61-62). VDD, VDDA, VREF+ and VBAT all supplied and decoupled. BOOT0 held low.",
+    "KMR231GLFS": "ok: p.B-12: the two pads of a long side are one contact and the ground tab sits on a long side; the copper joins them the same way (NRST right, GND left). Silver contacts are specified from 1 mA, the NRST pull-up gives about 0.1 mA, but C501 discharges through the contact at each press.",
+    "ABM8-272-T3": "ok: p.1-2: 12 MHz, CL 10 pF, ESR 50 ohm max, C0 3 pF, crystal on 1 and 3, case on 2 and 4: matches. 12 pF each plus about 4 pF stray gives 10 pF. Needed gm 0.19 mA/V against 1.5 mA/V max (STM32G431 p.100).",
+    "PZ254V-11-06P": "ok: 2.54 mm single row, 0.64 mm square pins, 3 A. Order 3V3, CLK, GND, DIO, RST, GND agrees with the printing.",
+    "1715734": "not checked: no datasheet could be fetched. From the pictures and DESIGN.md: J801, J901 and J1001 have the printed name beside the right pad (J1001 pad 1 = H at the bottom), wire openings face the board edges. Ratings not verified.",
+    "BAT54S,215": "ok: BAT54S p.1: pin 1 anode, pin 2 cathode, pin 3 middle. Board has 1 GND, 2 +3V3, 3 signal. VF 0.32 V at 1 mA, 0.4 V at 10 mA keeps the pin under 4.0 V. The PDF is from Diodes Inc., the order code is Nexperia's; Nexperia's site refused the download.",
+    "SN65HVD233DR": "ok: p.5: D1 GND2 VCC3 R4 LBK5 CANL6 CANH7 RS8 match. LBK to GND = normal mode. RS through 10 k = slope control, loop delay 190 ns max (p.9), usable. 3.0-3.6 V supply.",
+    "PSM712-LF-T7": "finding: pins right (1, 2 lines, 3 common, p.1-2) and 30 V clamp is under the transceiver's 36 V, but the 12 V stand-off is below the 14.5 V supply. See the D1001 finding.",
+    "PZ254V-11-02P": "ok: same drawing as the 6-pin one. Used as the jumper that puts R1003 (120 ohm) between CANH and CANL. The shunt itself has to be ordered separately.",
+    "SM04B-SRSS-TB(LF)(SN)": "ok: 1.0 mm side entry, 1 A, 50 V (p.1). 1 GND, 2 3V3, 3 SDA, 4 SCL is the Qwiic order. Opening faces the north edge.",
+    "KT-0603G": "ok: p.2-3: green, VF 2.5-3.0 V at 5 mA, 20 mA max; about 2 mA here. Cathodes go to the resistors. The maker numbers the anode 1 and the cathode 2, the footprint has the cathode as pad 1: tell the assembler to go by the cathode mark."
+   },
+   "carried": {
+    "diffdrive-eth/1.1": "does not apply: there is no Ethernet PHY; NRST goes only to U401, C501, SW501 and J701.",
+    "diffdrive-eth/1.2": "does not apply: PA10 floats here too, but the ROM bootloader is not used. BOOT0 is held low by R501, there is no BOOT button, and programming is over SWD on J701.",
+    "diffdrive-eth/2.1": "does not apply: no motor driver. F201 is 1 A for a 0.3 A load and the converter limits its own output current (2.5-3.1 A peak, hiccup; AP63203 p.5, p.10).",
+    "diffdrive-eth/2.2": "does not apply: no electrolytic capacitors and no motor ripple; all capacitors are ceramic.",
+    "esp32s3-rs485/1.2": "does not apply: CAN has D1001 at the connector, and the analog inputs have a series resistor, a clamp and 10 nF. R801 weakens this on AIN1, see that finding.",
+    "esp32s3-rs485/3.2": "does not apply: PSM712 clamps at 30 V at 30 A at most (p.2), and the SN65HVD233 bus pins stand +-36 V (p.5). The same TVS has another problem here, its 12 V stand-off: see the D1001 finding.",
+    "rp2040-can/1.1": "does not apply: R1002 pulls CAN_TX to +3V3 with 10 k, inside the 1 k to 10 k that TI advises (SN65HVD233 p.28).",
+    "rp2040-can/1.2": "does not apply: R1003 is connected only when JP1001 is closed.",
+    "rp2040-can/1.3": "does not apply: ABM8-272-T3 has 50 ohm and 10 pF (p.1); the oscillator needs 0.19 mA/V of the 1.5 mA/V allowed (STM32G431 p.100)."
+   },
+   "findings": [
+    {
+     "id": "5.1",
+     "where": [
+      "D1001",
+      "J1001"
+     ],
+     "grade": "degraded",
+     "sure": "medium",
+     "what": "The CAN TVS is an RS-485 part with a 12 V stand-off on a node that runs from up to 14.5 V, so a CAN wire that touches the supply wire can burn the TVS although the transceiver would survive it.",
+     "evidence": "PSM712-LF-T7 p.2: stand-off 12.0 V, breakdown from 13.3 V at 1 mA. The supply asked for is 9-14.5 V. SN65HVD233 p.5: CANH and CANL stand -36 to +36 V continuously. Nothing between J1001 and D1001 limits the current, and the fuse F201 is not in that path when the short is in the cable. The designer's own note says that a steady voltage above 12 V on a bus wire burns the TVS. Against myself: at 12-13 V nothing happens, and the maximum breakdown voltage is not in the datasheet, so not every part would conduct at 14.5 V.",
+     "consequence": "A miswired or chafed cable on a system at 13.3-14.5 V overheats the SOT-23 TVS. TVS diodes usually fail short, which then pulls CANH or CANL to GND and stops the whole bus, not only this node.",
+     "fix": "Use a CAN TVS in SOT-23 with 24 V stand-off (the usual pin 1/2 lines, pin 3 GND) and check its clamping voltage against the transceiver's +-36 V steady and +-100 V transient (through 100 ohm) limits. Or accept it and write the 12 V limit beside the connector and in the manual.",
+     "answer": "fixed",
+     "why": "NUP2105L with 24 V standoff, and a TCAN3414 whose bus pins stand 58 V behind it. The TVS lets 44 V through at most. A bus wire may now touch 24 V."
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "pack": "3a1627c046",
+   "design": "ea61eaba634404ae",
+   "copper": "5cbca24b8e8f4cc1",
+   "started": "2026-12-27",
+   "sheets": [
+    "0451001.MRL",
+    "AO4407A",
+    "SMBJ15A",
+    "BZT52C12",
+    "AP63203WU-7",
+    "FNR5040S4R7MT",
+    "STM32G431CBT6",
+    "KMR231GLFS",
+    "ABM8-272-T3",
+    "PZ254V-11-06P",
+    "BAT54S,215",
+    "TCAN3414DR",
+    "NUP2105LT1G",
+    "PZ254V-11-02P",
+    "SM04B-SRSS-TB(LF)(SN)",
+    "KT-0603G",
+    "KT-0603G"
+   ]
+  },
+  {
+   "n": 7,
+   "pack": "0fef4dd5fc",
+   "design": "ea61eaba634404ae",
+   "copper": "5cbca24b8e8f4cc1",
+   "started": "2026-12-27",
+   "sheets": [
+    "0451001.MRL",
+    "AO4407A",
+    "SMBJ15A",
+    "BZT52C12",
+    "AP63203WU-7",
+    "FNR5040S4R7MT",
+    "STM32G431CBT6",
+    "KMR231GLFS",
+    "ABM8-272-T3",
+    "PZ254V-11-06P",
+    "BAT54S,215",
+    "TCAN3414DR",
+    "NUP2105LT1G",
     "PZ254V-11-02P",
     "SM04B-SRSS-TB(LF)(SN)",
     "KT-0603G"
@@ -345,6 +541,27 @@
    "evidence": "Hardware design with RP2040, crystal section (search excerpt): ABM8-272-T3, max ESR 50 ohm, CL 10 pF, 15 pF capacitors, 1 k series; other crystals must be tested over temperature. X322512MSB4SI (C9002): 20 pF, ESR 80 ohm in the JLCPCB listing. Needed gain goes as ESR x (CL + C0)^2: with C0 = 3 pF, 1.6 x (23/13)^2 = 5 times the guide's crystal. Against myself: an older version of the guide used an 18 pF crystal with 27 pF capacitors and 1 k, which leaves about 2 times. The load capacitance itself is right (30/2 + 4 = 19 pF).",
    "parts": [
     "ABM8-272-T3"
+   ]
+  },
+  {
+   "id": "rp2040-can/3.1",
+   "grade": "degraded",
+   "what": "The TVS is an RS-485 type with 12 V stand-off, so a CAN wire that touches a 12 V vehicle supply (up to about 14.4 V) or a 24 V supply burns D701, although the transceiver behind it would survive.",
+   "evidence": "PSM712 datasheet p.2: V_WM 12 V, V_BR 13.3 V min at 1 mA, V_C 19 V at 1 A for pins 1/2 positive; p.1 names RS-485 as the application. SN65HVD233 datasheet p.5: CANH/CANL -36 to +36 V absolute maximum. At 24 V the TVS is far into breakdown (over 1 A at about 19 V = about 19 W continuous in a SOT-23), limited only by the wiring. The designer's own note says that a steady voltage above 12 V burns it. The request does not say that the adapter is for vehicles, hence 'medium'.",
+   "parts": [
+    "1715734",
+    "NUP2105LT1G"
+   ]
+  },
+  {
+   "id": "rp2040-can/4.1",
+   "grade": "degraded",
+   "what": "The bus TVS is an RS-485 part with 12 V stand-off, so a CAN wire that touches a 12 V vehicle battery or a 24 V supply burns the TVS, although the transceiver behind it is made to survive exactly that.",
+   "evidence": "PSM712 datasheet page 2: pins 1 and 2 against 3 have VWM 12 V and V(BR) from 13.3 V at 1 mA; page 1: designed specifically for RS-485; it is rated for 8/20 us pulses only. A charging 12 V vehicle system is at 13.8 to 14.4 V, an industrial supply at 24 V. SN65HVD233 datasheet page 1 and page 5: bus pins survive -36 to +36 V continuously. There is no series resistor or fuse between J701 and D701. Against this finding: the designer's own note admits it (a steady voltage above 12 V burns the TVS), and the request does not name a bus voltage, hence medium.",
+   "parts": [
+    "1715734",
+    "NUP2105LT1G",
+    "TCAN3414DR"
    ]
   }
  ]

@@ -1,6 +1,6 @@
 # Reviews of Differential drive controller, revision A
 
-**The design or its copper has changed since the last review. 2 more clean reviews needed.**
+**Review 5 found 1 real problems. They were fixed, and nobody has looked since. 2 more clean reviews needed.**
 
 Made by `boardc review`. Every review was done by an agent that had not seen the design conversation or the other reviews. One fault was planted in each
 pack: a reviewer who misses it is replaced.
@@ -43,10 +43,44 @@ No other findings.
 
 Not checked: HR911105A magjack: datasheet host blocked. The pin map and the LED polarity (anodes on 9 and 12, cathodes on 10 and 11) come from the symbol in the schematic only; Whether the ROM bootloader reaches USB DFU with PB11 (USART3_RX) held low by R1111, 4.7k. AN2606 Rev 71 page 50 allows a known low or high level and lists no such limitation for the F407, so it is not a finding. Try it on the first board; SWD works in any case; Which row of the L298N leads has the odd pins: the ST text tables do not say. I relied on the KiCad footprint, which has pin 1 and the other odd pins in the row away from the tab; Parts whose datasheets I did not open: SMBJ15A from Ruilon, SS14 and SS36 from MDD, both crystals, the inductors, the fuses, the buttons, the USB-C receptacle and the LEDs; Motor stall current, encoder supply current and cable lengths: the request does not give them. The 2 A fuses and the 1 A motor budget are the designer's assumptions.
 
-## Review 4
+## Review 4, 2026-12-26
 
-Packed, waiting for a reviewer.
+Planted: a 24 mm cut through the ground on In1.Cu under LEFT_PWM. Found: "A slot 0.8 mm wide and about 24 mm long is cut diagonally through the ground plane between the L298N and the STM32, straight across the L298N control lines, both current-sense nets and the ground return of the right motor bridge."
 
-## Review 5
+| | Where | Grade | Finding | Evidence | Answer |
+|---|---|---|---|---|---|
+| 4.1 | J1801, J1901 | untidy | The text RIGHT ENC is printed in the 3.4 mm gap between the two identical encoder connectors, so it reads as the name of either one, and the right encoder's connector is the left-hand one of the pair. | top.png: RIGHT ENC stands vertically at x of about 29.4 mm, between J1901 (body about 16 to 28.5 mm, right encoder) and J1801 (about 32 to 44.5 mm, left encoder). Both are B4B-XH-A with the same pinout (5V, A, B, GND). The motors run the other way: LEFT MOTOR J1501 at x = 17.3, RIGHT MOTOR J1601 at x = 76.9 (DESIGN.md, Placement). | **fixed**: Names keep 2.5 mm more distance from other connectors than from their own, and each encoder now sits on the side of its motor. |
+| 4.2 | D1501, D1502, D1503, D1504, D1601, D1602, D1603, D1604, U1701, Q201 | untidy | Three order names lead to a datasheet that is not for the part drawn: SS36 to an SMC diode on SMA pads, SN74LVC14ADR to the SN74HC14, and AO4407A to the FDS9435A. | SS36.pdf p. 1 (Vishay): case SMC (DO-214AB), while the footprint is D_SMA. SN74LVC14ADR.pdf is TI SCLS085L for the SN74HC14; p. 4 allows V_I up to V_CC only, and here V_CC is 3.3 V with inputs pulled up to 5 V. AO4407A.pdf is onsemi FDS9435A (5.3 A, 50 mohm at -10 V). The right parts are fine: TI SCAS285AC p. 1 gives the SN74LVC14A inputs up to 5.5 V, and the AOS AO4407A sheet p. 1 gives -30 V, -12 A, +/-25 V gate, 13 mohm at -10 V. The brief says the pads of the order codes were checked by machine, so the codes may be right and only the fetched sheets wrong. | **wrong**: The order codes are right: C16015 is MDD's SS36 in SMA, C133541 TI's LVC14A, C16072 AOS's AO4407A. Only the fetched sheets were wrong, and are now taken by order code. |
+| 4.3 | SW702, R701 | untidy | The BOOT button switches less current than its silver contacts are specified for. | KMR231GLFS.pdf p. 1 (B-11): silver contacts need at least 1 mA; only the ULC version goes down to 1 uA. SW702 closes 3.3 V onto R701 = 10 k, which is 0.33 mA. RESET (SW701) is better off, because it discharges C701 (100 nF) at each press. | **fixed**: 3.3 k at BOOT0, so the button switches 1 mA. |
 
-Packed, waiting for a reviewer.
+Asked about faults of other boards:
+
+- esp32s3-rs485/2.1: does not apply: R401 (4.7 k, with R1003 + R1004 4.46 k) discharges VBUS. SS14 leakage at 12.6 V is about 0.13 mA typical at 75 C (SS14.pdf fig. 4), so VBUS stays near 0.58 V, below 0.8 V. The margin is on typical leakage, not on a maximum.
+- esp32s3-rs485/3.1: does not apply: U1001 pin 5 is on USB_CLAMP with C1001 only, not on VBUS, so the D+ pull-up has no path through the array to VBUS.
+- rp2040-can/1.3: does not apply: this is an STM32F407, not an RP2040, and the ordered ABM8-272-T3 is 10 pF and 50 ohm max (datasheet p. 1). Critical gm is at most 0.33 mA/V against 1 mA/V allowed (STM32F407 HSE table).
+- stm32g4-sensor/1.1: does not apply: no input here is meant for 30 V. Encoder lines are 5 V into an SN74LVC14A that takes 5.5 V, the current inputs see 0.1 to 0.2 V, and VBUS sensing gives 3.46 V at 5.5 V on a 5 V tolerant pin.
+
+Parts accounted for: 28 of 28.
+
+Not checked: How much noise the slot causes in millivolts: needs measurement or field simulation; Which exact supplier codes will be ordered for SS36, SN74LVC14ADR and AO4407A: they are not in the pack; Datasheet PDFs of 1715721 and EEHZA1V101P: figures come from web search results of the makers' pages; Saturation and heating current of FNR5040S4R7MT in the maker's own table: that page was not read; How the heatsink is held: neither its shape nor the housing is in the pack, and the L298N's leads should not carry it on a moving robot; Impedance of the Ethernet pairs and RMII track lengths: no netlist lengths in the pack, only the designer's figures.
+
+## Review 5, 2026-12-26
+
+Planted: U301 is a AP63203WU-7 instead of a AP63205WU-7. Found: "The 5 V buck U301 is an AP63203WU-7, the fixed 3.3 V version, with FB tied straight to the output, so the rail called +5V regulates at 3.3 V; it should be the AP63205WU-7."
+
+| | Where | Grade | Finding | Evidence | Answer |
+|---|---|---|---|---|---|
+| 5.1 | F1501, F1502, F1601, F1602, U1401, R1501, R1601 | degraded | The 2 A motor fuses are far too slow to save the L298N when a motor lead touches ground, and the low-side sense resistors cannot see that fault, so nothing on the board limits it within the bridge's ratings. | 0466002.NRHF.pdf p.1: at 200 % (4 A) it opens within 5 s, at 300 % (6 A) within 0.2 s, melting I2t 0.2326 A2s, i.e. about 6 ms at 6 A. L298N.pdf p.2: 2 A DC, 2.5 A repetitive, 3 A non-repetitive for 100 us only; it lists overtemperature protection but no current limit. A lead shorted to ground runs from VMOT through the upper transistor and the fuse to ground, not through SENSE_A/B (pins 1, 15), so LEFT_CURRENT and RIGHT_CURRENT stay near zero. | **fixed**: A shunt in the bridge's supply and a transistor raise the break input of the PWM timer at 2.6 to 3.8 A. The outputs go off in about 17 us without firmware. The fuses stay for the wires. |
+| 5.2 | U601, VMOT | untidy | The MCU cannot measure VMOT, although it can run from USB without it and the board is meant for a 9 to 12.6 V (3-cell) battery. | DESIGN.md: no pin of U601 is on VMOT or on a divider from it; only VBUS is sensed (PE3). U601 is fed from VSYS, which USB alone can supply through D402. L298N.pdf p.7 section 1.2: the enable input must be low before the supply is turned on and before it is turned off, which firmware cannot do without knowing VMOT. | **fixed**: The motor supply is divided to a converter input, so firmware knows the battery and can keep the enables low until it is there. |
+| 5.3 | D1501, D1502, D1503, D1504, D1601, D1602, D1603, D1604 | untidy | The order code 'SS36' does not fix the package: the datasheet in the pack is for an SMC part, while the board has SMA pads. | SS36.pdf (Vishay 88751) p.1: case SMC (DO-214AB); p.3: body 6.60 to 7.11 x 5.59 to 6.22 mm, 7.75 to 8.13 mm over the leads. DESIGN.md: footprint D_SMA for all eight. SS36 is also sold in SMA by other makers, and the brief says the pads of the order codes were checked, so this is a purchasing risk and not a proven misfit. | **wrong**: The order code C16015 is MDD's SS36 in the SMA package, and its pads were laid over ours. |
+
+Asked about faults of other boards:
+
+- esp32s3-rs485/2.1: does not apply: R401 (4.7k, in parallel with 89k) discharges VBUS. SS14 leakage at 12.6 V, 31 % of its rating, is typically about 5 uA at 25 C and 0.13 mA at 75 C (SS14.pdf p.3 fig. 4), which leaves about 0.6 V, below 0.8 V.
+- esp32s3-rs485/3.1: does not apply: pin 5 of U1001 is not on VBUS but on its own net with C1001, and no other diode leads from D+ to VBUS.
+- rp2040-can/1.3: does not apply: this ABM8-272-T3 is 50 ohm and 10 pF (p.1), and it drives an STM32F407, whose oscillator allows a critical gain of 1 mA/V (datasheet p.103) against 0.19 mA/V here.
+- stm32g4-sensor/1.1: does not apply: no input here is meant for 30 V. The signals from outside are the encoders (5 V into inputs that take 5.5 V), VBUS (5.5 V divided to 3.46 V on a 5 V tolerant pin) and the current sense (tenths of a volt through 1k).
+
+Parts accounted for: 26 of 27.
+
+Not checked: Ratings of 1715721 and EEHZA1V101P: no datasheet in the pack, and Panasonic's site is blocked here; Which SS36 (maker and package) would really be ordered: the pack does not say; Load capacitance of X322525MMB4SI from its order code: the datasheet covers a series with 10 pF, 20 pF or 'specify'; Whether the L298N still switches at a 3.3 V logic supply in practice: it is outside the datasheet, so nothing is promised; EMC, heat and USB or Ethernet signal quality on real hardware; What the brief says was already checked by machine (ERC, DRC, voltage drop, track heating, pads of the order codes).

@@ -1,6 +1,6 @@
 # Ordering Differential drive controller, rev A
 
-> **Do not order yet.** The design or its copper has changed since the last review. 2 more clean reviews needed.
+> **Do not order yet.** 6 findings have no answer: 4.1, 4.2, 4.3, 5.1, 5.2, 5.3.
 
 Upload `diffdrive-eth-revA-gerbers.zip` at jlcpcb.com, then set:
 

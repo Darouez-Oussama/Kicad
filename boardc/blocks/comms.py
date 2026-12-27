@@ -132,10 +132,14 @@ def ethernet(b, mcu, vdd, edge="S", slide=(), sheet="Ethernet"):
     return u, j
 
 
-def _bus_guard(b, j, a, z, mm=9, weight=4):
-    """Both bus lines clamped at the terminal. The same part suits RS-485 and 3.3 V CAN: it leaves -7 to +12 V alone."""
-    add(b, "D", "PSM712-LF-T7", {"1": a, "2": z, "3": "GND"}, near=[at(j, "1", mm, weight, why="surge protection at the terminal"), at(j, "2", mm, weight, mine="2")], value="PSM712")
-    b.note("The TVS takes ESD and surges on the cable. A steady voltage above 12 V on a bus wire still burns it.")
+def _bus_guard(b, j, a, z, key, chip):
+    """Both bus lines clamped at the terminal. The clamp must stand the supply beside it, and the transceiver must stand what the clamp lets through."""
+    k = catalogue.part(key)
+    add(b, "D", key, {"1": a, "2": z, "3": "GND"}, near=[at(j, "1", 9, 4, why="surge protection at the terminal"), at(j, "2", 9, 4, mine="2")], value=key.split("-")[0].removesuffix("LT1G"))
+    b.note(f"The TVS takes ESD and surges on the cable. A steady voltage above {k['hold']:g} V on a bus wire burns it.")
+    b.calc("Surge that the TVS lets through to the bus pins", k["lets"], "V", None, chip["bus"], "clamping voltage at the rated surge", chip["about"], why="so no resistors are needed between them, which would cost bus level")
+    top = max([n.work[1] for n in b.nets.values() if n.work] + [12.0])
+    b.calc("Steady voltage that a bus wire may touch", min(k["hold"], chip["bus"]), "V", top, None, "the smaller of TVS standoff and transceiver rating", f"at least the {top:g} V that lies on the next terminal or in a vehicle")
 
 
 def _terminator(b, j, a, z, name):
@@ -150,21 +154,17 @@ def _terminator(b, j, a, z, name):
 def can(b, mcu, vdd, tx="CAN_TX", rx="CAN_RX", edge="W", slide=(), terminate=True, instances=("CAN1", "CAN2", "FDCAN1", "FDCAN2"), sheet="Interfaces", name="CAN"):
     """3.3 V CAN transceiver to a screw terminal, with surge protection and a termination that a jumper switches on."""
     b.group("CAN bus", sheet)
-    k = catalogue.part("SN65HVD233DR")
-    b.pair(f"{name}_H", f"{name}_L", 120, edge_ns=25, weight=1.2)
+    k = catalogue.part("TCAN3414DR")
+    b.pair(f"{name}_H", f"{name}_L", 120, edge_ns=30, weight=1.2)
     for n in (f"{name}_H", f"{name}_L"):
         b.nets[n].v = (-2, 7)
-    u = add(b, "U", "SN65HVD233DR", {"D": tx, "R": rx, "VCC": vdd, "GND": "GND", "CANH": f"{name}_H", "CANL": f"{name}_L", "Rs": f"{name}_RS", "LBK": "GND"},
-            draws={vdd: k["amps"]})
+    u = add(b, "U", "TCAN3414DR", {"TXD": tx, "RXD": rx, "VCC": vdd, "GND": "GND", "CANH": f"{name}_H", "CANL": f"{name}_L", "STB": "GND", "SHDN": "GND"}, draws={vdd: k["amps"]})
     C(b, "100n", vdd, near=at(u, "3", 2.6, 8))
-    R(b, "10k", f"{name}_RS", "GND", near=at(u, "8", 5, 3))
     R(b, "10k", vdd, tx, near=at(u, "1", 8, 2, mine="2"))
-    b.note("10 k holds TX at the recessive level while the controller is in reset. The transceiver's own pull-up is too weak (TI SN65HVD23x, layout guidelines), and a "
-           "chip that pulls its pins down in reset would block the whole bus.")
+    b.note("10 k holds TX at the recessive level while the controller is in reset. The transceiver's own pull-up is weak, and a chip that pulls its pins down in reset would "
+           "block the whole bus until the transceiver's time-out.")
     j = add(b, "J", "MKDS 1,5/3-5,08", {"1": f"{name}_H", "2": f"{name}_L", "3": "GND"}, edge=edge, slide=slide, labels={"1": "H", "2": "L", "3": "GND"}, value="CAN")
-    _bus_guard(b, j, f"{name}_H", f"{name}_L")
-    lets = catalogue.part("PSM712-LF-T7")["lets"]
-    b.calc("Surge that the TVS lets through to the bus pins", lets, "V", None, k["bus"], "clamping voltage at 17 A", k["about"], why="so no resistors are needed between them, which would cost bus level")
+    _bus_guard(b, j, f"{name}_H", f"{name}_L", "NUP2105LT1G", k)
     if terminate:
         _terminator(b, j, f"{name}_H", f"{name}_L", name)
         b.calc("CAN termination heat", 3.0 ** 2 / 120, "W", None, 0.08, "V_diff^2 / R at 3 V", "0603 is rated 0.1 W")
@@ -180,27 +180,23 @@ def can(b, mcu, vdd, tx="CAN_TX", rx="CAN_RX", edge="W", slide=(), terminate=Tru
 def rs485(b, mcu, vdd, edge="W", slide=(), name="RS485", sheet="Interfaces"):
     """Half-duplex RS-485 whose receiver reads an idle, open or shorted bus as high, so that the bus needs no bias resistors."""
     b.group("RS-485", sheet)
-    k = catalogue.part("THVD1400DR")
-    b.pair(f"{name}_A", f"{name}_B", 120, edge_ns=100, weight=1.2)
+    k = catalogue.part("THVD2450DR")
+    b.pair(f"{name}_A", f"{name}_B", 120, edge_ns=5, weight=1.2)
     for n in ("A", "B"):
         b.nets[f"{name}_{n}"].v = (-7, 12)
-        b.net(f"{name}_{n}_U", v=(-7, 12), weight=1.0)
-    u = add(b, "U", "THVD1400DR", {"RO": f"{name}_RX", "~{RE}": f"{name}_DE", "DE": f"{name}_DE", "DI": f"{name}_TX", "GND": "GND", "A": f"{name}_A_U", "B": f"{name}_B_U", "VCC": vdd},
+    u = add(b, "U", "THVD2450DR", {"RO": f"{name}_RX", "~{RE}": f"{name}_DE", "DE": f"{name}_DE", "DI": f"{name}_TX", "GND": "GND", "A": f"{name}_A", "B": f"{name}_B", "VCC": vdd},
             draws={vdd: k["amps"]})
     C(b, "100n", vdd, near=at(u, "8", 2.6, 8))
     R(b, "10k", f"{name}_DE", "GND")
     R(b, "10k", vdd, f"{name}_RX")                              # the receiver lets go of this line while the board transmits
     j = add(b, "J", "MKDS 1,5/3-5,08", {"1": f"{name}_A", "2": f"{name}_B", "3": "GND"}, edge=edge, slide=slide, labels={"1": "A", "2": "B", "3": "GND"}, value="RS-485")
-    _bus_guard(b, j, f"{name}_A", f"{name}_B", 8, 8)
+    _bus_guard(b, j, f"{name}_A", f"{name}_B", "NUP2105LT1G", k)
     _terminator(b, j, f"{name}_A", f"{name}_B", name)
-    for n, pin in (("A", "6"), ("B", "7")):
-        R(b, "10", f"{name}_{n}", f"{name}_{n}_U", near=at(u, pin, 6, 4, mine="2", why="between the TVS and the bus pin"))
-    b.note("In a surge the TVS lets up to 26 V through and the bus pins stand 16 V. 10 ohm in each line limits what is left (TI THVD1400, figure 8-5).")
-    b.calc("Bus level left after the 10 ohm resistors", 1.5 * 60 / 80, "V", 0.5, None, "1.5 V x 60 / (60 + 2 x 10), both ends terminated", "a receiver needs 0.2 V, 0.5 V leaves room for the cable")
-    b.calc("Idle bus above the receiver's switching point", 0 - (-45), "mV", 30, None, "0 V - V_IT+(max)", "TI THVD1400: V_IT+ is -45 mV at most", why="so no bias resistors, which would burn when 12 V touches the bus and may exist only once per bus")
+    b.calc("Bus level into two terminations", 1.5, "V", 1.5, None, "V_OD(min) into 54 ohm from 3 V on", "TI THVD2450 table 6.7. RS-485 asks for 1.5 V")
+    b.calc("Idle bus inside the fail-safe window", 0, "mV", -40, 40, "no driver, no bias", "TI THVD2450: the output goes high after 10 us within +-40 mV", why="so no bias resistors, which would burn when 12 V touches the bus and may exist only once per bus")
     mcu.uart("RS-485", f"{name}_TX", f"{name}_RX")
     mcu.io(f"{name}_DE")
-    b.note("DE is pulled low: the board listens until firmware takes the bus. Up to 500 kbit/s.")
+    b.note("DE is pulled low: the board listens until firmware takes the bus. The edges are fast (5 ns), so keep branches of the bus short.")
     return u, j
 
 

@@ -9,10 +9,6 @@
 	(condition "A.NetClass == 'Power_0.3mm'")
 	(constraint track_width (min 0.199mm)))
 
-(rule "Power_0.4mm neck"
-	(condition "A.NetClass == 'Power_0.4mm'")
-	(constraint track_width (min 0.199mm)))
-
 # 90 ohm pair: 0.239 mm tracks. Skew budget 2.5 mm is 17 ps.
 (rule "Pair_90R width"
 	(condition "A.NetClass == 'Pair_90R'")
@@ -22,6 +18,14 @@
 (rule "Pair_100R width"
 	(condition "A.NetClass == 'Pair_100R'")
 	(constraint track_width (min 0.149mm) (max 0.180mm)))
+
+(rule "Power_0.5mm neck"
+	(condition "A.NetClass == 'Power_0.5mm'")
+	(constraint track_width (min 0.199mm)))
+
+(rule "Power_0.6mm neck"
+	(condition "A.NetClass == 'Power_0.6mm'")
+	(constraint track_width (min 0.199mm)))
 
 # Clocks: every millimetre is an antenna.
 (rule "Clock length"

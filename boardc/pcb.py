@@ -160,7 +160,7 @@ class Writer:
             elif printable(p):
                 self.missing.append(f"pins of {p.ref} ({p.value})")
         legends = [q[:5] for q in legends]
-        def beside(text, p, size=1.0, over_vias=False, away=(.25, .5, .9, 1.4, 2.0, 2.8), slide=(0, -1, 1, -2, 2, -4, 4), air=0.0, own=False):
+        def beside(text, p, size=1.0, over_vias=False, away=(.25, .5, .9, 1.4, 2.0, 2.8), slide=(0, -1, 1, -2, 2, -4, 4), air=0.0, own=False, clear=0.0):
             """The nearest free spot round a part, upright or turned. own: a reader must not take the text for a neighbour's."""
             b = body[p.ref]
             cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
@@ -171,7 +171,8 @@ class Writer:
                                     (b[0] - d - h / 2, cy + s * .6, 90), (b[2] + d + h / 2, cy + s * .6, 90)):
                         ww, hh = (w, h) if a == 0 else (h, w)
                         box = (x - ww / 2, y - hh / 2, x + ww / 2, y + hh / 2)
-                        if fits(box, p.ref, over_vias) and not (own and any(apart(box, q) < apart(box, b) + .15 for r, q in body.items() if r != p.ref)):
+                        if fits(box, p.ref, over_vias) and not (own and any(apart(box, q) < apart(box, b) + .15 for r, q in body.items() if r != p.ref)) \
+                                and not (clear and any(apart(box, q) < apart(box, b) + clear for r, q in body.items() if r[0] == "J" and r != p.ref)):
                             self.taken.append((box[0] - air, box[1] - air, box[2] + air, box[3] + air))
                             return x, y, a, size
             return None
@@ -185,7 +186,7 @@ class Writer:
                 self.missing.append(f"name of {p.ref} ({text})")
         for p in self.b.parts.values():                        # what each connector, button and light is for
             if p.ref[0] == "J" or p.ref.startswith("SW") or "LED" in p.symbol:
-                got = beside(p.value, p, own=True) if p.ref[0] != "J" else None
+                got = beside(p.value, p, own=True) if p.ref[0] != "J" else beside(p.value, p, air=0.7, clear=2.5, **wide)          # not halfway to the next connector
                 got = got or beside(p.value, p, air=0.7) or beside(p.value, p, over_vias=True, air=0.7, **wide) or beside(p.value, p, 0.8, over_vias=True, air=0.7, **wide)      # two names must not read as one
                 if got:
                     legends.append((p.value, *got))

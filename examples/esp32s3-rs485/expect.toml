@@ -11,21 +11,21 @@ to = "ESP32-S3-WROOM-1-N8R2:USB_D-"
 [[path]]
 name = "Bus A"
 from = "RS-485:A"
-to = "THVD1400DR:A"
+to = "THVD2450DR:A"
 
 [[path]]
 name = "Bus B"
 from = "RS-485:B"
-to = "THVD1400DR:B"
+to = "THVD2450DR:B"
 
 [[path]]
 name = "Module transmits into the bus driver"
-from = "THVD1400DR:DI"
+from = "THVD2450DR:DI"
 to = "ESP32-S3-WROOM-1-N8R2:UART?_TX"
 
 [[path]]
 name = "Module hears the bus receiver"
-from = "THVD1400DR:RO"
+from = "THVD2450DR:RO"
 to = "ESP32-S3-WROOM-1-N8R2:UART?_RX"
 
 [[path]]

@@ -1,6 +1,6 @@
 # Reviews of CAN sensor node, revision A
 
-**The design or its copper has changed since the last review. 2 more clean reviews needed.**
+**Review 5 found 1 real problems. They were fixed, and nobody has looked since. 2 more clean reviews needed.**
 
 Made by `boardc review`. Every review was done by an agent that had not seen the design conversation or the other reviews. One fault was planted in each
 pack: a reviewer who misses it is replaced.
@@ -44,10 +44,58 @@ Made under the first rules, which did not ask for every part. It does not count 
 
 Not checked: PSM712 / SM712 datasheet (ProTek, Littelfuse, Bourns): hosts blocked or refused; values and pin directions only from search extracts; Crystal ABM8-272-T3 datasheet: abracon.com blocked; load capacitance taken from the value field, ESR of 50 ohm assumed; BAT54S from Nexperia (the maker ordered): download refused; the Diodes part of the same name was used; Fuse 0451001.MRL curve, inductor FNR5040S4R7MT and Ruilon SMBJ15A: maker's datasheets not opened; KT-0603G forward voltage (about 3.1 V according to distributor listings): datasheet not opened; the LEDs would run at about 1 to 2.5 mA from 3.3 V through 220 ohm, dim but visible; Accuracy of the analog readings: the ADC reference is the 3.3 V regulator rail (+/-1 %), but the request gives no accuracy to compare with; Footprint dimensions and stock of the parts: only the pictures were looked at; Radiated emissions and behaviour of the regulator at light load: not calculable from this folder.
 
-## Review 4
+## Review 4, 2026-12-26
+
+Planted: Q201 is a AO4406A instead of a AO4407A. Found: "Q201 is an AO4406A, an N-channel MOSFET, in a high-side reverse-polarity circuit that only works with a P-channel part: with drain on the fuse, source on the load and gate pulled to GND it never turns on, and its body diode blocks the supply current too."
+
+| | Where | Grade | Finding | Evidence | Answer |
+|---|---|---|---|---|---|
+| 4.1 | D1001, CAN_H, CAN_L, J1001 | degraded | The CAN TVS is an RS-485 type with 12 V stand-off, below this board's own 14.5 V supply, so a bus wire that touches the supply burns the TVS although the transceiver would survive it. | PSM712-LF-T7.pdf page 2: VWM 12.0 V, V(BR) minimum 13.3 V at 1 mA; page 4 SPICE table for the 12 V side: BV 13.3 V, Rs 0.40 ohm. At 14.5 V: (14.5 - 13.3) / 0.40 = 3 A, about 43 W steady in a SOT-23, limited only by the supply; there is no resistor or fuse in the CAN lines. SN65HVD233DR.pdf page 5: bus pins stand -36 to +36 V. The designer's own note on schematic page 6 says that a steady voltage above 12 V burns it. Not certain: a part with a high breakdown voltage may draw much less at 12 to 13 V. | **fixed**: NUP2105L with 24 V standoff, and a TCAN3414 whose bus pins stand 58 V behind it. The TVS lets 44 V through at most. A bus wire may now touch 24 V. |
+
+Asked about faults of other boards:
+
+- diffdrive-eth/1.1: does not apply: there is no Ethernet PHY. NRST drives only the MCU, SW501, C501 and J701.5.
+- diffdrive-eth/1.2: does not apply: BOOT0 is held low by R501, there is no BOOT button, and programming is over SWD on J701. The ROM bootloader is not used, so floating PA10 does no harm; PB11 is AIN3 with 10 k to GND.
+- diffdrive-eth/2.1: does not apply: no motor or bridge. The only load is the 3.3 V buck, 0.3 A at most behind a 1 A fuse, and the buck has its own current limit (AP63203WU-7.pdf page 10).
+- diffdrive-eth/2.2: does not apply: there are no electrolytic capacitors and no motor ripple. C301 is ceramic, 10 uF 50 V.
+- esp32s3-rs485/1.2: does not apply: the CAN cable has a TVS (D1001) and the transceiver stands 16 kV HBM on the bus pins (SN65HVD233DR.pdf page 6). The analog terminals have 22 k in series and Schottky clamps.
+- esp32s3-rs485/3.2: does not apply for surges: PSM712 clamps at 30 V at 30 A (page 2) and the SN65HVD233 bus pins stand +-36 V (page 5). The same TVS has another problem with a steady voltage, see the second finding.
+- rp2040-can/1.1: does not apply: R1002, 10 k to +3V3, holds CAN_TX recessive, and there is no RP2040-style default pull-down on PA12.
+- rp2040-can/1.2: does not apply: R1003 is in series with jumper JP1001, so the termination can be removed.
+- rp2040-can/1.3: does not apply: ABM8-272-T3 has 50 ohm maximum ESR and 10 pF load (page 1). On the STM32G431 the critical gm is about 0.19 mA/V against 1.5 mA/V allowed.
+
+Parts accounted for: 18 of 18.
+
+Not checked: Hole size, pin diameter and body outline of the Phoenix terminal blocks: no drawing in the pack.; Real supply current of U1001 and of the MCU in a low-power mode, which decides how far +3V3 can rise with 30 V on all inputs: the datasheet gives only a maximum for U1001 and there is no firmware.; Behaviour of D1001 at 14.5 V beyond the maker's SPICE figures: no DC curve in the datasheet.; ADC accuracy: no figure was asked for. VREF+ is the filtered 3.3 V rail, so about +-2 % before calibration.; The replacement MOSFET (AO4407A) and the SM15 class TVS: named from general knowledge, their datasheets were not opened.; EMC and thermal behaviour: not measurable from these files..
+
+## Review 5, 2026-12-26
+
+Planted: R801 is 2.2k instead of 22k. Found: "R801, the top resistor of the AIN1 divider, is 2.2 k where the other three inputs (R803, R901, R903) have 22 k, so AIN1 can neither measure 0-10 V nor survive 30 V."
+
+| | Where | Grade | Finding | Evidence | Answer |
+|---|---|---|---|---|---|
+| 5.1 | D1001, J1001 | degraded | The CAN TVS is an RS-485 part with a 12 V stand-off on a node that runs from up to 14.5 V, so a CAN wire that touches the supply wire can burn the TVS although the transceiver would survive it. | PSM712-LF-T7 p.2: stand-off 12.0 V, breakdown from 13.3 V at 1 mA. The supply asked for is 9-14.5 V. SN65HVD233 p.5: CANH and CANL stand -36 to +36 V continuously. Nothing between J1001 and D1001 limits the current, and the fuse F201 is not in that path when the short is in the cable. The designer's own note says that a steady voltage above 12 V on a bus wire burns the TVS. Against myself: at 12-13 V nothing happens, and the maximum breakdown voltage is not in the datasheet, so not every part would conduct at 14.5 V. | **fixed**: NUP2105L with 24 V standoff, and a TCAN3414 whose bus pins stand 58 V behind it. The TVS lets 44 V through at most. A bus wire may now touch 24 V. |
+
+Asked about faults of other boards:
+
+- diffdrive-eth/1.1: does not apply: there is no Ethernet PHY; NRST goes only to U401, C501, SW501 and J701.
+- diffdrive-eth/1.2: does not apply: PA10 floats here too, but the ROM bootloader is not used. BOOT0 is held low by R501, there is no BOOT button, and programming is over SWD on J701.
+- diffdrive-eth/2.1: does not apply: no motor driver. F201 is 1 A for a 0.3 A load and the converter limits its own output current (2.5-3.1 A peak, hiccup; AP63203 p.5, p.10).
+- diffdrive-eth/2.2: does not apply: no electrolytic capacitors and no motor ripple; all capacitors are ceramic.
+- esp32s3-rs485/1.2: does not apply: CAN has D1001 at the connector, and the analog inputs have a series resistor, a clamp and 10 nF. R801 weakens this on AIN1, see that finding.
+- esp32s3-rs485/3.2: does not apply: PSM712 clamps at 30 V at 30 A at most (p.2), and the SN65HVD233 bus pins stand +-36 V (p.5). The same TVS has another problem here, its 12 V stand-off: see the D1001 finding.
+- rp2040-can/1.1: does not apply: R1002 pulls CAN_TX to +3V3 with 10 k, inside the 1 k to 10 k that TI advises (SN65HVD233 p.28).
+- rp2040-can/1.2: does not apply: R1003 is connected only when JP1001 is closed.
+- rp2040-can/1.3: does not apply: ABM8-272-T3 has 50 ohm and 10 pF (p.1); the oscillator needs 0.19 mA/V of the 1.5 mA/V allowed (STM32G431 p.100).
+
+Parts accounted for: 16 of 18.
+
+Not checked: 1715721 and 1715734: no datasheet, so contact ratings, hole sizes and wire range are not verified; Power rating of the exact 0603 resistors: no maker's number is given; 0.1 W assumed for R801; FB401 BLM18AG601SN1D and the capacitors: no datasheet in the pack; only values and voltage ratings compared; BAT54S from Nexperia: download refused, checked on the Diodes Inc. datasheet instead; ROM bootloader pins (AN2606): not in the pack; not needed because programming is over SWD; EMC, real thermal behaviour and firmware: cannot be judged from this pack.
+
+## Review 6
 
 Packed, waiting for a reviewer.
 
-## Review 5
+## Review 7
 
 Packed, waiting for a reviewer.

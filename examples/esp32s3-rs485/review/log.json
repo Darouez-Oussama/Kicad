@@ -360,6 +360,113 @@
     "PZ254V-11-02P",
     "SM04B-SRSS-TB(LF)(SN)",
     "KT-0603G"
+   ],
+   "reviewer": "a new agent (Claude) without the design conversation; worked only from this folder and public datasheets",
+   "planted": "a 24 mm cut through the ground on B.Cu under USB_DP and USB_DM",
+   "caught": true,
+   "caught_by": "The bottom ground plane is cut by a 24 mm long, 0.75 mm wide diagonal slot under the ESP32-S3 module, exactly across the USB D+/D- pair, so the pair has no reference plane where it crosses and its return current must go around the slot.",
+   "checked": [
+    "Every page of schematic.pdf, both pages of layers.pdf at 400 dpi, and top, bottom and angle pictures",
+    "Reversed supply: Q201 body diode blocks, gate stays at 0 V, TVS sees nothing; VDS 14.5 V of 30 V",
+    "VIN and USB together: D301/D302 keep the sources apart, VBUS is never driven by the board",
+    "USB back-feed: D+ pull-up reaches only C601 through U601, not VBUS (USBLC6-2 p.1 diagram)",
+    "Before firmware runs: IO12 (DE/RE) is an input with only a low-level glitch at power-up (ESP32-S3 series datasheet, table 2-2) and R701 pulls it down, so the board does not drive the bus",
+    "Programming: BOOT + RESET gives GPIO0 = 0 and GPIO46 = 0 (weak pull-down), which is Joint Download Boot with USB-Serial-JTAG (module datasheet p.14)",
+    "EN: 10k and 1 uF as Espressif recommends (p.41); buck soft start is 4 ms (AP63203 p.5), EN rises later",
+    "RS-485 level behind the 10 ohm resistors: 1.5 V x 60/80 = 1.1 V minimum, receivers need 0.2 V",
+    "TVS path of RS-485: A runs through the TVS pad; B has a stub of about 4 mm (and is 9.1 mm from the terminal against 8 mm wanted): not a problem at 8/20 us",
+    "Buck layout: C401/C402 beside VIN and GND of U401 with vias, small SW node, FB on the output copper",
+    "Antenna: module antenna on the board edge, copper kept out on both layers under it and 15 mm to each side",
+    "I2C pull-ups 2.2k: 1.5 mA, within the 3 mA of the bus; footprint and pin order for Qwiic",
+    "Printing: + and -, A B GND, RESET (EN), BOOT (IO0), PWR (D901), NET (D902), VIN, +3V3 and GND test points stand at the right parts; diode bands at the right end",
+    "Read CALCULATIONS.md last: fuse, MOSFET, inductor, reset delay and LED figures agree with mine"
+   ],
+   "not_checked": [
+    "VBUS left by leakage of D302: 0.13 mA x 4.7k = 0.61 V uses the TYPICAL curve of the SS14 (p.3 fig. 4, 75 C). The guaranteed figure is 0.2 mA at 25 C and 6 mA at 100 C at 40 V (p.2), so a leaky diode on a hot board could pass the 0.8 V at which a USB-C source refuses to switch on. No maximum at 14.5 V is published. 2.2k for R301 would double the margin",
+    "Behaviour of U401 at 3.96 V in and full load (duty about 87 %, off time about 120 ns): the datasheet gives no minimum off time",
+    "Phoenix 1715721 and 1715734: drawing and wire range not seen, phoenixcontact.com is blocked from here",
+    "The datasheets of AO4407A and KT-0603G in the pack are for other parts (FDS9435A, KT-CITAPG): check that the order codes really fetch the parts named",
+    "Espressif's layout guide for the USB pair: docs.espressif.com is blocked from here",
+    "Radiated emission and actual USB error rate with the slot: needs a field solver or a built board",
+    "Real pulse rating of the 10 ohm 0603 that would be bought: no order code beyond '10 1% 0603'"
+   ],
+   "parts": {
+    "1715721": "ok, partly checked: no datasheet in the pack and the maker's site is blocked here. A web search result for Phoenix 1715721 (MKDS 1,5/2-5,08) gives 5.08 mm pitch, 2 poles, 400 V and, by source, 10 to 24 A; this place needs 14.5 V and 0.5 A. Pad 1 = VIN_IN printed '+', pad 2 = GND printed '-' (top.png), opening faces the board edge (angle.png).",
+    "0451001.MRL": "ok: 1 A very fast, 125 V, 300 A at 32 VDC interrupting, 0.153 ohm, I2t 0.60 A2s (p.2). Load 0.5 A = 50 %. Charging C401 is 10 uF x 14.5 V squared / (2 x 0.3 ohm) = 0.0035 A2s, far below melting.",
+    "AO4407A": "ok: the file in the pack is NOT this part, it is the onsemi FDS9435A. Checked against the AOS datasheet from aosmd.com (rev 11.1, p.1): S = 1-3, G = 4, D = 5-8, -30 V, +/-25 V, 13 mohm at -10 V. Drain to the fuse, source to VIN: body diode conducts forward and blocks reversed supply, gate to GND through R201. Correct. The FDS9435A has the same pins and ratings (-30 V, +/-25 V, 50 mohm) and would also work.",
+    "SMBJ15A": "ok: 15.0 V standoff, 16.7 V minimum breakdown, 24.4 V at 24.6 A (p.2). Above the 14.5 V maximum, clamp below 30 V of Q201, 35 V of U401 and 40 V of D301/D302. Cathode on VIN. Sits behind the reverse-polarity MOSFET, so a reversed supply does not blow it.",
+    "BZT52C12": "ok: 11.4 to 12.6 V (table p.2), cathode on source, anode on gate; keeps the gate within 25 V when VIN is at 24.4 V. Current through R201 is 1.2 mA then, 0.25 mA at 14.5 V.",
+    "SS14": "ok: 40 V, 1 A, 0.5 V at 1 A (p.1-2). Both cathodes on VSYS, so neither source feeds the other. Worst reverse voltage 24.4 V. Leakage of D302 into R301 only holds with the typical curve, see not_checked.",
+    "AP63203WU-7": "ok: pins 1 FB, 2 EN, 3 VIN, 4 GND, 5 SW, 6 BST (p.1-2) match. Fixed 3.3 V, FB straight to the output (fig. 21), EN on VIN allowed (p.10-11, 35 V max), 3.8 to 32 V in, 100 nF bootstrap, 10 uF in, 2 x 22 uF out as in figure 21. Lowest input 3.96 V is above UVLO rising 3.7 V.",
+    "FNR5040S4R7MT": "ok: page 13 lists 4.7 uH with 39 mohm max, Isat 3.5 A, Irms 3.0 A (listed there as FNR5040S4R7NT, +/-30 %; the M code is +/-20 %). Peak here 1.04 A; above the 3.1 A maximum current limit of U401.",
+    "ESP32-S3-WROOM-1-N8R2": "finding (ground slot under the module). Pins checked against table 3-1 (p.11-12): 13 = IO19 = USB_D-, 14 = IO20 = USB_D+, 19 = IO11, 20 = IO12, 24 = IO47, 27 = IO0, 31/32 = IO38/IO39, 2 = 3V3, 3 = EN, 1/40/41 = GND: all right. Quad PSRAM, so IO47 is 3.3 V and IO35-37 are free. EN 10k + 1 uF and 22 uF + 100 nF as p.41. IO3/45/46 open gives defaults (p.13).",
+    "KMR231GLFS": "finding (contact current, untidy). Contact pairs match the drawing p.B-12: the pads 4.1 mm apart are the same contact and carry the same net, ground lug on GND.",
+    "TYPE-C-31-M-12": "ok: table on the drawing gives A4/A9/B4/B9 VBUS, A1/A12/B1/B12 GND, A5 CC1, B5 CC2, A6/B6 D+, A7/B7 D-: matches. Separate 5.1k on each CC. Shell overhangs the board edge as drawn. Rated 5 A.",
+    "USBLC6-2SC6": "ok: 1/6 = I/O1, 3/4 = I/O2, 2 = GND, 5 = VBUS (p.1). Pin 5 only on C601: the inner clamp to GND still works (6 V breakdown, p.2) and VBUS is not back-fed.",
+    "THVD1400DR": "ok: 1 R, 2 /RE, 3 DE, 4 D, 5 GND, 6 A, 7 B, 8 VCC (p.3). 3 to 5.5 V supply, 500 kbit/s, bus pins +/-16 V, failsafe for open, shorted and idle bus (V_IT+ max -45 mV, p.6). TX to D, R to RX, pull-down on DE, pull-up on R for the time it is off: right. 100 nF 1.8 mm away.",
+    "1715734": "ok, partly checked: no datasheet in the pack and the maker's site is blocked here. A web search result for 1715734 (MKDS 1,5/3-5,08) gives 3 poles, 5.08 mm, 300 to 400 V, 10 A or more. Printing A, B, GND stands at pads 1, 2, 3, which carry RS485_A, RS485_B, GND (top.png, layers.pdf p.1).",
+    "PSM712-LF-T7": "ok: pins 1 and 2 lines, 3 common, standoff 12 V / 7 V (p.1-2) fits the -7 to +12 V bus range. Clamps at 19 V at 1 A and 30 V at 30 A, so the series resistors are needed; see the finding on R704/R705.",
+    "PZ254V-11-02P": "ok: 2-pin 2.54 mm header, 3 A. Puts R703 across A and B only when a jumper cap is fitted, which is right for a node that may be in the middle of a bus. No jumper cap is in the parts list, so one must be supplied.",
+    "SM04B-SRSS-TB(LF)(SN)": "ok: 1.0 mm side entry, 1 A (p.1). Pin 1 GND, 2 3.3 V, 3 SDA, 4 SCL is the Qwiic order. Opening faces the board edge.",
+    "KT-0603G": "ok: the file describes KT-CITAPG, a green 0603 of the same maker. VF 2.5 to 3.0 V at 5 mA, 20 mA max (p.3). (3.3 - 2.5..3.0) / 220 = 1.4 to 3.6 mA: lit, within the pin's drive. Anode to supply or IO17, cathode through the resistor to GND: right."
+   },
+   "carried": {
+    "diffdrive-eth/1.2": "does not apply: that is an STM32 ROM that locks onto the first active interface. Here RXD0 (U501.36) is open but has an internal pull-up at reset (ESP32-S3 series datasheet, pin overview table: U0RXD WPU, IE), and the ESP32-S3 ROM offers UART0 and USB together in Joint Download Boot (module datasheet p.14).",
+    "diffdrive-eth/2.1": "does not apply: no motor or bridge. The 1 A fuse is at the input, and an overload on +3V3 is caught by U401 (3.1 A peak limit, then hiccup, AP63203 p.5 and p.11).",
+    "diffdrive-eth/2.2": "does not apply: no electrolytic capacitors. The input ripple of 0.7 A at 1.1 MHz is carried by the ceramic C401 (10 uF 50 V 1206) and C402.",
+    "stm32g4-sensor/1.1": "does not apply: J701 carries only RS-485. D701 (PSM712) and 10 ohm stand before U701, whose bus pins take +/-16 V; no field wire reaches the ESP32-S3. A steady supply voltage above 12 V on A or B would still destroy D701, which the designer states.",
+    "stm32g4-sensor/1.2": "does not apply: R703 (120 ohm) is in series with header JP701, open unless a jumper cap is fitted. The cap itself is not in the parts list."
+   },
+   "findings": [
+    {
+     "id": "5.1",
+     "where": [
+      "J601",
+      "D302",
+      "U401",
+      "J801.2"
+     ],
+     "grade": "untidy",
+     "sure": "medium",
+     "what": "From USB alone the 3.3 V budget of 0.7 A needs more than the 0.5 A that the board may take from an ordinary USB port, and the board can neither limit nor detect this because CC1/CC2 go only to 5.1k resistors.",
+     "evidence": "DESIGN.md: +3V3 0.7 A, VBUS 0.5 A at 4.4 to 5.5 V. 0.7 A x 3.3 V / 0.88 = 2.63 W; / 3.96 V (VBUS 4.4 V less D302) = 0.66 A, or 0.58 A at 5.0 V. With 0.5 A the rail can give about 0.53 A at the low end; ESP32-S3 module datasheet p.28 table 6-4 gives 355 mA peak for Wi-Fi TX and the RS-485 driver up to 60 mA (THVD1400 p.5), which leaves about 0.1 A for the Qwiic connector.",
+     "consequence": "With a Qwiic load of a few hundred mA on a 500 mA port, VBUS sags or the port trips during Wi-Fi bursts; from a USB-C 1.5 A source or from 9-14.5 V it works.",
+     "fix": "State a Qwiic limit of about 100 mA when USB powered, or route CC1/CC2 to ADC pins so firmware can read the advertised current.",
+     "answer": "accepted",
+     "why": "The module draws at most 0.36 A at 3.3 V while it transmits, about 0.3 A from USB. Qwiic parts that need more than 0.2 A belong on the 9-14.5 V input. That is for the manual."
+    },
+    {
+     "id": "5.2",
+     "where": [
+      "R704",
+      "R705"
+     ],
+     "grade": "untidy",
+     "sure": "medium",
+     "what": "The two 10 ohm resistors that must limit the surge left over by the TVS are ordinary 1% 0603 chips, while the TI circuit they are copied from asks for pulse-proof types.",
+     "evidence": "THVD1400 datasheet p.18 table 8-1 (parts of figure 8-5): R1, R2 = 10 ohm pulse-proof thick film CRCW0603010RJNEAHP; p.19 item 7 says the same. PSM712 datasheet p.2: 30 V at 30 A 8/20 us (19 V at 1 A), more than the 26 V in the designer's note; bus pins stand 16 V (THVD1400 p.4). (30 - 16) / 10 = 1.4 A, about 20 W peak in a 0.1 W part.",
+     "consequence": "After surges on a long cable a resistor can drift or open; the port then goes deaf or mute while everything else looks healthy. No effect on the bench or with ESD only.",
+     "fix": "Order a pulse-proof 10 ohm 0603 (for example the CRCW0603...HP that TI names); footprint and net stay the same.",
+     "answer": "accepted",
+     "why": "Ordinary resistors stand ESD and small surges. Order the pulse-proof CRCW0603010RJNEAHP, same footprint, when the port has to pass a surge test."
+    },
+    {
+     "id": "5.3",
+     "where": [
+      "SW501",
+      "SW502",
+      "R501",
+      "R502"
+     ],
+     "grade": "untidy",
+     "sure": "medium",
+     "what": "The buttons have silver contacts rated for at least 1 mA, but the 10k pull-ups let only 0.33 mA flow.",
+     "evidence": "KMR2 datasheet p.1: silver (LFS) minimum current 1 mA, only the ULC version goes down to 1 uA; KMR231G LFS is the standard silver version. 3.3 V / 10k = 0.33 mA. On SW501 the discharge of C503 (1 uF) cleans the contact at each press; SW502 has no capacitor.",
+     "consequence": "After months of non-use BOOT may need a second press before the board enters download mode.",
+     "fix": "Order the ULC or gold version (KMR231G ULC LFS / KMR233G LFG).",
+     "answer": "accepted",
+     "why": "Reset and boot buttons are pressed a few times in a board's life, and a second press costs nothing."
+    }
    ]
   },
   {
@@ -382,6 +489,122 @@
     "USBLC6-2SC6",
     "THVD1400DR",
     "PSM712-LF-T7",
+    "PZ254V-11-02P",
+    "SM04B-SRSS-TB(LF)(SN)",
+    "KT-0603G"
+   ],
+   "reviewer": "Claude, a new agent without the design conversation; worked only from this pack, its datasheets and two datasheets fetched from the makers (Espressif, AOS)",
+   "planted": "D301 (SS14) turned round",
+   "caught": true,
+   "caught_by": "D301 is in backwards: its cathode (pad 1) is on VIN and its anode (pad 2) on VSYS, so the 9-14.5 V input is blocked and can never feed the buck converter.",
+   "checked": [
+    "Outside world: reversed supply on J201 (Q201 stays off, D201 and U401 see nothing), overvoltage (D201 conducts from 16.7 V, F201 opens), the USB plug either way round (both CC pins have 5.1k), USB and J201 together (D302 blocks towards VBUS, right once D301 is turned)",
+    "Printing against nets: J201 + and -, J701 A B GND, test points VIN, GND, +3V3, buttons, LEDs, 120R jumper, pin 1 marks of Q201, U401, U701, U601",
+    "Pins before firmware runs: IO11, IO12 and IO17 have only a low glitch at power-up (ESP32-S3 series datasheet v2.2, table 2-2, p.18), so DE stays low and the board cannot jam the bus",
+    "Recovery: BOOT + RESET gives USB download (module datasheet p.14); GPIO0 low, GPIO46 pulled down inside",
+    "USB leakage: SS14 at 14 V into 4.7k is about 0.02 V at 25 C and 0.6-0.9 V at 75 C with typical values (SS14.pdf p.3); below the 0.8 V limit in the 0-50 C asked for",
+    "Supply budget: Wi-Fi peak 355 mA (module datasheet p.28) plus transceiver and LEDs is below 0.7 A; at 9-14.5 V below 0.35 A in the fuse",
+    "RS-485 level with 2 x 10 ohm in series: about 1.1-1.3 V at worst against 0.2 V needed; the standard's 1.5 V is missed in the worst case, but this is TI's own circuit and leaves enough margin",
+    "Steady voltage on the bus terminals: 12 V is within the stand-off; 13.3-14.5 V from the board's own supply would overheat D701, which the designer's note states",
+    "Copper, both layers: C402 and C401 beside U401 pins 3 and 4, short SW, solid ground below, no copper under the antenna on either layer and 15 mm to each side, antenna at the board edge, bus line passes the TVS before U701, USB pair over ground",
+    "CALCULATIONS.md, opened last: formulas and limits are plausible, but it takes D301 as conducting ('VSYS OR diode current'), and nothing in it would show the reversal"
+   ],
+   "not_checked": [
+    "Phoenix 1715721 and 1715734: no datasheet could be fetched, so pin diameter, drill and order code are not confirmed",
+    "Pulse rating of the 10 ohm resistors: no maker is named",
+    "Radio performance, EMI and heat on the real board: need a prototype",
+    "DESIGN.md lists GND, 3V3, SDA, SCL as printed beside J801, but top.png shows only 'QWIIC' there; harmless because the plug is keyed"
+   ],
+   "parts": {
+    "1715721": "not checked against a datasheet: none in the pack and the maker's site is blocked. From the pack: 2 ways at 5.08 mm, 0.5 A, wire entry at the west board edge (angle.png), pin 1 = VIN_IN printed '+', pin 2 = GND printed '-' (top.png), so polarity printing is right.",
+    "0451001.MRL": "ok: 1 A, 125 V, 153 mohm, melting I2t 0.60 A2s (p.2); load 0.5 A; charging C401 (10 uF at 14.5 V) is about 0.004 A2s, so it does not blow at plug-in. Opens within 5 s at 200 % (p.1).",
+    "AO4407A": "ok: S on 1-3, G on 4, D on 5-8, drain towards the fuse and source towards the load, which is right for reverse polarity; -30 V, +/-25 V gate, held to about 12 V by D202. The PDF in the pack is not this part, it is onsemi FDS9435A; I checked the real one from aosmd.com (rev 11.1, p.1-2). The FDS9435A has the same pins and ratings (50 mohm) and would work too.",
+    "SMBJ15A": "ok: stand-off 15 V above 14.5 V, breakdown 16.7-18.5 V, clamp 24.4 V at 24.6 A (table, row SMBJ15A). Cathode on VIN, anode on GND, behind Q201 so a reversed supply does not make it conduct. 24.4 V is below AP63203 (35 V), AO4407A (30 V), SS14 (40 V) and C401/C402 (50 V).",
+    "BZT52C12": "ok: 11.4-12.6 V, 350 mW (p.1-2); cathode on source, anode on gate. At 14.5 V about 0.25 mA and at 24.4 V about 1.2 mA through R201, so 15 mW.",
+    "SS14": "finding: D301 is reversed. D302 is right (A = VBUS, K = VSYS). Ratings fit both places: 40 V, 1 A, 0.50 V at 1 A (p.1-2).",
+    "AP63203WU-7": "ok: pins 1 FB, 2 EN, 3 VIN, 4 GND, 5 SW, 6 BST as p.1-2; EN on VIN is allowed (p.2); FB straight to the output for the fixed 3.3 V type; 10 uF, 2 x 22 uF, 100 nF as table 2 p.13. 3.8-32 V in against 3.96-24.4 V; near dropout it goes to about 100 % duty (p.14).",
+    "FNR5040S4R7MT": "ok: 4.7 uH, 39 mohm, saturation 3.5 A, heating 3.0 A (p.13, listed there as FNR5040S4R7NT, +/-30 %); peak is 1.05 A and the converter's limit is 3.1 A at most. The maker of U401 suggests 3.9 uH and allows 2.2-10 uH (p.12-13).",
+    "ESP32-S3-WROOM-1-N8R2": "ok: all 41 pins compared with table 3-1, p.11-12 (USB D- 13, D+ 14, IO11 19, IO12 20, IO47 24, IO0 27, IO38 31, IO39 32, IO17 10). N8R2 has quad PSRAM, so IO35-37 are free and IO47 is a 3.3 V pin. EN has 10k and 1 uF, IO0 pull-up and button, IO45 and IO46 keep their pull-downs (p.13-14).",
+    "KMR231GLFS": "ok: normally open, 3 N, G = version with ground tab (p.1). Contacts pair along the long sides and the tab is on one of them (p.2); in the copper both EN pads are on one long side, both GND pads on the other, tab on GND.",
+    "TYPE-C-31-M-12": "ok: pin table on the drawing against the nets: A5 CC1, B5 CC2, A6/B6 D+, A7/B7 D-, A4/A9/B4/B9 VBUS, A1/A12/B1/B12 GND. Separate 5.1k on each CC pin. Mouth at the east board edge as the drawing asks.",
+    "USBLC6-2SC6": "ok: 1/6 on D-, 3/4 on D+, 2 GND, 5 clamp (p.1). Pin 5 only on C601 instead of VBUS is deliberate; the inner clamp to GND still works.",
+    "THVD1400DR": "ok: pins as p.3; 3.0-5.5 V supply, 3.3 V used; logic levels fit; -RE and DE together with a 10k pull-down, so it listens until firmware runs; receiver threshold -45 mV at most (p.6), so an idle terminated bus reads high.",
+    "1715734": "not checked against a datasheet: none in the pack and the maker's site is blocked. From the pack: 3 ways at 5.08 mm, wire entry at the south edge, printed A, B, GND in the order of the nets on pins 1, 2, 3.",
+    "PSM712-LF-T7": "ok: 1 and 2 to the lines, 3 common on GND (p.1); 12 V positive and 7 V negative stand-off is the RS-485 range (p.2). Before the 10 ohm resistors seen from the cable, with vias at its GND pad.",
+    "PZ254V-11-02P": "ok: 2.54 mm two-pin header, 3 A (p.1); puts R703 (120 ohm) between A and B when a jumper is on it. The jumper cap itself is not in the parts list.",
+    "SM04B-SRSS-TB(LF)(SN)": "ok: 4 circuits, side entry, 1 mm, 1 A (p.1-2); 1 GND, 2 3V3, 3 SDA, 4 SCL is the Qwiic order; mouth at the east edge.",
+    "KT-0603G": "ok: 2.5-3.0 V at 5 mA, 20 mA max (p.3); 1.4-3.6 mA through 220 ohm from 3.3 V; anode towards the supply or the pin, cathode towards the resistor."
+   },
+   "carried": {
+    "diffdrive-eth/1.2": "does not apply: that was an STM32 bootloader. Here the ROM also listens on UART0 (module datasheet p.14), and RXD0 (pin 36) is not connected, but the chip has a weak pull-up on U0RXD at and after reset (ESP32-S3 series datasheet v2.2, table 2-1, p.17), so it idles high. IO0 has an outside 10k pull-up.",
+    "diffdrive-eth/2.1": "does not apply: no motor or other power output. J201 is only an input, 0.5 A behind a 1 A fuse; a short on 3.3 V is limited by U401 (peak 3.1 A at most, AP63203WU-7.pdf p.5).",
+    "diffdrive-eth/2.2": "does not apply: no electrolytic capacitors and no PWM load. C401 is a 10 uF 50 V ceramic that carries about 0.35 A rms at most, half of the 0.7 A load.",
+    "stm32g4-sensor/1.1": "does not apply: J701 goes to a transceiver, not to MCU pins. A and B have a TVS and 10 ohm in series, and U701 stands -16 to +16 V (THVD1400DR.pdf p.4). A steady 30 V would still destroy D701, but it is outside RS-485 and was not asked for.",
+    "stm32g4-sensor/1.2": "does not apply: R703 (120 ohm) is in series with jumper JP701, so termination can be left off on nodes that are not at the end of the bus."
+   },
+   "findings": [
+    {
+     "id": "6.1",
+     "where": [
+      "R704",
+      "R705"
+     ],
+     "grade": "untidy",
+     "sure": "medium",
+     "what": "The 10 ohm resistors that must take what the TVS leaves of a surge are ordered as ordinary 1% 0603 parts, while the TI circuit they are copied from asks for pulse-proof ones.",
+     "evidence": "THVD1400DR.pdf p.18, table 8-1: R1 and R2 are '10 ohm pulse-proof thick film', CRCW0603010RJNEAHP; p.19 layout rule 7 says the same. DESIGN.md orders '10 1% 0603'. With the designer's figures, (26 V - 16 V) / 10 ohm = 1 A, so about 10 W for some 20 us in a 0.1 W part. No pulse curve of the part that would be fitted is in the pack, so whether it survives is open.",
+     "consequence": "Normal use and ESD are fine. After repeated surges on a long cable a resistor can drift or open, and one bus wire is then dead although TVS and transceiver are intact.",
+     "fix": "Order a pulse-proof 0603 on the same footprint, for example CRCW0603010RJNEAHP.",
+     "answer": "accepted",
+     "why": "The same remark as 5.2, with the same answer: a part choice for boards that must pass a surge test."
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "pack": "e270f30a05",
+   "design": "d72b3978c0453d7e",
+   "copper": "064bd41446a418d8",
+   "started": "2026-12-27",
+   "sheets": [
+    "0451001.MRL",
+    "AO4407A",
+    "SMBJ15A",
+    "BZT52C12",
+    "SS14",
+    "AP63203WU-7",
+    "FNR5040S4R7MT",
+    "ESP32-S3-WROOM-1-N8R2",
+    "KMR231GLFS",
+    "TYPE-C-31-M-12",
+    "USBLC6-2SC6",
+    "THVD2450DR",
+    "NUP2105LT1G",
+    "PZ254V-11-02P",
+    "SM04B-SRSS-TB(LF)(SN)",
+    "KT-0603G"
+   ]
+  },
+  {
+   "n": 8,
+   "pack": "fe653e26b4",
+   "design": "d72b3978c0453d7e",
+   "copper": "064bd41446a418d8",
+   "started": "2026-12-27",
+   "sheets": [
+    "0451001.MRL",
+    "AO4407A",
+    "SMBJ15A",
+    "BZT52C12",
+    "SS14",
+    "AP63203WU-7",
+    "FNR5040S4R7MT",
+    "ESP32-S3-WROOM-1-N8R2",
+    "KMR231GLFS",
+    "TYPE-C-31-M-12",
+    "USBLC6-2SC6",
+    "THVD2450DR",
+    "NUP2105LT1G",
     "PZ254V-11-02P",
     "SM04B-SRSS-TB(LF)(SN)",
     "KT-0603G"
@@ -428,6 +651,42 @@
    "grade": "degraded",
    "what": "The 120 ohm termination is always connected: there is no jumper, switch or solder bridge, so the node is only correct at one of the two ends of a bus.",
    "evidence": "R1002 is directly across CAN_H and CAN_L (DESIGN.md two-pin parts, schematic.pdf page 6). Three such nodes load the bus with 40 ohm, four with 30 ohm; high-speed CAN uses two terminations, 60 ohm. Medium because the request does not say where on the bus the node sits.",
+   "parts": [
+    "1715734"
+   ]
+  },
+  {
+   "id": "rp2040-can/3.1",
+   "grade": "degraded",
+   "what": "The TVS is an RS-485 type with 12 V stand-off, so a CAN wire that touches a 12 V vehicle supply (up to about 14.4 V) or a 24 V supply burns D701, although the transceiver behind it would survive.",
+   "evidence": "PSM712 datasheet p.2: V_WM 12 V, V_BR 13.3 V min at 1 mA, V_C 19 V at 1 A for pins 1/2 positive; p.1 names RS-485 as the application. SN65HVD233 datasheet p.5: CANH/CANL -36 to +36 V absolute maximum. At 24 V the TVS is far into breakdown (over 1 A at about 19 V = about 19 W continuous in a SOT-23), limited only by the wiring. The designer's own note says that a steady voltage above 12 V burns it. The request does not say that the adapter is for vehicles, hence 'medium'.",
+   "parts": [
+    "1715734"
+   ]
+  },
+  {
+   "id": "rp2040-can/4.1",
+   "grade": "degraded",
+   "what": "The bus TVS is an RS-485 part with 12 V stand-off, so a CAN wire that touches a 12 V vehicle battery or a 24 V supply burns the TVS, although the transceiver behind it is made to survive exactly that.",
+   "evidence": "PSM712 datasheet page 2: pins 1 and 2 against 3 have VWM 12 V and V(BR) from 13.3 V at 1 mA; page 1: designed specifically for RS-485; it is rated for 8/20 us pulses only. A charging 12 V vehicle system is at 13.8 to 14.4 V, an industrial supply at 24 V. SN65HVD233 datasheet page 1 and page 5: bus pins survive -36 to +36 V continuously. There is no series resistor or fuse between J701 and D701. Against this finding: the designer's own note admits it (a steady voltage above 12 V burns the TVS), and the request does not name a bus voltage, hence medium.",
+   "parts": [
+    "1715734"
+   ]
+  },
+  {
+   "id": "stm32g4-sensor/4.1",
+   "grade": "degraded",
+   "what": "The CAN TVS is an RS-485 type with 12 V stand-off, below this board's own 14.5 V supply, so a bus wire that touches the supply burns the TVS although the transceiver would survive it.",
+   "evidence": "PSM712-LF-T7.pdf page 2: VWM 12.0 V, V(BR) minimum 13.3 V at 1 mA; page 4 SPICE table for the 12 V side: BV 13.3 V, Rs 0.40 ohm. At 14.5 V: (14.5 - 13.3) / 0.40 = 3 A, about 43 W steady in a SOT-23, limited only by the supply; there is no resistor or fuse in the CAN lines. SN65HVD233DR.pdf page 5: bus pins stand -36 to +36 V. The designer's own note on schematic page 6 says that a steady voltage above 12 V burns it. Not certain: a part with a high breakdown voltage may draw much less at 12 to 13 V.",
+   "parts": [
+    "1715734"
+   ]
+  },
+  {
+   "id": "stm32g4-sensor/5.1",
+   "grade": "degraded",
+   "what": "The CAN TVS is an RS-485 part with a 12 V stand-off on a node that runs from up to 14.5 V, so a CAN wire that touches the supply wire can burn the TVS although the transceiver would survive it.",
+   "evidence": "PSM712-LF-T7 p.2: stand-off 12.0 V, breakdown from 13.3 V at 1 mA. The supply asked for is 9-14.5 V. SN65HVD233 p.5: CANH and CANL stand -36 to +36 V continuously. Nothing between J1001 and D1001 limits the current, and the fuse F201 is not in that path when the short is in the cable. The designer's own note says that a steady voltage above 12 V on a bus wire burns the TVS. Against myself: at 12-13 V nothing happens, and the maximum breakdown voltage is not in the datasheet, so not every part would conduct at 14.5 V.",
    "parts": [
     "1715734"
    ]

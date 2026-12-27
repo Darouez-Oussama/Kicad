@@ -189,6 +189,71 @@
     "PSM712-LF-T7",
     "PZ254V-11-02P",
     "KT-0603G"
+   ],
+   "reviewer": "A new agent (Claude) that saw only this folder and the datasheets in it, without the design conversation",
+   "planted": "J701 (CAN): the labels H and L exchanged",
+   "caught": true,
+   "caught_by": "The bus letters printed at the CAN terminal are swapped: the terminal marked L is CAN_H and the terminal marked H is CAN_L.",
+   "checked": [
+    "Bus before firmware runs: GPIO13 resets to pull-down (RP2040 PDF p.630), 50 k min (p.633), against R702 10 k to 3.3 V = 2.75 V at D, above V_IH 2.0 V (SN65HVD233 p.6): the bus stays recessive in reset, in BOOTSEL and with an empty flash",
+    "BOOTSEL: QSPI_SS is pulled to about 0.35 V through 1 k against 10 k plus the internal pull-up, below V_IL 0.8 V; with an empty flash the ROM falls back to USB after 0.5 s (RP2040 PDF p.159)",
+    "Program and debug: USB boot plus SWD header with GND, reset button on RUN",
+    "CAN_TX and CAN_RX are not swapped: U301.16 to D (pin 1), U301.14 to R (pin 4)",
+    "Termination: 120 ohm from CAN_H through JP701 to CAN_L; 3 V^2/120 = 75 mW in a 0.1 W resistor",
+    "TVS position: the tracks from J701 go through the pads of D701 before they reach R703 and U701 (layers.pdf page 1)",
+    "All other prints against their nets: J501, SW401, SW402, D801 PWR, D802 BUS, TP901 GND, TP902 +3V3, TP903 +1V1, JP701 120R (top.png, DESIGN.md)",
+    "Four copper layers one by one: unbroken GND plane on layer 2, +3V3 plane on layer 3, only short jumps on layer 4, no slot under USB, crystal, QSPI or CAN tracks",
+    "VBUS capacitance: 10 uF + 1 uF nominal is just over the 10 uF that USB 2.0 allows, but a 10 uF 25 V 0805 loses capacitance at 5 V, so not listed as a finding",
+    "CALCULATIONS.md, opened last: LDO heat, crystal load, termination heat and LED currents agree with my own numbers; the TVS clamping voltage used (26 V at 17 A) is plausible against 30 V at 30 A in the PSM712 datasheet p.2"
+   ],
+   "not_checked": [
+    "1715734: drawing and torque, the maker's site is blocked; wire entry side judged from the picture only",
+    "Start-up margin of the crystal over temperature: needs a measurement on the board",
+    "can2040 firmware: no source in the pack; only that it needs two free GPIOs, which it has",
+    "Overshoot on VBUS at hot-plug against the 6.5 V absolute maximum of U201: depends on the cable, needs a measurement",
+    "Whether a jumper cap for JP701 is ordered: the parts table has only the header"
+   ],
+   "parts": {
+    "AP7361C-33E-13": "ok: suffix E is SOT223 with 1 IN, 2/tab GND, 3 OUT (p.1, ordering code p.13 table 'E : SOT223'; the other pinout is ER), as wired. VIN 2.2 to 6.0 V recommended, 6.5 V absolute (p.4) against 5.5 V. Headroom 4.4 - 3.366 = 1.03 V against 360 mV at 1 A. Stable with MLCC from 2.2 uF (p.1), 10 uF fitted. Heat 2.27 V x 0.22 A = 0.5 W x 110 K/W = 55 K above the board's surroundings.",
+    "RP2040": "ok: all 57 pads compared with the pin list on pages 630 and 631 of the PDF, incl. USB_DM 46, USB_DP 47, VREG_VIN 44, VREG_VOUT 45, DVDD 23/50, TESTEN to GND. 1 uF at VREG_VIN and VREG_VOUT (p.180, 184), 27 ohm in both USB lines (p.631), RUN pulled up.",
+    "W25Q16JVSSIQ": "ok: pins p.6 (1 /CS, 2 IO1, 3 IO2, 4 GND, 5 IO0, 6 CLK, 7 IO3, 8 VCC) match the RP2040 nets; SS = SOIC-8 208 mil fits the 5.3 mm footprint and IQ has QE = 1 fixed, so quad reads work without setup (p.72); 2.7 to 3.6 V.",
+    "KMR231GLFS": "ok: p.2 drawing: the two terminals of one long side are one contact and the ground tab is separate. BOOTSEL and RUN each go to one side, GND to the other side and to the tab. Prints BOOTSEL and RESET sit at the right switches.",
+    "ABM8-272-T3": "ok: 12 MHz fundamental, CL 10 pF, ESR 50 ohm, 200 uW (p.1); crystal on pads 1 and 3, 2 and 4 to GND (p.2). 12 p/2 + about 4 p stray = 10 pF. 1 k in series with XOUT.",
+    "PZ254V-11-03P": "ok: 2.54 mm header, 3 pins (drawing). Print CLK/GND/DIO agrees with SWCLK/GND/SWDIO on U301.24/25.",
+    "TYPE-C-31-M-12": "ok: pin table in the drawing (A5 CC1, B5 CC2, A6/B6 D+, A7/B7 D-, A4/A9/B4/B9 VBUS, A1/A12/B1/B12 GND) matches; separate 5.1 k on each CC pin; opening faces the west edge.",
+    "USBLC6-2SC6": "ok: p.1: 1 and 6 = I/O1, 3 and 4 = I/O2, 2 GND, 5 VBUS. D- goes through 1/6, D+ through 3/4, between the connector and the 27 ohm resistors.",
+    "SN65HVD233DR": "ok: pins p.5 (1 D, 2 GND, 3 VCC, 4 R, 5 LBK, 6 CANL, 7 CANH, 8 RS) match. LBK to GND = normal mode. 10 k at RS = slope control, total loop delay 190 ns max (p.9), fine for 1 Mbit/s. The error is at the terminal's print, not at the chip.",
+    "1715734": "finding: the L and H prints are swapped. No datasheet (phoenixcontact.com is blocked); from the footprint name MKDS 1,5/3-5,08 and the picture: 3 poles, 5.08 mm, wire entry to the east edge.",
+    "PSM712-LF-T7": "finding: 12 V stand-off is low for a CAN terminal. Pins are right (p.1: 1 and 2 lines, 3 common); clamping 30 V at 30 A and 17 V at 34 A the other way (p.2) stays inside the +-36 V of U701; 75 pF per line is acceptable at 1 Mbit/s.",
+    "PZ254V-11-02P": "ok: 2.54 mm header in series with R703, so the termination can be switched. Same drawing as the 3-pin part.",
+    "KT-0603G": "ok: p.2 of the PDF: cathode is the marked end; pad 1 = K is on the resistor side for both LEDs. Vf 2.5 to 3.0 V at 5 mA, 20 mA max (p.3): about 1.3 to 3 mA with 220 ohm, enough for 175 mcd at 5 mA. The PDF is titled KT-CITAPG (0603 green), not KT-0603G."
+   },
+   "carried": {
+    "diffdrive-eth/1.2": "does not apply: that is the STM32 ROM listening on several interfaces. The RP2040 ROM only looks at QSPI_SS and then offers USB (RP2040 PDF p.159); no GPIO is scanned, and QSPI_SS has a 10 k pull-up.",
+    "esp32s3-rs485/1.2": "does not apply: D701 clamps both bus lines at the terminal, and the SN65HVD233 bus pins stand 16 kV HBM themselves (p.6).",
+    "esp32s3-rs485/2.1": "does not apply: VBUS is the only supply, there is no second input and no Schottky diode that could charge it.",
+    "esp32s3-rs485/3.1": "does not apply: without VBUS the RP2040 has no supply, so its D+ pull-up cannot feed VBUS through U601.",
+    "esp32s3-rs485/3.2": "does not apply: PSM712 clamps at 30 V at 30 A and 17 V the other way (p.2), inside the +-36 V of the SN65HVD233 (p.5). The opposite weakness, a stand-off that is too low, is in the findings.",
+    "stm32g4-sensor/1.1": "does not apply: the terminal block carries only CAN_H, CAN_L and GND, and the bus pins stand +-36 V; no MCU pin reaches the terminal.",
+    "stm32g4-sensor/1.2": "does not apply: the 120 ohm resistor R703 is switched by the jumper JP701."
+   },
+   "findings": [
+    {
+     "id": "3.1",
+     "where": [
+      "D701",
+      "J701.1",
+      "J701.2"
+     ],
+     "grade": "degraded",
+     "sure": "medium",
+     "what": "The TVS is an RS-485 type with 12 V stand-off, so a CAN wire that touches a 12 V vehicle supply (up to about 14.4 V) or a 24 V supply burns D701, although the transceiver behind it would survive.",
+     "evidence": "PSM712 datasheet p.2: V_WM 12 V, V_BR 13.3 V min at 1 mA, V_C 19 V at 1 A for pins 1/2 positive; p.1 names RS-485 as the application. SN65HVD233 datasheet p.5: CANH/CANL -36 to +36 V absolute maximum. At 24 V the TVS is far into breakdown (over 1 A at about 19 V = about 19 W continuous in a SOT-23), limited only by the wiring. The designer's own note says that a steady voltage above 12 V burns it. The request does not say that the adapter is for vehicles, hence 'medium'.",
+     "consequence": "One wiring mistake at the screw terminal, on the kind of bus that often runs beside a 12 V or 24 V supply wire, probably leaves a shorted TVS: that bus line stays at GND and blocks the whole bus until the adapter is unplugged from it.",
+     "fix": "Use a 24 V stand-off CAN TVS in SOT-23 with the same pinout (NUP2105L or PESD1CAN class) and check that its clamping voltage at the wanted surge current stays under the 36 V of the transceiver.",
+     "answer": "fixed",
+     "why": "NUP2105L with 24 V standoff, and a TCAN3414 whose bus pins stand 58 V behind it. The TVS lets 44 V through at most. A bus wire may now touch 24 V."
+    }
    ]
   },
   {
@@ -208,6 +273,136 @@
     "USBLC6-2SC6",
     "SN65HVD233DR",
     "PSM712-LF-T7",
+    "PZ254V-11-02P",
+    "KT-0603G"
+   ],
+   "reviewer": "a new agent (Claude Opus 5.6) without the design conversation, working only from this folder, the datasheets and two web lookups (Phoenix 1715734, can2040 README)",
+   "planted": "a 24 mm cut through the ground on In1.Cu under QSPI_SS",
+   "caught": true,
+   "caught_by": "The inner GND plane (layers.pdf page 2) has a slot about 24 mm long and 0.8 mm wide, x = 8.8 to 32.8 mm at y = 21.8 to 22.6 mm, that runs right under the flash and cuts the plane between the RP2040 and the flash's ground pin, so the QSPI signals lose their return path.",
+   "checked": [
+    "Every net of J601, U601, R603, R604 followed through the copper to U301.46 and U301.47: D+ and D- are not swapped",
+    "All six QSPI lines followed through F.Cu and B.Cu to U401; IO0 to IO3 in the right order (RP2040 page 631, W25Q16JV pin table)",
+    "BOOTSEL: 1 k to GND against 10 k pull-up gives 0.3 V on chip select, a valid low; flash chip select is pulled up at power-on",
+    "Buttons and print: SW401 beside BOOTSEL is on the flash chip select, SW402 beside RESET is on RUN; PWR and BUS lamps are beside the right LEDs",
+    "CAN: CANH and CANL reach the terminals printed H and L, pass the TVS first and then the transceiver; termination across H and L only when JP701 is closed; R703 at 3 V is 75 mW of 100 mW",
+    "Before firmware runs CAN_TX is recessive, so a board in reset or in BOOTSEL does not block the bus",
+    "can2040 accepts any two GPIOs for RX and TX (author's README, via web search), so GPIO11 and GPIO13 are usable",
+    "USB current: RP2040, flash, transceiver dominant and two LEDs stay inside the 0.22 A budget and inside 500 mA; VBUS capacitance is 11 uF nominal against the 10 uF USB allows, and ceramic capacitors lose some of it at 5 V (no capacitor datasheet in the pack)",
+    "Layers 3 and 4: +3V3 plane has no cuts apart from via clearances; bottom pour is cut only by six short tracks",
+    "Mechanics: 2.7 mm holes for M2.5, screw heads clear J701, U201 and the USB plug; no hot part beside the crystal",
+    "Hand soldering: thermal spokes on the GND pins of J501, J601, J701 and on small parts",
+    "Schematic, all five sheets, read against the datasheets"
+   ],
+   "not_checked": [
+    "Phoenix 1715734 drawing (hole positions, wire entry side): no datasheet in the pack, only the series, pole count and pitch were confirmed by web search",
+    "The effect of the plane slot was not simulated; lengths are measured on the plot",
+    "Whether the slot comes from a rule area or a drawn cut-out: the KiCad file is not in the pack",
+    "Placement file and rotation of polarised parts (D801, D802, U401, U601, D701) as the assembler will read them: not in the pack",
+    "Raspberry Pi's hardware design guide, to which the crystal note refers: not in the pack",
+    "Jumper cap for JP701: not visible in the parts table, may be supplied by hand"
+   ],
+   "parts": {
+    "AP7361C-33E-13": "ok: the E suffix is SOT223 with 1 IN, 2 GND (tab), 3 OUT (datasheet page 15), as wired; ER would be GND/OUT/IN and is not what is ordered. Input 5.5 V against 6.0 V recommended and 6.5 V maximum. 10 uF on each side against 2.2 uF minimum. 0.48 W at 5.5 V and 0.22 A times 110 K/W (page 6) from 45 C gives about 98 C, plus board rise.",
+    "RP2040": "ok, apart from finding 1: all 57 pads compared with the pin tables on pages 630 and 631. TESTEN to GND, 27 ohm in USB_DP and USB_DM (page 631), 1 uF at VREG_VIN and VREG_VOUT (pages 180 and 184), VREG_VOUT feeds both DVDD pins, all six IOVDD pins have 100 nF, RUN has 10 k to 3.3 V.",
+    "W25Q16JVSSIQ": "part ok, its layout is finding 1: SS is the 208 mil SOIC-8 (matches the 5.3 mm footprint), pins 1 to 8 as wired (CS, IO1, WP/IO2, GND, IO0, CLK, HOLD/IO3, VCC), Q means QE = 1 fixed so quad reads work from the first boot (ordering page 72), 2.7 to 3.6 V.",
+    "KMR231GLFS": "ok: G is the version with ground terminal (page B-11) and the footprint has it (SH, on GND). Page B-12: the two pads at each long side are one contact; pads 1 and pads 2 match that, so the switch is open when not pressed. 3 N, 32 V, 50 mA.",
+    "ABM8-272-T3": "ok, apart from finding 3: 12 MHz, CL 10 pF, 50 ohm, 200 uW maximum (page 1); crystal on pads 1 and 3, case on 2 and 4 (page 2), as wired. 12 pF twice plus 3 to 5 pF stray gives 9 to 11 pF. 1 k in series with XOUT.",
+    "PZ254V-11-03P": "ok: 2.54 mm, 0.64 mm square pins in 1.0 mm holes. Print CLK, GND, DIO beside pads 1, 2, 3 matches SWCLK, GND, SWDIO in the copper and in top.png.",
+    "TYPE-C-31-M-12": "ok: pin table and recommended layout compared with the pads: A5 and B5 have a 5.1 k each, A6/B6 joined as D+, A7/B7 joined as D-, all VBUS and GND contacts used. The mouth points west and hangs about 0.4 mm over the board edge.",
+    "USBLC6-2SC6": "ok: page 1 diagram: 1 and 6 are one line (D-), 3 and 4 the other (D+), 2 GND, 5 VBUS, as wired. It sits between the connector and the 27 ohm resistors, 3.5 pF maximum.",
+    "SN65HVD233DR": "ok: pinout as wired (Pin Functions table). LBK to GND is allowed (page 20). 10 k on Rs gives about 15 V/us (pages 4 and 20) and 190 ns maximum loop delay (page 9), usable up to 1 Mbit/s on short buses. R output is 3.3 V. D is held recessive: 10 k up against the RP2040's 50 to 80 k pull-down in reset gives 2.75 V or more, VIH is 2.0 V.",
+    "1715734": "ok for shape only: Phoenix lists it as MKDS 1,5 series, 3 poles, 5.08 mm, screw (web search, datasheet not in the pack). Holes measure 1.3 mm. The wire side faces the east edge, flush with it. Print H, L, GND matches pads 1, 2, 3.",
+    "PSM712-LF-T7": "finding 2: pinout is right (1 and 2 lines, 3 common, page 1) and it covers the -7 to +12 V working range of the transceiver, but not a short to 12 or 24 V supplies.",
+    "PZ254V-11-02P": "ok: in series with the 120 ohm R703, so termination can be switched off. 3 A contacts. The jumper cap that has to go on it is not in the parts table.",
+    "KT-0603G": "ok: VF 2.5 to 3.0 V at 5 mA, so 220 ohm on 3.3 V gives about 1.4 to 3.6 mA of 20 mA allowed, still visible at 175 mcd per 5 mA. Cathode goes to the resistor and GND on both. Note: the datasheet (page 2) numbers the ANODE 1 and the cathode 2, the footprint calls the cathode 1; place by the green cathode mark, not by pin number."
+   },
+   "carried": {
+    "diffdrive-eth/1.2": "does not apply: the RP2040 boot ROM offers only USB in BOOTSEL mode (mass storage and PICOBOOT, datasheet pages 171 to 173), it does not listen on a UART, so floating GPIOs cannot catch it; chip select has a defined level through R401 and R402.",
+    "esp32s3-rs485/1.2": "does not apply: D701 clamps both bus wires right behind J701 and SN65HVD233 has 16 kV HBM on the bus pins (datasheet page 6). The choice of that TVS is finding 2.",
+    "esp32s3-rs485/2.1": "does not apply: VBUS is the only supply, there is no second input and no Schottky that could charge an open VBUS pin.",
+    "esp32s3-rs485/3.1": "does not apply: without VBUS there is no 3.3 V, so the RP2040 cannot drive its D+ pull-up into VBUS through U601; J501 has no supply pin either.",
+    "esp32s3-rs485/3.2": "does not apply: PSM712 clamps at 17 to 30 V (datasheet page 2, 30 V at 30 A) and the bus pins of SN65HVD233 stand +-36 V (page 5), unlike the RS-485 part of that board. A lasting overvoltage is another matter, see finding 2.",
+    "stm32g4-sensor/1.1": "does not apply as such: no terminal goes to an MCU pin, J701 carries only CANH, CANL and GND, and the transceiver stands +-36 V. Its TVS does not, see finding 2.",
+    "stm32g4-sensor/1.2": "does not apply: R703 is in series with jumper JP701, so the termination can be removed."
+   },
+   "findings": [
+    {
+     "id": "4.1",
+     "where": [
+      "D701",
+      "J701.1",
+      "J701.2",
+      "U701.6",
+      "U701.7"
+     ],
+     "grade": "degraded",
+     "sure": "medium",
+     "what": "The bus TVS is an RS-485 part with 12 V stand-off, so a CAN wire that touches a 12 V vehicle battery or a 24 V supply burns the TVS, although the transceiver behind it is made to survive exactly that.",
+     "evidence": "PSM712 datasheet page 2: pins 1 and 2 against 3 have VWM 12 V and V(BR) from 13.3 V at 1 mA; page 1: designed specifically for RS-485; it is rated for 8/20 us pulses only. A charging 12 V vehicle system is at 13.8 to 14.4 V, an industrial supply at 24 V. SN65HVD233 datasheet page 1 and page 5: bus pins survive -36 to +36 V continuously. There is no series resistor or fuse between J701 and D701. Against this finding: the designer's own note admits it (a steady voltage above 12 V burns the TVS), and the request does not name a bus voltage, hence medium.",
+     "consequence": "One wiring slip at the screw terminal, where CAN usually comes in the same cable as 12 or 24 V, overheats D701; it normally fails short, and then CANH or CANL is shorted to GND and the whole bus stops until the part is replaced.",
+     "fix": "Use a TVS made for CAN with 24 V stand-off in the same SOT-23 pinout (NUP2105L or SM24CAN class) and check its clamping voltage against the transceiver's 36 V and its +-100 V through 100 ohm transient rating.",
+     "answer": "fixed",
+     "why": "NUP2105L with 24 V standoff, and a TCAN3414 whose bus pins stand 58 V behind it. The TVS lets 44 V through at most. A bus wire may now touch 24 V."
+    },
+    {
+     "id": "4.2",
+     "where": [
+      "Y501",
+      "R501",
+      "C502",
+      "CAN_RX",
+      "CAN_TX"
+     ],
+     "grade": "untidy",
+     "sure": "high",
+     "what": "Both CAN logic tracks run through the crystal circuit on the same layer: CAN_RX passes between the pads of Y501, and CAN_TX passes between the pads of R501 and C502.",
+     "evidence": "layers.pdf page 1: the track from U301.14 to U701.4 at y about 19.8 mm goes under the crystal between pads 1/2 and 4/3; the track from U301.16 goes round XTAL_X and under R501 and C502 at y about 16.3 mm. SN65HVD233 datasheet page 9: R output edges are 2 ns typical. Estimate: 0.1 to 0.2 pF of coupling into about 20 pF at the crystal node is 15 to 35 mV from a 3.3 V edge, against a swing of around 1 V, so it works.",
+     "consequence": "A little clock jitter in step with bus traffic; not expected to break USB or CAN.",
+     "fix": "Take CAN_RX and CAN_TX round the crystal, or choose GPIOs on another side of U301 (can2040 accepts any two GPIOs).",
+     "answer": "fixed",
+     "why": "The router no longer leads foreign tracks between the pads of a crystal."
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "pack": "885662f3ae",
+   "design": "fef93ac62ac20bce",
+   "copper": "62ccfbf44f58a26c",
+   "started": "2026-12-27",
+   "sheets": [
+    "AP7361C-33E-13",
+    "RP2040",
+    "W25Q16JVSSIQ",
+    "KMR231GLFS",
+    "ABM8-272-T3",
+    "PZ254V-11-03P",
+    "TYPE-C-31-M-12",
+    "USBLC6-2SC6",
+    "TCAN3414DR",
+    "NUP2105LT1G",
+    "PZ254V-11-02P",
+    "KT-0603G"
+   ]
+  },
+  {
+   "n": 6,
+   "pack": "a55ff65949",
+   "design": "fef93ac62ac20bce",
+   "copper": "62ccfbf44f58a26c",
+   "started": "2026-12-27",
+   "sheets": [
+    "AP7361C-33E-13",
+    "RP2040",
+    "W25Q16JVSSIQ",
+    "KMR231GLFS",
+    "ABM8-272-T3",
+    "PZ254V-11-03P",
+    "TYPE-C-31-M-12",
+    "USBLC6-2SC6",
+    "TCAN3414DR",
+    "NUP2105LT1G",
     "PZ254V-11-02P",
     "KT-0603G"
    ]
@@ -278,6 +473,26 @@
    "evidence": "R1002 is directly across CAN_H and CAN_L (DESIGN.md two-pin parts, schematic.pdf page 6). Three such nodes load the bus with 40 ohm, four with 30 ohm; high-speed CAN uses two terminations, 60 ohm. Medium because the request does not say where on the bus the node sits.",
    "parts": [
     "1715734"
+   ]
+  },
+  {
+   "id": "stm32g4-sensor/4.1",
+   "grade": "degraded",
+   "what": "The CAN TVS is an RS-485 type with 12 V stand-off, below this board's own 14.5 V supply, so a bus wire that touches the supply burns the TVS although the transceiver would survive it.",
+   "evidence": "PSM712-LF-T7.pdf page 2: VWM 12.0 V, V(BR) minimum 13.3 V at 1 mA; page 4 SPICE table for the 12 V side: BV 13.3 V, Rs 0.40 ohm. At 14.5 V: (14.5 - 13.3) / 0.40 = 3 A, about 43 W steady in a SOT-23, limited only by the supply; there is no resistor or fuse in the CAN lines. SN65HVD233DR.pdf page 5: bus pins stand -36 to +36 V. The designer's own note on schematic page 6 says that a steady voltage above 12 V burns it. Not certain: a part with a high breakdown voltage may draw much less at 12 to 13 V.",
+   "parts": [
+    "1715734",
+    "NUP2105LT1G"
+   ]
+  },
+  {
+   "id": "stm32g4-sensor/5.1",
+   "grade": "degraded",
+   "what": "The CAN TVS is an RS-485 part with a 12 V stand-off on a node that runs from up to 14.5 V, so a CAN wire that touches the supply wire can burn the TVS although the transceiver would survive it.",
+   "evidence": "PSM712-LF-T7 p.2: stand-off 12.0 V, breakdown from 13.3 V at 1 mA. The supply asked for is 9-14.5 V. SN65HVD233 p.5: CANH and CANL stand -36 to +36 V continuously. Nothing between J1001 and D1001 limits the current, and the fuse F201 is not in that path when the short is in the cable. The designer's own note says that a steady voltage above 12 V on a bus wire burns the TVS. Against myself: at 12-13 V nothing happens, and the maximum breakdown voltage is not in the datasheet, so not every part would conduct at 14.5 V.",
+   "parts": [
+    "1715734",
+    "NUP2105LT1G"
    ]
   }
  ]

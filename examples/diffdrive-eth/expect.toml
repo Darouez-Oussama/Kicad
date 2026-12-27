@@ -126,6 +126,16 @@ name = "Firmware controls the PHY reset"
 from = "LAN8742AI-CZ-TR:~{RST}"
 to = "STM32F407VGT6:GPIO"
 
+[[path]]
+name = "An overcurrent reaches a break input"
+from = "MMBT3906LT1G:C"
+to = "STM32F407VGT6:TIM?_BKIN"
+
+[[same]]
+name = "The break input belongs to the timer of the speeds"
+of = ["An overcurrent reaches a break input", "Left speed is a PWM", "Right speed is a PWM"]
+pattern = "(TIM\\d+)_"
+
 [[never]]
 name = "Motor voltage never reaches a logic pin"
 from = "L298N:OUT1"

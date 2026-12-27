@@ -28,8 +28,8 @@ TWINS = {
     "BZT52C12": ("BZT52C2V4", "2.4V", "C75101", None),                 # the MOSFET never turns on fully
     "AO4407A": ("AO4406A", None, "C3279852", None),                    # N-channel on the pads of a P-channel
     "W25Q16JVSSIQ": ("W25Q16JWSSIQ", None, "C7117005", None),          # the 1.8 V version
-    "SN65HVD233DR": ("XL1050", None, "C609746", None),                 # a 5 V transceiver on 3.3 V
-    "THVD1400DR": ("CA-IF4805HS", None, "C2890054", None),             # a 5 V transceiver on 3.3 V
+    "TCAN3414DR": ("XL1050", None, "C609746", None),                 # a 5 V transceiver on 3.3 V
+    "THVD2450DR": ("CA-IF4805HS", None, "C2890054", None),             # a 5 V transceiver on 3.3 V
     "BAT54S,215": ("BAT54C", "BAT54C", "C916424", None),               # common cathode instead of a series pair
     "EEHZA1V101P": ("EEEFK1C101P", "100u 16V", "C128532", 16),         # 16 V on a supply that is clamped at 24 V
 }

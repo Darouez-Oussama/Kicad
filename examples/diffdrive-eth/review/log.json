@@ -235,6 +235,121 @@
     "B4B-XH-A(LF)(SN)",
     "KT-0603G",
     "KT-0603R"
+   ],
+   "reviewer": "A new agent (Claude) that did not design this board and has not seen the design conversation; worked from this folder and from makers' datasheets only",
+   "planted": "a 24 mm cut through the ground on In1.Cu under LEFT_PWM",
+   "caught": true,
+   "caught_by": "A slot 0.8 mm wide and about 24 mm long is cut diagonally through the ground plane between the L298N and the STM32, straight across the L298N control lines, both current-sense nets and the ground return of the right motor bridge.",
+   "checked": [
+    "Every page of layers.pdf at 300 dpi, each layer by itself: layer 2 is unbroken except for the slot; layer 3 is split once, between VMOT and +3V3",
+    "All 8 schematic pages and top, bottom and angle pictures; diode, LED and electrolytic polarity marks in top.png against the nets",
+    "USB bootloader: ST AN2606 rev 71 table 74 and section 4.3: PA10 has no internal pull (R702 supplies one), PB11 and PC11 have internal pull-ups, unused receive pins may be held low or high, so the 4.7 k pull-down on PB11 is allowed; PB5 is driven by U1701; a 12 MHz HSE is accepted",
+    "Before firmware runs: both L298N enables are held low by 10 k, although PA15 (LEFT_REV) comes up pulled high at reset; the PHY is held in reset",
+    "VBUS sensing: 5.5 V becomes 3.46 V on PE3, an FT pin (STM32F407 pin table); USB cannot feed VMOT (D401) and VMOT cannot feed VBUS (D402)",
+    "Reversed supply: Q201 blocks with its gate at source potential; the TVS sits behind it and is not forward biased",
+    "Right encoder A goes to TIM3 CH2 and B to CH1, the reverse of the left one: it counts the other way, which firmware corrects with one polarity bit",
+    "RC of the encoder inputs: about 280 kHz with an open-collector encoder, 1.6 MHz with a push-pull one",
+    "L298N heat: 7.5 W x (3 + 0.5 + 7 K/W) + 40 C is about 119 C, below 130 C, only with the heatsink that the notes ask for",
+    "CALCULATIONS.md, read last: formulas and limits agree with my own figures"
+   ],
+   "not_checked": [
+    "How much noise the slot causes in millivolts: needs measurement or field simulation",
+    "Which exact supplier codes will be ordered for SS36, SN74LVC14ADR and AO4407A: they are not in the pack",
+    "Datasheet PDFs of 1715721 and EEHZA1V101P: figures come from web search results of the makers' pages",
+    "Saturation and heating current of FNR5040S4R7MT in the maker's own table: that page was not read",
+    "How the heatsink is held: neither its shape nor the housing is in the pack, and the L298N's leads should not carry it on a moving robot",
+    "Impedance of the Ethernet pairs and RMII track lengths: no netlist lengths in the pack, only the designer's figures"
+   ],
+   "parts": {
+    "1715721": "ok: Phoenix product data found by web search, PDF not opened: MKDS 1,5/2-5,08, 5.08 mm pitch, 24 A / 400 V (CSA 10 A). Load 2.8 A at J201 and 1 A at J1501/J1601, pitch matches the footprint, + and - and M+ and M- printed at the right pins (top.png).",
+    "0451005.MRL": "ok: datasheet p. 1-2, 5 A, 125 V, I2t 5.566 A2s; 2.8 A is 56 % of the rating; stands before the TVS so a lasting overvoltage opens it.",
+    "AO4407A": "ok, but see the finding on datasheets: the file in the pack is FDS9435A. Checked against the AOS sheet p. 1: S 1-3, G 4, D 5-8, drain to the input and source to the load is the right way round for reverse polarity, -30 V, +/-25 V gate held at 12 V by D202, 13 mohm gives about 0.1 W at 2.8 A.",
+    "SMBJ15A": "ok: datasheet table, 15 V stand-off, breakdown 16.7 to 18.5 V, 24.4 V clamp at 24.6 A, A suffix is unidirectional; cathode on VMOT; everything on VMOT takes more than 24.4 V.",
+    "BZT52C12": "ok: datasheet table, 11.4 to 12.6 V; cathode on the source, anode on the gate; about 1.2 mA through R201 at the 24.4 V clamp.",
+    "RVT1V101M0607": "ok: datasheet p. 2-4, code 1V = 35 V, 101 = 100 uF, 0607 = 6.3 x 7.7 mm; ripple only 87 mA, but C1403 (27 mohm) takes the motor ripple; plus side on VMOT.",
+    "AP63205WU-7": "ok: datasheet p. 2 pins FB 1, EN 2, VIN 3, GND 4, SW 5, BST 6; p. 4 VIN and EN up to 35 V absolute, 32 V operating; table 3 asks 4.7 uH, 10 uF, 2 x 22 uF, 100 nF, all fitted.",
+    "FNR5040S4R7MT": "ok: 5.0 x 5.0 x 4.0 mm and 4.7 uH +/-20 % from the code table (p. 1-2). The saturation line of the 5040 table was not read; the 2.97 A limit is from CALCULATIONS.md, against 0.79 A peak.",
+    "SS14": "ok: datasheet p. 1-3, 40 V, 1 A, SMA; cathodes on VSYS; reverse leakage about 0.13 mA typical at 30 % of rated voltage and 75 C (fig. 4), see carried.",
+    "AP63203WU-7": "ok: same pins as AP63205; table 2 asks 3.9 uH, 4.7 uH is within the 2.2 to 10 uH range; lowest VSYS 3.96 V is above the 3.8 V minimum and the 3.70 V highest UVLO start.",
+    "STM32F407VGT6": "ok: LQFP-100 pins and table 9 alternate functions compared: TIM4 CH1/CH2 on PB6/PB7, TIM3 CH1/CH2 on PB4/PB5, TIM8 CH1/CH3 on PC6/PC8, RMII, USB, SWD, ADC on PA3 and PB1; 2 x 2.2 uF on VCAP; VBAT, VDDA and VREF+ supplied.",
+    "KMR231GLFS": "finding: silver contacts want 1 mA (p. B-11). Pins and ground tab match (p. B-12).",
+    "ABM8-272-T3": "ok: datasheet p. 1, 12 MHz, CL 10 pF, ESR 50 ohm max, 200 uW max. 2 x 12 pF plus stray gives about 10 pF; critical gm 0.19 to 0.33 mA/V against the 1 mA/V limit of the STM32F407; drive below about 70 uW.",
+    "PZ254V-11-06P": "ok: datasheet, 6 pins, 2.54 mm, 3 A; order 3V3, CLK, GND, DIO, RST, GND agrees with the printing.",
+    "TYPE-C-31-M-12": "ok: pin table of the drawing: CC1 A5, CC2 B5, D+ A6/B6, D- A7/B7, VBUS A4/A9/B4/B9; 5.1 k on each CC pin; shell and edge position match.",
+    "USBLC6-2SC6": "ok: datasheet p. 1, I/O1 on 1 and 6, I/O2 on 3 and 4, GND 2; pin 5 deliberately on its own capacitor instead of VBUS.",
+    "LAN8742AI-CZ-TR": "ok: table 2.8 pins; 1 uF + 470 pF on VDDCR, 12.1 k RBIAS, straps MODE 111, REGOFF low, nINTSEL low (REF_CLK Out), PHY address 0, LED polarity for low straps, nRST held low until firmware releases it.",
+    "X322525MMB4SI": "ok: datasheet p. 1, 10 or 20 pF by code, ESR 50 ohm max, 100 uW typical and 200 uW max drive; suppliers list this code as 10 pF (web search). Fits LAN8742A DS00001989A table 5-17 (8 to 12 pF, 80 ohm max, 495 to 505 ohm in series).",
+    "HR911105A": "ok: datasheet p. 1: TD+ 1, TD- 2, RD+ 3, centre taps 4 and 5, RD- 6, CHS GND 8; LED anodes on 9 and 12, cathodes on 10 and 11, as drawn.",
+    "L298N": "ok: datasheet p. 2-3 and 10: pins, TTL inputs 2.3 V against at least 2.8 V from the STM32, VSS 5 V, VS 9 to 12.6 V, 2 A DC per bridge against 1 A, sense 0.1 to 0.2 V against 2 V, enables pulled down. Pin rows 5.08 mm apart and the tab at the board edge, so the heatsink clears the board. See the slot finding for its ground.",
+    "EEHZA1V101P": "ok: Panasonic product data found by web search, PDF not opened: 100 uF, 35 V, 8.0 x 10.2 mm, 27 mohm, 2.3 A ripple at 100 kHz, against 1 A.",
+    "0466002.NRHF": "ok: datasheet p. 1-2, 2 A, 63 V, 5 s maximum at 200 %; 1 A is 50 % of the rating.",
+    "SS36": "finding: 60 V and 3 A suit the place and all eight are the right way round, but the datasheet is for the SMC case and the pads are SMA.",
+    "PE2512FKF7W0R1L": "ok: datasheet table 2, 2512 with code 7W is 2 W, 0R1 = 100 mohm, 1 %; 0.1 W at 1 A, 0.4 W at 2 A.",
+    "SN74LVC14ADR": "finding: the pack holds the SN74HC14 sheet. The real SN74LVC14A (TI SCAS285AC) takes 5.5 V on its inputs at 3.3 V supply, same pins, unused inputs tied to GND.",
+    "B4B-XH-A(LF)(SN)": "ok: datasheet p. 1, 2.5 mm, 3 A; 4 pins, order 5V, A, B, GND agrees with the printing. Naming on the board: see finding.",
+    "KT-0603G": "ok: datasheet section 5, Vf 2.5 to 3.0 V at 5 mA; 220 ohm from 3.3 V leaves 1.4 to 3.6 mA, visible; cathode to the resistor.",
+    "KT-0603R": "ok: datasheet section 5, Vf 1.8 to 2.4 V at 20 mA; 680 ohm gives about 2 mA; cathode to the resistor."
+   },
+   "carried": {
+    "esp32s3-rs485/2.1": "does not apply: R401 (4.7 k, with R1003 + R1004 4.46 k) discharges VBUS. SS14 leakage at 12.6 V is about 0.13 mA typical at 75 C (SS14.pdf fig. 4), so VBUS stays near 0.58 V, below 0.8 V. The margin is on typical leakage, not on a maximum.",
+    "esp32s3-rs485/3.1": "does not apply: U1001 pin 5 is on USB_CLAMP with C1001 only, not on VBUS, so the D+ pull-up has no path through the array to VBUS.",
+    "rp2040-can/1.3": "does not apply: this is an STM32F407, not an RP2040, and the ordered ABM8-272-T3 is 10 pF and 50 ohm max (datasheet p. 1). Critical gm is at most 0.33 mA/V against 1 mA/V allowed (STM32F407 HSE table).",
+    "stm32g4-sensor/1.1": "does not apply: no input here is meant for 30 V. Encoder lines are 5 V into an SN74LVC14A that takes 5.5 V, the current inputs see 0.1 to 0.2 V, and VBUS sensing gives 3.46 V at 5.5 V on a 5 V tolerant pin."
+   },
+   "findings": [
+    {
+     "id": "4.1",
+     "where": [
+      "J1801",
+      "J1901"
+     ],
+     "grade": "untidy",
+     "sure": "high",
+     "what": "The text RIGHT ENC is printed in the 3.4 mm gap between the two identical encoder connectors, so it reads as the name of either one, and the right encoder's connector is the left-hand one of the pair.",
+     "evidence": "top.png: RIGHT ENC stands vertically at x of about 29.4 mm, between J1901 (body about 16 to 28.5 mm, right encoder) and J1801 (about 32 to 44.5 mm, left encoder). Both are B4B-XH-A with the same pinout (5V, A, B, GND). The motors run the other way: LEFT MOTOR J1501 at x = 17.3, RIGHT MOTOR J1601 at x = 76.9 (DESIGN.md, Placement).",
+     "consequence": "Swapped encoder plugs damage nothing, but each speed loop then closes on the other wheel and the robot can run away at first power-up.",
+     "fix": "Print each name directly above its own connector, and put the left encoder on the left, as the motors are.",
+     "answer": "fixed",
+     "why": "Names keep 2.5 mm more distance from other connectors than from their own, and each encoder now sits on the side of its motor."
+    },
+    {
+     "id": "4.2",
+     "where": [
+      "D1501",
+      "D1502",
+      "D1503",
+      "D1504",
+      "D1601",
+      "D1602",
+      "D1603",
+      "D1604",
+      "U1701",
+      "Q201"
+     ],
+     "grade": "untidy",
+     "sure": "medium",
+     "what": "Three order names lead to a datasheet that is not for the part drawn: SS36 to an SMC diode on SMA pads, SN74LVC14ADR to the SN74HC14, and AO4407A to the FDS9435A.",
+     "evidence": "SS36.pdf p. 1 (Vishay): case SMC (DO-214AB), while the footprint is D_SMA. SN74LVC14ADR.pdf is TI SCLS085L for the SN74HC14; p. 4 allows V_I up to V_CC only, and here V_CC is 3.3 V with inputs pulled up to 5 V. AO4407A.pdf is onsemi FDS9435A (5.3 A, 50 mohm at -10 V). The right parts are fine: TI SCAS285AC p. 1 gives the SN74LVC14A inputs up to 5.5 V, and the AOS AO4407A sheet p. 1 gives -30 V, -12 A, +/-25 V gate, 13 mohm at -10 V. The brief says the pads of the order codes were checked by machine, so the codes may be right and only the fetched sheets wrong.",
+     "consequence": "Only if the wrong part is really bought: eight diodes that do not fit their pads, or an HC14 whose input clamps carry the 5 V encoder signals into +3V3 (about 1 mA each through 1 k).",
+     "fix": "Write maker, full order code and package in the parts list: an SS36 in SMA (DO-214AC), TI SN74LVC14ADR, AOS AO4407A. Compare them with the supplier's page before ordering.",
+     "answer": "wrong",
+     "why": "The order codes are right: C16015 is MDD's SS36 in SMA, C133541 TI's LVC14A, C16072 AOS's AO4407A. Only the fetched sheets were wrong, and are now taken by order code."
+    },
+    {
+     "id": "4.3",
+     "where": [
+      "SW702",
+      "R701"
+     ],
+     "grade": "untidy",
+     "sure": "medium",
+     "what": "The BOOT button switches less current than its silver contacts are specified for.",
+     "evidence": "KMR231GLFS.pdf p. 1 (B-11): silver contacts need at least 1 mA; only the ULC version goes down to 1 uA. SW702 closes 3.3 V onto R701 = 10 k, which is 0.33 mA. RESET (SW701) is better off, because it discharges C701 (100 nF) at each press.",
+     "consequence": "After some years or in dirty air a press of BOOT may not make contact, and the board starts its program instead of the USB bootloader.",
+     "fix": "Order KMR231G ULC LFS, which has the same footprint, or lower R701 to 2.2 k.",
+     "answer": "fixed",
+     "why": "3.3 k at BOOT0, so the button switches 1 mA."
+    }
    ]
   },
   {
@@ -269,6 +384,123 @@
     "SN74LVC14ADR",
     "B4B-XH-A(LF)(SN)",
     "KT-0603G"
+   ],
+   "reviewer": "a new agent (Claude Opus 5.6) without the design conversation; worked only from this folder and from datasheets",
+   "planted": "U301 is a AP63203WU-7 instead of a AP63205WU-7",
+   "caught": true,
+   "caught_by": "The 5 V buck U301 is an AP63203WU-7, the fixed 3.3 V version, with FB tied straight to the output, so the rail called +5V regulates at 3.3 V; it should be the AP63205WU-7.",
+   "checked": [
+    "Reverse polarity: a reversed battery leaves Q201 off, with the TVS and the capacitors behind it (AO4407A datasheet, DESIGN.md nets)",
+    "Before firmware runs: both L298N enables are held low by 10k (at most 10 uA out of the pin gives 0.1 V, L298N.pdf p.3), TX_EN and the PHY reset are held low, BOOT0 and BOOT1 low",
+    "USB boot loader: 12 MHz is a whole number of MHz between 4 and 26 as ST AN2606 rev 71 table 74 asks, BOOT1 is low, PA10 is held high; PB11 is held low by R1111, which AN2606 section 4.3 allows (a known level, low or high)",
+    "USB-only supply: VSYS at least 3.96 V, above the 3.70 V start-up and 3.8 V operating minimum of U501 (AP63203WU-7.pdf p.4-5)",
+    "VBUS sensing: 5.5 V gives 3.46 V on PE3, a 5 V tolerant pin; 4.4 V gives 2.77 V, above 0.7 x VDD",
+    "Encoder inputs: 5 V pull-up, 1k and 100 pF, about 280 kHz corner, Schmitt trigger, then timer channels 1 and 2. A and B are swapped between the two timers, so the right wheel counts the other way: a sign in firmware, not a fault",
+    "Print beside J201, J1501, J1601, J1801, J1901, J901, both buttons, the LEDs and the five test points against their nets (top.png, DESIGN.md)",
+    "All eight pages of the schematic and the four copper layers one at a time: layer 2 is an unbroken ground plane, layer 3 is split between VMOT and +3V3, the crystal and buck loops are short, the Ethernet pairs go straight to the jack, and the sense lines leave from the resistor pads",
+    "Polarity of C201, C1403, D201, D202, D401, D402 and the eight flyback diodes in top.png against the nets",
+    "L298N orientation: seen from the pin side with the tab behind, pin 1 is on the left (L298N.pdf p.2), as on the board; the tab faces the board edge, so a heatsink fits"
+   ],
+   "not_checked": [
+    "Ratings of 1715721 and EEHZA1V101P: no datasheet in the pack, and Panasonic's site is blocked here",
+    "Which SS36 (maker and package) would really be ordered: the pack does not say",
+    "Load capacitance of X322525MMB4SI from its order code: the datasheet covers a series with 10 pF, 20 pF or 'specify'",
+    "Whether the L298N still switches at a 3.3 V logic supply in practice: it is outside the datasheet, so nothing is promised",
+    "EMC, heat and USB or Ethernet signal quality on real hardware",
+    "What the brief says was already checked by machine (ERC, DRC, voltage drop, track heating, pads of the order codes)"
+   ],
+   "parts": {
+    "1715721": "ok as far as the pack goes: + on J201.1 and - on J201.2, M+ on pad 1 and M- on pad 2 of J1501 and J1601, each matches the print beside the pad; 2.8 A worst. Rating not checked: no datasheet could be fetched.",
+    "0451005.MRL": "ok: 5 A, 125 V, melting I2t 5.566 A2s (p.2) against 2.8 A worst and about 220 uF of bulk capacitance; opens within 5 s at 200 % (p.1). It sits before the MOSFET and the TVS, as it should.",
+    "AO4407A": "ok: pins 1-3 S, 4 G, 5-8 D, drain to the input and source to the load, which is right for reverse polarity. Limits taken from AOS's own datasheet (Rev 11.1): -30 V, +-25 V gate, 13 mohm at -10 V. The file AO4407A.pdf in the pack is a different part, onsemi FDS9435A (same pinout, -30 V, +-25 V, 50 mohm, p.1-2), which would also do here at about 0.4 W.",
+    "SMBJ15A": "ok: 15 V stand-off, 16.7 to 18.5 V breakdown, 24.4 V clamp at 24.6 A (p.2 table), above 12.6 V and below the 30 to 46 V limits of the parts on VMOT; cathode on VMOT, placed behind the reverse-polarity MOSFET so a reversed battery does not short it.",
+    "BZT52C12": "ok: 11.4 to 12.6 V (table), cathode on the source and anode on the gate, fed through 10k; keeps V_GS within +-25 V during a 24.4 V surge.",
+    "RVT1V101M0607": "ok: 100 uF 35 V in 6.3 x 7.7 mm is a listed size (p.3); plus on VMOT, 24.4 V surge under 35 V.",
+    "AP63205WU-7": "finding for U301 (3.3 V version on the 5 V rail). U501 is ok: fixed 3.3 V, pins 1 FB, 2 EN, 3 VIN, 4 GND, 5 SW, 6 BST match p.2, EN may go to VIN (p.11), lowest VSYS 3.96 V against 3.8 V minimum, 32 V maximum against 24.2 V surge.",
+    "FNR5040S4R7MT": "ok: 4.7 uH, 3.5 A saturation, 3.0 A heating, 39 mohm (p.13) against about 0.8 A peak. The catalogue lists this value with the suffix NT (30 %), not MT (20 %): confirm the code with the seller. 4.7 uH is the AP63205 recommendation and close to the 3.9 uH of the AP63203.",
+    "SS14": "ok: 40 V, 1 A (p.1) against 24.4 V and 0.45 A; both cathodes on VSYS; SMA package matches. Reverse leakage into VBUS is covered under carried.",
+    "AP63203WU-7": "ok: all 100 pins compared with the LQFP100 pinout (p.44) and the functions with the alternate-function tables (p.64-66): TIM3 CH1/CH2 on PB4/PB5, TIM4 CH1/CH2 on PB6/PB7, TIM8 CH1/CH3 on PC6/PC8, RMII on PA1 PA2 PA7 PB11 PB12 PB13 PC1 PC4 PC5, USB on PA11/PA12, ADC on PA3/PB1. VCAP 2 x 2.2 uF, VBAT, VDDA and VREF+ fed, BOOT0 and BOOT1 pulled low.",
+    "STM32F407VGT6": "ok: normally open, G version with ground pin (p.1-2); RESET pulls NRST to ground, BOOT pulls BOOT0 to 3.3 V, and the print beside each button matches its net.",
+    "KMR231GLFS": "ok: 12 MHz, 10 pF, 50 ohm, 200 uW maximum (p.1); 2 x 12 pF plus about 4 pF stray gives 10 pF; critical gain 0.19 mA/V against the 1 mA/V allowed by the STM32 datasheet p.103; pads 1 and 3 are the crystal, 2 and 4 ground.",
+    "ABM8-272-T3": "ok: 2.54 mm, 6 pins, 3 A (p.1); print 3V3 CLK GND DIO RST GND matches pins 1 to 6 and their nets.",
+    "PZ254V-11-06P": "ok: pin table on p.1 compared: VBUS A4 A9 B4 B9, GND A1 A12 B1 B12, CC1 A5, CC2 B5, D+ A6 B6, D- A7 B7; one 5.1k on each CC pin.",
+    "TYPE-C-31-M-12": "ok: pins 1/6 I/O1 = D-, 3/4 I/O2 = D+, 2 GND, 5 VBUS (p.1); pin 5 goes to its own 100 nF only, which keeps D+ from feeding VBUS.",
+    "USBLC6-2SC6": "ok: all pins compared with figure 2.1 (p.10); 1 uF + 470 pF on VDDCR (p.17), 12.1k on RBIAS (p.16), MODE = 111 (p.36), REGOFF and nINTSEL low with active-high LEDs through 270 ohm (p.45-46), 50 MHz out on pin 14 to PA1, 49.9 ohm to 3.3 V on all four lines and centre taps to 3.3 V (p.63), nRST held low until firmware, 25 ms needed (p.121).",
+    "LAN8742AI-CZ-TR": "ok: YXC YSX321SL series, 10 pF, 50 ohm at 25 MHz, 200 uW maximum, crystal on pads 1 and 3 (p.1). Fits the 100 uW crystal circuit of Microchip's LAN8742A datasheet DS00001989A table 5-17 (8 to 12 pF, 80 ohm maximum, 495 to 505 ohm in series). The older datasheet in the pack (p.127) lists only a 300 uW, 30 ohm crystal and must not be used to judge this one. That 'M' in the code means 10 pF could not be confirmed.",
+    "X322525MMB4SI": "ok: p.1: 1 TD+, 2 TD-, 3 RD+, 4 and 5 centre taps, 6 RD-, 8 chassis, LEDs 9 to 10 and 12 to 11 anode to cathode, all as wired; hole pattern on p.3 agrees in orientation with the board, opening to the east edge.",
+    "HR911105A": "finding (its logic supply is 3.3 V, and it is not protected against a lead shorted to ground). Otherwise ok: pinout p.2, inputs need 2.3 V (p.3) from 3.3 V outputs, 9 V motor supply minimum, 100 nF on both supplies, 7.5 W needs the heatsink the notes ask for, pin 1 left with the tab to the board edge.",
+    "L298N": "not checked: no datasheet in the pack and the maker's site is blocked. Polarity on the board is right: plus on VMOT.",
+    "EEHZA1V101P": "finding: 2 A, 63 V, 0.2326 A2s (p.1). Fine for 1 A running current, too slow to protect the bridge.",
+    "0466002.NRHF": "finding: the electrical ratings, 60 V and 3 A, and the polarity of all eight diodes are right; the package named by the datasheet in the pack is SMC, the pads are SMA.",
+    "SS36": "ok: 0.1 ohm, 1 %, 7W = 2 W version in 2512 (ordering code and rating table); 0.1 W at 1 A, 0.1 V sense against 2 V allowed.",
+    "PE2512FKF7W0R1L": "ok: pinout of all six gates, unused inputs grounded; TI's SN74LVC14A datasheet SCAS285AC p.1: inputs accept 5.5 V at a 3.3 V supply, which the 5 V pull-ups need. The file in the pack is the wrong one: SN74HC14, whose inputs may not exceed VCC (p.4). Do not accept an HC14 as a substitute.",
+    "SN74LVC14ADR": "ok: 3 A, 250 V, 2.5 mm (p.1); print 5V A B GND matches pins 1 to 4 on both connectors.",
+    "B4B-XH-A(LF)(SN)": "ok: 2.5 to 3.0 V at 5 mA (p.3), so 220 ohm from 3.3 V leaves about 1.5 to 3 mA; anode and cathode right.",
+    "KT-0603G": "ok: 1.8 to 2.4 V at 20 mA (p.3), about 2 mA through 680 ohm; anode at PC0."
+   },
+   "carried": {
+    "esp32s3-rs485/2.1": "does not apply: R401 (4.7k, in parallel with 89k) discharges VBUS. SS14 leakage at 12.6 V, 31 % of its rating, is typically about 5 uA at 25 C and 0.13 mA at 75 C (SS14.pdf p.3 fig. 4), which leaves about 0.6 V, below 0.8 V.",
+    "esp32s3-rs485/3.1": "does not apply: pin 5 of U1001 is not on VBUS but on its own net with C1001, and no other diode leads from D+ to VBUS.",
+    "rp2040-can/1.3": "does not apply: this ABM8-272-T3 is 50 ohm and 10 pF (p.1), and it drives an STM32F407, whose oscillator allows a critical gain of 1 mA/V (datasheet p.103) against 0.19 mA/V here.",
+    "stm32g4-sensor/1.1": "does not apply: no input here is meant for 30 V. The signals from outside are the encoders (5 V into inputs that take 5.5 V), VBUS (5.5 V divided to 3.46 V on a 5 V tolerant pin) and the current sense (tenths of a volt through 1k)."
+   },
+   "findings": [
+    {
+     "id": "5.1",
+     "where": [
+      "F1501",
+      "F1502",
+      "F1601",
+      "F1602",
+      "U1401",
+      "R1501",
+      "R1601"
+     ],
+     "grade": "degraded",
+     "sure": "medium",
+     "what": "The 2 A motor fuses are far too slow to save the L298N when a motor lead touches ground, and the low-side sense resistors cannot see that fault, so nothing on the board limits it within the bridge's ratings.",
+     "evidence": "0466002.NRHF.pdf p.1: at 200 % (4 A) it opens within 5 s, at 300 % (6 A) within 0.2 s, melting I2t 0.2326 A2s, i.e. about 6 ms at 6 A. L298N.pdf p.2: 2 A DC, 2.5 A repetitive, 3 A non-repetitive for 100 us only; it lists overtemperature protection but no current limit. A lead shorted to ground runs from VMOT through the upper transistor and the fuse to ground, not through SENSE_A/B (pins 1, 15), so LEFT_CURRENT and RIGHT_CURRENT stay near zero.",
+     "consequence": "A motor cable that chafes on the chassis can destroy U1401 before the fuse opens. The fuse still prevents a fire. How much current the upper transistor really passes is not in the datasheet, hence 'medium'.",
+     "fix": "Measure the current on the high side (one shunt and comparator or current-sense amplifier in the VMOT feed of U1401) and let it switch both enables off in hardware, for example through TIM8_BKIN (PA6, spare); or use bridge drivers with short-circuit protection. At least correct the note that says the fuses protect the bridge.",
+     "answer": "fixed",
+     "why": "A shunt in the bridge's supply and a transistor raise the break input of the PWM timer at 2.6 to 3.8 A. The outputs go off in about 17 us without firmware. The fuses stay for the wires."
+    },
+    {
+     "id": "5.2",
+     "where": [
+      "U601",
+      "VMOT"
+     ],
+     "grade": "untidy",
+     "sure": "high",
+     "what": "The MCU cannot measure VMOT, although it can run from USB without it and the board is meant for a 9 to 12.6 V (3-cell) battery.",
+     "evidence": "DESIGN.md: no pin of U601 is on VMOT or on a divider from it; only VBUS is sensed (PE3). U601 is fed from VSYS, which USB alone can supply through D402. L298N.pdf p.7 section 1.2: the enable input must be low before the supply is turned on and before it is turned off, which firmware cannot do without knowing VMOT.",
+     "consequence": "Firmware that enables the motors while only USB is plugged in has the bridge already enabled when the battery is connected, so the robot can jump. A lithium battery is discharged without warning, and the speed loop cannot correct for battery voltage.",
+     "fix": "Add a divider from VMOT to a free ADC pin (PA0, PA4, PA5, PA6, PC2, PC3 and PB0 are spare), for example 100k / 12k with 100 nF: 12.6 V gives 1.35 V and the 24.4 V clamp gives 2.6 V.",
+     "answer": "fixed",
+     "why": "The motor supply is divided to a converter input, so firmware knows the battery and can keep the enables low until it is there."
+    },
+    {
+     "id": "5.3",
+     "where": [
+      "D1501",
+      "D1502",
+      "D1503",
+      "D1504",
+      "D1601",
+      "D1602",
+      "D1603",
+      "D1604"
+     ],
+     "grade": "untidy",
+     "sure": "medium",
+     "what": "The order code 'SS36' does not fix the package: the datasheet in the pack is for an SMC part, while the board has SMA pads.",
+     "evidence": "SS36.pdf (Vishay 88751) p.1: case SMC (DO-214AB); p.3: body 6.60 to 7.11 x 5.59 to 6.22 mm, 7.75 to 8.13 mm over the leads. DESIGN.md: footprint D_SMA for all eight. SS36 is also sold in SMA by other makers, and the brief says the pads of the order codes were checked, so this is a purchasing risk and not a proven misfit.",
+     "consequence": "If the part of that datasheet is bought, the eight flyback diodes do not fit their pads.",
+     "fix": "Write maker, package and full order code of an SMA version in the parts list, and put its datasheet in the pack.",
+     "answer": "wrong",
+     "why": "The order code C16015 is MDD's SS36 in the SMA package, and its pads were laid over ours."
+    }
    ]
   }
  ],
