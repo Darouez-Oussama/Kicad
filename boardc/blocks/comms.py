@@ -16,7 +16,8 @@ def usb_c(b, dp, dm, vbus="VBUS", edge="E", slide=(), series=None, esd_rail=None
         b.pair(dp, dm, 90, edge_ns=4, weight=1.5)
     j = add(b, "J", "TYPE-C-31-M-12", {"VBUS": vbus, "GND": "GND", "SHIELD": "GND", "D+": cp, "D-": cm, "CC1": "CC1", "CC2": "CC2"},
             nc={"SBU1": "sideband, unused in USB 2.0", "SBU2": "sideband, unused in USB 2.0"}, edge=edge, slide=slide, value="USB-C")
-    shared = any(p.ref[0] == "D" and p.pins.get("2") == vbus for p in b.parts.values())           # a second supply exists: diode_or came first
+    other = any(n.kind == "power" and n.source and n.source[0].startswith("J") for n in b.nets.values())          # a battery, a screw terminal
+    shared = other or any(p.ref[0] == "D" and p.pins.get("2") == vbus for p in b.parts.values())
     if shared and not esd_rail:
         esd_rail = "USB_CLAMP"
         b.net(esd_rail, v=(0, 5.5), weight=0.8)

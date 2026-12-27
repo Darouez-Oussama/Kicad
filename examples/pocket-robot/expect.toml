@@ -1,0 +1,101 @@
+# What must reach what, written from the request before the board was drawn.
+
+[[path]]
+name = "USB D+ to the module"
+from = "USB-C:D+"
+to = "ESP32-S3-WROOM-1-N8R2:USB_D+"
+
+[[path]]
+name = "USB D- to the module"
+from = "USB-C:D-"
+to = "ESP32-S3-WROOM-1-N8R2:USB_D-"
+
+[[path]]
+name = "Left motor plus"
+from = "DRV8833PWPR:AOUT1"
+to = "LEFT MOTOR:M+"
+
+[[path]]
+name = "Left motor minus"
+from = "DRV8833PWPR:AOUT2"
+to = "LEFT MOTOR:M-"
+
+[[path]]
+name = "Right motor plus"
+from = "DRV8833PWPR:BOUT1"
+to = "RIGHT MOTOR:M+"
+
+[[path]]
+name = "Right motor minus"
+from = "DRV8833PWPR:BOUT2"
+to = "RIGHT MOTOR:M-"
+
+[[path]]
+name = "Left speed comes from a timer"
+from = "DRV8833PWPR:AIN1"
+to = "ESP32-S3-WROOM-1-N8R2:TIM1_CH?"
+
+[[path]]
+name = "Right speed comes from a timer"
+from = "DRV8833PWPR:BIN1"
+to = "ESP32-S3-WROOM-1-N8R2:TIM1_CH?"
+
+[[path]]
+name = "Left encoder A"
+from = "LEFT MOTOR:A"
+to = "ESP32-S3-WROOM-1-N8R2:GPIO"
+
+[[path]]
+name = "Left encoder B"
+from = "LEFT MOTOR:B"
+to = "ESP32-S3-WROOM-1-N8R2:GPIO"
+
+[[path]]
+name = "Right encoder A"
+from = "RIGHT MOTOR:A"
+to = "ESP32-S3-WROOM-1-N8R2:GPIO"
+
+[[path]]
+name = "Right encoder B"
+from = "RIGHT MOTOR:B"
+to = "ESP32-S3-WROOM-1-N8R2:GPIO"
+
+[[path]]
+name = "The distance sensor's data"
+from = "QWIIC:SDA"
+to = "ESP32-S3-WROOM-1-N8R2:I2C?_SDA"
+
+[[path]]
+name = "The distance sensor's clock"
+from = "QWIIC:SCL"
+to = "ESP32-S3-WROOM-1-N8R2:I2C?_SCL"
+
+[[path]]
+name = "The motion sensor's data"
+from = "LSM6DS3TR-C:SDA"
+to = "ESP32-S3-WROOM-1-N8R2:I2C?_SDA"
+
+[[path]]
+name = "The motion sensor's clock"
+from = "LSM6DS3TR-C:SCL"
+to = "ESP32-S3-WROOM-1-N8R2:I2C?_SCL"
+
+[[volts]]
+name = "The charger is fed from USB, before the switch"
+pin = "BQ24074RGTR:IN"
+net = "VBUS"
+
+[[volts]]
+name = "The switch decides over the 3.3 V, not over the charger"
+pin = "TPS63001DRCR:EN"
+net = "PWR_ON"
+
+[[volts]]
+name = "Encoders run from 3.3 V, like the processor that reads them"
+pin = "LEFT MOTOR:3V3"
+net = "+3V3"
+
+[[volts]]
+name = "Qwiic is a 3.3 V system"
+pin = "QWIIC:3V3"
+net = "+3V3"

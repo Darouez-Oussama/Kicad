@@ -178,6 +178,7 @@ class Board:
         self.accepted = []               # KiCad findings that are right to ignore, each with a reason
         self.homes = {}                  # part -> area of the floor plan
         self.guards = []                 # nets that end a short in time: dict(net, level, seconds)
+        self.excused = []                # situations that this board does not have to master, each with a reason for the user
         self.answers = {}                # (part, demand) -> how it is met, where only words can say it
         self._group, self._count = "", {}
         self.net("GND", kind="ground", v=(0, 0))
@@ -332,6 +333,12 @@ class Board:
     def guard(self, net, level, seconds):
         """This net rises above level when something is shorted, and switches it off within so many seconds. The bench watches it."""
         self.guards.append(dict(net=str(net), level=level, seconds=seconds))
+
+    def limit(self, case, why, what=""):
+        """Say openly what the board cannot do: the situation (part of its name on the bench) and why. It is printed for the reviewer and for the user."""
+        if len(why.split()) < 6:
+            raise DesignError("a known limit needs a sentence that a user understands")
+        self.excused.append(dict(case=case, what=what, why=why))
 
     def answer(self, part, demand, how):
         """Meet a demand of a part's card (cards.toml) that no check can see."""

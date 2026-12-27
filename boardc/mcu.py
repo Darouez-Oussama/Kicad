@@ -74,6 +74,10 @@ class Mcu:
         """Channels of one timer, so that all outputs share a frequency and update together.
 
         trip: a net that must reach the break input of the same timer, which switches the outputs off without firmware."""
+        if "ESP32" in self.part.symbol and not trip:          # its matrix leads every channel to every pin: independent choices, not a million combinations
+            for i, net in enumerate(nets):
+                self.need(f"PWM {net}", {net: f"TIM1_CH{i % 4 + 1}"}, exclusive=False)
+            return
         nets, options = [str(n) for n in nets] + ([str(trip)] if trip else []), []
         count = len(nets) - bool(trip)
         for t in timers:

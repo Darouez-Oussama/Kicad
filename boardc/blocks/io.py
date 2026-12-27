@@ -30,3 +30,15 @@ def analog_in(b, mcu, names, vfull=10.0, vfault=30.0, edge="W", slide=(), bandwi
     b.calc("Error from sampling charge", 5e-12 / (cap + 5e-12) * 4096, "LSB", None, 2.1, "C_sample / (C + C_sample) x 4096", "about 5 pF sampling capacitor")
     mcu.adc(names)
     return j
+
+
+def imu(b, mcu, vdd, bus="I2C", sheet="Sensors"):
+    """LSM6DS3TR-C: accelerometer and gyroscope on the I2C bus of the board, address 0x6A."""
+    b.group("Motion sensor", sheet)
+    u = add(b, "U", "LSM6DS3TR-C", {"VDD": vdd, "VDDIO": vdd, "GND": "GND", "CS": vdd, "SDO/SA0": "GND", "SDX": "GND", "SCX": "GND", "SCL": f"{bus}_SCL", "SDA": f"{bus}_SDA", "INT1": "IMU_INT"},
+            nc={"INT2": "one interrupt is enough", "NC": "left open and soldered, as the datasheet asks"}, draws={vdd: 0.001}, gap=0.3)
+    C(b, "100n", vdd, near=at(u, "VDD", 3, 8))
+    C(b, "100n", vdd, near=at(u, "VDDIO", 3, 8))
+    mcu.io("IMU_INT")
+    b.note("I2C address 0x6A. Common Qwiic sensors use others: VL53L1X 0x29, BME280 0x76, OLED 0x3C.")
+    return u

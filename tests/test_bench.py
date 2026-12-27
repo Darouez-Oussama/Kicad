@@ -47,10 +47,26 @@ class Simulator(unittest.TestCase):
 
 class Finished(unittest.TestCase):
     def test_the_examples_pass(self):
-        for name in ("rp2040-can", "stm32g4-sensor", "esp32s3-rs485", "diffdrive-eth"):
+        for name in ("rp2040-can", "stm32g4-sensor", "esp32s3-rs485", "diffdrive-eth", "pocket-robot"):
             r = bench.run(board(name))
             self.assertEqual(r.lines(), [], name)
             self.assertGreater(len(r.cases), 20)
+
+    def test_a_battery_plug_with_exchanged_wires(self):
+        """The usual single MOSFET would be held open by the charger behind it. Here the battery's own side decides."""
+        b = board("pocket-robot")
+        self.assertEqual(said(b), "")
+        n = find(b, "AO3400A")
+        gate = next(q for q, net in n.pins.items() if net == "BATT_OK")
+        n.pins[gate] = "VBAT"                                                         # driven from the wrong side
+        r = next(p for p in b.parts.values() if p.ref[0] == "R" and set(p.pins.values()) == {"BATT_F", "BATT_OK"})
+        r.pins = {"1": "VBAT", "2": "BATT_OK"}
+        self.assertRegex(said(b), "BATT connected the wrong way round")
+
+    def test_a_shorted_supply_pin_must_not_leave_a_voltage_on_the_processor(self):
+        b = board("pocket-robot")
+        drop(b, find(b, "BAT54S", "VCELL_SENSE").ref)
+        self.assertIn("VCELL_SENSE: 2", said(b))
 
     def test_the_bench_agrees_with_the_arithmetic(self):
         r = bench.run(board("stm32g4-sensor"))
@@ -124,7 +140,7 @@ class Replay(unittest.TestCase):
         from unittest import mock
         from boardc import catalogue
         with mock.patch.dict(catalogue.table()["KMR232NGULCLFS"], wet=1.0):
-            self.assertIn("BOOT contact current: 0.39", said(b))
+            self.assertIn("BOOT contact current: 0.4", said(b))
 
     def test_nothing_limits_a_shorted_motor_lead(self):
         b = board("diffdrive-eth")
@@ -166,7 +182,7 @@ class Replay(unittest.TestCase):
         """What a reviewer had to find in a table: the 5 V version on the 3.3 V rail."""
         b = board("stm32g4-sensor")
         find(b, "AP63203").mpn = "AP63205WU-7"
-        self.assertIn("STM32G431CBT6 supply VDD: 4.98", said(b))
+        self.assertIn("STM32G431CBT6 supply VDD: 4.99", said(b))
 
 
 if __name__ == "__main__":

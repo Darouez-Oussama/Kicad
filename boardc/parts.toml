@@ -524,6 +524,123 @@ seen = "jlc"
 about = "Pin header 1x3, 2.54 mm"
 assemble = "hand"
 
+[BQ24074RGTR]
+symbol = "Battery_Management:BQ24074RGT"
+lcsc = "C54313"
+maker = "Texas Instruments"
+seen = "jlc"
+about = "Li-ion charger with power path, 1.5 A, input survives 28 V, QFN-16"
+theta = 44.5
+kiset = [797, 890, 975]          # A ohm, p. 9
+vout = 4.4
+
+[TPS63001DRCR]
+symbol = "Regulator_Switching:TPS63001"
+footprint = "Package_SON:Texas_DRC0010J"
+lcsc = "C28060"
+maker = "Texas Instruments"
+seen = "jlc"
+about = "Buck-boost 1.8-5.5 V in, 3.3 V out, 1.6 A switch limit, VSON-10"
+vin = [1.8, 5.5]
+vout = 3.3
+iswitch = 1.6
+freq = 1.25e6
+theta = 48.7
+
+[DRV8833PWPR]
+symbol = "Driver_Motor:DRV8833PWP"
+footprint = "Package_SO:HTSSOP-16-1EP_4.4x5mm_P0.65mm_EP3.4x5mm_Mask2.46x2.31mm"
+lcsc = "C50506"
+maker = "Texas Instruments"
+seen = "jlc"
+about = "Dual H-bridge, 2.7-10.8 V, 1.5 A, limits current with a sense resistor, protects itself against shorts"
+vm = [2.7, 10.8]
+rds = 0.65                       # high plus low side at 2.7 V and 85 C
+theta = 40.5
+
+["LSM6DS3TR-C"]
+symbol = "Sensor_Motion:LSM6DS3"
+lcsc = "C967633"
+maker = "STMicroelectronics"
+seen = "jlc"
+about = "Accelerometer and gyroscope, I2C or SPI, 1.71-3.6 V, LGA-14"
+amps = 0.001
+
+[AO3401A]
+symbol = "Transistor_FET:AO3401A"
+lcsc = "C15127"
+maker = "AOS"
+seen = "jlc"
+about = "P-channel MOSFET 30 V 4 A, 85 mohm at -2.5 V, SOT-23"
+rds = 0.085
+theta = 125.0
+
+[AO3400A]
+symbol = "Transistor_FET:AO3400A"
+lcsc = "C20917"
+maker = "AOS"
+seen = "jlc"
+about = "N-channel MOSFET 30 V 5.7 A, 48 mohm at 2.5 V, SOT-23"
+
+["0466003.NRHF"]
+symbol = "Device:Fuse"
+footprint = "Fuse:Fuse_1206_3216Metric"
+lcsc = "C14165"
+maker = "Littelfuse"
+seen = "jlc"
+about = "3 A very fast 1206 fuse, melting I2t 0.576 A2s"
+amps = 3.0
+
+[PCM12SMTR]
+symbol = "Switch:SW_SPDT"
+footprint = "Button_Switch_SMD:SW_SPDT_PCM12"
+lcsc = "C221841"
+maker = "C&K"
+seen = "jlc"
+about = "Slide switch, terminal 2 common, lever towards terminal 1 connects 1-2"
+face = "S"
+amps = 0.3
+
+["A2001WR-S-2P"]
+symbol = "Connector_Generic_MountingPin:Conn_01x02_MountingPin"
+footprint = "Connector_JST:JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal"
+lcsc = "C225233"
+maker = "CJT"
+seen = "jlc"
+about = "JST PH compatible, 2 pins, 2 A, side entry"
+face = "S"
+amps = 2.0
+
+["S6B-PH-SM4-TB(LF)(SN)"]
+symbol = "Connector_Generic_MountingPin:Conn_01x06_MountingPin"
+footprint = "Connector_JST:JST_PH_S6B-PH-SM4-TB_1x06-1MP_P2.00mm_Horizontal"
+lcsc = "C265405"
+maker = "JST"
+seen = "jlc"
+about = "JST PH, 6 pins, 2 A, side entry"
+face = "S"
+amps = 2.0
+
+[RL1206FR-070R56L]
+symbol = "Device:R"
+footprint = "Resistor_SMD:R_1206_3216Metric"
+lcsc = "C327082"
+maker = "YAGEO"
+seen = "jlc"
+about = "0.56 ohm 1 % 250 mW 1206"
+watts = 0.25
+
+[FNR5040S2R2MT]
+symbol = "Device:L"
+footprint = "Inductor_SMD:L_Changjiang_FNR5040S"
+lcsc = "C167957"
+maker = "cjiang"
+seen = "jlc"
+about = "2.2 uH 25 mohm shielded inductor, 5 x 5 x 4 mm"
+henry = 2.2e-6
+isat = 4.2
+dcr = 0.025
+
 ["FNR5040S4R7MT"]
 symbol = "Device:L"
 footprint = "Inductor_SMD:L_Changjiang_FNR5040S"
@@ -597,6 +714,7 @@ farad = 100e-6
 "33k" = "C4216"
 "39k" = "C23153"
 "47k" = "C25819"
+"68k" = "C23231"
 "56k" = "C23206"
 "100k" = "C25803"
 "510k" = "C23192"

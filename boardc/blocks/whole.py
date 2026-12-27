@@ -62,7 +62,7 @@ def plug_in(b):
                     todo.append((p.pins["1"], v - 0.3))
                 elif p.ref.startswith("FB") and p.pins.get("1") == net:
                     todo.append((p.pins["2"], v))
-                elif p.ref[0] == "U" and net in p.draws:               # the output of a switching regulator belongs to its inductor, so this follows linear ones only
+                elif p.ref[0] == "U" and net in p.draws and not p.mpn.startswith("BQ24"):               # a charger limits its own input current. The output of a switching regulator belongs to its inductor, so this follows linear ones only
                     todo += [(n.name, min(v, sum(n.v) / 2)) for n in b.nets.values() if n.kind == "power" and n.source and n.source[0] == p.ref]
         b.group(j.group)
         charge *= 1e6

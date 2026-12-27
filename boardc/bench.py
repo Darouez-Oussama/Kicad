@@ -21,8 +21,9 @@ from . import calc, catalogue, spice
 from .model import DesignError
 
 VT = 0.02585
-REGULATORS = ("buck", "ldo", "boost")
+REGULATORS = ("buck", "ldo", "buckboost", "charger")
 CABLE = (1e-6, 0.25)                         # henry and ohm of a metre of cable with its plugs
+LEAD = (1.5e-7, 0.1)                         # the short wires of a battery, with the cell behind them
 WATTS = {"0402": 0.0625, "0603": 0.1, "0805": 0.125, "1206": 0.25, "2512": 1.0}       # ordinary thick film at 70 C
 UNIT = {"p": 1e-12, "n": 1e-9, "u": 1e-6, "m": 1e-3, "k": 1e3, "M": 1e6, "": 1.0}
 
@@ -85,6 +86,8 @@ class Case:
     drive: dict = field(default_factory=dict)    # net -> "high" or "low", outputs of a bridge
     nudge: float = 0.0                       # leakage pushed into every pin that needs a level
     open: tuple = ()                         # fuses that have blown
+    off: bool = False                        # slide switches
+    load: float = 0.2                        # share of its rated current that every part draws. Little load is the worst case for a voltage that rises
     group: str = ""
 
 
@@ -119,8 +122,9 @@ class Circuit:
         b, n = self.b, self.node
         out = ["* " + re.sub(r"\W+", " ", case.name), ".options gmin=1e-11 rshunt=1e9 abstol=1e-9 reltol=1e-3 itl1=500"]
         for i, (net, v) in enumerate(case.feeds.items()):
-            if case.kind == "plug":                          # a metre of cable, closed within 50 ns
-                out += [f"Vfeed{i} f{i} 0 PWL(0 0 1u 0 1.05u {v:g})", f"Lfeed{i} f{i} l{i} {CABLE[0]:g}", f"Rfeed{i} l{i} {n[net]} {CABLE[1]:g}"]
+            if case.kind == "plug":                          # closed within 50 ns
+                henry, ohm = LEAD if any("JST" in p.footprint and net in p.pins.values() for p in b.parts.values()) else CABLE
+                out += [f"Vfeed{i} f{i} 0 PWL(0 0 1u 0 1.05u {v:g})", f"Lfeed{i} f{i} l{i} {henry:g}", f"Rfeed{i} l{i} {n[net]} {ohm:g}"]
             else:
                 out += [f"Vfeed{i} f{i} 0 {v:g}", f"Rfeed{i} f{i} {n[net]} 0.05"]
         for i, (net, v) in enumerate(case.wires):
@@ -170,6 +174,9 @@ class Circuit:
         return [f"R{p.ref} {x} {y} {0.05 if case.jumpers else 1e9}"]
 
     def _sw(self, p, case):
+        if "3" in p.pins:                                    # a slide switch: 2 is the common terminal, towards 1 is on
+            a, m, z = (self.node[p.pins[q]] for q in "123")
+            return [f"R{p.ref}a {a} {m} {1e9 if case.off else 0.07}", f"R{p.ref}b {m} {z} {0.07 if case.off else 1e9}"]
         x, y = self.two(p)
         return [f"R{p.ref} {x} {y} {0.1 if case.pressed == p.ref else 1e9}"]
 
@@ -229,13 +236,13 @@ class Circuit:
         far = "0" if way == "down" else self.node[self.net(r, to[0])]
         return [f"Rp{r}_{i} {node} {far} {number(ohm):g}"]
 
-    def _load(self, p, c):
+    def _load(self, p, c, case):
         """What a chip draws from each supply, as a resistor at the nominal voltage."""
         out = []
         for i, (net, amps) in enumerate(p.draws.items()):
             q = self.b.nets[net]
-            if amps and net in p.pins.values() and c.get("model") not in ("buck", "ldo"):
-                out.append(f"Rload{p.ref}_{i} {self.node[net]} 0 {(q.work or q.v)[1] / amps:g}")
+            if amps and net in p.pins.values() and c.get("model") not in REGULATORS:
+                out.append(f"Rload{p.ref}_{i} {self.node[net]} 0 {(q.work or q.v)[1] / amps / case.load:g}")
         return out
 
     def _u(self, p, case):
@@ -243,17 +250,23 @@ class Circuit:
         if not c:
             return []
         n, r, m = self.node, p.ref, c["model"]
-        out = self._load(p, c)
-        if m in REGULATORS and case.kind == "plug":         # it starts long after the ringing is over
-            return out + self._diode(r + "body", n[self.gate(p, "out")], n[self.gate(p, "in")], (0.6, 0.01, 0.8, 1.0))
+        out = self._load(p, c, case)
+        for q in self.channels(p):
+            vin, o, key = n[q["in"]], n[q["out"]], q["key"]
+            if case.kind != "plug":                          # after a plug it starts long after the ringing is over
+                st = self.state.get(key) or dict(mode="on", volts=q["volts"], amps=0.0)
+                if st["mode"] == "on":
+                    out += [f"Vo{key} o{key} 0 {st['volts']:g}", f"Vs{key} o{key} s{key} 0", f"Ro{key} s{key} {o} 0.01"]
+                elif st["mode"] == "limit":
+                    out.append(f"Io{key} 0 {o} {st['amps'] if q['linear'] else q['limit']:g}")
+                out.append(f"Ii{key} {vin} 0 {st['amps']:g}")
+            if q["body"]:
+                out += self._diode(key + "body", o, vin, (0.6, 0.01, 0.8, 1.0))
+        if m == "charger":                                  # the battery helps when the output falls below it, and carries everything without USB
+            shut = self.state.get(r + "PATH", dict(mode="on"))["mode"] == "off"
+            out.append(f"Rpath{r} {n[self.net(r, 'BAT')]} {n[self.net(r, 'OUT')]} {1e9 if shut else c['ohm']:g}")
         if m in REGULATORS:
-            vin, o, st = n[self.gate(p, "in")], n[self.gate(p, "out")], self.state.get(r) or dict(mode="on", volts=self.cat[r]["vout"], amps=0.0)
-            if st["mode"] == "on":
-                out += [f"Vo{r} o{r} 0 {st['volts']:g}", f"Vs{r} o{r} s{r} 0", f"Ro{r} s{r} {o} 0.01"]
-            elif st["mode"] == "limit":
-                out.append(f"Io{r} 0 {o} {c['limit']:g}")
-            out.append(f"Ii{r} {vin} 0 {st['amps']:g}")
-            return out + (self._diode(r + "body", o, vin, (0.6, 0.01, 0.8, 1.0)) if m != "boost" else [])
+            return out
         if m == "array":                                    # steering diodes to the supply pin and ground, and a clamp between them
             x = {q.name: n[p.pins[q.number]] for q in p.sym.pins if q.number in p.pins}
             for i, line in enumerate(k for k in x if k.startswith("I/O")):
@@ -308,16 +321,25 @@ class Circuit:
         return any(p.ref.startswith("JP") and near & set(p.pins.values()) for p in self.b.parts.values()) and self.b.nets[net].kind != "ground"
 
     # --- solving ---
-    def gate(self, p, side):
-        """The net at the input or the output of a regulator."""
-        m = self.card[p.ref]["model"]
-        return self.net(p.ref, {"in": {"ldo": "VI"}.get(m, "IN"), "out": {"ldo": "VO", "buck": "SW"}.get(m, "VOUT")}[side])
+    def channels(self, p):
+        """Every regulated output of a part: where its current comes from, how much there is, and what switches it on."""
+        c, m, r = self.card[p.ref], self.card[p.ref]["model"], p.ref
+        if m not in REGULATORS:
+            return []
+        if m == "charger":
+            return [dict(key=f"{r}{out}", **{"in": self.net(r, "IN")}, out=self.net(r, out), volts=v, limit=i, need=4.35, most=c["ovp"], enable=None, linear=True, up=False, body=False) for out, (v, i) in c["outputs"].items()]
+        pin = {"ldo": ("VI", "VO"), "buck": ("IN", "SW"), "buckboost": ("VIN", "VOUT")}[m]
+        low = (match(pin[0], c.get("run", {})) or [2.0])[0]
+        gate = c.get("enable")
+        return [dict(key=r, **{"in": self.net(r, pin[0])}, out=self.net(r, pin[1]), volts=self.cat[r]["vout"], limit=c["limit"], need=low * 0.7, most=1e9,
+                     enable=(self.net(r, gate["pin"]), gate["volts"]) if gate else None, linear=m == "ldo", up=m == "buckboost", body=m != "buckboost")]
 
     def answers(self, circuits, rounds=14):
         """Solve, and give every answer its nets back: {net: volts, "": everything}.
 
         A regulator is on, at its current limit, or off. Which one is found by trying: solve, look, correct, until nothing changes."""
-        regs = [p for p in self.b.parts.values() if (k := self.card[p.ref]) and (k["model"] in REGULATORS or "inner" in k)]
+        regs = [q for p in self.b.parts.values() if (k := self.card[p.ref]) for q in (self.channels(p) or ([dict(key=p.ref, inner=self.net(p.ref, k["inner"]["from"]))] if "inner" in k else []))]
+        regs += [dict(key=p.ref + "PATH", path=(self.net(p.ref, "BAT"), self.net(p.ref, "OUT"))) for p in self.b.parts.values() if (k := self.card[p.ref]) and k["model"] == "charger"]
         states, open_, done = [{} for _ in circuits], list(range(len(circuits))), {}
         for turn in range(rounds):
             text = []
@@ -328,7 +350,14 @@ class Circuit:
             for i, r in zip(open_, spice.solve(text)):
                 done[i] = r if "error" in r else {"": r, **{net: r.get(k, 0.0) if k != "0" else 0.0 for net, k in self.node.items()}}
                 if "error" not in r and circuits[i].kind != "plug":
-                    new = {p.ref: self._mode(p, states[i].get(p.ref), done[i]) for p in regs}
+                    new = {q["key"]: self._mode(q, states[i].get(q["key"]), done[i]) for q in regs}
+                    for p in self.b.parts.values():          # what the board takes from USB is not there for the battery
+                        if (k := self.card[p.ref]) and k["model"] == "charger" and new[p.ref + "BAT"]["mode"] != "off":
+                            left_over = k["outputs"]["OUT"][1] - new[p.ref + "OUT"]["amps"]
+                            if left_over < 0.02:
+                                new[p.ref + "BAT"] = dict(mode="off", volts=0.0, amps=0.0)
+                            elif new[p.ref + "BAT"]["mode"] == "limit":
+                                new[p.ref + "BAT"] = dict(new[p.ref + "BAT"], amps=min(left_over, k["outputs"]["BAT"][1]))
                     if any(self._moved(states[i].get(q), new[q]) for q in new):
                         states[i] = new
                         left.append(i)
@@ -336,28 +365,29 @@ class Circuit:
             if not open_:
                 break
         for i in open_:
-            done[i] = {"error": f"the regulators do not settle: {states[i]}"}
+            weak = [k for k, s in states[i].items() if s["mode"] == "limit"] or list(states[i])
+            done[i] = {"error": f"the supply does not come up: {' and '.join(weak)} at the limit"}
         return [(case, done[i]) for i, case in enumerate(circuits)]
 
-    def _mode(self, p, old, v):
-        c = self.card[p.ref]
-        if "inner" in c:
-            return dict(mode="on" if v[self.net(p.ref, c["inner"]["from"])] > 1.8 else "off", volts=0.0, amps=0.0)
-        nominal = self.cat[p.ref]["vout"]
-        old = old or dict(mode="on", volts=nominal, amps=0.0)
-        vin, vout = v[self.gate(p, "in")], v[self.gate(p, "out")]
-        need = (match("IN" if c["model"] != "ldo" else "VI", c.get("run", {})) or [2.0])[0] * 0.7
-        if vin < need:
+    def _mode(self, q, old, v):
+        if "inner" in q:
+            return dict(mode="on" if v[q["inner"]] > 1.8 else "off", volts=0.0, amps=0.0)
+        if "path" in q:                                      # a switch that conducts one way
+            more = v[q["path"][0]] - v[q["path"][1]]
+            return dict(mode="on" if more > (-1e-4 if (old or {}).get("mode", "on") == "on" else 5e-3) else "off", volts=0.0, amps=0.0)
+        old = old or dict(mode="on", volts=q["volts"], amps=0.0)
+        vin, vout = v[q["in"]], v[q["out"]]
+        if not q["need"] <= vin <= q["most"] or q["enable"] and v[q["enable"][0]] < q["enable"][1]:
             return dict(mode="off", volts=0.0, amps=0.0)
-        volts = nominal if c["model"] == "boost" else min(nominal, vin - 0.05)
-        i = v[""].get(f"vs{p.ref}#branch".lower(), 0.0) if old["mode"] == "on" else c["limit"] if old["mode"] == "limit" else 0.0
+        volts = q["volts"] if q["up"] else min(q["volts"], vin - 0.05)
+        i = v[""].get(f"vs{q['key']}#branch".lower(), 0.0) if old["mode"] == "on" else q["limit"] if old["mode"] == "limit" else 0.0
         mode = old["mode"]
         if mode == "on":
-            mode = "limit" if i > c["limit"] else "off" if i < -1e-4 else "on"
+            mode = "limit" if i > q["limit"] else "off" if i < -1e-4 else "on"
         elif mode == "limit" and vout > volts * 1.001 or mode == "off" and vout < volts * 0.97:
             mode = "on"
-        i = {"on": max(i, 0.0), "limit": c["limit"], "off": 0.0}[mode]
-        return dict(mode=mode, volts=volts, amps=i if c["model"] == "ldo" else i * max(vout, 0.0) / max(vin, 1.0) / 0.9)
+        i = {"on": max(i, 0.0), "limit": q["limit"], "off": 0.0}[mode]
+        return dict(mode=mode, volts=volts, amps=i if q["linear"] else i * max(vout, 0.0) / max(vin, 1.0) / 0.9)
 
     @staticmethod
     def _moved(a, b):
@@ -429,18 +459,19 @@ def cases(b, c):
     tag = lambda net: net.removesuffix("_IN")
     say = lambda on: ", ".join(f"{tag(net)} {on[net]:g} V" if net in on else f"no {tag(net)}" for _, net, _, _ in feeds)
     all_hi = {net: hi for _, net, _, hi in feeds}
-    for k in range(1, len(feeds) + 1):
+    slide = any("3" in p.pins for p in b.parts.values() if p.ref.startswith("SW"))
+    for k, off in itertools.product(range(1, len(feeds) + 1), (False, True) if slide else (False,)):
         for some in itertools.combinations(feeds, k):
             for i, end in enumerate(("lowest", "highest")):
                 on = {net: (lo, hi)[i] for _, net, lo, hi in some}
-                for running in (False, True):
+                for running in (False, True) if not off else (False,):
                     for nudge in ((-1e-6, 1e-6) if not running else (0.0,)):
-                        out.append(Case(f"{say(on)}, {'running' if running else 'in reset'}", "normal", on, running=running, nudge=nudge, group="Power, every combination"))
+                        out.append(Case(f"{say(on)}, {'switched off' if off else 'running' if running else 'in reset'}", "normal", on, running=running, off=off, nudge=nudge, load=1.0 if running else 0.2, group="Power, every combination"))
     for _, net, _, hi in feeds:
         out.append(Case(f"live cable plugged into {tag(net)}, {hi:g} V", "plug", {net: hi}, running=False, group="A live cable is plugged in"))
     lows = {net: lo for _, net, lo, _ in feeds}
     for p in b.parts.values():
-        if p.ref.startswith("SW"):
+        if p.ref.startswith("SW") and "3" not in p.pins:
             out.append(Case(f"{p.value} pressed", "button", lows, pressed=p.ref, running=False, group="Buttons"))
     for p, net, _, hi in feeds:
         if wired(p):
@@ -581,6 +612,8 @@ def judge(b, c, case, v):
             if n.kind == "power" and n.source and n.name not in {x for _, x, _, _ in supplies(b)}:
                 lo, hi = n.work or n.v
                 x = v[n.name]
+                if case.off and x < 0.3:
+                    continue
                 add(f"rail {n.name}", x, hi if x > lo else lo, "V", x <= hi * 1.02 + 0.05 and (len(case.feeds) < len(supplies(b)) or x >= lo * 0.95 - 0.05), 0)
     return rows
 
@@ -614,10 +647,16 @@ def asks(b, c=None):
 def _met(b, c, p, q):
     res = [r for r in b.parts.values() if re.match(r"R\d", r.ref)]
     other = lambda r, net: next((x for x in r.pins.values() if x != net), net)
+    if "between" in q or "rail" in q:
+        x, y = (c.net(p.ref, k) for k in (q["between"]["pins"] if "between" in q else (q["rail"]["pin"], q["rail"]["to"])))
+        if "rail" in q:
+            return x == y, f"on {x}"
+        have = sum(number(k.value) for k in b.parts.values() if re.match(r"C\d", k.ref) and set(k.pins.values()) == {x, y})
+        return have >= number(q["between"]["min"]) * 0.99, f"{have * 1e9:.3g} nF from {x} to {y}"
     if "cap" in q:
         net = c.net(p.ref, q["cap"]["pin"])
         have = sum(number(k.value) for k in b.parts.values() if re.match(r"C\d", k.ref) and set(k.pins.values()) == {net, "GND"})
-        return have >= number(q["cap"]["min"]) * 0.99, f"{have * 1e6:.3g} uF on {net}"
+        return number(q["cap"]["min"]) * 0.99 <= have <= number(q["cap"].get("max", "1")) * 1.01, f"{have * 1e6:.3g} uF on {net}"
     if "res" in q:
         w = q["res"]
         net = c.net(p.ref, w["pin"])
@@ -667,6 +706,7 @@ def _met(b, c, p, q):
 class Report:
     rows: list
     asks: list
+    known: list                              # (situation, why) limits that the design declares openly
     cards: list                              # parts that need a card and have none
     cases: list
     failed: list                             # situations that could not be solved
@@ -691,7 +731,9 @@ class Report:
             moved = [r for r in rows if r.case.kind in ("normal", "plug", "short") or abs(r.value - usual.get(r.what, 0.0)) > 0.01 * abs(r.limit)]          # what this accident does, not what is always so
             top = max(bad or moved or rows, key=lambda r: r.use)
             out.append(("Bench", name, not bad, f"{n} situation{'s' * (n > 1)}. {'' if bad else 'Closest: '}{top.what}, {top.value:.3g} of {top.limit:.3g} {top.unit}, {top.case.name}", ""))
-        out += [("Bench", "Situations that the simulator could solve", not self.failed, "; ".join(f"{c.name}: {e[:80]}" for c, e in self.failed[:4]) or f"all {len(self.cases)}", "")]
+        for why in dict.fromkeys(w for _, w in self.known):
+            out.append(("Bench", "Known limit", True, f"{why} ({'; '.join(dict.fromkeys(n for n, w in self.known if w == why))})", ""))
+        out += [("Bench", "Situations that the simulator could solve", not self.failed, "; ".join(f"{c.name}: {e[:80]}" for c, e in self.failed[:4]) or f"all {len(self.cases)}" + (" but the known limits" if self.known else ""), "")]
         out += [("Bench", "A card for every active part", not self.cards, "missing: " + ", ".join(self.cards) if self.cards else "limits, reset states and demands from the datasheets", "")]
         return out + [("Datasheets", f"{d.ref} {d.part}: {d.text}", d.ok, d.how, "") for d in self.asks]
 
@@ -709,13 +751,17 @@ class Report:
 
 def run(b):
     c = Circuit(b)
-    todo, rows, failed, blown = cases(b, c), [], [], {}
+    todo, rows, failed, blown, known = cases(b, c), [], [], {}, []
     whole = list(todo)
     while todo:                              # a fuse that opens makes a new situation
         again = []
         for case, v in c.answers(todo):
             if "error" in v:
-                failed.append((case, v["error"]))
+                why = next((e["why"] for e in b.excused if e["case"] in case.name), None)
+                if why:
+                    known.append((case.name, why))
+                else:
+                    failed.append((case, v["error"]))
                 continue
             hot = {p.ref: c.current(p, v) for p in b.parts.values() if (k := c.card[p.ref]) and k["model"] == "fuse" and p.ref not in case.open}
             if case.kind == "plug":
@@ -731,7 +777,12 @@ def run(b):
                 rows += judge(b, c, case, v)
         todo = again
     bare = [f"{p.ref} ({p.mpn or p.value})" for p in b.parts.values() if needs_card(p) and not c.card[p.ref]]
-    return Report(rows, asks(b, c), list(dict.fromkeys(bare)), whole, failed, blown)
+    for r in rows:
+        why = None if r.ok else next((e["why"] for e in b.excused if e["case"] in r.case.name and e["what"] in r.what), None)
+        if why:
+            r.ok = True
+            known.append((r.case.name, why))
+    return Report(rows, asks(b, c), list(dict.fromkeys(known)), list(dict.fromkeys(bare)), whole, failed, blown)
 
 
 def bridge(b, c, case, v, hot):
@@ -742,18 +793,18 @@ def bridge(b, c, case, v, hot):
         if not k or k["model"] != "bridge" or case.open:
             continue
         o = k["outputs"]
-        for names, net in c.names[p.ref]:
+        for i, (names, net) in enumerate(c.names[p.ref]):
             if net in case.drive and case.drive[net] == "high":
-                amps = max(0.0, (v[c.net(p.ref, k["supply"])] - o["drop"] - v[net]) / o["ohm"])
+                amps = max(0.0, (v[c.net(p.ref, k["supply"])] - v[""].get(f"b{p.ref}_{i}".lower(), 0.0)) / o["ohm"])
                 if o["protected"] or amps <= o["survives"]:
-                    out.append(Row(case, f"{p.value} {names[0]} limits a short by itself", amps, o["survives"], "A", True, 0))
+                    out.append(Row(case, f"{p.value} {names[0]} limits a short by itself", min(amps, o["survives"]), o["survives"], "A", True, 0))
                     continue
                 ways = []
-                for ref, i in hot.items():
-                    if i > 0.5 * amps:
+                for ref, through in hot.items():
+                    if through > 0.5 * amps:
                         t = c.card[ref]["i2t"]
                         t = t if isinstance(t, float) else t[f"{c.rating(b.parts[ref]):g}"]
-                        ways.append((t / i ** 2, f"{ref} melts"))
+                        ways.append((t / through ** 2, f"{ref} melts"))
                 for g in b.guards:
                     if v[g["net"]] >= g["level"]:
                         ways.append((g["seconds"], f"{g['net']} rises"))

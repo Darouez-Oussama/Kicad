@@ -31,7 +31,7 @@ def find():
     return ctypes.util.find_library("ngspice")
 
 
-def solve(circuits, timeout=120):
+def solve(circuits, timeout=40):
     """Operating points of many circuits. Each answer is {node: volts, source#branch: amps}, or {"error": text}."""
     lib = find()
     if not lib:

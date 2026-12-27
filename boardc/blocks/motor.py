@@ -131,6 +131,66 @@ def l298(b, mcu, vmotor, v5, amps, names=("LEFT", "RIGHT"), edge="N", slide=(), 
     return u, outs
 
 
+def drv8833(b, mcu, vm, vdd, names=("LEFT", "RIGHT"), khz=20, edge="S", slides=((), ()), sheet="Motors"):
+    """Two small gear motors with their encoders, one 6-pin JST-PH each. MOSFETs lose a tenth of what an L298N loses, and the chip ends every short by itself.
+
+    The current limit is 0.2 V across the sense resistor: 0.36 A for each motor, 0.43 A at most, whatever the firmware does."""
+    k, rs = catalogue.part("DRV8833PWPR"), catalogue.part("RL1206FR-070R56L")
+    b.group("DRV8833 dual H-bridge", sheet)
+    ohm, top = 0.56, 0.24 / 0.56
+    pins = {"VM": vm, "GND": "GND", "VINT": "DRV_VINT", "VCP": "DRV_VCP", "~{SLEEP}": "MOTOR_EN", "~{FAULT}": "MOTOR_FAULT_N"}
+    sig = []
+    for n, h in zip(names, "AB"):
+        q = dict(a=f"{n}_M+", b=f"{n}_M-", s=f"{n}_ISEN", i1=f"{n}_IN1", i2=f"{n}_IN2")
+        pins.update({f"{h}OUT1": q["a"], f"{h}OUT2": q["b"], f"{h}ISEN": q["s"], f"{h}IN1": q["i1"], f"{h}IN2": q["i2"]})
+        for m in (q["a"], q["b"]):
+            b.net(m, kind="switch", v=(-0.5, 5.0), amps=top, dT=20, edge_ns=180, weight=1.0)
+        b.net(q["s"], kind="power", v=(0, 0.3), amps=top, dT=20, drop=0.02, weight=1.5)
+        for m in (q["i1"], q["i2"]):
+            b.net(m, edge_ns=5)
+        sig.append(q)
+    b.net("DRV_VCP", kind="analog", v=(0, 10), weight=1.0)
+    b.net("DRV_VINT", kind="analog", v=(0, 5), weight=1.0)
+    u = add(b, "U", "DRV8833PWPR", pins, draws={vm: 2 * top}, gap=0.4)
+    C(b, "10u", vm, near=at(u, "VM", 3, 10, why="switching loop"))
+    C(b, "10u", vm, near=at(u, "VM", 8, 4, why="takes the PWM ripple"))
+    C(b, "10n", "DRV_VCP", vm, near=at(u, "VCP", 3, 8))
+    C(b, "2.2u", "DRV_VINT", near=at(u, "VINT", 3, 8))
+    R(b, "100k", "MOTOR_EN", "GND")
+    R(b, "10k", vdd, "MOTOR_FAULT_N")
+    for h, q in zip("AB", sig):
+        r = add(b, "R", "RL1206FR-070R56L", {"1": q["s"], "2": "GND"}, value="0.56 1%", near=at(u, f"{h}ISEN", 4, 6), draws={q["s"]: top})
+        r.watts, r.tol = top ** 2 * ohm, 0.01
+        for net, pin in ((q["a"], f"{h}OUT1"), (q["b"], f"{h}OUT2"), (q["s"], f"{h}ISEN")):
+            b.nets[net].source = (u.ref, pin)
+    heat = 2 * top ** 2 * k["rds"] + 0.02
+    u.watts = heat
+    b.calc("Motor current limit, lowest", 0.16 / ohm, "A", 0.25, None, "0.16 V / 0.56 ohm", "TI SLVSAR1E p. 7", why="what a small gear motor needs to start")
+    b.calc("Motor current limit, highest", top, "A", None, 1.0, "0.24 V / 0.56 ohm", "TI SLVSAR1E p. 7. The bridge stands 1.5 A")
+    b.calc("Sense resistor heat", top ** 2 * ohm, "W", None, rs["watts"] * 0.6, "I^2 R", "60 % of the 250 mW rating")
+    b.calc("DRV8833PWPR junction", calc.junction(b.ambient[1] + b.board_rise, heat, k["theta"]), "C", None, 125, "T_ambient + board rise + 2 I^2 R_DS(on) theta_JA", "TI SLVSAR1E p. 5 and 6")
+    b.calc("Motor supply at the lowest cell voltage", b.nets[vm].v[0], "V", k["vm"][0], None, "cell minus all drops", "TI SLVSAR1E p. 5")
+    b.note(f"Speed: PWM of {khz} kHz on IN1 or IN2, the other one low. Both motors stop when MOTOR_EN is low, which it is until firmware raises it. MOTOR_FAULT_N low: short, overload or heat.")
+    b.note("Solder 100 nF across each motor, at the motor, against the noise of its brushes.")
+    mcu.pwm("motor PWM", [m for q in sig for m in (q["i1"], q["i2"])])
+    mcu.io("MOTOR_EN", "MOTOR_FAULT_N")
+    for n, q, slide in zip(names, sig, slides):
+        b.group(f"{n.title()} motor and encoder", sheet)
+        raw = [f"{n}_ENC_A_IN", f"{n}_ENC_B_IN"]
+        j = add(b, "J", "S6B-PH-SM4-TB(LF)(SN)", {"1": q["a"], "2": q["b"], "3": "GND", "4": vdd, "5": raw[0], "6": raw[1], "MP": "GND"}, edge=edge, slide=slide,
+                labels={"1": "M+", "2": "M-", "3": "GND", "4": "3V3", "5": "A", "6": "B"}, value=f"{n} MOTOR", draws={q["a"]: top, q["b"]: top, vdd: 0.02})
+        for net, pin in zip(raw, "56"):
+            out = net[:-3]
+            b.net(net, v=(0, 3.4), weight=0.8)
+            R(b, "10k", vdd, net, near=at(j, pin, 12, 1.5, mine="2"))
+            R(b, "1k", net, out, near=at(j, pin, 14, 1.5))
+            C(b, "1n", out, near=at(mcu.part, "@" + out, 8, 2, why="filter at the processor"))
+            mcu.io(out)
+    corner = calc.rc_corner(11e3, 1e-9)
+    b.calc("Encoder filter corner", corner / 1000, "kHz", 7.5, 200, "1 / (2 pi (R_pullup + R) C)", "2.5 x 3 kHz: 12 pulses at 15 000 turns a minute", why="slowest case: open-collector encoder on the pull-up")
+    return u
+
+
 class Schmitt:
     """Schmitt inverters whose gates the placer hands out, so that no signal has to cross another to reach a buffer."""
 

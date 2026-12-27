@@ -11,7 +11,9 @@
 #   pull     {pin: "up 36k VCC"} resistors inside the part, at their weakest
 #   quiet    {pin: ["high", "0.7*VCC"]} level the pin needs while nobody drives it, so that nothing happens by itself
 #   asks     demands. Each has a check that the tool can do, or needs an answer in the block: b.answer("part", "id", "how it is met")
-#     cap     {pin, min}            capacitors from that pin's net to ground, together
+#     cap     {pin, min, max}       capacitors from that pin's net to ground, together
+#     between {pins, min}           a capacitor between two pins
+#     rail    {pin, to}             the pin is on the same net as another pin
 #     res     {pin, lo, hi, to}     a resistor on that pin, to that net if given
 #     tied    {pin}                 a resistor or a direct connection to a supply or ground
 #     calc    "text"                a passing calculation whose title contains the text
@@ -178,6 +180,108 @@ amps = 0.02
 doc = "C&K KMR 2, p. 1"
 model = "button"
 amps = 0.05
+
+[AO3401A]
+doc = "AOS AO3401A, p. 1 and 2"
+model = "pmos"
+vds = 30.0
+vgs = 12.0
+vth = -1.3
+rds = 0.06
+watts = 0.9
+
+[AO3400A]
+doc = "AOS AO3400A, p. 1 and 2"
+model = "nmos"
+vds = 30.0
+vgs = 12.0
+vth = 1.45
+rds = 0.032
+watts = 0.9
+
+["0466003.NRHF"]
+doc = "Littelfuse 466, p. 1"
+model = "fuse"
+i2t = 0.576
+
+[PCM12SMTR]
+doc = "C&K PCM, p. I-44"
+model = "slide"
+amps = 0.3
+
+# --- battery ---------------------------------------------------------------------------------------------------------------------
+
+[BQ24074RGTR]
+doc = "TI SLUS810K, p. 5 to 9, 17 to 25 and 30"
+model = "charger"
+abs = { IN = [-0.3, 28.0], BAT = [-0.3, 5.0], "*" = [-0.3, 7.0] }
+outputs = { OUT = [4.4, 0.475], BAT = [4.2, 0.45] }        # volts and the most current from IN
+ohm = 0.1                                # BAT to OUT, p. 8: 100 mV at 1 A
+ovp = 10.2
+asks = [
+    { id = "ts", text = "10 k from TS to ground where the battery has no thermistor, p. 25", res = { pin = "TS", lo = 9500, hi = 10500, to = "GND" } },
+    { id = "ilim", text = "a resistor of 1.1 to 8 k on ILIM, or nothing is charged at all, even when EN1 and EN2 choose another limit, p. 5", res = { pin = "ILIM", lo = 1100, hi = 8000, to = "GND" } },
+    { id = "iset", text = "0.59 to 8.9 k on ISET, p. 7", res = { pin = "ISET", lo = 590, hi = 8900, to = "GND" } },
+    { id = "tmr", text = "18 to 72 k on TMR, or open, p. 7", res = { pin = "TMR", lo = 18000, hi = 72000, to = "GND" } },
+    { id = "en1", text = "EN1 may not be left open, p. 5", tied = { pin = "EN1" } },
+    { id = "en2", text = "EN2 may not be left open, p. 5", tied = { pin = "EN2" } },
+    { id = "ce", text = "CE may not be left open, p. 5", tied = { pin = "~{CE}" } },
+    { id = "cin", text = "1 to 10 uF at IN, p. 5", cap = { pin = "IN", min = "1u", max = "10u" } },
+    { id = "cbat", text = "4.7 to 47 uF at BAT, p. 5", cap = { pin = "BAT", min = "4.7u", max = "47u" } },
+    { id = "cout", text = "4.7 to 47 uF at OUT, p. 5", cap = { pin = "OUT", min = "4.7u", max = "48u" } },
+    { id = "pgood", text = "PGOOD is open drain: 1 to 100 k to a rail, p. 5", tied = { pin = "~{PGOOD}" } },
+    { id = "path", text = "OUT is cut off when it falls 200 mV below BAT, p. 8 and 20: the load has a limit", calc = "battery switch" },
+    { id = "heat", text = "it is a linear charger: its heat depends on the input voltage, p. 25", calc = "BQ24074RGTR junction" },
+]
+
+[TPS63001DRCR]
+doc = "TI SLVS520C, p. 3 to 5, 10 to 12"
+model = "buckboost"
+abs = { "*" = [-0.3, 7.0] }
+run = { VIN = [1.8, 5.5], VINA = [1.8, 5.5] }
+limit = 1.2
+short = 0.4
+enable = { pin = "EN", volts = 1.2 }
+asks = [
+    { id = "cin", text = "4.7 uF or more at VIN, p. 12", cap = { pin = "VIN", min = "4.7u" } },
+    { id = "cout", text = "15 uF at VOUT, p. 12", cap = { pin = "VOUT", min = "15u" } },
+    { id = "vina", text = "100 ohm and 100 nF in front of VINA, p. 10", res = { pin = "VINA", lo = 90, hi = 110 } },
+    { id = "vina-c", text = "100 nF at VINA, p. 10", cap = { pin = "VINA", min = "100n" } },
+    { id = "mode", text = "PS/SYNC may not float, p. 3", tied = { pin = "PS/SYNC" } },
+    { id = "enable", text = "EN may not float, p. 3", tied = { pin = "EN" } },
+    { id = "current", text = "the output current falls with the input voltage, figure 1", calc = "Switch current at the lowest input" },
+]
+
+[DRV8833PWPR]
+doc = "TI SLVSAR1E, p. 3 to 7, 10, 11 and 16"
+model = "bridge"
+supply = "VM"
+abs = { VM = [-0.3, 11.8], "?OUT*" = [-0.5, 12.3], "?ISEN" = [-0.3, 0.5], VCP = [-0.3, 18.8], VINT = [-0.3, 7.0], "*" = [-0.5, 7.0] }
+run = { VM = [2.7, 10.8] }
+pull = { "~{SLEEP}" = "down 500k", "?IN?" = "down 150k" }
+quiet = { "~{SLEEP}" = ["low", "0.5"] }
+outputs = { pins = "?OUT?", drop = 0.05, ohm = 0.35, survives = 3.3, seconds = 4e-6, protected = true, low = { AOUT1 = "AISEN", AOUT2 = "AISEN", BOUT1 = "BISEN", BOUT2 = "BISEN" } }
+asks = [
+    { id = "vm", text = "10 uF ceramic at VM, p. 16", cap = { pin = "VM", min = "10u" } },
+    { id = "vint", text = "2.2 uF at VINT, p. 3", cap = { pin = "VINT", min = "2.2u" } },
+    { id = "vcp", text = "10 nF from VCP to VM, p. 3", between = { pins = ["VCP", "VM"], min = "10n" } },
+    { id = "fault", text = "nFAULT is open drain, p. 4", tied = { pin = "~{FAULT}" } },
+    { id = "trip", text = "the current is limited at 0.16 to 0.24 V across the sense resistor, p. 7", calc = "Motor current limit" },
+]
+
+["LSM6DS3TR-C"]
+doc = "ST DocID030071, p. 18 to 20, 29 and 45"
+model = "load"
+supply = "VDD"
+abs = { VDD = [-0.3, 4.8], VDDIO = [-0.3, 4.8], "*" = [-0.3, "VDDIO+0.3"] }
+run = { VDD = [1.71, 3.6], VDDIO = [1.62, 3.6] }
+asks = [
+    { id = "vdd", text = "100 nF at VDD, p. 45", cap = { pin = "VDD", min = "100n" } },
+    { id = "io", text = "100 nF at VDDIO, p. 45", cap = { pin = "VDDIO", min = "100n" } },
+    { id = "cs", text = "CS high selects I2C, p. 20", rail = { pin = "CS", to = "VDDIO" } },
+    { id = "sdx", text = "SDx goes to VDDIO or ground when no second sensor hangs on it, p. 20", tied = { pin = "SDX" } },
+    { id = "scx", text = "SCx goes to VDDIO or ground when no second sensor hangs on it, p. 20", tied = { pin = "SCX" } },
+]
 
 # --- connectors with rules of their own -----------------------------------------------------------------------------------------
 

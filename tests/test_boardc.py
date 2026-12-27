@@ -266,6 +266,16 @@ class Reviewed(unittest.TestCase):
             rows = [c for c in b.calcs if "contact current" in c.title]
             self.assertEqual((len(rows), all(c.ok for c in rows)), (names, True))
 
+    def test_four_outputs_of_an_esp32_are_four_choices(self):
+        """Every pin can do everything, so four outputs together had a million combinations and filled the memory."""
+        from boardc.blocks import esp32s3
+        b = Board("t", size=(60, 60), holes=None)
+        b.rail("+3V3", (3.23, 3.37), 0.5)
+        m = esp32s3(b, "+3V3")
+        m.pwm("motors", ["a", "b", "c", "d"])
+        self.assertEqual([len(c.nets) for c in b.choices], [1, 1, 1, 1])
+        self.assertLess(sum(len(c.options) for c in b.choices), 200)
+
     def test_boot_button_only_where_it_leads_somewhere(self):
         b, m = self.g4()
         self.assertTrue(self.pulled(b, m.part.pins[b.pin(m.part, "PA10")], "+3V3"))        # the bootloader's serial input must not float
