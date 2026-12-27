@@ -102,7 +102,7 @@ def write(board, pro, checks, extra, path, lock):
     pics = [("The board", render(pro, "angle")), ("Top side", render(pro, "top")), ("Bottom side", render(pro, "bottom"))]
     out = [f"<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>{e(board.title)}, rev {e(board.rev)}</title><style>{CSS}</style><main>",
            f"<h1>{e(board.title)}</h1><p class=soft>Revision {e(board.rev)} · {board.size[0]:g} × {board.size[1]:g} mm · {len(board.layers)} layers, {board.stack.name} · {len(board.parts)} parts · {len(board.nets)} nets</p>",
-           f"<div class=verdict style='--v:var(--{'ok' if good else 'bad'})'><div><b class={'pass' if good else 'fail'}>{'Passes every check' if good else 'Must not be ordered'}</b><span class=soft>as built, from the KiCad files</span></div>"
+           f"<div class=verdict style='--v:var(--{'ok' if good else 'bad'})'><div><b class={'pass' if good else 'fail'}>{'Must not be ordered' if not good else 'Passes, with warnings' if any(c.verdict == 'warn' for c in checks) else 'Passes every check'}</b><span class=soft>as built, from the KiCad files</span></div>"
            + "".join(f"<div><b>{n[v]}</b><span class=soft>{t}</span></div>" for v, t in (("pass", "passed"), ("warn", "warnings"), ("fail", "failed"))) + "</div>"]
     bad = [c for c in checks if c.verdict in ("fail", "warn")]
     if bad:
