@@ -135,7 +135,7 @@ def _cross(a, b, c, d, e, f, g, h):
 
 # Constant data and mutable state, as flat arrays so that numba can compile everything.
 Data = namedtuple("Data", "W H lockx locky rmask margin reach rects nrect gap pox poy nrm ppart net_off net_w net_mate quiet "
-                          "near apart ch_net ch_slot ch_first ch_n ch_k opt_pads opt_res edge span touch lane heads kids slot_net ray w_cross w_face w_over snap")
+                          "near apart ch_net ch_slot ch_first ch_n ch_k opt_pads opt_res edge span home touch lane heads kids slot_net ray w_cross w_face w_over snap")
 State = namedtuple("State", "X Y R net_pad pick pad_used res_used E nlen nface tx ty")
 
 
@@ -335,6 +335,13 @@ def _near(D, S, i):
 
 
 @njit(cache=True, nogil=True)
+def _home(D, S, i):
+    """Millimetres outside the area that the floor plan gives this part."""
+    h = D.home[i]
+    return 6.0 * (max(0.0, h[0] - S.X[i], S.X[i] - h[2]) + max(0.0, h[1] - S.Y[i], S.Y[i] - h[3]))
+
+
+@njit(cache=True, nogil=True)
 def _near_choice(D, S, c):
     """The part of the near cost that depends on which pins choice c uses."""
     s = 0.0
@@ -422,7 +429,7 @@ def _score(D, S):
         near += 2 * _lane_of_net(D, S, n)
     for i in range(len(S.X)):
         over += _overlap(D, S, i)
-        near += _near(D, S, i) + _rays_of_part(D, S, i)
+        near += _near(D, S, i) + _rays_of_part(D, S, i) + 2 * _home(D, S, i)
     return np.array([wire + D.w_face * face + D.w_cross * cr / 2 + D.w_over * over / 2 + near / 2, length, cr / 2, face, over / 2, near / 2])
 
 
@@ -434,7 +441,7 @@ def _refresh(D, S):
 
 @njit(cache=True, nogil=True)
 def _own(D, S, i, wo):
-    return wo * _overlap(D, S, i) + _near(D, S, i) + _lanes_of_part(D, S, i) + _rays_of_part(D, S, i)
+    return wo * _overlap(D, S, i) + _near(D, S, i) + _home(D, S, i) + _lanes_of_part(D, S, i) + _rays_of_part(D, S, i)
 
 
 @njit(cache=True, nogil=True)
@@ -690,6 +697,7 @@ def solve(board, seconds=30, seeds=None, moves=None, log=print, weights=None, la
     X, Y, R = np.zeros(P), np.zeros(P), np.zeros(P, np.int64)
     lockx, locky, edge = np.zeros(P, np.bool_), np.zeros(P, np.bool_), np.full(P, 9, np.int64)
     span = np.zeros((P, 2))
+    home = np.array([board.homes.get(p.ref, (0.0, 0.0, W, H)) for p in parts], float)
     rmask, margin, gap, reach = np.zeros(P, np.int64), np.full(P, 0.6), np.zeros(P), np.zeros(P)
     rl = [_rects(p) for p in parts]
     rects = np.zeros((P, max(map(len, rl)), 4, 4))
@@ -857,7 +865,7 @@ def solve(board, seconds=30, seeds=None, moves=None, log=print, weights=None, la
     D = Data(W, H, lockx, locky, rmask, margin, reach, rects, np.array([len(q) for q in rl], np.int64), gap, np.array(pox), np.array(poy),
              np.array(nrm, float), ppart, np.array(off, np.int64), np.array(weight), mate, np.array(quiet, np.bool_), near, apart,
              ch_net, ch_slot, np.array(first, np.int64), np.array([len(c.options) for c in cs], np.int64),
-             np.array([len(c.nets) for c in cs], np.int64), opt_pads, opt_res, edge, span, touch, np.array(lane), heads, kids, slot_net, ray, float(w["cross"]), float(w["face"]), float(w["over"]), 0.1)
+             np.array([len(c.nets) for c in cs], np.int64), opt_pads, opt_res, edge, span, home, touch, np.array(lane), heads, kids, slot_net, ray, float(w["cross"]), float(w["face"]), float(w["over"]), 0.1)
     kmaxn = max(np.diff(D.net_off)) if N else 1
 
     def fresh():

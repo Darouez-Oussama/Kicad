@@ -1,0 +1,247 @@
+{
+ "2acbb86d304002e4": {
+  "title": "Power entry 9-12.6 V",
+  "boards": [
+   "diffdrive-eth"
+  ]
+ },
+ "ad17af0f113847dc": {
+  "title": "5 V buck, 0.3 A",
+  "boards": [
+   "diffdrive-eth"
+  ]
+ },
+ "7d6cddf76b07b853": {
+  "title": "VSYS from VMOT or VBUS",
+  "boards": [
+   "diffdrive-eth"
+  ]
+ },
+ "e6a70df1bdd6a3ad": {
+  "title": "3.3 V buck, 0.45 A",
+  "boards": [
+   "diffdrive-eth",
+   "esp32s3-rs485"
+  ]
+ },
+ "3899c17d49dddb90": {
+  "title": "STM32F407VGT6",
+  "boards": [
+   "diffdrive-eth"
+  ]
+ },
+ "7352018ed2ab6eb8": {
+  "title": "Reset and boot",
+  "boards": [
+   "diffdrive-eth"
+  ]
+ },
+ "2edfbd982b9623e8": {
+  "title": "12 MHz crystal HSE",
+  "boards": [
+   "diffdrive-eth",
+   "stm32g4-sensor"
+  ]
+ },
+ "c581f5733bbf620c": {
+  "title": "SWD debug header",
+  "boards": [
+   "diffdrive-eth",
+   "stm32g4-sensor"
+  ]
+ },
+ "78ac02dee4d1a213": {
+  "title": "USB-C device",
+  "boards": [
+   "diffdrive-eth"
+  ]
+ },
+ "a138139629462dd0": {
+  "title": "10/100 Ethernet PHY",
+  "boards": [
+   "diffdrive-eth"
+  ]
+ },
+ "4a3b64142bb7f608": {
+  "title": "25 MHz crystal ETHX",
+  "boards": [
+   "diffdrive-eth"
+  ]
+ },
+ "17847bf93f170027": {
+  "title": "RJ45 and line termination",
+  "boards": [
+   "diffdrive-eth"
+  ]
+ },
+ "89fb0741077d5b9f": {
+  "title": "L298N dual H-bridge",
+  "boards": [
+   "diffdrive-eth"
+  ]
+ },
+ "a50aa1877f43dbfa": {
+  "title": "Motor overcurrent trip",
+  "boards": [
+   "diffdrive-eth"
+  ]
+ },
+ "2d56ae4f0dfde32e": {
+  "title": "Left motor",
+  "boards": [
+   "diffdrive-eth",
+   "diffdrive-eth"
+  ]
+ },
+ "37a3b0e12e1b7caf": {
+  "title": "Schmitt-trigger inputs",
+  "boards": [
+   "diffdrive-eth"
+  ]
+ },
+ "80f98f04d70b0605": {
+  "title": "Left encoder",
+  "boards": [
+   "diffdrive-eth",
+   "diffdrive-eth"
+  ]
+ },
+ "996c4adc9d78ce91": {
+  "title": "Status LEDs",
+  "boards": [
+   "diffdrive-eth"
+  ]
+ },
+ "a188ad79e0688210": {
+  "title": "Connections between the blocks",
+  "boards": [
+   "diffdrive-eth"
+  ]
+ },
+ "b39237c553797ab6": {
+  "title": "Power entry 9-14.5 V",
+  "boards": [
+   "stm32g4-sensor",
+   "esp32s3-rs485"
+  ]
+ },
+ "1258616184acd4ae": {
+  "title": "3.3 V buck, 0.35 A",
+  "boards": [
+   "stm32g4-sensor"
+  ]
+ },
+ "483ca453cb77ee06": {
+  "title": "STM32G431CBT6",
+  "boards": [
+   "stm32g4-sensor"
+  ]
+ },
+ "751497cfb53b8b6b": {
+  "title": "Reset and boot",
+  "boards": [
+   "stm32g4-sensor"
+  ]
+ },
+ "e54cf72b1ce494ef": {
+  "title": "Analog inputs AIN1 AIN2",
+  "boards": [
+   "stm32g4-sensor",
+   "stm32g4-sensor"
+  ]
+ },
+ "6d1d27342767927d": {
+  "title": "CAN bus",
+  "boards": [
+   "stm32g4-sensor",
+   "rp2040-can"
+  ]
+ },
+ "d2f76ca991f25707": {
+  "title": "I2C connector (Qwiic)",
+  "boards": [
+   "stm32g4-sensor",
+   "esp32s3-rs485"
+  ]
+ },
+ "9e666a49aca391de": {
+  "title": "Status LEDs",
+  "boards": [
+   "stm32g4-sensor",
+   "esp32s3-rs485",
+   "rp2040-can"
+  ]
+ },
+ "29d8ae7a8a3fa9bc": {
+  "title": "Connections between the blocks",
+  "boards": [
+   "stm32g4-sensor"
+  ]
+ },
+ "b125cdd5ae0bf695": {
+  "title": "VSYS from VIN or VBUS",
+  "boards": [
+   "esp32s3-rs485"
+  ]
+ },
+ "4e8e5488c2a9502c": {
+  "title": "ESP32-S3 module",
+  "boards": [
+   "esp32s3-rs485"
+  ]
+ },
+ "854fabd56521f54a": {
+  "title": "USB-C device",
+  "boards": [
+   "esp32s3-rs485"
+  ]
+ },
+ "4aa4d5454c1f4443": {
+  "title": "RS-485",
+  "boards": [
+   "esp32s3-rs485"
+  ]
+ },
+ "2d0228f5cbc98b18": {
+  "title": "Connections between the blocks",
+  "boards": [
+   "esp32s3-rs485"
+  ]
+ },
+ "deb6e841f27c61af": {
+  "title": "3.3 V LDO, 220 mA",
+  "boards": [
+   "rp2040-can"
+  ]
+ },
+ "839eb964ff5c73f0": {
+  "title": "RP2040",
+  "boards": [
+   "rp2040-can"
+  ]
+ },
+ "69117afa904835ad": {
+  "title": "QSPI flash and BOOTSEL",
+  "boards": [
+   "rp2040-can"
+  ]
+ },
+ "99a834c301d2b9d4": {
+  "title": "12 MHz crystal XTAL",
+  "boards": [
+   "rp2040-can"
+  ]
+ },
+ "b70816e7e2e2bcac": {
+  "title": "USB-C device",
+  "boards": [
+   "rp2040-can"
+  ]
+ },
+ "cf49346dbad1b6e7": {
+  "title": "Connections between the blocks",
+  "boards": [
+   "rp2040-can"
+  ]
+ }
+}

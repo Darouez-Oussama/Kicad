@@ -45,7 +45,7 @@ def fingerprint(b):
     parts = [(p.ref, p.footprint, sorted(p.labels.items()), sorted(p.pins.items()), p.edge, p.slide, p.fixed, p.gap, p.overhang, [(n.pin, n.ref, n.other, n.mm, n.weight) for n in p.near], sorted(p.draws.items())) for p in b.parts.values()]
     nets = [(n.name, n.kind, n.amps, n.weight, n.mate) for n in b.nets.values()]
     picks = [(c.ref, c.nets, len(c.options)) for c in b.choices]
-    return hashlib.sha256(json.dumps([b.size, parts, nets, picks, b.apart], default=str).encode()).hexdigest()[:16]
+    return hashlib.sha256(json.dumps([b.size, parts, nets, picks, b.apart, *([sorted(b.homes.items())] if b.homes else [])], default=str).encode()).hexdigest()[:16]
 
 
 def try_out(b, log=print):

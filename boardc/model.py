@@ -176,6 +176,7 @@ class Board:
         self.pours = []                  # extra copper areas: dict(net, layer, points)
         self.after_placement = []        # called once the pins are known
         self.accepted = []               # KiCad findings that are right to ignore, each with a reason
+        self.homes = {}                  # part -> area of the floor plan
         self.guards = []                 # nets that end a short in time: dict(net, level, seconds)
         self.answers = {}                # (part, demand) -> how it is met, where only words can say it
         self._group, self._count = "", {}
@@ -220,6 +221,21 @@ class Board:
     def pair(self, p, n, zdiff=0.0, **kw):
         a, b = self.net(p, zdiff=zdiff, mate=str(n), **kw), self.net(n, zdiff=zdiff, mate=str(p), **kw)
         return a, b
+
+    # --- the floor plan ---
+    def floor(self, plan):
+        """Where each part of the circuit lives: {"Power entry": (x0, y0, x1, y1)}, in mm from the top left corner. The name is the beginning of a block's title, or a reference.
+
+        The designer decides the flow of the board: power in here, motors there, the processor between them. The placer works out the details inside."""
+        for name, box in plan.items():
+            hit = [p.ref for p in self.parts.values() if p.ref == name] or [p.ref for p in self.parts.values() if p.group.startswith(name) or name in p.group]
+            if not hit:
+                raise DesignError(f"floor plan: no block or part {name!r}. Blocks: " + ", ".join(self.groups))
+            x0, y0, x1, y1 = box
+            if not (0 <= x0 < x1 <= self.size[0] and 0 <= y0 < y1 <= self.size[1]):
+                raise DesignError(f"floor plan: {name} {box} is not on the board")
+            for ref in hit:
+                self.homes[ref] = tuple(map(float, box))
 
     # --- parts -------------------------------------------------------------
     def _ref(self, prefix):

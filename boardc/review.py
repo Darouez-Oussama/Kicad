@@ -78,6 +78,11 @@ def _clean(b, log):
     return [r for r in done if r["n"] > after and r["design"] == d and r.get("copper") == c and r["caught"] and "parts" in r and not _unasked(log, r)]
 
 
+def twice(b, log=None):
+    """Has it been through the full review, by two reviewers of exactly this design and copper?"""
+    return len(_clean(b, log or _log(b))) >= NEED
+
+
 def _unasked(log, r):
     """Faults from other boards that neither this reviewer nor a separate question about this very design has covered."""
     return [c["id"] for c in log.get("carried", []) if c["id"] not in r.get("carried", {}) and (c.get("answer") or {}).get("design") != r["design"]]
@@ -96,9 +101,10 @@ def unchecked(b, log=None):
 def status(b, log=None):
     """(may be ordered, one line)."""
     log = log or _log(b)
+    from . import circuit
     done = [r for r in log["rounds"] if "findings" in r]
     if not done:
-        return False, "Not reviewed yet. Run `boardc review`"
+        return circuit.state(b)
     every = [f for r in done for f in r["findings"]]
     open_ = [f["id"] for f in every if "answer" not in f]
     if open_:
@@ -114,6 +120,10 @@ def status(b, log=None):
         kept = [f for f in every if f.get("user")]
         return True, f"Reviewed by {len(clean)} independent reviewers on exactly this design, after {len(done)} reviews in all. Each found the planted fault and nothing else that matters" + (
             ". Accepted by the user: " + "; ".join(f"{f['what']} (\"{f['user']}\")" for f in kept) if kept else "")
+    if not twice(b, log):
+        good, line = circuit.state(b)
+        if good or any(r.get("scope") == "circuit" for r in done):
+            return good, line
     last = done[-1]
     failed = len({r["design"] for r in done if _real(r)})
     why = (f"Review {last['n']} found {len(_real(last))} real problems. They were fixed, and nobody has looked since" if _real(last)
@@ -133,7 +143,7 @@ def _round(log, f):
 
 # --- the pack ----------------------------------------------------------------------------------------------------------
 
-def _tables(bad, hide):
+def _tables(bad, hide, placed=True):
     """The design as tables. bad carries the planted fault, hide names the blocks whose notes would betray it."""
     b = bad
     t = ["# The design", "", f"{b.title}, revision {b.rev}. {b.size[0]:g} x {b.size[1]:g} mm, {len(b.layers)} copper layers ({b.stack.name}), ambient {b.ambient[0]} to {b.ambient[1]} °C.", "",
@@ -145,6 +155,9 @@ def _tables(bad, hide):
     for p in b.parts.values():
         for q, n in p.pins.items():
             where.setdefault(n, []).append(f"{p.ref}.{q}")
+    for c in b.choices:
+        for n in c.nets if c.picked < 0 else ():
+            where.setdefault(n, []).append(f"{c.ref} (pin chosen by the layout)")
     chosen = {(c.ref, q): f for c in b.choices if c.picked >= 0 for q, f in zip(c.options[c.picked][0], c.options[c.picked][2])}
     t += ["", "## Pins", "", "Every pin of every part with more than two pins, and of every connector. `Printed` is the text on the board beside the pin.", "`Also on the net` leaves out the rest when there are more than eight."]
     for p in b.parts.values():
@@ -157,15 +170,21 @@ def _tables(bad, hide):
             also = [r for r in where.get(n, []) if r != f"{p.ref}.{q.number}"]
             use = chosen.get((p.ref, q.number))
             t.append(f"| {q.number} | {q.name}{f' as {use}' if use else ''} | {p.labels.get(q.number, '') if place.printable(p) else ''} | {n or 'not connected: ' + p.nc.get(q.number, '')} | {', '.join(also[:8])}{f' and {len(also) - 8} more' if len(also) > 8 else ''} |")
+    if waiting := [c for c in b.choices if c.picked < 0]:
+        t += ["", "## Signals whose pin the layout will choose", "", "Every option is a legal function of the chip, from its maker's own table.", "", "| Chip | Signals | Functions | Ways |", "|---|---|---|---|"]
+        for c in waiting:
+            kinds = list(dict.fromkeys(" + ".join(o[2]) for o in c.options))
+            t.append(f"| {c.ref} | {', '.join(c.nets)} | {'; '.join(kinds[:4])}{f'; and {len(kinds) - 4} more' if len(kinds) > 4 else ''} | {len(c.options)} |")
     t += ["", "## Two-pin parts", "", "Pad 1 of a diode is its cathode, pad 1 of a polarised capacitor its plus.", "", "| Part | Value | Rated | Pad 1 | Pad 2 | Maker's number | Footprint | Block |", "|---|---|---|---|---|---|---|---|"]
     for p in b.parts.values():
         if len(p.sym.pins) == 2 and p.ref[0] not in "J" and p.assemble != "none":
             t.append(f"| {p.ref} | {p.value} | {f'{p.volts:g} V' if p.volts else ''} | {p.pins.get('1', '')} | {p.pins.get('2', '')} | {p.mpn} | {p.footprint.split(':')[1]} | {p.group} |")
     if extras := [p for p in b.parts.values() if p.note.startswith("Needs")]:
         t += ["", "## Bought separately", "", "From the order sheet. Not soldered, so in no parts list.", "", *[f"- {p.ref}: {p.note}." for p in extras]]
-    t += ["", "## Placement", "", "Millimetres from the top left corner, y down, seen from the top.", "", "| Part | x | y | Turned | Cable leaves to |", "|---|---|---|---|---|"]
-    t += [f"| {p.ref} | {p.x:.1f} | {p.y:.1f} | {p.rot:g}° | {p.edge} |" for p in b.parts.values()]
-    t += ["", "## Distances that were asked for", "", "| Pin | To | Is | Wanted |", "|---|---|---|---|"] + [f"| {a} | {z} | {d:.1f} mm | {m:g} mm |" for a, z, d, m, _ in place.near_report(b)]
+    if placed:
+        t += ["", "## Placement", "", "Millimetres from the top left corner, y down, seen from the top.", "", "| Part | x | y | Turned | Cable leaves to |", "|---|---|---|---|---|"]
+        t += [f"| {p.ref} | {p.x:.1f} | {p.y:.1f} | {p.rot:g}° | {p.edge} |" for p in b.parts.values()]
+        t += ["", "## Distances that were asked for", "", "| Pin | To | Is | Wanted |", "|---|---|---|---|"] + [f"| {a} | {z} | {d:.1f} mm | {m:g} mm |" for a, z, d, m, _ in place.near_report(b)]
     for name, g in b.groups.items():
         if g["notes"] and name not in hide:
             t += ["", f"Designer's notes on {name}: " + " ".join(g["notes"])]
@@ -303,7 +322,8 @@ def pack(b, pro, supply=None, count=None):
         raise Stop(f"these findings still have no answer: {', '.join(open_)}")
     count = count or max(1, NEED - len(_clean(b, log)))
     tree = parse(pro.file("pcb").read_text(encoding="utf-8"))
-    d, c, out = design(b), copper(b), []
+    from . import circuit
+    d, c, sigs, out = design(b), copper(b), circuit.blocks(load(b.folder)), []
     past, kinds = [r.get("planted") for r in rounds], []
     keys = b.folder / "review" / "keys"
     keys.mkdir(parents=True, exist_ok=True)
@@ -329,7 +349,7 @@ def pack(b, pro, supply=None, count=None):
         subj = list(datasheets.subjects(bad))
         real = dict(zip(subj, datasheets.subjects(b)))                                    # the planted part goes by its true name in the log
         (keys / f"{n}.json").write_text(json.dumps(dict(fault.record(), ask=subj, names=real, carried=[x["id"] for x in carried])))
-        rounds.append(dict(n=n, pack=name, design=d, copper=c, started=time.strftime("%Y-%m-%d"), sheets=[real.get(k, k) for k in have]))
+        rounds.append(dict(n=n, pack=name, design=d, copper=c, blocks=sigs, home={p.ref: p.group for p in b.parts.values()}, started=time.strftime("%Y-%m-%d"), sheets=[real.get(k, k) for k in have]))
         out.append((folder, n))
     _save(b, log)
     return out
@@ -351,7 +371,8 @@ def take(b, path):
     r = next((r for r in waiting if r.get("pack") == home), waiting[0] if len(waiting) == 1 else None)
     if r is None:
         raise Stop("no review is waiting for these findings: run `boardc review` first" if not waiting else f"which review is this? Put the file back into its pack folder: {', '.join(r.get('pack', '?') for r in waiting)}")
-    if (r["design"], r.get("copper")) != (design(b), copper(b)):
+    from . import circuit
+    if (r["design"], r.get("copper")) != ((circuit._hash(circuit.blocks(load(b.folder))), "") if r.get("scope") == "circuit" else (design(b), copper(b))):
         raise Stop("the board has changed since this review was packed. Its findings are about another board: run `boardc review` again")
     key = b.folder / "review" / "keys" / f"{r['n']}.json"
     if not key.exists():
@@ -377,6 +398,8 @@ def take(b, path):
     r.update(sha=sha, reviewer=data.get("reviewer", ""), planted=fault["what"], caught=bool(best), caught_by=best["what"] if best else "", checked=data["checked"], not_checked=data["not_checked"],
              parts={fault["names"].get(k, k): data["parts"][k] for k in fault["ask"]}, carried={k: data["carried"][k] for k in fault["carried"]},
              findings=[dict(id=f"{r['n']}.{i}", **{k: f.get(k, "") for k in ("where", "grade", "sure", "what", "evidence", "consequence", "fix")}) for i, f in enumerate(rest, 1)])
+    if "questions" in data:
+        r["questions"] = data["questions"]
     _save(b, log)
     return r
 

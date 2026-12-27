@@ -337,6 +337,20 @@ class Placement(unittest.TestCase):
         b.parts["J1"].x = 20
         self.assertIn("outside slide", " ".join(place.overlaps(b)))
 
+    def test_the_floor_plan_decides_where_a_block_lives(self):
+        """The search would put the two halves next to each other. The designer wants them apart."""
+        b = small()
+        for i, g in enumerate(("Left half", "Right half")):
+            b.group(g)
+            for k in range(3):
+                b.part(f"R{i}{k}", "Device:R", "1k", "Resistor_SMD:R_0603_1608Metric", {"1": f"n{k}", "2": f"m{k}"})
+        b.floor({"Left": (2, 4, 12, 26), "Right": (28, 4, 38, 26)})
+        place.solve(b, seconds=1, seeds=2, log=lambda s: None)
+        self.assertEqual(place.overlaps(b), [])
+        self.assertTrue(all(p.x <= 12.5 for r, p in b.parts.items() if r.startswith("R0")) and all(p.x >= 27.5 for r, p in b.parts.items() if r.startswith("R1")))
+        with self.assertRaises(DesignError):
+            b.floor({"Nowhere": (0, 0, 5, 5)})
+
     def test_capacitor_lands_beside_its_pin(self):
         b = small()
         u = b.part("U1", "Interface_CAN_LIN:SN65HVD230", "x", pins={"VCC": "+3V3", "GND": "GND"}, fixed=(20, 15, 0))

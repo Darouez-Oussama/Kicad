@@ -69,10 +69,10 @@ def fetch(p):
     return None
 
 
-def gather(b, out=None):
+def gather(b, out=None, only=None):
     """({label: file name}, [labels without one]). Copies the PDFs into out, named so that a reviewer finds them."""
     import shutil
-    every = subjects(b)
+    every = {k: v for k, v in subjects(b).items() if only is None or k in only}
     with ThreadPoolExecutor(6) as pool:
         got = dict(zip(every, pool.map(lambda ps: fetch(ps[0]), every.values())))
     have = {}

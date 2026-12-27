@@ -1,5 +1,6 @@
 """Command line. Exit codes: 0 good, 1 the design failed, 2 the tool could not run."""
 import argparse
+import json
 import re
 import shutil
 import subprocess
@@ -8,7 +9,7 @@ from pathlib import Path
 
 from pcbgate.kicad import GateError
 
-from . import __version__, bench, build, fab, gates, jlcpart, library
+from . import __version__, bench, build, circuit, fab, gates, jlcpart, library
 from .model import DesignError
 
 
@@ -97,7 +98,15 @@ def cmd_review(a):
 
     from . import physics, review, sch
     b = build.load(a.board)
-    build.from_kicad(b)
+    if (b.folder / "placement.json").exists() and json.loads((b.folder / "placement.json").read_text())["design"] == b.key:
+        build.from_kicad(b)
+    elif not (a.circuit or a.findings or a.answer or a.status):
+        raise build.Stop("there is no layout of this design yet. The circuit comes first: `boardc review --circuit`")
+    if a.circuit:
+        path, n, new = circuit.pack(build.load(a.board))
+        print(f"To be checked: {', '.join(new)}\n\nStart one new agent, without this conversation, with only this:\n\n  Check the circuit in {path}. Start with BRIEF.md and do what it says. Do not open files outside this folder, except datasheets.\n\n"
+              f"then: boardc review {a.board} --findings {path / 'findings.json'}")
+        return 0
     if a.answer:
         f = review.answer(b, *a.answer, user=a.user_said or "")
         print(f"{f['id']} {f['answer']}: {f['why']}")
@@ -109,6 +118,8 @@ def cmd_review(a):
         print(f"review {r['n']}: planted fault ({r['planted']}) " + (f"found, as \"{r['caught_by']}\"" if r["caught"] else "MISSED: this review proves nothing, use another reviewer"))
         for f in r["findings"]:
             print(f"  {f['id']}  {f['grade']:8} {', '.join(f['where'])}: {f['what']}\n        {f['evidence']}")
+        for q in r.get("questions", []):
+            print(f"  ask the user: {q}")
     elif a.verdict:
         for f in review.rule(b, a.verdict):
             print(f"{f['id']}: the claim is {f['judge']['verdict']}. {f['judge']['evidence']}" + ("\n  It needs a real answer now" if f["judge"]["verdict"] == "right" else ""))
@@ -258,7 +269,7 @@ def main(argv=None):
         (["--user-said"], dict(metavar="WORDS", help="with accepted: the user's own words. Only the user may accept a serious fault")), (["--judge"], dict(**flag, help="pack what the designer calls wrong for a neutral agent")),
         (["--ask"], dict(**flag, help="pack only the questions that faults of other boards raise, for one new agent")), (["--answers"], dict(metavar="FILE", help="read its answers.json")),
         (["--verdict"], dict(metavar="FILE", help="read the judge's verdict.json")),
-        (["--status"], dict(**flag, help="may this board be ordered?")), (["--again"], dict(**flag, help="one more review although the board is through")))
+        (["--circuit"], dict(**flag, help="before the layout: pack what is new in the circuit for one independent reviewer")), (["--status"], dict(**flag, help="may this board be ordered?")), (["--again"], dict(**flag, help="one more review although the board is through")))
     add("parts", cmd_parts, "compare every order code with JLCPCB's record", (["--shared"], dict(**flag, help=argparse.SUPPRESS)))
     add("pins", cmd_pins, "C header of the pin plan")
     add("adopt", cmd_adopt, "keep part positions you changed in KiCad")

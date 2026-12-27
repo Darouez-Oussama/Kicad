@@ -70,6 +70,10 @@ def run(board, pro, log=print, rules=True, layout_only=False):
     rows = place.near_report(board)
     bad = [r for r in rows if r[2] > r[3] * 1.35]
     add("Layout", "Parts beside the pins they serve", not bad, "; ".join(f"{a} is {d:.1f} mm from {z}, wanted {m:g}" for a, z, d, m, _ in bad[:6]) or f"{len(rows)} distances, worst {max((d / m for _, _, d, m, _ in rows), default=0):.0%} of its limit", "limit + 35 %")
+    if board.homes:
+        out_ = {r: max(x0 - p.x, p.x - x1, y0 - p.y, p.y - y1) for r, (x0, y0, x1, y1) in board.homes.items() for p in [board.parts[r]]}
+        far = sorted((r for r, d in out_.items() if d > 3), key=lambda r: -out_[r])
+        add("Layout", "The floor plan is followed", not far, "; ".join(f"{r} is {out_[r]:.0f} mm outside" for r in far[:6]) or f"{len(out_)} parts in their areas", "3 mm", soft=True)
     if hasattr(board, "unprinted"):
         add("Layout", "Every connector is named and labelled on the board", not board.unprinted, "no room for: " + "; ".join(board.unprinted) if board.unprinted else "names and pins printed", soft=True)
     # --- the copper
