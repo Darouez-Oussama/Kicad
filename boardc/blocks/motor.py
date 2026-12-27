@@ -9,7 +9,7 @@ def _trip(b, mcu, u, vmotor, vs, amps, name, sheet):
     The bulk capacitor and the flyback diodes sit in front of the shunt, so that nothing can feed a short past it."""
     b.group("Motor overcurrent trip", sheet)
     ohm, big = 0.2, b.nets[vmotor]
-    b.net(vs, kind="power", v=(0, big.v[1]), amps=amps, dT=20, drop=0.05, weight=1.5)
+    b.net(vs, kind="power", v=(0, big.v[1]), amps=amps, dT=20, drop=0.05, weight=1.5, area=True)
     rs = add(b, "R", "HoJLR2512-3W-200mR-1%", {"1": vmotor, "2": vs}, value="0.2 1% 3W", near=at(u, "4", 9, 5, mine="2", why="shunt at the bridge"), draws={vmotor: amps})
     rs.watts, rs.tol = amps ** 2 * ohm, 0.01
     b.nets[vs].source = (rs.ref, "2")
@@ -78,6 +78,7 @@ def l298(b, mcu, vmotor, v5, amps, names=("LEFT", "RIGHT"), edge="N", slide=(), 
     b.calc("L298 heat, both motors", heat, "W", None, 25, "2 I V_CEsat + quiescent", "ST L298: 25 W total at 75 C case")
     b.calc("Heatsink needed", need, "K/W", 2.0, None, "(T_jmax - T_ambient - 10) / P - R_jc - R_interface",
            "R_jc 3 K/W from the datasheet, 0.5 K/W for a greased pad", why="Without a heatsink the part would run away: 35 K/W to air")
+    u.says = "HEATSINK!"
     u.note = f"Needs a heatsink of {need:.0f} K/W or better bolted to its tab, which is at GND. The tab is flush with the board edge, so that the heatsink stays outside"
     b.note(f"L298N loses up to {drop:.1f} V and {heat:.1f} W. Bolt a heatsink of {need:.0f} K/W or better to its tab (the tab is at GND).")
     C(b, "100n", vs, near=at(u, "4", 6, 8, why="ST: 100 nF at V_S"))

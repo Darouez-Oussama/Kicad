@@ -4689,7 +4689,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tcan337.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tcan3414.pdf"
 			(at 184.15 40.64 0)
 			(hide yes)
 			(effects
@@ -5742,7 +5742,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "Resistor_SMD:R_2512_6332Metric"
 			(at 165.1 69.85 0)
 			(hide yes)
 			(effects
@@ -5769,7 +5769,7 @@
 				)
 			)
 		)
-		(property "MPN" "120 1% 0603"
+		(property "MPN" "RC2512FK-7W120RL"
 			(at 165.1 69.85 0)
 			(hide yes)
 			(effects
@@ -5778,7 +5778,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" ""
+		(property "Manufacturer" "YAGEO"
 			(at 165.1 69.85 0)
 			(hide yes)
 			(effects
@@ -5787,7 +5787,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C22787"
+		(property "LCSC" "C7276687"
 			(at 165.1 69.85 0)
 			(hide yes)
 			(effects

@@ -2,21 +2,21 @@
   "board": "diffdrive-eth",
   "revision": "A",
   "commit": "",
-  "made": "2026-12-26T21:16:52Z",
+  "made": "2026-12-27T13:08:42Z",
   "kicad": "10.0.8",
   "boardc": "0.1.0",
   "verdict": {
-    "pass": 179,
-    "warn": 0,
+    "pass": 198,
+    "warn": 1,
     "fail": 0
   },
   "sha256": {
-    "BRINGUP.md": "b8b20f81881bbf4d75b9ef828d81dff5b1d4333901aeefe13993ecfd4e8ae0aa",
-    "ORDER.md": "ac7fc1bf8e5d41a514f71f2b8c9c787f297762e78dcbe414eb87ced9d4018211",
-    "diffdrive-eth-bom-jlc.csv": "b2348e4c2ef515773499dd839813558a2b803ecb6c15781b24b041879fe9e3f7",
-    "diffdrive-eth-cpl-jlc.csv": "56791a59565b8180249e7a0f3c954c9c406221e5d091635eb1421acde52a2af2",
-    "diffdrive-eth-revA-gerbers.zip": "67e911c1cf9719ac20d92236af9c0e4a4dea8b6411f5c2ce3ae71feff85d4d59",
-    "diffdrive-eth-schematic.pdf": "9f68a1e36b865260af88d51d7b2e2b749e06061d33e5b9d9344e18877ef22eee",
-    "diffdrive-eth-solder-by-hand.csv": "d4fe0c6181f0017bb1b75d266850faa0f667b01f62afe1991e16118be2b92d53"
+    "BRINGUP.md": "05450fa591f37e13513d7e76bc585b6de1ce9b79ffed6d6edf1f64caedb4378f",
+    "ORDER.md": "0df75bf30c91ca4be26b3b934716374fd23a7a933123c513f05165e6a733e8af",
+    "diffdrive-eth-bom-jlc.csv": "7714ae5ae70b8c66df03d9e774b41c623033674c2b315edb514b123f2d70e7ed",
+    "diffdrive-eth-cpl-jlc.csv": "021cbfe276f525142edeae141cc6e32ed4f2d7bffa4697d8810261fd4657a676",
+    "diffdrive-eth-revA-gerbers.zip": "4db2791fe01679aa1772ca6d2b23ab9d3e42b6b1a2b2fb875cf7f1e3a32da26a",
+    "diffdrive-eth-schematic.pdf": "f9f6a4ca2545e8a76e896ac1051b5f08587e17520b2929cba2adec0d2b2c5fbb",
+    "diffdrive-eth-solder-by-hand.csv": "2f0e8ee207bd9956a35a24dc291f2dfe4a8cd8a9702f611155cc6d8addcde883"
   }
 }

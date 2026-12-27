@@ -4832,7 +4832,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "1u"
+		(property "Value" "470n"
 			(at 44.11 96.55 0)
 			(effects
 				(font
@@ -4868,7 +4868,7 @@
 				)
 			)
 		)
-		(property "MPN" "1u 50V 0603"
+		(property "MPN" "470n 25V 0603"
 			(at 41.91 95.25 0)
 			(hide yes)
 			(effects
@@ -4886,7 +4886,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C15849"
+		(property "LCSC" "C1623"
 			(at 41.91 95.25 0)
 			(hide yes)
 			(effects
@@ -5116,7 +5116,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/thvd1420.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/thvd2450.pdf"
 			(at 209.55 45.72 0)
 			(hide yes)
 			(effects
@@ -6097,7 +6097,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "Resistor_SMD:R_2512_6332Metric"
 			(at 193.04 80.01 0)
 			(hide yes)
 			(effects
@@ -6124,7 +6124,7 @@
 				)
 			)
 		)
-		(property "MPN" "120 1% 0603"
+		(property "MPN" "RC2512FK-7W120RL"
 			(at 193.04 80.01 0)
 			(hide yes)
 			(effects
@@ -6133,7 +6133,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" ""
+		(property "Manufacturer" "YAGEO"
 			(at 193.04 80.01 0)
 			(hide yes)
 			(effects
@@ -6142,7 +6142,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C22787"
+		(property "LCSC" "C7276687"
 			(at 193.04 80.01 0)
 			(hide yes)
 			(effects
@@ -6843,7 +6843,7 @@
 	)
 	(rectangle
 		(start 175.26 125.73)
-		(end 273.05 163.83)
+		(end 273.05 172.72)
 		(stroke
 			(width 0.15)
 			(type dash)
@@ -7615,6 +7615,17 @@
 				)
 			)
 		)
+	)
+	(text "From USB alone leave 100 mA for parts on this connector: the port\ngives 0.5 A, and the module takes 0.36 A at 3.3 V while it transmits."
+		(exclude_from_sim no)
+		(at 179.8612 162.21 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "1be2f85d-a779-5cc4-87d5-11131604ef9e")
 	)
 	(embedded_fonts no)
 )

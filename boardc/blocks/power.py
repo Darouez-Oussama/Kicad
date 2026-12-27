@@ -106,8 +106,8 @@ def ldo(b, vin, out, amps, key="AP7361C-33E-13"):
     lo, hi = b.nets[vin].v
     b.rail(out, (k["vout"] * 0.98, k["vout"] * 1.02), amps)
     u = add(b, "U", key, {"VI": vin, "GND": "GND", "VO": out})
-    C(b, "10u", vin, near=at(u, "1", 3, 5))
-    C(b, "10u", out, near=at(u, "2" if u.pins.get("2") == out else b.pin(u, "VO"), 3.5, 5))
+    C(b, k["cin"], vin, near=at(u, "1", 3, 5))
+    C(b, k["cout"], out, near=at(u, "2" if u.pins.get("2") == out else b.pin(u, "VO"), 3.5, 5))
     b.nets[out].source = (u.ref, "VO")
     w = calc.ldo_watts(hi, k["vout"], amps)
     u.watts, u.draws[vin] = w, amps

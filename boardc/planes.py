@@ -21,7 +21,8 @@ def choose(board):
     out = [n for n in board.nets.values() if n.kind == "power" and n.amps and size[n.name] >= 5]
     out.sort(key=lambda n: -size[n.name])
     # every further area is one more edge that a bottom-side signal could cross, so only real currents earn one
-    return [n.name for n in out[:1] + sorted([n for n in out[1:] if n.amps >= 1.0 and span(board, n.name) > 25], key=lambda n: -n.amps)]
+    local = [n.name for n in board.nets.values() if n.area]
+    return local + [n.name for n in out[:1] + sorted([n for n in out[1:] if n.amps >= 1.0 and span(board, n.name) > 25], key=lambda n: -n.amps) if n.name not in local]
 
 
 def span(board, net):

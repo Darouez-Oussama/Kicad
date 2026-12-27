@@ -38,11 +38,14 @@ files, and runs `boardc`. Without Claude: `boardc new boards/mine`, edit, `board
 <!-- TABLE -->
 | Board | | Parts | Layers | Description | Checks passed | Reviews |
 |---|---|---|---|---|---|---|
-| [diffdrive-eth](examples/diffdrive-eth) | STM32F407, L298N, two encoders, Ethernet, USB-C | 151 | 4 | 30 lines | 179 of 179 | 3 |
-| [esp32s3-rs485](examples/esp32s3-rs485) | ESP32-S3, RS-485, Qwiic, USB-C, 9-14.5 V or USB | 54 | 2 | 19 lines | 64 of 64 | 4 |
-| [rp2040-can](examples/rp2040-can) | RP2040, CAN, USB-C | 54 | 4 | 15 lines | 56 of 56 | 2 |
-| [stm32g4-sensor](examples/stm32g4-sensor) | STM32G431, four 0-10 V inputs, CAN, Qwiic | 70 | 2 | 16 lines | 74 of 74 | 3 |
+| [diffdrive-eth](examples/diffdrive-eth) | STM32F407, L298N, two encoders, Ethernet, USB-C | 162 | 4 | 30 lines | 198 of 199 | 9 |
+| [esp32s3-rs485](examples/esp32s3-rs485) | ESP32-S3, RS-485, Qwiic, USB-C, 9-14.5 V or USB | 52 | 2 | 20 lines | 78 of 78 | 12 |
+| [rp2040-can](examples/rp2040-can) | RP2040, CAN, USB-C | 53 | 4 | 15 lines | 65 of 66 | 12 |
+| [stm32g4-sensor](examples/stm32g4-sensor) | STM32G431, four 0-10 V inputs, CAN, Qwiic | 69 | 2 | 16 lines | 82 of 82 | 11 |
 <!-- /TABLE -->
+
+Two checks warn, and both stay visible: **diffdrive-eth** charges 51 uC when USB is plugged in where a port allows 50, by an estimate no better than 10 %, so the first board gets
+measured. **rp2040-can** has the surge clamp of one CAN wire 9 mm beside the way of the surge. Its transceiver stands 10 kV by itself.
 
 | ![ESP32-S3 gateway](docs/img/esp32s3-rs485.png) | ![RP2040 USB to CAN](docs/img/rp2040-can.png) | ![STM32G4 sensor node](docs/img/stm32g4-sensor.png) |
 |---|---|---|
@@ -65,7 +68,7 @@ Here is the motor supply of the board above, and its temperature:
 
 | ![Voltage lost along the motor supply](docs/img/drop.png) | ![Board temperature](docs/img/heat.png) |
 |---|---|
-| <!-- DROP -->Voltage lost along VMOT: 6.0 mV at U1401.4 with 2.5 A. Dark is none, yellow is most<!-- /DROP --> | <!-- HEAT -->18 K above ambient at the warmest spot, with the L298N's own heat going into its heatsink<!-- /HEAT --> |
+| <!-- DROP -->Voltage lost along VMOT: 4.6 mV at R1501.1 with 2.5 A. Dark is none, yellow is most<!-- /DROP --> | <!-- HEAT -->30 K above ambient at the warmest spot, with the L298N's own heat going into its heatsink<!-- /HEAT --> |
 
 **The request is a test.** [`expect.toml`](examples/diffdrive-eth/expect.toml) is written before the design and says what must reach what: "pin A of the left
 encoder connector reaches a timer channel". The check walks KiCad's own netlist through every resistor and buffer on the way.

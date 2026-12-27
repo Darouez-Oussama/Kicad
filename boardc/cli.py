@@ -112,6 +112,9 @@ def cmd_review(a):
     elif a.verdict:
         for f in review.rule(b, a.verdict):
             print(f"{f['id']}: the claim is {f['judge']['verdict']}. {f['judge']['evidence']}" + ("\n  It needs a real answer now" if f["judge"]["verdict"] == "right" else ""))
+    elif a.answers:
+        for c in review.hear(b, a.answers):
+            print(f"{c['id']}: {'APPLIES, and is now a finding of this board' if c['answer']['applies'] else 'does not apply'}. {c['answer']['evidence']}")
     elif not a.status:
         good, line = review.status(b)
         if good and not a.again:
@@ -124,6 +127,10 @@ def cmd_review(a):
         if a.judge:
             path = review.pack_disputes(b, pro, supply)
             print("Start one new agent, without this conversation, with only this:\n\n  " + ask.format("Rule on a dispute about", path) + f"\n\nthen: boardc review {a.board} --verdict {path / 'verdict.json'}")
+            return 0
+        if a.ask:
+            path = review.pack_questions(b, pro, supply)
+            print("Start one new agent, without this conversation, with only this:\n\n  " + ask.format("Answer the questions about", path) + f"\n\nthen: boardc review {a.board} --answers {path / 'answers.json'}")
             return 0
         packs = review.pack(b, pro, supply, 1 if a.again and good else None)
         print(f"{len(packs)} review{'s' if len(packs) > 1 else ''}. Start a new agent for each, at the same time, without this conversation, with only its own line:\n")
@@ -237,6 +244,7 @@ def main(argv=None):
     add("review", cmd_review, "independent review: packs for two new reviewers, their findings, your answers",
         (["--findings"], dict(metavar="FILE", help="read a reviewer's findings.json")), (["--answer"], dict(nargs=3, metavar=("ID", "fixed|wrong|accepted", "WHY"), help="answer one finding")),
         (["--user-said"], dict(metavar="WORDS", help="with accepted: the user's own words. Only the user may accept a serious fault")), (["--judge"], dict(**flag, help="pack what the designer calls wrong for a neutral agent")),
+        (["--ask"], dict(**flag, help="pack only the questions that faults of other boards raise, for one new agent")), (["--answers"], dict(metavar="FILE", help="read its answers.json")),
         (["--verdict"], dict(metavar="FILE", help="read the judge's verdict.json")),
         (["--status"], dict(**flag, help="may this board be ordered?")), (["--again"], dict(**flag, help="one more review although the board is through")))
     add("parts", cmd_parts, "compare every order code with JLCPCB's record", (["--shared"], dict(**flag, help=argparse.SUPPRESS)))

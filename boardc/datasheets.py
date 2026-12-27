@@ -44,14 +44,13 @@ def fetch(p):
     path = CACHE / f"{name}.pdf"
     if path.exists():
         return path
-    tries = []
+    tries = [p.datasheet]
     if p.lcsc:
         try:
             tries.append(_listed(p.lcsc))
         except (OSError, ValueError):
             pass
-    tries.append(p.datasheet)
-    if p.symbol.split(":")[1][:5].upper() == label(p)[:5].upper():          # a symbol that was borrowed from another part brings that part's datasheet
+    if label(p).upper().startswith(p.symbol.split(":")[1].upper().rstrip("X")):          # a symbol borrowed from another part brings that part's datasheet
         tries.append(p.sym.props.get("Datasheet", ""))
     for url in tries:
         if not url or not str(url).startswith("http"):

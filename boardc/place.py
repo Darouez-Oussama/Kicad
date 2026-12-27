@@ -135,7 +135,7 @@ def _cross(a, b, c, d, e, f, g, h):
 
 # Constant data and mutable state, as flat arrays so that numba can compile everything.
 Data = namedtuple("Data", "W H lockx locky rmask margin reach rects nrect gap pox poy nrm ppart net_off net_w net_mate quiet "
-                          "near apart ch_net ch_slot ch_first ch_n ch_k opt_pads opt_res edge touch lane heads kids slot_net ray w_cross w_face w_over snap")
+                          "near apart ch_net ch_slot ch_first ch_n ch_k opt_pads opt_res edge span touch lane heads kids slot_net ray w_cross w_face w_over snap")
 State = namedtuple("State", "X Y R net_pad pick pad_used res_used E nlen nface tx ty")
 
 
@@ -193,6 +193,9 @@ def _overlap(D, S, i):
     """Depth of every courtyard conflict of part i, and of the board outline."""
     s, ri, X, Y = 0.0, S.R[i], S.X, S.Y
     e, m = D.edge[i], D.margin[i]
+    if e < 4:                                           # a connector stays in the range that was asked for along its edge
+        at = X[i] if e == 0 or e == 2 else Y[i]
+        s += (max(0.0, D.span[i, 0] - at) + max(0.0, at - D.span[i, 1])) * 12.0
     for a in range(D.nrect[i]):
         q = D.rects[i, a, ri]
         ax0, ay0, ax1, ay1 = X[i] + q[0], Y[i] + q[1], X[i] + q[2], Y[i] + q[3]
@@ -686,6 +689,7 @@ def solve(board, seconds=30, seeds=None, moves=None, log=print, weights=None, la
     index = {p.ref: i for i, p in enumerate(parts)}
     X, Y, R = np.zeros(P), np.zeros(P), np.zeros(P, np.int64)
     lockx, locky, edge = np.zeros(P, np.bool_), np.zeros(P, np.bool_), np.full(P, 9, np.int64)
+    span = np.zeros((P, 2))
     rmask, margin, gap, reach = np.zeros(P, np.int64), np.full(P, 0.6), np.zeros(P), np.zeros(P)
     rl = [_rects(p) for p in parts]
     rects = np.zeros((P, max(map(len, rl)), 4, 4))
@@ -727,13 +731,13 @@ def solve(board, seconds=30, seeds=None, moves=None, log=print, weights=None, la
             if p.edge in "NS":
                 locky[i] = True
                 Y[i] = -p.overhang - y0 if p.edge == "N" else H + p.overhang - y1
-                lo, hi = p.slide or (0, W)
+                lo, hi = span[i] = p.slide or (0, W)
                 X[i] = (lo + hi) / 2
                 lockx[i] = hi - lo < 0.01
             else:
                 lockx[i] = True
                 X[i] = -p.overhang - x0 if p.edge == "W" else W + p.overhang - x1
-                lo, hi = p.slide or (0, H)
+                lo, hi = span[i] = p.slide or (0, H)
                 Y[i] = (lo + hi) / 2
                 locky[i] = hi - lo < 0.01
         else:
@@ -853,7 +857,7 @@ def solve(board, seconds=30, seeds=None, moves=None, log=print, weights=None, la
     D = Data(W, H, lockx, locky, rmask, margin, reach, rects, np.array([len(q) for q in rl], np.int64), gap, np.array(pox), np.array(poy),
              np.array(nrm, float), ppart, np.array(off, np.int64), np.array(weight), mate, np.array(quiet, np.bool_), near, apart,
              ch_net, ch_slot, np.array(first, np.int64), np.array([len(c.options) for c in cs], np.int64),
-             np.array([len(c.nets) for c in cs], np.int64), opt_pads, opt_res, edge, touch, np.array(lane), heads, kids, slot_net, ray, float(w["cross"]), float(w["face"]), float(w["over"]), 0.1)
+             np.array([len(c.nets) for c in cs], np.int64), opt_pads, opt_res, edge, span, touch, np.array(lane), heads, kids, slot_net, ray, float(w["cross"]), float(w["face"]), float(w["over"]), 0.1)
     kmaxn = max(np.diff(D.net_off)) if N else 1
 
     def fresh():
@@ -951,6 +955,9 @@ def overlaps(board):
                     ox, oy = min(r[2], s[2]) - max(r[0], s[0]), min(r[3], s[3]) - max(r[1], s[1])
                     if ox > 0.01 and oy > 0.01:
                         out.append(f"{p.ref} and {q.ref} overlap by {min(ox, oy):.2f} mm")
+        at = p.x if p.edge in ("N", "S") else p.y
+        if p.edge and p.slide and not p.slide[0] - 0.06 <= at <= p.slide[1] + 0.06:
+            out.append(f"{p.ref} ({p.value}) sits at {at:.1f} mm on edge {p.edge}, outside slide={p.slide}")
         if not p.edge and not p.fixed and any(r[0] < 0.3 or r[1] < 0.3 or r[2] > W - 0.3 or r[3] > H - 0.3 for r in a):
             out.append(f"{p.ref} sticks out of the board")
     return list(dict.fromkeys(out))

@@ -83,15 +83,26 @@ boardc review ─► two packs, a different fault planted in each ─► two new
   on the order sheet, where they will notice words they never said. The tool cannot check who typed them.
 - The loop ends when two reviewers of exactly this design and this copper found nothing that matters. After four failed designs the question is what the findings have in
   common.
-- A real fault is passed on to the boards beside this one that share the part or the circuit block. Their next reviewers are asked about it.
+- A real fault is passed on to the boards beside this one that share the part or the circuit block. Their next reviewers are asked about it. A board that had already
+  finished gets one short question instead of a full review.
 
 What it is worth: the four example boards had passed every automatic check, 353 of them, when the first reviewers came. In 12 reviews they found 15 faults that matter:
 analog inputs above the absolute maximum of the chip, an Ethernet PHY released from reset too early, a crystal without start-up margin, a bus that a chip in reset could
-block, and a motor bridge without protection against a shorted lead. Each one is now fixed in the block that every board uses, and has a test.
+block, and a motor bridge without protection against a shorted lead. A single reviewer found only 10 of the 14 faults that were already there, so the loop now asks two.
 
-Those reviews also showed what was wrong with the first version of this loop. A single reviewer found 10 of the 14 faults that were already there. The fault was planted in
-the schematic only, and all 12 reviewers noticed that the copper disagreed. The designer could call a finding wrong without anyone asking. That is why the rules are as they
-are now. A review takes an agent four to eight minutes and about 200,000 tokens.
+With the rules as they are now, 32 more reviews found all 32 planted faults and four more real ones, each on a board that an earlier version of the loop had passed:
+
+| Found | Where | What stops it now |
+|---|---|---|
+| A bus clamp for 12 V where 14.5 V can touch the wire | three boards | the clamp must stand the supply beside it, and the chip what the clamp lets through |
+| Fuses too slow to save the motor bridge | flagship | a shunt switches the timer off in 20 us, without firmware |
+| Buttons below the smallest current their contacts need | four boards | a contact current for every button |
+| A 0.1 W termination that a wire in the wrong clamp turns into 1.75 W | three boards | the highest supply is put on every wire of every terminal |
+
+Three of them sat in a circuit block that several boards share, so one finding corrected them all. Several "untidy" remarks came from two reviewers independently. Those became measurements too:
+the charge behind a USB plug, how far a pair runs apart, and whether a surge clamp really lies in the way of the surge.
+
+A review takes an agent four to eight minutes and about 200,000 tokens, 350,000 for the largest board. One question about a finished board takes about 100,000.
 
 It is still a reading by a language model. It finds more than the designer finds in their own work, and it does not replace the first five boards on a bench.
 

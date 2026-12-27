@@ -30,6 +30,7 @@ class Net:
     cls: str = ""               # net class, filled by rules.py
     work: tuple = ()            # voltage range in normal use, when v includes surges
     fuse: float = 0.0           # rating of the fuse that protects this copper, A
+    area: bool = False          # a short, heavy supply whose pins a wide track cannot reach: give it copper on the inner power layer
 
     def __str__(self):
         return self.name
@@ -76,7 +77,8 @@ class Part:
     rots: tuple = (0, 90, 180, 270)
     labels: dict = field(default_factory=dict)   # pad number -> silkscreen text
     tol: float = 0.0
-    note: str = ""
+    note: str = ""                   # "Needs a ..." puts it on the shopping list of the order sheet
+    says: str = ""                   # words printed beside it, for the hands that finish the board
     x: float = 0.0
     y: float = 0.0
     rot: float = 0.0

@@ -79,8 +79,8 @@ def _clean(b, log):
 
 
 def _unasked(log, r):
-    """Faults from other boards that this reviewer was not asked about."""
-    return [c["id"] for c in log.get("carried", []) if c["id"] not in r.get("carried", {})]
+    """Faults from other boards that neither this reviewer nor a separate question about this very design has covered."""
+    return [c["id"] for c in log.get("carried", []) if c["id"] not in r.get("carried", {}) and (c.get("answer") or {}).get("design") != r["design"]]
 
 
 def unchecked(b, log=None):
@@ -119,8 +119,10 @@ def status(b, log=None):
     why = (f"Review {last['n']} found {len(_real(last))} real problems. They were fixed, and nobody has looked since" if _real(last)
            else f"Review {last['n']} missed the planted fault, so it proves nothing" if not last["caught"]
            else "The design or its copper has changed since the last review" if (last["design"], last.get("copper")) != (design(b), copper(b))
-           else f"A fault found on another board may apply here ({', '.join(_unasked(log, last))})" if _unasked(log, last)
+           else f"A fault found on another board may apply here ({', '.join(_unasked(log, last))}). `boardc review --ask` settles that with one short question" if _unasked(log, last)
            else f"{len(clean)} of {NEED} clean reviews")
+    if len(clean) == 0 and _unasked(log, last) and "--ask" in why:
+        return False, why
     return False, why + f". {NEED - len(clean)} more clean review{'s' if NEED - len(clean) > 1 else ''} needed" + (
         f". This board failed with {failed} different designs: ask what the findings have in common before you go on" if failed >= LEAST else "")
 
@@ -159,6 +161,8 @@ def _tables(bad, hide):
     for p in b.parts.values():
         if len(p.sym.pins) == 2 and p.ref[0] not in "J" and p.assemble != "none":
             t.append(f"| {p.ref} | {p.value} | {f'{p.volts:g} V' if p.volts else ''} | {p.pins.get('1', '')} | {p.pins.get('2', '')} | {p.mpn} | {p.footprint.split(':')[1]} | {p.group} |")
+    if extras := [p for p in b.parts.values() if p.note.startswith("Needs")]:
+        t += ["", "## Bought separately", "", "From the order sheet. Not soldered, so in no parts list.", "", *[f"- {p.ref}: {p.note}." for p in extras]]
     t += ["", "## Placement", "", "Millimetres from the top left corner, y down, seen from the top.", "", "| Part | x | y | Turned | Cable leaves to |", "|---|---|---|---|---|"]
     t += [f"| {p.ref} | {p.x:.1f} | {p.y:.1f} | {p.rot:g}° | {p.edge} |" for p in b.parts.values()]
     t += ["", "## Distances that were asked for", "", "| Pin | To | Is | Wanted |", "|---|---|---|---|"] + [f"| {a} | {z} | {d:.1f} mm | {m:g} mm |" for a, z, d, m, _ in place.near_report(b)]
@@ -336,8 +340,15 @@ def pack(b, pro, supply=None, count=None):
 def take(b, path):
     """Read a reviewer's findings.json. Returns the review."""
     path, log = Path(path), _log(b)
+    home = path.resolve().parent.name
+    done = next((r for r in log["rounds"] if r.get("pack") == home and "findings" in r), None)
+    sha = hashlib.sha256(path.read_bytes()).hexdigest()[:16]
+    if done and not done["caught"] and done.get("sha") == sha:          # the very same words may be judged again, after this tool has learned to read them
+        done.pop("findings")
+    elif done:                                    # never book it to another review that happens to be open
+        raise Stop(f"these findings were already read, as review {done['n']}")
     waiting = [r for r in log["rounds"] if "findings" not in r]
-    r = next((r for r in waiting if r.get("pack") == path.resolve().parent.name), waiting[0] if len(waiting) == 1 else None)
+    r = next((r for r in waiting if r.get("pack") == home), waiting[0] if len(waiting) == 1 else None)
     if r is None:
         raise Stop("no review is waiting for these findings: run `boardc review` first" if not waiting else f"which review is this? Put the file back into its pack folder: {', '.join(r.get('pack', '?') for r in waiting)}")
     if (r["design"], r.get("copper")) != (design(b), copper(b)):
@@ -363,7 +374,7 @@ def take(b, path):
         raise Stop("findings.json is incomplete. Ask the same reviewer to complete it: " + "; ".join(miss[:12]) + (f" and {len(miss) - 12} more" if len(miss) > 12 else ""))
     best = min((f for f in data["findings"] if plant.found(f, fault)), key=lambda f: GRADES.index(f["grade"]), default=None)
     rest = [f for f in data["findings"] if f is not best]
-    r.update(reviewer=data.get("reviewer", ""), planted=fault["what"], caught=bool(best), caught_by=best["what"] if best else "", checked=data["checked"], not_checked=data["not_checked"],
+    r.update(sha=sha, reviewer=data.get("reviewer", ""), planted=fault["what"], caught=bool(best), caught_by=best["what"] if best else "", checked=data["checked"], not_checked=data["not_checked"],
              parts={fault["names"].get(k, k): data["parts"][k] for k in fault["ask"]}, carried={k: data["carried"][k] for k in fault["carried"]},
              findings=[dict(id=f"{r['n']}.{i}", **{k: f.get(k, "") for k in ("where", "grade", "sure", "what", "evidence", "consequence", "fix")}) for i, f in enumerate(rest, 1)])
     _save(b, log)
@@ -463,6 +474,79 @@ def rule(b, path):
     return out
 
 
+# --- questions -----------------------------------------------------------------------------------------------------------------
+
+def questions(b, log):
+    """Faults of other boards that a finished review of this design was not asked about."""
+    rs = [r for r in log["rounds"] if "parts" in r and r["design"] == design(b)]
+    return [c for c in log.get("carried", []) if rs and any(c["id"] in _unasked(log, r) for r in rs)]
+
+
+def pack_questions(b, pro, supply=None):
+    """A short pack for one new agent: does a fault that was found on another board apply to this one? A finished board needs no full review for that."""
+    log = _log(b)
+    asked = questions(b, log)
+    if not asked:
+        raise Stop("there is no open question about this design")
+    folder = PACKS / hashlib.sha256(f"{b.name}|ask|{[c['id'] for c in asked]}|{design(b)}".encode()).hexdigest()[:10]
+    if folder.exists():
+        shutil.rmtree(folder)
+    folder.mkdir(parents=True)
+    datasheets.gather(b, folder / "datasheets")
+    (folder / "DESIGN.md").write_text(_tables(b, ()), encoding="utf-8")
+    (folder / "CALCULATIONS.md").write_text(_calcs(b, supply), encoding="utf-8")
+    _draw(b, pro, folder, b)
+    cases = "\n".join(f"### {c['id']}\n\n- Fault there: {c['what']}\n- Evidence there: {c['evidence']}\n- Shared with this board: {', '.join(c['parts']) or 'the same circuit block'}\n" for c in asked)
+    (folder / "BRIEF.md").write_text(f"""# Does it apply to {b.title}, revision {b.rev}?
+
+The faults below were found on other boards that share a part or a circuit with this one. You designed neither. Say for each whether this board has the same fault, from
+this folder and from datasheets. Do not look at the project this folder came from. You need not review the rest of the board.
+
+## What the board is for
+
+{_request(b)}
+
+## What you have
+
+{FILES}
+
+## The faults
+
+{cases}
+## What to write
+
+`answers.json` in this folder:
+
+```json
+{{"answers": [{{"id": "{asked[0]['id']}", "applies": false, "evidence": "the pins, values and datasheet page that settle it"}}]}}
+```
+
+When the documents do not settle it, the answer is `true`: an open question on a board is a fault.
+""", encoding="utf-8")
+    return folder
+
+
+def hear(b, path):
+    """Read answers.json. A fault that applies becomes a finding of this board."""
+    log = _log(b)
+    try:
+        by = {a["id"]: a for a in json.loads(Path(path).read_text(encoding="utf-8"))["answers"] if isinstance(a["applies"], bool) and a["evidence"].strip()}
+    except (ValueError, KeyError, TypeError, AttributeError) as e:
+        raise Stop(f"{Path(path).name} cannot be read: {type(e).__name__} {e}") from None
+    asked = questions(b, log)
+    miss = [c["id"] for c in asked if c["id"] not in by]
+    if miss:
+        raise Stop(f"no answer with evidence on {', '.join(miss)}")
+    last = [r for r in log["rounds"] if "parts" in r and r["design"] == design(b)][-1]
+    for c in asked:
+        a = by[c["id"]]
+        c["answer"] = dict(design=design(b), applies=a["applies"], evidence=a["evidence"])
+        if a["applies"]:
+            last["findings"].append(dict(id=f"{last['n']}.{len(last['findings']) + 1}", where=c.get("where") or c["parts"] or ["board"], grade=c["grade"], sure="high", what=c["what"], evidence=a["evidence"], consequence="", fix=""))
+    _save(b, log)
+    return asked
+
+
 # --- other boards ------------------------------------------------------------------------------------------------------------
 
 def carry(b, f, folders=None):
@@ -501,6 +585,9 @@ def _page(b, log):
     gone, _ = unchecked(b, log)
     if gone:
         t += ["No reviewer could check these:", "", *[f"- {k}: {str(v).partition(':')[2].strip() or v}" for k, v in gone.items()], ""]
+    said = [c for c in log.get("carried", []) if c.get("answer")]
+    if said:
+        t += ["Asked separately about faults of other boards:", "", *[f"- {c['id']}: {'applies' if c['answer']['applies'] else 'does not apply'}. {c['answer']['evidence']}" for c in said], ""]
     for r in log["rounds"]:
         if "findings" not in r:
             t += [f"## Review {r['n']}", "", "Packed, waiting for a reviewer.", ""]

@@ -1,0 +1,71 @@
+"""Calculations that need the whole board, because the parts they add up come from different blocks. They run when board.py is finished."""
+from .. import calc, catalogue
+from ..model import DesignError
+from .base import number
+
+WATTS = {"0402": 0.0625, "0603": 0.1, "0805": 0.125, "1206": 0.25, "2512": 1.0}       # ordinary thick film at 70 C
+SIZES = ("0402", "0603", "0805", "1206", "1210", "2512")
+
+
+def size(p):
+    return next((s for s in SIZES if f"_{s}_" in p.footprint), "0603")
+
+
+def check(b):
+    plug_in(b)
+    stray_wire(b)
+
+
+def stray_wire(b):
+    """A wire in the wrong clamp: the highest supply that lies on a terminal, on every signal of every terminal. The transceiver and its clamp are checked in
+    their blocks. This is about what else hangs on those wires, above all the 120 ohm across a bus."""
+    top = max([n.work[1] for n in b.nets.values() if n.work] + [12.0])
+    jumper = {}
+    for p in b.parts.values():
+        if p.ref.startswith("JP"):
+            x, y = p.pins["1"], p.pins["2"]
+            jumper[x], jumper[y] = y, x
+    for j in [p for p in b.parts.values() if p.mpn.startswith("MKDS") or "MKDS" in p.footprint]:
+        out = {n for n in j.pins.values() if b.nets[n].kind not in ("power", "ground", "switch")}
+        rows = []
+        for r in b.parts.values():
+            ends = list(r.pins.values())
+            if r.ref[0] == "R" and any(e in out or jumper.get(e) in out for e in ends):
+                try:
+                    rating = catalogue.part(r.mpn).get("watts")
+                except DesignError:
+                    rating = None
+                rating = rating or WATTS[size(r)]
+                rows.append((top ** 2 / number(r.value.split()[0]) / rating, r, rating))
+        if rows:
+            _, r, rating = max(rows, key=lambda q: q[0])
+            b.group(j.group)
+            b.calc(f"{r.ref} with {top:g} V on a wire of {j.value}" + (", termination on" if any(e in jumper for e in r.pins.values()) else ""), top ** 2 / number(r.value.split()[0]), "W", None, rating, f"{top:g} V squared / {r.value}", f"rating of a {size(r)} resistor at 70 C",
+                   why="the other end is held low by the transceiver, or the voltage lies across both wires")
+
+
+def plug_in(b):
+    """What a USB port has to charge when the plug goes in: every capacitor behind it, through diodes and linear regulators, at its real value under voltage.
+    A switching regulator starts slowly by itself. """
+    for j in [p for p in b.parts.values() if p.mpn.startswith("TYPE-C")]:
+        todo, seen, charge = [(j.pins["A4"], 5.0)], set(), 0.0
+        while todo:
+            net, v = todo.pop()
+            if net in seen:
+                continue
+            seen.add(net)
+            for p in b.parts.values():
+                on = p.pins.values()
+                if p.ref[0] == "C" and net in on and "GND" in on:
+                    charge += number(p.value.split()[0]) * calc.x7r_left(v, p.volts or 25, size(p)) * v
+                elif p.mpn.startswith("SS") and p.pins.get("2") == net:
+                    todo.append((p.pins["1"], v - 0.3))
+                elif p.ref.startswith("FB") and p.pins.get("1") == net:
+                    todo.append((p.pins["2"], v))
+                elif p.ref[0] == "U" and net in p.draws:               # the output of a switching regulator belongs to its inductor, so this follows linear ones only
+                    todo += [(n.name, min(v, sum(n.v) / 2)) for n in b.nets.values() if n.kind == "power" and n.source and n.source[0] == p.ref]
+        b.group(j.group)
+        charge *= 1e6
+        b.calc("Charge that the port delivers at plug-in", charge, "uC", None, 50, "sum of C(V) x V on " + ", ".join(sorted(seen)), "USB 2.0 7.2.4.1: 10 uF at 5 V, counted through the regulator",
+               why="More can pull the port down. " + ("The estimate is no better than 10 %, so measure it, or give usb_c() bulk='470n'" if charge < 55 else "Use smaller capacitors behind the plug"),
+               level="warn" if charge < 55 else "fail")

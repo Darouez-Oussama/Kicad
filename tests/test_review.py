@@ -1,5 +1,6 @@
 """The review loop, and the 3D bodies a reviewer looks at. Needs KiCad's libraries, not KiCad itself."""
 import json
+import math
 import re
 import tempfile
 import unittest
@@ -189,7 +190,51 @@ class Loop(unittest.TestCase):
                 told = review.carry(self.b, f, [Path(other) / "board.py"])
             self.assertEqual(told, ["rp2040-can"])
             asked = review._log(o)["carried"]
-            self.assertEqual((asked[0]["id"], asked[0]["parts"]), ("stm32g4-sensor/1.1", ["PSM712-LF-T7"]))
+            self.assertEqual((asked[0]["id"], asked[0]["parts"]), ("stm32g4-sensor/1.1", ["NUP2105LT1G"]))
+
+    def test_a_missed_review_can_only_be_read_again_word_for_word(self):
+        n, _ = self.open()
+        f = self.write(n, [])
+        with mock.patch.object(plant, "found", lambda *_: False):
+            self.assertFalse(review.take(self.b, f)["caught"])
+        old = f.read_text()
+        f.write_text(old + " ")                       # a second try by a reviewer who was told
+        with self.assertRaisesRegex(Exception, "already read"):
+            review.take(self.b, f)
+        f.write_text(old)
+        self.assertTrue(review.take(self.b, f)["caught"])
+
+    def test_the_same_file_is_not_booked_to_another_open_review(self):
+        n, _ = self.open()
+        f = self.write(n, [])
+        review.take(self.b, f)
+        self.open()
+        with self.assertRaisesRegex(Exception, "already read"):
+            review.take(self.b, f)
+
+    def test_a_finished_board_answers_a_question_without_a_full_review(self):
+        self.review(), self.review()
+        log = review._log(self.b)
+        log["carried"] = [dict(id="other/1.1", grade="dead", what="x", evidence="y", parts=["PSM712-LF-T7"])]
+        review._save(self.b, log)
+        self.assertIn("--ask", review.status(self.b)[1])
+        f = Path(self.tmp.name) / "answers.json"
+        f.write_text(json.dumps(dict(answers=[dict(id="other/1.1", applies=False, evidence="this board has a 24 V part there")])))
+        review.hear(self.b, f)
+        self.assertTrue(review.status(self.b)[0])
+        r = next(p for p in self.b.parts.values() if p.ref[0] == "R")          # the answer is about this design only
+        r.value = "777"
+        self.assertFalse(review.status(self.b)[0])
+
+    def test_a_question_that_is_answered_with_yes_opens_the_board_again(self):
+        self.review(), self.review()
+        log = review._log(self.b)
+        log["carried"] = [dict(id="other/1.1", grade="degraded", what="x", evidence="y", parts=["PSM712-LF-T7"])]
+        review._save(self.b, log)
+        f = Path(self.tmp.name) / "answers.json"
+        f.write_text(json.dumps(dict(answers=[dict(id="other/1.1", applies=True, evidence="the same part at the same place")])))
+        review.hear(self.b, f)
+        self.assertIn("no answer: 2.1", review.status(self.b)[1])
 
     def test_a_clean_review_that_was_not_asked_about_another_board_is_not_enough(self):
         self.review(), self.review()
@@ -254,6 +299,23 @@ class Plant(unittest.TestCase):
         self.assertEqual({t[0] for t in old - new}, set(f.words))
         self.assertEqual(len(new - old), 2)
 
+    def test_labels_are_exchanged_at_the_right_one_of_two_neighbours(self):
+        """The first version moved one word of each connector, and the pack contradicted itself. A reviewer noticed."""
+        b = example("diffdrive-eth", "unused")
+        text = (ROOT / "examples" / "diffdrive-eth" / "kicad" / "diffdrive-eth.kicad_pcb").read_text(encoding="utf-8")
+        f = next(f for f in plant.candidates(b) if f.kind == "legend" and f.where == ["J2001"])
+        tree = parse(text)
+        bad, _ = plant.spoil(b, f)
+        plant.draw(tree, f, bad)
+        now = [(t[1], float(kid(t, "at")[1]), float(kid(t, "at")[2])) for t in kids(tree, "gr_text")]
+        node = next(n for n in kids(tree, "footprint") if any(q[1] == "Reference" and q[2] == "J2001" for q in kids(n, "property")))
+        dx, dy = float(kid(node, "at")[1]) - b.parts["J2001"].x, float(kid(node, "at")[2]) - b.parts["J2001"].y
+        for ref, want in (("J1901", b), ("J2001", bad)):
+            for q, name in want.parts[ref].labels.items():
+                x, y = place.pad_xy(b.parts[ref], q)[0]
+                near = min((t for t in now if t[0] in ("5V", "A", "B", "GND")), key=lambda t: math.dist(t[1:], (x + dx, y + dy)))
+                self.assertEqual(near[0], name, f"{ref}.{q}")
+
     def test_a_wrong_value_or_part_leaves_no_trace_of_the_right_one(self):
         for kind in ("value", "part"):
             for f in (f for f in plant.candidates(self.b) if f.kind == kind):
@@ -264,6 +326,17 @@ class Plant(unittest.TestCase):
                 self.assertNotIn(old.group, [l[3:] for l in review._calcs(bad, None, hide).splitlines() if l.startswith("## ")])
                 if kind == "part":
                     self.assertNotIn(old.mpn, " ".join(row), f.what)
+
+    def test_a_fault_is_recognised_as_people_write_it(self):
+        """Two reviewers who had found theirs were called blind: 120 pF is 120p, and TXD1 is ETH_TXD1."""
+        value = dict(kind="value", where=["C502"], words=["120p"])
+        self.assertTrue(plant.found(finding(["C502"], what="C502 is 120 pF, ten times the 12 pF of C501"), value))
+        self.assertFalse(plant.found(finding(["C502"], what="C502 is 12 pF and could be 15 pF"), value))
+        self.assertTrue(plant.found(finding(["R602"], what="51 kΩ on CC2"), dict(kind="value", where=["R602"], words=["51k"])))
+        self.assertFalse(plant.found(finding(["R602"], what="5.1 k is right, 0.1 W"), dict(kind="value", where=["R602"], words=["51k", "1"])))
+        slit = dict(kind="slit", where=["ETH_TXD1"], words=["ETH_TXD1"])
+        self.assertTrue(plant.found(finding(["GND plane", "U601.52"], what="a slot under TXD0 and TXD1"), slit))
+        self.assertFalse(plant.found(finding(["GND plane"], what="a slot under the USB pair"), slit))
 
     def test_a_finding_must_be_about_the_fault(self):
         turned = dict(kind="turned", where=["D201"], words=["D201"])

@@ -126,8 +126,8 @@ def write(board, pro, checks, extra, path, lock):
         out.append("<h2>Fast signals</h2><div class=wrap><table><tr><th>Net<th>Edge<th>Length<th>Acts as a line above<th>Longest gap in its plane<th>Vias</tr>" + "".join(
             f"<tr><td>{e(r['net'])}<td class=n>{r['edge']:g} ns<td class=n>{r['length']:.0f} mm<td class=n>{r['critical']:.0f} mm<td class=n>{r['gap']:.1f} mm<td class=n>{r['vias']}</tr>" for r in extra["fast"]) + "</table></div>")
         if extra["pairs"]:
-            out.append("<div class=wrap style='margin-top:12px'><table><tr><th>Pair<th>From, to<th>Lengths<th>Skew</tr>" + "".join(
-                f"<tr><td>{e(p['pair'])}<td>{e(p['where'])}<td class=n>{p['a']:.1f} / {p['b']:.1f} mm<td class=n>{p['skew']:.2f} mm, {p['ps']:.0f} ps</tr>" for p in extra["pairs"]) + "</table></div>")
+            out.append("<div class=wrap style='margin-top:12px'><table><tr><th>Pair<th>From, to<th>Lengths<th>Skew<th>Not side by side</tr>" + "".join(
+                f"<tr><td>{e(p['pair'])}<td>{e(p['where'])}<td class=n>{p['a']:.1f} / {p['b']:.1f} mm<td class=n>{p['skew']:.2f} mm, {p['ps']:.0f} ps<td class=n>{p['apart']:.0f} mm</tr>" for p in extra["pairs"]) + "</table></div>")
     mcu = [(p, c) for c in board.choices if c.picked >= 0 for p in [board.parts[c.ref]] if len(p.sym.pins) >= 28]
     if mcu:
         out.append("<h2>Pin plan</h2><p>Chosen together with the placement, so that each interface leaves the chip on the side that faces its connector.</p><div class=wrap><table><tr><th>Signal<th>Pin<th>Function</tr>")

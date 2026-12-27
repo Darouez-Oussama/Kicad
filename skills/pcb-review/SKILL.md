@@ -27,8 +27,10 @@ never the same one twice.
 
 6. `boardc review <board> --judge` packs what you called wrong for one more new agent. `--verdict <file>` reads the ruling. If the claim is right, fix it.
 7. For each real fault, ask what would have caught it without a reviewer: a calculation, a line in `expect.toml`, a rule in the block. Add that. The tool passes the
-   fault on to the boards beside this one that share the part or the block, and their next reviewers are asked about it.
-8. Build again, and start at 2.
+   fault on to the boards beside this one that share the part or the block, and their next reviewers are asked about it. A board that had already finished needs only
+   one short question: `boardc review <that board> --ask` prints the prompt for one new agent, and `--answers <file>` reads the reply. A "yes" opens the board again.
+8. The same `untidy` remark from two reviewers is a limit that is missed on every board. Look at it again before you accept it a second time.
+9. Build again, and start at 2.
 
 **When it ends.** When two reviewers of exactly this design and copper found their planted fault, accounted for every part, and found nothing `dead` or `degraded`. One
 is not enough: a single reviewer misses about three faults in ten. After four designs with real faults, stop and tell the user what the findings have in common.

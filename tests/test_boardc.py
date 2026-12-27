@@ -225,6 +225,47 @@ class Reviewed(unittest.TestCase):
             stm32(b, "STM32F407VGT6", "+3V3", hse=key, vcap=("VCAP_1", "VCAP_2"))
             self.assertEqual(next(c for c in b.calcs if "critical transconductance" in c.title).ok, good, key)
 
+    def test_a_usb_port_is_not_overloaded_at_plug_in(self):
+        """Two reviewers counted 23 uF behind the plug of the RP2040 board. USB allows 10, and the regulator needs 3."""
+        from boardc.blocks import ldo, usb_c, whole
+        for extra, ok in ((0, True), (2, False)):
+            b = Board("t", size=(60, 60), holes=None)
+            b.net("VBUS", kind="power", v=(4.4, 5.5), amps=0.3)
+            ldo(b, "VBUS", "+3V3", 0.2)
+            usb_c(b, "DP", "DM")
+            for _ in range(extra):
+                C(b, "10u", "+3V3")
+            whole.check(b)
+            c = next(c for c in b.calcs if "plug-in" in c.title)
+            self.assertIn("+3V3", c.formula)                # counted through the regulator
+            self.assertEqual(c.ok, ok)
+
+    def test_everything_on_a_bus_terminal_stands_the_supply_beside_it(self):
+        """The TVS and the transceiver did. The 120 ohm between the wires was a 0.1 W part that would have taken 1.75 W."""
+        from boardc.blocks import can, entry, rs485, whole
+        for block in (can, rs485):
+            for weak in (False, True):
+                b, m = self.g4()
+                entry(b, "VIN", (9, 14.5), 0.3, bulk="")
+                block(b, m, "+3V3")
+                if weak:
+                    r = next(p for p in b.parts.values() if p.mpn.startswith("RC2512"))
+                    r.mpn, r.footprint = "120 1% 0603", "Resistor_SMD:R_0603_1608Metric"
+                whole.check(b)
+                c = next(c for c in b.calcs if "on a wire of" in c.title)
+                self.assertAlmostEqual(c.value, 14.5 ** 2 / 120, 2)
+                self.assertEqual(c.ok, not weak)
+
+    def test_buttons_carry_the_current_their_contacts_need(self):
+        """Six reviewers called 0.33 mA untidy, the seventh called it what it is: below the maker's limit."""
+        from boardc.blocks import esp32s3, rp2040, stm32
+        for block, names in ((lambda b: rp2040(b, "+3V3"), 2), (lambda b: esp32s3(b, "+3V3"), 2), (lambda b: stm32(b, "STM32F407VGT6", "+3V3", vcap=("VCAP_1", "VCAP_2")), 2)):
+            b = Board("t", size=(60, 60), holes=None)
+            b.rail("+3V3", (3.23, 3.37), 0.5)
+            block(b)
+            rows = [c for c in b.calcs if "contact current" in c.title]
+            self.assertEqual((len(rows), all(c.ok for c in rows)), (names, True))
+
     def test_boot_button_only_where_it_leads_somewhere(self):
         b, m = self.g4()
         self.assertTrue(self.pulled(b, m.part.pins[b.pin(m.part, "PA10")], "+3V3"))        # the bootloader's serial input must not float
@@ -283,6 +324,18 @@ class Placement(unittest.TestCase):
             x, _ = place.pad_xy(u, c.options[c.picked][0][0])[0]
             self.assertLess(x, 20.1) if c.nets[0].startswith("J1") else self.assertGreater(x, 19.9)
         self.assertEqual(info["crossings"], 0)
+
+    def test_a_connector_stays_in_its_range_of_the_edge(self):
+        """The range was only the place to start from. The placer moved both connectors to where the tracks were shorter."""
+        b = small()
+        for ref, x, slide in (("J1", 34, (4, 12)), ("J2", 4, (24, 34))):               # each is pulled to the other side
+            b.part(ref, "Connector_Generic:Conn_01x02", "h", "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical", {"1": f"{ref}_1", "2": f"{ref}_2"}, edge="N", slide=slide)
+            b.part(f"R{ref[1]}", "Device:R", "1k", "Resistor_SMD:R_0603_1608Metric", {"1": f"{ref}_1", "2": f"{ref}_2"}, fixed=(x, 20, 0))
+        place.solve(b, seconds=1, seeds=2, log=lambda s: None)
+        self.assertEqual(place.overlaps(b), [])
+        self.assertTrue(4 <= b.parts["J1"].x <= 12 and 24 <= b.parts["J2"].x <= 34)
+        b.parts["J1"].x = 20
+        self.assertIn("outside slide", " ".join(place.overlaps(b)))
 
     def test_capacitor_lands_beside_its_pin(self):
         b = small()
@@ -401,6 +454,17 @@ class Copper:
 
 
 class Physics(unittest.TestCase):
+    def test_a_clamp_behind_the_chip_is_measured(self):
+        """The track went from the terminal to the transceiver and only then to the TVS. Four reviewers saw it, no check did."""
+        b = Board("t", size=(60, 40), holes=None)
+        b.net("N"), b.net("GND")
+        b.part("J1", "Connector_Generic:Conn_01x01", "", "Connector_PinHeader_2.54mm:PinHeader_1x01_P2.54mm_Vertical", {"1": "N"})
+        b.part("U1", "Connector_Generic:Conn_01x01", "", "Connector_PinHeader_2.54mm:PinHeader_1x01_P2.54mm_Vertical", {"1": "N"})
+        b.part("D1", "Power_Protection:NUP2105L", "", "Package_TO_SOT_SMD:SOT-23", {"1": "N", "2": "N", "3": "GND"})
+        for chip, clamp, stub in ((25, 40, 15), (40, 25, 0)):
+            cu = Copper(tracks=[("F.Cu", 5, 5, 25, 5, 0.5), ("F.Cu", 25, 5, 40, 5, 0.5)], pads=[("J1", 5, 5, "F.Cu"), ("U1", chip, 5, "F.Cu"), ("D1", clamp, 5, "F.Cu")])
+            self.assertAlmostEqual(physics.clamps(b, cu, {})[0]["stub"], stub, 3)
+
     def test_straight_track(self):
         cu = Copper(tracks=[("F.Cu", 5, 5, 45, 5, 0.5)], pads=[("A", 5, 5, "F.Cu"), ("B", 45, 5, "F.Cu")])
         r = physics.solve_net(cu, "N", ("A", {"1"}), {("B", "1"): 2.0}, temp=20)

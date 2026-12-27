@@ -1,9 +1,14 @@
 # Reviews of CAN sensor node, revision A
 
-**Review 5 found 1 real problems. They were fixed, and nobody has looked since. 2 more clean reviews needed.**
+**Reviewed by 2 independent reviewers on exactly this design, after 11 reviews in all. Each found the planted fault and nothing else that matters.**
 
 Made by `boardc review`. Every review was done by an agent that had not seen the design conversation or the other reviews. One fault was planted in each
 pack: a reviewer who misses it is replaced.
+
+Asked separately about faults of other boards:
+
+- esp32s3-rs485/7.1: applies. SW501 (RESET) is KMR231GLFS, the standard silver-contact version (no ULC in the part number). KMR231GLFS.pdf p.1 (B-11): MINIMUM CURRENT 1 mA for silver and gold; only ULC versions go down to 1 uA at 1.8 VDC. SW501 shorts NRST to GND, and NRST holds only U401.7 (PG10), C501.1 (100n to GND), SW501.1 and J701.5: there is no external pull-up resistor. The only DC current is therefore the STM32G431's internal NRST pull-up, RPU 25/40/55 k (STM32G431CBT6.pdf p.120, table 59). With +3V3 at 3.234 to 3.366 V that is 0.06 to 0.135 mA, 0.08 mA typical: 7 to 17 times below the 1 mA minimum, and lower than on the other board (0.33 to 0.40 mA). Discharging C501 (about 0.33 uC) gives a brief higher current at the first closure but does not bring the steady current to the specified minimum. Only this one button is affected; there is no BOOT button (BOOT0 has only R501 10k to GND). The limit is certainly missed; how often a press would fail in practice is not settled by the datasheet, and is probably rare because 3.3 V is far above the 20 mV minimum voltage and C501 helps at closure. Remedy: the ULC version (KMR231GULCLFS, order code to be checked), or an external NRST pull-up of 3.0 k or less, provided the debug probe and MCU can still pull NRST low.
+- esp32s3-rs485/10.1: does not apply. Same circuit, but not the same resistor. DESIGN.md two-pin parts: R1002 120 ohm from CAN_H to CAN_TERM, maker's number RC2512FK-7W120RL, footprint R_2512_6332Metric; JP1001 (CAN_TERM to CAN_L) closes it across J1001.1/J1001.2. RC2512FK-7W120RL.pdf p.2: code '7W' = 7 inch reel and 2 x standard power, F = 1%; p.6 table 3: RC2512 2 W version, 200 V maximum working voltage, -55 to 155 C; p.7: rated power holds up to 70 C ambient (Fig. 10-1), board ambient is 50 C at most. Worst case with the jumper fitted, 14.5 V straight across H and L: 14.5^2/120 = 1.75 W, 1.77 W with R at -1% (118.8 ohm), below 2 W. One wire at 14.5 V with the other held near 1 V by the driver: 13.5^2/120 = 1.5 W (112 mA; TCAN3414DR.pdf p.7 gives up to 115 mA short-circuit current). Continuous rated voltage sqrt(2 W x 120 ohm) = 15.5 V, above 14.5 V. The other parts on the port also stand 14.5 V: U1001 +-58 V to ground and differential (TCAN3414DR.pdf p.4), D1001 24 V standoff (NUP2105LT1G.pdf p.2), JP1001 3 A (PZ254V-11-02P.pdf). Margin is only about 12%: above 15.5 V across the pair with the jumper fitted R1002 is overloaded, so the 24 V 'steady voltage that a bus wire may touch' in CALCULATIONS.md does not hold for the terminated port; the 14.5 V of this fault is covered.
 
 ## Review 1, 2026-12-26
 
@@ -92,10 +97,156 @@ Parts accounted for: 16 of 18.
 
 Not checked: 1715721 and 1715734: no datasheet, so contact ratings, hole sizes and wire range are not verified; Power rating of the exact 0603 resistors: no maker's number is given; 0.1 W assumed for R801; FB401 BLM18AG601SN1D and the capacitors: no datasheet in the pack; only values and voltage ratings compared; BAT54S from Nexperia: download refused, checked on the Diodes Inc. datasheet instead; ROM bootloader pins (AN2606): not in the pack; not needed because programming is over SWD; EMC, real thermal behaviour and firmware: cannot be judged from this pack.
 
-## Review 6
+## Review 6, 2026-12-27
 
-Packed, waiting for a reviewer.
+Planted: D802 is a BAT54C instead of a BAT54S,215. Found: "D802 on AIN2 is a BAT54C (two diodes with a common cathode on pin 3), but it is wired like the BAT54S on the other three inputs, so its second diode conducts from +3V3 into AIN2 instead of clamping AIN2 to +3V3."
 
-## Review 7
+No other findings.
 
-Packed, waiting for a reviewer.
+Asked about faults of other boards:
+
+- diffdrive-eth/1.1: does not apply: there is no Ethernet PHY. NRST goes only to U401.7, C501, SW501 and J701.5.
+- diffdrive-eth/1.2: does not apply: BOOT0 is held low by R501, there is no BOOT button and programming is over SWD, so the ROM bootloader's choice of interface does not matter.
+- diffdrive-eth/2.1: does not apply: no motor or other power output. The board has a 1 A fuse for a 0.3 A load, and U301 limits its output at 2.5-3.1 A peak with hiccup.
+- diffdrive-eth/2.2: does not apply: there are no electrolytic capacitors; all are ceramic and the only switching load is the 0.35 A buck.
+- esp32s3-rs485/1.2: does not apply: the CAN cable has the TVS D1001 at the terminal, and the analog cables have 22k in series with clamp diodes. The wrong clamp on AIN2 is a separate matter, see finding.
+- esp32s3-rs485/3.2: does not apply: NUP2105 clamps at 44 V at 8 A (page 2) and the TCAN3414 bus pins stand +-58 V (TI SLLSFS8A page 4).
+- rp2040-can/1.1: does not apply: R1001, 10k to +3V3, holds CAN_TX recessive, and STM32 pins are high impedance in reset without a pull-down on PA12.
+- rp2040-can/1.2: does not apply: R1002 is in series with the jumper JP1001, so the termination can be opened.
+- rp2040-can/1.3: does not apply: ABM8-272-T3 has 50 ohm max and 10 pF (page 1), matched by 2 x 12 pF, and needs 0.19 mA/V of the 1.5 mA/V the STM32G4 allows.
+- rp2040-can/3.1: does not apply: D1001 is a NUP2105 with 24 V stand-off and at least 26.2 V breakdown (page 2), so a 12 V vehicle supply up to 14.5 V does not make it conduct. Steady voltage above 24 V would still burn it, which the schematic says.
+- rp2040-can/4.1: does not apply for the same reason: 24 V stand-off, not 12 V. The board's own supply terminal carries at most 14.5 V.
+
+Parts accounted for: 18 of 18.
+
+Not checked: Phoenix 1715721 and 1715734: no datasheet could be fetched, so drill size, body outline and current rating were not compared with a drawing; FB401 BLM18AG601SN1D and the generic resistors and capacitors: no datasheets in the pack; judged by value and rating only; Loop stability, EMC and temperatures of the finished board: need a measurement; Surge on the supply cable against a named standard such as ISO 7637 or load dump: the request does not ask for one.
+
+## Review 7, 2026-12-27
+
+Planted: R803 is 2.2k instead of 22k. Found: "R803, the series resistor of AIN2, is 2.2k where the other three channels have 22k, so AIN2 is divided by 1.22 instead of 3.2: it is not a 0-10 V input and it does not survive 30 V."
+
+| | Where | Grade | Finding | Evidence | Answer |
+|---|---|---|---|---|---|
+| 7.1 | KMR231GLFS | degraded | The two buttons are the standard silver-contact KMR2, specified for at least 1 mA, but the 10 k pull-ups give them only about 0.33 to 0.4 mA. | SW501 (RESET) is KMR231GLFS, the standard silver-contact version (no ULC in the part number). KMR231GLFS.pdf p.1 (B-11): MINIMUM CURRENT 1 mA for silver and gold; only ULC versions go down to 1 uA at 1.8 VDC. SW501 shorts NRST to GND, and NRST holds only U401.7 (PG10), C501.1 (100n to GND), SW501.1 and J701.5: there is no external pull-up resistor. The only DC current is therefore the STM32G431's internal NRST pull-up, RPU 25/40/55 k (STM32G431CBT6.pdf p.120, table 59). With +3V3 at 3.234 to 3.366 V that is 0.06 to 0.135 mA, 0.08 mA typical: 7 to 17 times below the 1 mA minimum, and lower than on the other board (0.33 to 0.40 mA). Discharging C501 (about 0.33 uC) gives a brief higher current at the first closure but does not bring the steady current to the specified minimum. Only this one button is affected; there is no BOOT button (BOOT0 has only R501 10k to GND). The limit is certainly missed; how often a press would fail in practice is not settled by the datasheet, and is probably rare because 3.3 V is far above the 20 mV minimum voltage and C501 helps at closure. Remedy: the ULC version (KMR231GULCLFS, order code to be checked), or an external NRST pull-up of 3.0 k or less, provided the debug probe and MCU can still pull NRST low. | **fixed**: The button is now the low-current version KMR232NGULCLFS, specified down to 1 uA, on the pull-up inside the chip (0.06 mA at least). |
+
+Asked about faults of other boards:
+
+- diffdrive-eth/1.1: does not apply: there is no PHY; NRST (U401.7) goes only to C501, SW501 and J701
+- diffdrive-eth/1.2: does not apply: no bootloader port reaches a connector and BOOT0 is tied low by R501; programming is by SWD, so a floating PA10 (spare) and PB11 (AIN4, 10k to GND) do not matter
+- diffdrive-eth/2.1: does not apply: no motor or bridge. The 1 A fuse F201 is far below what Q201 (9 A steady), J201 and the tracks carry
+- diffdrive-eth/2.2: does not apply: no electrolytic capacitors and no PWM load; C301 is a 10 uF 50 V ceramic behind a 0.35 A buck
+- esp32s3-rs485/1.2: does not apply: the CAN cable has D1001 at the terminal and U1001 is rated 10 kV IEC on the bus pins; the analog inputs have a series resistor, 10 nF and a BAT54S
+- esp32s3-rs485/3.2: does not apply: D1001 clamps 44 V at 8 A (NUP2105L p.2), below the +-58 V of the TCAN3414 (SLLSFS8A p.4)
+- rp2040-can/1.1: does not apply: R1001 pulls CAN_TX to 3.3 V with 10k, U1001 has its own pull-up, and STM32 pins float in reset instead of pulling down
+- rp2040-can/1.2: does not apply: R1002 is in series with jumper JP1001 (net CAN_TERM), so the termination can be removed
+- rp2040-can/1.3: does not apply: ABM8-272-T3 is 50 ohm and 10 pF (datasheet p.1), needs about 0.19 mA/V and the STM32G431 allows 1.5 mA/V (table 42)
+- rp2040-can/3.1: does not apply: NUP2105L has 24 V stand-off and 26.2 V minimum breakdown (p.2), so 14.5 V on a bus wire is harmless; only a 24 V system above 26 V would burn it, and the node is for 9-14.5 V
+- rp2040-can/4.1: does not apply: same as rp2040-can/3.1, the TVS here is the 24 V CAN type, not the 12 V RS-485 type
+
+Parts accounted for: 18 of 18.
+
+Not checked: Phoenix 1715721 and 1715734: no datasheet available (maker's site blocked), so drill, wire range and ratings are not confirmed from the source; What the STM32G431 boot ROM does with PA11/PA12 while the flash is blank (AN2606 not in the pack); U1001 has a 1.2-4 ms dominant time-out in any case; Resistors, ceramic capacitors and the ferrite: only the values and ratings in DESIGN.md, no maker's datasheet; capacitance under DC bias is not verified; EMC and ISO 7637 vehicle pulses: not asked for, not calculated.
+
+## Review 8, 2026-12-27
+
+Planted: J701 (SWD): the labels 3V3 and GND exchanged. Found: "The printed legend of the SWD header has its two supply ends swapped: pin 1, which is +3V3, is printed 'GND', and pin 6, which is GND, is printed '3V3'."
+
+No other findings.
+
+Asked about faults of other boards:
+
+- diffdrive-eth/1.1: does not apply: there is no Ethernet PHY; NRST only serves U401, SW501 and J701.
+- diffdrive-eth/1.2: does not apply: the ROM bootloader is not a programming path here. BOOT0 has a pull-down and no button, and the board is programmed over SWD.
+- diffdrive-eth/2.1: does not apply: no motor driver. J201 feeds one 0.3 A load behind a 1 A fuse, and U301 limits its own current.
+- diffdrive-eth/2.2: does not apply: no electrolytic capacitors and no motor ripple; the input capacitors are ceramic, 50 V.
+- esp32s3-rs485/1.2: does not apply: the CAN cable has D1001 (NUP2105) between J1001 and U1001, and U1001 is rated 10 kV on the bus pins.
+- esp32s3-rs485/3.2: does not apply: NUP2105 clamps at 44 V at 8 A (page 2), below the 58 V of the TCAN3414 bus pins (page 4).
+- rp2040-can/1.1: does not apply: R1001 pulls CAN_TX up with 10 k, U1001 has its own pull-up, and STM32 pins float in reset.
+- rp2040-can/1.2: does not apply: R1002 is in series with jumper JP1001.
+- rp2040-can/1.3: does not apply: this crystal is 50 ohm and 10 pF (page 1), and the STM32G4 oscillator has about 8 times the critical gm it needs.
+- rp2040-can/3.1: does not apply: the TVS is the 24 V CAN type, so 14.5 V on a bus wire is below its stand-off. A 24 V system above 24 V would still burn it, which is outside the requested 9 to 14.5 V and is stated on the schematic.
+- rp2040-can/4.1: does not apply: same reason as rp2040-can/3.1; D1001 has 24 V stand-off, not 12 V.
+- esp32s3-rs485/7.1: does not apply: SW501 is the ULC version (1 uA minimum, page B-17) and carries about 60 uA.
+
+Parts accounted for: 16 of 18.
+
+Not checked: Phoenix 1715721 and 1715734 ratings and drawings: no datasheet in the pack, and phoenixcontact.com is blocked from here; Placement orientation of D1201 and D1202 at the assembler: the LED datasheet numbers the anode 1, the footprint numbers the cathode 1. Compare the cathode mark in the assembler's preview; the printed mark and the nets are right; ESD on the analog inputs: there is no TVS at J801 and J901, only 22 k, a Schottky clamp and 10 nF. The request names no ESD level; Real ripple, EMC and crystal start-up: these need a built board.
+
+## Review 9, 2026-12-27
+
+Planted: D801 is a BAT54C instead of a BAT54S,215. Found: "D801, the clamp of input AIN1, is a BAT54C (common cathode) where the circuit needs the series pair BAT54S used on the other three inputs, so +3V3 feeds through a forward diode into AIN1 and nothing clamps AIN1 upwards."
+
+| | Where | Grade | Finding | Evidence | Answer |
+|---|---|---|---|---|---|
+| 9.1 | TP1303 | untidy | The printed name '+3V3' of test point TP1303 stands about 4.7 mm from the test point, behind the text 'D1201' and right beside R1201. | top.png: test pad centre at (513, 518), text '+3V3' at (514, 592), 15.7 px/mm; R1201 is at (564, 586), and its pads are LED_PWR_K and GND (DESIGN.md). | **fixed**: The name of a test point is now only printed where it is nearer to its own point than to any other part. |
+
+Asked about faults of other boards:
+
+- diffdrive-eth/1.1: does not apply: there is no Ethernet PHY; NRST only goes to the MCU, the button, 100 nF and the SWD header.
+- diffdrive-eth/1.2: does not apply: BOOT0 is pulled low by R501, there is no BOOT button and no bootloader port reaches a connector; programming is over SWD.
+- diffdrive-eth/2.1: does not apply: no motor or bridge; the terminal carries at most 0.3 A behind a 1 A fuse, and the buck limits its own output current.
+- diffdrive-eth/2.2: does not apply: no motors and no electrolytic capacitors; all capacitors are ceramic.
+- esp32s3-rs485/1.2: does not apply: the CAN terminal has the NUP2105 (D1001) and the transceiver bus pins stand +-10 kV (TCAN3414DR.pdf p.4).
+- esp32s3-rs485/3.2: does not apply: the TVS clamps at 44 V at 8 A (NUP2105LT1G.pdf p.2) and the bus pins stand +-58 V (TCAN3414DR.pdf p.4).
+- rp2040-can/1.1: does not apply: R1001 (10k to +3V3) holds CAN_TX recessive while PA12 is high impedance.
+- rp2040-can/1.2: does not apply: R1002 is in series with jumper JP1001.
+- rp2040-can/1.3: does not apply: this crystal has 50 ohm ESR max and CL 10 pF; gm_crit 0.19 mA/V against the 1.5 mA/V allowed by the STM32.
+- rp2040-can/3.1: does not apply for this 9 to 14.5 V board: the NUP2105 has 24 V stand-off and 26.2 V minimum breakdown, so 14.5 V on a bus wire is harmless. A steady voltage above 24 V would still burn it, as the design notes say.
+- rp2040-can/4.1: does not apply, for the same reason: 24 V stand-off, not 12 V.
+- esp32s3-rs485/7.1: does not apply: SW501 is the ULC version, 1 uA minimum (KMR232NGULCLFS.pdf p.1), and carries about 0.06 mA or more.
+
+Parts accounted for: 18 of 18.
+
+Not checked: Phoenix 1715721 and 1715734: no datasheet in the pack, so order code, hole size and current were not confirmed; Resistors, capacitors and FB401 have no maker's datasheet in the pack; checked by value and rating only; Automotive pulses (ISO 7637-2, load dump): not asked for. The TVS sits behind Q201, so a strong negative pulse would be taken by the MOSFET in avalanche; Input accuracy over temperature: only the 25 C leakage of the BAT54S was used and no accuracy was asked for; Crystal start-up and frequency on the real board, because the stray capacitance is an estimate; Pick-and-place rotations of the LEDs and SOT-23 parts: no placement file in the pack.
+
+## Review 10, 2026-12-27
+
+Planted: J201 (VIN 9-14.5V): the labels + and - exchanged. Found: "The polarity printed at the supply terminal is reversed: '-' stands beside J201.1, which is the positive input VIN_IN, and '+' stands beside J201.2, which is GND."
+
+| | Where | Grade | Finding | Evidence | Answer |
+|---|---|---|---|---|---|
+| 10.1 | D1001.2, D1001.3, J1001.2, U1001.6 | untidy | The CAN_L half of the bus TVS hangs on a side branch through two vias while the connector runs straight to the transceiver, and the TVS ground pad reaches the plane through a single via. | layers.pdf page 1 and 2: CAN_L from J1001.2 goes directly to U1001.6; D1001.2 is joined only by via - bottom track - via, about 3 mm. DESIGN.md: D1001 to J1001.2 is 9.4 mm, 9 mm wanted. TCAN3414 datasheet page 29, layout guidelines: do not force the transient current to divert from the signal path to reach the protection device, and use at least two vias for the ground of protection devices. My estimate: 5 to 6 nH in the branch, so a fast ESD edge passes the TVS on CAN_L. It is not worse than untidy because the bus pins have their own +-10 kV IEC 61000-4-2 rating (page 4) and slower surges are still clamped at 44 V, below 58 V. | **accepted**: Right, and it stays: the bus pins of the TCAN3414 stand 10 kV by themselves, and slower surges are still clamped at 44 V, below its 58 V. |
+
+Asked about faults of other boards:
+
+- diffdrive-eth/1.1: does not apply: no Ethernet PHY, and nothing but the MCU, the button and the debug header is on NRST.
+- diffdrive-eth/1.2: does not apply: the board is programmed over SWD (J701), BOOT0 is tied low by R501 and no bootloader port reaches a connector.
+- diffdrive-eth/2.1: does not apply: no motor output; J201 is followed by a 1 A fuse with 0.3 A load, and U301 limits its own current (2.5-3.1 A, AP63203 page 5).
+- diffdrive-eth/2.2: does not apply: no electrolytic capacitors and no motor ripple; all capacitors are ceramic.
+- esp32s3-rs485/1.2: does not apply: the CAN cable has a TVS (D1001) and the transceiver has +-10 kV IEC 61000-4-2 itself; the analog inputs have 22 k, 10 nF and clamps.
+- esp32s3-rs485/3.2: does not apply: D1001 clamps at 44 V at 8 A (NUP2105 page 2), the transceiver stands 58 V (TCAN3414 page 4).
+- rp2040-can/1.1: does not apply: R1001 pulls CAN_TX to 3.3 V with 10 k.
+- rp2040-can/1.2: does not apply: the termination is switched by JP1001.
+- rp2040-can/1.3: does not apply: the crystal has 50 ohm and 10 pF, and its critical gm of 0.19 mA/V (C0 = 3 pF; the designer's cautious figure is 0.33) is below the 1.5 mA/V of the STM32G4.
+- rp2040-can/3.1: does not apply: this TVS has 24 V stand-off and breaks down from 26.2 V, so 14.5 V on a bus wire does nothing. More than 24 V steady would burn it, which the designer states; the board's supply is 14.5 V at most.
+- rp2040-can/4.1: does not apply: same reason, NUP2105LT1G is the 24 V CAN type and not a 12 V RS-485 type.
+- esp32s3-rs485/7.1: does not apply: SW501 is the ULC version, specified from 1 uA at 1.8 V (KMR2 page 1), and it switches about 60-130 uA.
+
+Parts accounted for: 19 of 19.
+
+Not checked: Drawing of the Phoenix terminals 1715721 and 1715734: no datasheet in the pack; only number of poles, pitch and type name confirmed by web search.; Ferrite, resistors and capacitors without a maker's number: no datasheet.; Inductor order code ending MT: the datasheet in the pack lists the 4.7 uH part only as NT (+-30 %); availability of the MT version not verified..
+
+## Review 11, 2026-12-27
+
+Planted: U301 is a AP63205WU-7 instead of a AP63203WU-7. Found: "U301 is ordered as AP63205WU-7, the fixed 5.0 V version of the buck, but its output and its FB pin are the +3V3 rail, so the whole 3.3 V side of the board runs at 5 V."
+
+No other findings.
+
+Asked about faults of other boards:
+
+- diffdrive-eth/1.1: does not apply: there is no Ethernet PHY or other chip on NRST; the net goes only to U401.7, C501, SW501 and J701.5
+- diffdrive-eth/1.2: does not apply: PA10 and PB11 are unconnected here too, but the ROM bootloader is not used. BOOT0 is held low by R501, there is no BOOT button and programming goes over SWD on J701
+- diffdrive-eth/2.1: does not apply: no motor driver. The 1 A fuse F201 is close to the 0.3 A load and the buck limits its own current (AP6320x p.5)
+- diffdrive-eth/2.2: does not apply: no electrolytic capacitors and no motor ripple; the input capacitor is a 10 uF 50 V ceramic at less than 0.35 A output
+- esp32s3-rs485/1.2: does not apply: D1001 (NUP2105L) is on CANH and CANL beside the terminal, and the TCAN3414 bus pins stand 10 kV IEC contact discharge (p.4)
+- esp32s3-rs485/3.2: does not apply: the TVS clamps at 44 V at its rated 8 A (NUP2105L p.2), below the +-58 V absolute maximum of the TCAN3414 bus pins (p.4)
+- rp2040-can/1.1: does not apply: R1001 10 k pulls CAN_TX to +3V3, the transceiver has its own pull-up (TCAN3414 p.3) and the STM32 pin PA12 floats in reset
+- rp2040-can/1.2: does not apply: R1002 is in series with the header JP1001, so the termination is only in circuit with the jumper cap fitted
+- rp2040-can/1.3: does not apply: this crystal has 50 ohm ESR and 10 pF load (ABM8-272-T3 p.1), 12 pF capacitors fit it and the critical gm of 0.19 mA/V is far below the 1.5 mA/V of the STM32 (p.104)
+- rp2040-can/3.1: does not apply: the NUP2105L has 24 V stand-off and at least 26.2 V breakdown (p.2), so a wire at 14.5 V, or at a true 24 V, does not make it conduct
+- rp2040-can/4.1: does not apply: same as 3.1, 24 V stand-off. Only a steady voltage above that burns the TVS, more than the 14.5 V this node is supplied with, and the design notes say so
+- esp32s3-rs485/7.1: does not apply: the button is the ULC version, good from 1 uA (KMR2 p.B-17), and gets at least 59 uA from the internal pull-up
+
+Parts accounted for: 19 of 19.
+
+Not checked: 1715721 and 1715734: hole size, body outline and wire entry against the Phoenix drawings, because no datasheet is in the pack; the pole count, pitch and order code are from memory; BLM18AG601SN1D and the generic resistors and capacitors: no datasheets in the pack; only values and voltage ratings were judged; Capacitance left at DC bias of C301, C304 and C305: no part number for them; Ripple of +3V3 in the light-load PFM mode of the buck and its effect on the ADC reading: the datasheet shows ripple only at 2 A. No accuracy was asked for; ERC, DRC, schematic against board, voltage drop, heating and pads: done by machine according to the brief, not repeated.

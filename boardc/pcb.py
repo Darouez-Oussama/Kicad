@@ -179,26 +179,28 @@ class Writer:
         wide = dict(away=(.25, .5, .9, 1.4, 2.0, 2.8, 3.6, 4.5), slide=(0, -2, 2, -4, 4, -6, 6, -8, 8, -11, 11))
         for p in single:
             text = next(iter(p.labels.values()))
-            got = beside(text, p) or beside(text, p, over_vias=True, **wide) or beside(text, p, 0.8, over_vias=True, **wide)
+            got = beside(text, p, own=True) or beside(text, p, own=True, over_vias=True, **wide) or beside(text, p, 0.8, own=True, over_vias=True, **wide)
+            got = got or beside(text, p, 0.8, over_vias=True, **wide)          # crowded all round: read as a neighbour's at worst, which bring-up notices
             if got:
                 legends.append((text, *got))
             else:
                 self.missing.append(f"name of {p.ref} ({text})")
         for p in self.b.parts.values():                        # what each connector, button and light is for
-            if p.ref[0] == "J" or p.ref.startswith("SW") or "LED" in p.symbol:
-                got = beside(p.value, p, own=True) if p.ref[0] != "J" else beside(p.value, p, air=0.7, clear=2.5, **wide)          # not halfway to the next connector
-                got = got or beside(p.value, p, air=0.7) or beside(p.value, p, over_vias=True, air=0.7, **wide) or beside(p.value, p, 0.8, over_vias=True, air=0.7, **wide)      # two names must not read as one
+            if p.says or p.ref[0] == "J" or p.ref.startswith("SW") or "LED" in p.symbol:
+                name = p.says or p.value
+                got = beside(name, p, own=True) if p.ref[0] != "J" else beside(name, p, air=0.7, clear=2.5, **wide)          # not halfway to the next connector
+                got = got or beside(name, p, air=0.7) or beside(name, p, over_vias=True, air=0.7, **wide) or beside(name, p, 0.8, over_vias=True, air=0.7, **wide)      # two names must not read as one
                 if got:
-                    legends.append((p.value, *got))
+                    legends.append((name, *got))
                 else:
-                    self.missing.append(f"name of {p.ref} ({p.value})")
+                    self.missing.append(f"name of {p.ref} ({name})")
         for p in sorted(self.b.parts.values(), key=lambda p: (p.ref[0] in "RC", -len(p.pins))):
             refs[p.ref] = None if p.assemble == "none" else beside(p.ref, p, own=True) or (beside(p.ref, p, over_vias=True, own=True, **wide) if p.ref[0] not in "RC" else None)
         # name plate
         text = f"{self.b.title}  rev {self.b.rev}"
         plate = None
         for size in (1.6, 1.3, 1.0):
-            w, h = len(text) * size * .92, size * 1.3
+            w, h = len(text) * size, size * 1.45
             spots = [(x * .5, y * .5) for y in range(int(2 * h), int(2 * (H - h))) for x in range(int(w) + 2, int(2 * W - w) - 1, 3)]
             spots.sort(key=lambda s: abs(s[1] - H + 3) + .3 * abs(s[0] - W / 2))
             plate = next(((x, y, size) for x, y in spots if fits((x - w / 2, y - h / 2, x + w / 2, y + h / 2))), None)

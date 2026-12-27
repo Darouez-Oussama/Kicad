@@ -3,9 +3,10 @@ from .. import calc, catalogue, field
 from .base import C, R, add, at
 
 
-def usb_c(b, dp, dm, vbus="VBUS", edge="E", slide=(), series=None, esd_rail=None, sense=None, sheet="Interfaces"):
+def usb_c(b, dp, dm, vbus="VBUS", edge="E", slide=(), series=None, esd_rail=None, sense=None, bulk="", sheet="Interfaces"):
     """USB 2.0 device on USB-C. dp, dm: nets at the MCU. series: ohms at the MCU when its PHY needs them (RP2040: 27).
 
+    bulk: the capacitor at the connector, 1 uF unless a large one follows behind a diode.
     sense: the Mcu of a board that has another supply. It must see the bus voltage and stay silent without it."""
     b.group("USB-C device", sheet)
     b.net(vbus, kind="power", v=(4.4, 5.5), amps=0.5, drop=0.1)
@@ -27,7 +28,7 @@ def usb_c(b, dp, dm, vbus="VBUS", edge="E", slide=(), series=None, esd_rail=None
     for cc in ("CC1", "CC2"):
         b.net(cc, weight=0.8)
         R(b, "5.1k", cc, "GND", near=at(j, cc, 5, 3))
-    C(b, "1u" if b.nets[vbus].v[1] < 6 else "2.2u", vbus, near=at(j, "A4", 6, 3))
+    C(b, bulk or ("1u" if b.nets[vbus].v[1] < 6 else "2.2u"), vbus, near=at(j, "A4", 6, 3))
     b.nets[vbus].source = (j.ref, "VBUS")
     if series:
         for a, z in ((cp, dp), (cm, dm)):
@@ -139,14 +140,14 @@ def _bus_guard(b, j, a, z, key, chip):
     b.note(f"The TVS takes ESD and surges on the cable. A steady voltage above {k['hold']:g} V on a bus wire burns it.")
     b.calc("Surge that the TVS lets through to the bus pins", k["lets"], "V", None, chip["bus"], "clamping voltage at the rated surge", chip["about"], why="so no resistors are needed between them, which would cost bus level")
     top = max([n.work[1] for n in b.nets.values() if n.work] + [12.0])
-    b.calc("Steady voltage that a bus wire may touch", min(k["hold"], chip["bus"]), "V", top, None, "the smaller of TVS standoff and transceiver rating", f"at least the {top:g} V that lies on the next terminal or in a vehicle")
+    b.calc("Steady voltage that a bus wire may touch, termination off", min(k["hold"], chip["bus"]), "V", top, None, "the smaller of TVS standoff and transceiver rating", f"at least the {top:g} V that lies on the next terminal or in a vehicle")
 
 
 def _terminator(b, j, a, z, name):
     """120 ohm that a jumper cap puts across the bus."""
     mid = f"{name}_TERM"
     b.net(mid, v=b.nets[a].v, weight=0.6)
-    R(b, "120", a, mid, near=at(j, "1", 14, 2))
+    add(b, "R", "RC2512FK-7W120RL", {"1": a, "2": mid}, value="120", near=at(j, "1", 14, 2))          # large, because a wire in the wrong clamp puts the supply across it
     jp = add(b, "JP", "PZ254V-11-02P", {"1": mid, "2": z}, value="120R", near=at(j, "2", 16, 1, mine="2"))
     jp.note = "Needs a 2.54 mm jumper cap, fitted only on the two boards at the ends of the bus"
 

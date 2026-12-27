@@ -16,7 +16,7 @@ import random
 import re
 from dataclasses import dataclass, field
 
-from .place import printable
+from .place import pad_xy, printable
 from .sexp import Q, kid, kids
 
 # our part -> (maker's number, value shown or None for the number itself, order code, rated volts or None)
@@ -54,18 +54,26 @@ class Fault:
         return dict(kind=self.kind, where=self.where, what=self.what, words=self.words)
 
 
+def _says(text, words):
+    """Does the text name one of these? People write 120 pF for 120p, 51 kΩ for 51k and TXD1 for ETH_TXD1."""
+    text = re.sub(r"(?<=\d)\s+(?=[pnuµμmkMRΩ])", "", str(text)).replace("µ", "u").replace("μ", "u")
+    short = [w.partition("_")[2] for w in words if re.fullmatch(r"[A-Z]+\d*_\w{3,}", w)]
+    bare = lambda w: rf"\s*(ohm|Ω|R\b)|\b(is|be|of|only|=)\s+{w}(?![\w.]*\w)" if re.fullmatch(r"[\d.]{1,2}", w) else ""          # a lone 1 or 12 stands in every text
+    return any(re.search(rf"(?<![\w.]){re.escape(w)}(?!\d|\.\d){bare(w)}", text) for w in [*words, *short])
+
+
 def found(f, plant):
     """Is this finding about the planted fault? The place must be right, and the words must fit the kind."""
     text = " ".join(str(f.get(k, "")) for k in ("what", "evidence", "fix"))
     refs = {str(w).partition(".")[0] for w in f["where"]}
     if plant.get("kind") == "slit":
-        near = any(w in text or w in " ".join(map(str, f["where"])) for w in plant["words"])
+        near = _says(text + " " + " ".join(map(str, f["where"])), plant["words"])
         return near and re.search(SAYS["slit"], text, re.I) is not None
     if not refs & {str(w).partition(".")[0] for w in plant["where"]}:
         return False
     if plant.get("kind") in SAYS:
         return re.search(SAYS[plant["kind"]], text, re.I) is not None
-    return any(w in text for w in plant["words"])
+    return _says(text, plant["words"])
 
 
 def candidates(b, tree=None):
@@ -77,7 +85,7 @@ def candidates(b, tree=None):
         if (p.ref[0] == "D" and "LED" not in p.symbol or p.symbol == "Device:C_Polarized") and len(p.pins) == 2:
             out.append(Fault("turned", [p.ref], f"{p.ref} ({p.value}) turned round", [p.ref]))
         head = p.value.split()[0] if p.value else ""
-        if p.ref[0] in "RC" and head in VALUES and p.symbol != "Device:C_Polarized":
+        if p.ref[0] in "RC" and head in VALUES and p.symbol != "Device:C_Polarized" and p.mpn.startswith(head):          # a part with its own order code would betray it
             new = VALUES[head]
             out.append(Fault("value", [p.ref], f"{p.ref} is {new} instead of {head}", [new], (p.value.replace(head, new, 1),)))
         if p.mpn in TWINS:
@@ -178,11 +186,15 @@ def draw(tree, fault, bad):
     ref = fault.where[0]
     node = next(f for f in kids(tree, "footprint") if any(p[1] == "Reference" and p[2] == ref for p in kids(f, "property")))
     if fault.kind == "legend":
-        a, z = (bad.parts[ref].labels[q] for q in fault.data)              # already exchanged
-        at = kid(node, "at")
-        here = (float(at[1]), float(at[2]))
-        far = lambda t: math.dist(here, [float(v) for v in kid(t, "at")[1:3]])
-        one, two = (min((t for t in kids(tree, "gr_text") if t[1] == name), key=far) for name in (a, z))
+        p, at = bad.parts[ref], kid(node, "at")
+        z, a = (p.labels[q] for q in fault.data)                           # already exchanged
+        dx, dy = float(at[1]) - p.x, float(at[2]) - p.y
+
+        def printed(q, name):                                              # the text beside this very pin: the next connector may carry the same words
+            x, y = pad_xy(p, q)[0]
+            return min((t for t in kids(tree, "gr_text") if t[1] == name), key=lambda t: math.dist((x + dx, y + dy), [float(v) for v in kid(t, "at")[1:3]]))
+
+        one, two = printed(fault.data[0], a), printed(fault.data[1], z)
         one[1], two[1] = two[1], one[1]
         return
     if fault.kind == "turned":

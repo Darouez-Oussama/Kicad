@@ -1,6 +1,6 @@
 # Ordering Differential drive controller, rev A
 
-> **Do not order yet.** 6 findings have no answer: 4.1, 4.2, 4.3, 5.1, 5.2, 5.3.
+> Reviewed by 2 independent reviewers on exactly this design, after 9 reviews in all. Each found the planted fault and nothing else that matters.
 
 Upload `diffdrive-eth-revA-gerbers.zip` at jlcpcb.com, then set:
 
@@ -24,15 +24,15 @@ Limits used in this design, to compare with JLCPCB's capability page today:
 
 Top side. Upload `diffdrive-eth-bom-jlc.csv` and `diffdrive-eth-cpl-jlc.csv`.
 
-- 51 order codes, 134 placements: 26 basic, 25 extended. Extended parts add a loading fee each.
-- 139 placements were replayed on JLCPCB's own footprints: all land on the right pads.
+- 58 order codes, 145 placements: 30 basic, 28 extended. Extended parts add a loading fee each.
+- 150 placements were replayed on JLCPCB's own footprints: all land on the right pads.
 
 In their preview, check pin 1 and polarity of these. Nothing to add: all were measured.
 
 
 Measured, but still worth one look because a mistake here is expensive:
 
-- [ ] Q201, D201, D202, C201, U301, D401, D402, U501, U601, SW701, SW702, Y801, J1001, U1001, U1101, Y1201, C1403, D1501, D1502, D1503, D1504, D1601, D1602, D1603, D1604, U1701, D2001, D2002, D2003
+- [ ] Q201, D201, D202, C201, U301, D401, D402, U501, U601, Y801, J1001, U1001, U1101, Y1201, C1403, Q1501, D1501, D1502, D1601, D1602, D1603, D1604, D1701, D1702, D1703, D1704, U1801, D2101, D2102, D2103
 
 ## Solder by hand
 
@@ -41,11 +41,17 @@ Through-hole parts, left out of the assembly files to save the manual-soldering 
 - J201: 1715721 
 - J901: PZ254V-11-06P (C492405)
 - J1301: HR911105A (C12074)
-- U1401: L298N (C19922). Needs a heatsink of 7 K/W or better bolted to its tab, which is at GND. The tab is flush with the board edge, so that the heatsink stays outside
-- J1501: 1715721 
+- U1401: L298N (C19922)
 - J1601: 1715721 
-- J1801: B4B-XH-A(LF)(SN) (C144395)
+- J1701: 1715721 
 - J1901: B4B-XH-A(LF)(SN) (C144395)
+- J2001: B4B-XH-A(LF)(SN) (C144395)
+
+## Buy as well
+
+Not soldered, so in none of the files.
+
+- [ ] U1401 (L298N): needs a heatsink of 7 K/W or better bolted to its tab, which is at GND. The tab is flush with the board edge, so that the heatsink stays outside.
 
 Order five boards and assemble two. The first batch is a test: `BRINGUP.md` has the readings to expect.
 

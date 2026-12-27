@@ -1,6 +1,6 @@
 # Reviews of Differential drive controller, revision A
 
-**Review 5 found 1 real problems. They were fixed, and nobody has looked since. 2 more clean reviews needed.**
+**Reviewed by 2 independent reviewers on exactly this design, after 9 reviews in all. Each found the planted fault and nothing else that matters.**
 
 Made by `boardc review`. Every review was done by an agent that had not seen the design conversation or the other reviews. One fault was planted in each
 pack: a reviewer who misses it is replaced.
@@ -84,3 +84,79 @@ Asked about faults of other boards:
 Parts accounted for: 26 of 27.
 
 Not checked: Ratings of 1715721 and EEHZA1V101P: no datasheet in the pack, and Panasonic's site is blocked here; Which SS36 (maker and package) would really be ordered: the pack does not say; Load capacitance of X322525MMB4SI from its order code: the datasheet covers a series with 10 pF, 20 pF or 'specify'; Whether the L298N still switches at a 3.3 V logic supply in practice: it is outside the datasheet, so nothing is promised; EMC, heat and USB or Ethernet signal quality on real hardware; What the brief says was already checked by machine (ERC, DRC, voltage drop, track heating, pads of the order codes).
+
+## Review 6, 2026-12-27
+
+Planted: J2001 (RIGHT ENC): the labels 5V and GND exchanged. Found: "The supply legend printed at the encoder connectors is wrong: at RIGHT ENC (J2001) the pin that carries +5V (pin 1) is printed GND, so an encoder wired by the print is connected with its supply reversed."
+
+No other findings.
+
+Asked about faults of other boards:
+
+- esp32s3-rs485/2.1: does not apply: the same diode is there (D402), but R401 4.7k loads VBUS; about 0.1 mA typical at 75 C (SS14 figure 2) gives about 0.45 V, below 0.8 V.
+- esp32s3-rs485/3.1: does not apply: U1001 pin 5 goes only to C1001 (net USB_CLAMP), not to VBUS, so the D+ pull-up has no path to VBUS.
+- rp2040-can/1.3: does not apply: no RP2040 here; ABM8-272-T3 is 50 ohm and 10 pF (page 1), and with C0 3 pF the needed gain is about 0.19 mA/V, below the 1 mA/V limit of the STM32F4.
+- stm32g4-sensor/1.1: does not apply: there are no 30 V inputs; the two pins fed from VMOT (PA3, PA6) have 47k and 22k in series and a BAT54S clamp to +3V3, under 1 mA at 24.4 V.
+
+Parts accounted for: 31 of 31.
+
+Not checked: 1715721 and EEHZA1V101P ratings: no datasheet in the pack.; Which legend is in the silkscreen gerber at J1901.4 and J2001.4: DESIGN.md and top.png disagree, layers.pdf does not show the silkscreen, and there are no gerbers in the pack.; Load capacitance of X322525MMB4SI: the sheet is for the series and does not decode the order code.; Motor stall and inrush current against the 2 A fuses and the 3 A trip: the motors are not specified.; Encoder supply current and output type: the encoders are not specified..
+
+## Review 7, 2026-12-27
+
+Planted: a 24 mm cut through the ground on In1.Cu under ETH_TXN and ETH_TXP. Found: "A straight slot, 24 mm long and 0.8 mm wide, is cut through the ground plane directly under both Ethernet pairs between the PHY and the RJ45, so ETH_TXP/TXN and ETH_RXP/RXN lose their reference plane half way."
+
+| | Where | Grade | Finding | Evidence | Answer |
+|---|---|---|---|---|---|
+| 7.1 | U1401 | untidy | The L298N cannot run at its rated load without a heatsink, but the heatsink is only a sentence on schematic page 7: no part, no order code and nothing printed on the board. | L298N.pdf p.2: Rth j-amb 35 K/W, Rth j-case 3 K/W, junction 130 C maximum; p.3: total drop up to 3.2 V at 1 A. Two motors at 1 A: 6.4 W plus about 1 W quiescent = 7.5 W, x 35 K/W = 260 K above ambient. Without a heatsink about 2.6 W is allowed at 40 C. The two-pin and pin tables of DESIGN.md and the parts table of BRIEF.md list no heatsink; top.png shows no warning beside U1401. | **fixed**: HEATSINK! is printed beside U1401, and the order sheet has a list 'Buy as well' with its size, which the reviewers now see too. |
+
+Asked about faults of other boards:
+
+- esp32s3-rs485/2.1: does not apply: R401 (4.7 k, with R1003 + R1004 in parallel 4.46 k) discharges VBUS. SS14 figure 2 gives about 0.1 mA at 75 C and 30 % of rated voltage, so about 0.4 V, under 0.8 V; D402 stands away from the bridge. The guaranteed maximum, 0.3 mA at 25 C, is for 40 V, not 12.6 V
+- esp32s3-rs485/3.1: does not apply: U1001 pin 5 goes only to C1001 (USB_CLAMP) and not to VBUS, so the D+ pull-up has no path to VBUS
+- rp2040-can/1.3: does not apply: Y801 is the 50 ohm, 10 pF part (ABM8-272-T3 p.1) and drives an STM32 oscillator with 2 x 12 pF. Critical transconductance 4 x 50 x (2 pi 12 MHz)^2 x (13 pF)^2 = 0.19 mA/V, against a limit of 1 mA/V. Y1201 also meets the PHY's own table 5-17
+- stm32g4-sensor/1.1: does not apply: the same 22k/10k divider is at MOTOR_TRIP, but D1501 clamps it to 3.3 V, and D1502 clamps VMOT_SENSE; at the 24.4 V clamp level under 1 mA flows. The encoder inputs are fed from the board's own 5 V and U1801 accepts 5.5 V
+
+Parts accounted for: 31 of 31.
+
+Not checked: How much the slot costs in return loss or emission: that needs a field solver or a measurement; The ROM loader with PB11 held low on real silicon: only ST's text was read; Footprint dimensions against drawings, track heating and voltage drop: stated as checked by machine; 1715721 and EEHZA1V101P against the maker's datasheet: only listings on the web were read; Motor start and stall currents: the request names no motor; the design assumes 1 A per motor; Drill sizes, solder mask, paste and the fabrication files: not in the pack.
+
+## Review 8, 2026-12-27
+
+Planted: D1603 (SS36) turned round. Found: "D1603, the upper flyback diode of LEFT_OUT-, is fitted backwards: its anode is on VMOT and its cathode on LEFT_OUT-, so it conducts all the time instead of only during flyback."
+
+| | Where | Grade | Finding | Evidence | Answer |
+|---|---|---|---|---|---|
+| 8.1 | U1101.20, U1101.21, R1302, J1301.1, J1301.2 | untidy | The Ethernet transmit pair is not routed as a pair: ETH_TXN and ETH_TXP part at the PHY and run about 4 to 5 mm apart, one on each side of the receive pair, so the 100 ohm of the calculation (0.127 mm gap) does not exist on the board. | layers.pdf pages 1 and 4: TXN goes by via to R1302 and down at x = 77.6 mm, with a second layer change, to J1301.2; TXP goes down at x = 82.3 mm to J1301.1; RXP/RXN lie between them at x = about 80 mm. CALCULATIONS.md claims 100.1 ohm for coupled 0.178 mm tracks. Both legs are only about 20 to 25 mm long (skew about 3 mm), far below a sixth of the 3 to 5 ns edge length of 100BASE-TX (about 80 mm or more), so the link should still work. | **accepted**: Right, and it stays: the pair is far shorter than the 56 mm at which this would matter. The report now measures how far each pair runs apart and says that 100 ohm does not hold there. |
+
+Asked about faults of other boards:
+
+- esp32s3-rs485/2.1: does not apply: D402 leaks into VBUS in the same way, but R401 (4.7 k) drains it. SS14 fig. 2: about 0.1 mA at 75 C and 35 % of rated voltage gives about 0.45 V, below 0.8 V; at room temperature a few uA.
+- esp32s3-rs485/3.1: does not apply: U1001 pin 5 is not on VBUS but only on C1001 (USB_CLAMP), so the D+ pull-up cannot reach VBUS through the array; R401 loads VBUS as well.
+- rp2040-can/1.3: does not apply: Y801 is the 50 ohm, 10 pF ABM8-272-T3 (p.1), and it hangs on an STM32F407, not an RP2040: critical gm about 0.33 mA/V against 1 mA/V allowed. Worst drive about 0.13 mW against 0.2 mW.
+- stm32g4-sensor/1.1: does not apply: there are no 30 V inputs. VMOT_SENSE and MOTOR_TRIP can see 24.4 V surges, but through 47 k and 22 k with BAT54S clamps to +3V3 and GND.
+- esp32s3-rs485/7.1: does not apply: SW701 and SW702 are the ULC version, rated from 1 uA (KMR2 datasheet p.1); they carry 0.06 and 0.33 mA.
+
+Parts accounted for: 31 of 31.
+
+Not checked: The datasheets of 1715721 and EEHZA1V101P: makers' sites blocked, only search results and distributor data seen; The load capacitance behind the order code X322525MMB4SI: only a JLCPCB listing says 10 pF, the datasheet in the pack is for the whole family; Whether the heatsink that will be bought fits the housing and the motor cables: no part is named; Real motor data: start and stall currents of the user's motors against the 2 A fuses and the trip at 2.5 to 3.5 A for both motors together.
+
+## Review 9, 2026-12-27
+
+Planted: a 24 mm cut through the ground on In1.Cu under ETH_TXD1. Found: "A 24 mm x 0.8 mm slot is cut out of the ground plane right under the RMII bus between the processor and the Ethernet PHY, so TXD0, TXD1, TX_EN, RXD0 and RXD1 cross a gap in their only adjacent reference plane."
+
+| | Where | Grade | Finding | Evidence | Answer |
+|---|---|---|---|---|---|
+| 9.1 | J1301.1, J1301.2, U1101.20, U1101.21, R1301, R1302 | untidy | The Ethernet transmit pair is not routed as a pair: TXP and TXN run about 5 mm apart on either side of the receive pair, so the 100 ohm pair impedance in the calculations holds only for the receive pair. | layers.pdf pages 1 and 4: after its via hop TXP goes down at x = 82.3 mm to J1301.1, TXN goes down at x = 77.6 mm (a second hop near y = 57 to 58 mm) to J1301.2, and RXP/RXN run between them at x = 80 mm. CALCULATIONS.md, 'Ethernet pair impedance' 100.1 ohm is for 0.178 mm tracks with a 0.127 mm gap. The lengths are about 19 and 21 mm, short against the 3 to 5 ns edges (LAN8742A table 5-8), so the link should still work. | **accepted**: The same remark as 8.1. After the second one the tool learned to measure it, and the copper stays. |
+
+Asked about faults of other boards:
+
+- esp32s3-rs485/2.1: does not apply: R401 (4.7 kohm) with R1003 + R1004 discharges VBUS; typical SS14 leakage at 75 C (page 2, fig. 2) leaves about 0.4 V, below 0.8 V
+- esp32s3-rs485/3.1: does not apply: U1001 pin 5 is on USB_CLAMP with only C1001, not on VBUS, so the D+ pull-up has no path to VBUS
+- rp2040-can/1.3: does not apply: Y801 is ABM8-272-T3 itself, 50 ohm maximum and 10 pF (datasheet page 1), on an STM32F407 whose limit is 1 mA/V critical transconductance; 0.2 to 0.33 mA/V needed
+- stm32g4-sensor/1.1: does not apply: the only divided inputs, VMOT_SENSE and MOTOR_TRIP, have BAT54S clamps to +3V3 and GND behind 47 kohm and 22 kohm; under 0.5 mA at the 24.4 V clamp level
+- esp32s3-rs485/7.1: does not apply: SW701 and SW702 are the ULC version, minimum 1 uA (C&K KMR2 page 1), and see 0.06 and 0.32 mA
+
+Parts accounted for: 29 of 31.
+
+Not checked: How much the slot costs in measured frame errors: needs a field solver or a board; the 10 nH and 0.2 V are estimates; Motor type and stall current: not given. Two motors that together draw more than about 2.5 A at start will trip the hardware protection; Peak current of the L298N in a dead short during the 17 us before the trip acts: the datasheet gives no short-circuit current, only 3 A for 100 us; Mechanical support of a 7 K/W heatsink that hangs outside the board on the L298N leads, on a vibrating vehicle: no heatsink is named; Maker's datasheets of 1715721 and EEHZA1V101P: hosts blocked; Firmware settings (break input polarity, PHY reset order).
