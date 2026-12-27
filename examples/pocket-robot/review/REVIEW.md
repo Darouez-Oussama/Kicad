@@ -42,3 +42,11 @@ Planted: U601 is a TPS63002DRCR instead of a TPS63001DRCR. Found: "U601 is a TPS
 Parts accounted for: 2 of 2.
 
 Not checked: Pad sizes and pin 1 of the four ZH footprints against the KiCad files: the footprints are not in the folder and the dimension numbers are missing in both PDFs.; The current and wire order of a real N20 motor with encoder: no part is named, and the maker's page that was tried is blocked.; The final ESP32 pin choice: the layout has not made it yet.; Datasheets of the small parts in the approved blocks (AO3401A, AO3400A, BAT54S, USBLC6-2SC6, PCM12SMTR, USB-C receptacle, LEDs, fuse, inductor) were not opened; their pins were compared from general knowledge only.; CARDS.md holds only a heading and no figures, so there was nothing to compare with the datasheets..
+
+## Review 4
+
+Packed, waiting for a reviewer.
+
+## Review 5
+
+Packed, waiting for a reviewer.

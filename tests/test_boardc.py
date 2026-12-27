@@ -291,6 +291,14 @@ class Reviewed(unittest.TestCase):
         u.x, u.y = 2.5, 2.5                                  # in the corner, only a quarter of the copper round it
         self.assertGreater(gates.too_hot(b)[0], 2.5)
 
+        def put(b, s):
+            u.x, u.y = s["at"]
+        with mock.patch.object(place, "apply", put):
+            good, corner = {"at": (30, 30)}, {"at": (2.5, 2.5)}
+            self.assertEqual(build._cool(b, [corner, good], lambda s: None), [good])
+            with self.assertRaisesRegex(build.Stop, "every placement is too hot"):
+                build._cool(b, [corner], lambda s: None)
+
     def test_a_shell_without_a_number_in_kicad(self):
         """The switch fits to a tenth of a millimetre, but its four tabs have no number in KiCad, so every pad was matched by shape and it did not fit."""
         pads = lambda *q: [["pad", n, x, y] for n, x, y in q]
@@ -495,7 +503,8 @@ class Routing(unittest.TestCase):
             board.routing = {"vias": [], "name": board.now}
             return said[board.now][0]
         with tempfile.TemporaryDirectory() as d, mock.patch.object(build, "do_route", fake_route), mock.patch.object(build, "_faults", lambda b, log: said[b.now][1]), \
-                mock.patch.object(place, "apply", lambda b, s: (setattr(b, "now", s["n"]), tried.append(s["n"]))), mock.patch.object(build, "_too_far", lambda b, s: 0):
+                mock.patch.object(place, "apply", lambda b, s: (setattr(b, "now", s["n"]), tried.append(s["n"]))), mock.patch.object(build, "_too_far", lambda b, s: 0), \
+                mock.patch.object(build, "_cool", lambda b, c, log: c):
             b.folder, b.key = Path(d), "k"
             left = build.prove(b, [{"n": "a"}, {"n": "b"}], lambda s: None, again=lambda lap: [{"n": "c"}, {"n": "d"}, {"n": "e"}])
             self.assertEqual((left, tried, b.routing["name"]), ([], ["a", "b", "c", "d", "d"], "d"))

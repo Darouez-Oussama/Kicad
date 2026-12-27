@@ -130,7 +130,7 @@ def cmd_review(a):
             path = review.pack_questions(b, pro, supply)
             print("Start one new agent, without this conversation, with only this:\n\n  " + ask.format("Answer the questions about", path) + f"\n\nthen: boardc review {a.board} --answers {path / 'answers.json'}")
             return 0
-        packs = review.pack(b, pro, supply, 1 if a.again and good else None)
+        packs = review.pack(b, pro, supply, 1 if a.again and good and review.twice(b) else None)             # a board with a checked circuit only gets both full reviews
         print(f"{len(packs)} review{'s' if len(packs) > 1 else ''}. Start a new agent for each, at the same time, without this conversation, with only its own line:\n")
         for path, n in packs:
             print("  " + ask.format("Review", path))
