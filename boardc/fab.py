@@ -131,7 +131,8 @@ def export(board, pro, checks, lock, commit="", extra=None, log=print):
 def _reviewed(board):
     from . import review
     good, line = review.status(board)
-    return ("> " if good else "> **Do not order yet.** ") + line + "."
+    gone, _ = review.unchecked(board)
+    return ("> " if good else "> **Do not order yet.** ") + line + "." + (f" No reviewer could check {', '.join(gone)}: compare these with a datasheet or the part itself." if gone else "")
 
 
 def stamp(board):
@@ -139,7 +140,7 @@ def stamp(board):
     path = board.folder / "fab" / "ORDER.md"
     if path.exists():
         t = path.read_text(encoding="utf-8").split("\n")
-        at = next((i for i, l in enumerate(t) if l.startswith("> ") and ("Reviewed in" in l or "Do not order yet" in l)), None)
+        at = next((i for i, l in enumerate(t) if l.startswith("> ") and ("Reviewed " in l or "Do not order yet" in l)), None)
         if at is not None:
             t[at] = _reviewed(board)
             path.write_text("\n".join(t), encoding="utf-8")
@@ -178,7 +179,9 @@ def order_page(board, out, rows, lock, n, bad, guessed, checks, commit):
     t += ["", "Measured, but still worth one look because a mistake here is expensive:", "", "- [ ] " + ", ".join(p.ref for p in look)]
     if hand:
         t += ["", "## Solder by hand", "", "Through-hole parts, left out of the assembly files to save the manual-soldering fee. Buy them separately (`" + f"{board.name}-solder-by-hand.csv`).", "",
-              *[f"- {p.ref}: {p.mpn} {f'({p.lcsc})' if p.lcsc else ''}{'. ' + p.note if p.note else ''}" for p in hand]]
+              *[f"- {p.ref}: {p.mpn} {f'({p.lcsc})' if p.lcsc else ''}{'. ' + p.note if p.note and not p.note.startswith("Needs") else ''}" for p in hand]]
+    if extras := [p for p in board.parts.values() if p.note.startswith("Needs")]:
+        t += ["", "## Buy as well", "", "Not soldered, so in none of the files.", "", *[f"- [ ] {p.ref} ({p.value}): {p.note[0].lower() + p.note[1:]}." for p in extras]]
     t += ["", "Order five boards and assemble two. The first batch is a test: `BRINGUP.md` has the readings to expect.", "", f"Built by boardc {__version__}" + (f" from commit {commit[:12]}." if commit else " from uncommitted files.")]
     (out / "ORDER.md").write_text("\n".join(t) + "\n", encoding="utf-8")
 

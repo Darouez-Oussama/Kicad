@@ -1,13 +1,15 @@
 # Reviews of Differential drive controller, revision A
 
-**Reviewed in 3 rounds. The last reviewer found the planted fault and nothing else that matters.**
+**Reviewed by 2 independent reviewers on exactly this design, after 9 reviews in all. Each found the planted fault and nothing else that matters.**
 
-Made by `boardc review`. Every round was done by a reviewer who had not seen the design conversation or the earlier rounds. One fault was planted
-in each pack: a reviewer who misses it is replaced.
+Made by `boardc review`. Every review was done by an agent that had not seen the design conversation or the other reviews. One fault was planted in each
+pack: a reviewer who misses it is replaced.
 
-## Round 1, 2026-12-26
+## Review 1, 2026-12-26
 
 Planted: U501 pin 2 (EN) tied to GND. Found: "The enable pin of the 3.3 V buck is tied to GND, so the +3V3 supply never starts."
+
+Made under the first rules, which did not ask for every part. It does not count any more.
 
 | | Where | Grade | Finding | Evidence | Answer |
 |---|---|---|---|---|---|
@@ -15,11 +17,13 @@ Planted: U501 pin 2 (EN) tied to GND. Found: "The enable pin of the 3.3 V buck i
 | 1.2 | U601.69, U601.48, SW702 | degraded | PA10, a receive pin that the ROM bootloader listens on, is left floating, and PB11, another one, sits at an undefined level, so 'hold BOOT, tap RESET' for USB DFU can lock onto the wrong interface. | ST AN2606 Rev 71 page 50: keep the RX pins of unused bootloader interfaces at a known level; 'Leaving these pins floating during the detection phase can result in activation of unused interfaces'. Tables 74 and 76 (pages 166 and 170) list PA10 (USART1_RX) as input with no pull. DESIGN.md has U601.69 PA10 not connected, and it lies between PA9 and PA11 (USB D-). PB11 (USART3_RX) gets the bootloader's 30 to 50 k pull-up, but goes to the PHY's TXEN, which has an internal pull-down of about 50 uA (LAN8742A datasheet). That gives about 1.3 to 2.1 V, between V_IL 0.99 V and V_IH 2.31 V. Not proved on hardware. Also, the note 'answers on USB (DFU) and UART' is not usable: no bootloader UART pair reaches a connector. | **fixed**: 10 k from PA10 to +3V3 and 4.7 k from ETH_TX_EN to GND. The note promises USB only. |
 | 1.3 | Y1201, U1101.4, C1202 | degraded | The 25 MHz crystal is a small 10 pF part wired straight to XTAL2, but the LAN8742A requires a 500 ohm series resistor there for a 100 uW crystal. | Microchip DS00001989A section 5.7, pages 113 to 115. Without a resistor (table 5-16) the crystal must take 300 uW and have C_L 20 pF typical. A 100 uW crystal with C_L 8 to 12 pF (table 5-17, figure 5-8, page 114) needs R_S = 495 to 505 ohm in series with XTAL2 and C0 of 5 pF at most. Y1201 is 10 pF, and DESIGN.md shows no resistor in ETHX_OUT. The crystal's own datasheet could not be opened. A web search summary gives 100 uW for the 20 pF sibling X322525MSB4SI and 50 ohm ESR for this part, which is why this is not rated high. | **fixed**: 499 ohm in series with XTAL2, as LAN8742A table 5-17 requires for a 100 uW crystal. |
 
-Checked by the reviewer: 14 items. Not checked: HSE crystal margin (Y801): the ST limit is 1 mA/V (DS8626 page 103). With 80 ohm ESR from a web listing and 19 pF load, it holds only if C0 is below about 4.4 pF. The YXC datasheet could not be opened, so C0 is unknown.; HR911105A LED polarity and pinout: the maker's datasheet could not be opened. Pins 9 to 12 agree with a third-party schematic quoted in a web search summary, not with a primary source.; AO4407A, SMBJ15A, BZT52C12, SS14, SS36, SN74LVC14A, KMR231, FNR5040, RVT1V101M0607, 0451005.MRL, HRO USB-C and YXC datasheets: ti.com, aosmd.com, vishay.com and lcsc.com were blocked. Pin orders and ratings for these come from general knowledge.; Motor stall current: the request does not give it, and the design assumes 1 A per motor. The L298N has no current limit and is rated 2 A DC (ST L298 page 3), so a motor that stalls above that depends on firmware reading the sense inputs.; Heatsink fit between J1501 and J1601: no heatsink is specified, so clearance could not be judged.; Land patterns against maker's drawings, other than the L298N lead rows..
+Not checked: HSE crystal margin (Y801): the ST limit is 1 mA/V (DS8626 page 103). With 80 ohm ESR from a web listing and 19 pF load, it holds only if C0 is below about 4.4 pF. The YXC datasheet could not be opened, so C0 is unknown.; HR911105A LED polarity and pinout: the maker's datasheet could not be opened. Pins 9 to 12 agree with a third-party schematic quoted in a web search summary, not with a primary source.; AO4407A, SMBJ15A, BZT52C12, SS14, SS36, SN74LVC14A, KMR231, FNR5040, RVT1V101M0607, 0451005.MRL, HRO USB-C and YXC datasheets: ti.com, aosmd.com, vishay.com and lcsc.com were blocked. Pin orders and ratings for these come from general knowledge.; Motor stall current: the request does not give it, and the design assumes 1 A per motor. The L298N has no current limit and is rated 2 A DC (ST L298 page 3), so a motor that stalls above that depends on firmware reading the sense inputs.; Heatsink fit between J1501 and J1601: no heatsink is specified, so clearance could not be judged.; Land patterns against maker's drawings, other than the L298N lead rows..
 
-## Round 2, 2026-12-26
+## Review 2, 2026-12-26
 
 Planted: U601: LEFT_ENC_B and RIGHT_ENC_B exchanged on pins 92 and 91. Found: "The B channels of the two encoders are swapped between the timers: TIM3 gets RIGHT_ENC_A on CH1 and LEFT_ENC_B on CH2, TIM4 gets RIGHT_ENC_B on CH1 and LEFT_ENC_A on CH2, so neither timer sees both phases of one encoder."
+
+Made under the first rules, which did not ask for every part. It does not count any more.
 
 | | Where | Grade | Finding | Evidence | Answer |
 |---|---|---|---|---|---|
@@ -27,12 +31,132 @@ Planted: U601: LEFT_ENC_B and RIGHT_ENC_B exchanged on pins 92 and 91. Found: "T
 | 2.2 | C201, C1403 | degraded | The two small 100 uF electrolytics carry the PWM ripple of both motors, probably two to four times their ripple rating, and the calculations check only their voltage. | PWM is on the enables, so in the off time the motor current returns to VMOT through the upper Schottkys: supply current swings +I to -I, and both channels are on TIM8 and therefore in phase. My calculation at 8 kHz, 1 A per motor, duty 50 to 80 %, battery loop 0.08 to 0.15 ohm and 0.5 to 1 uH, capacitor ESR 0.5 to 0.8 ohm (assumed) gives 0.22 to 0.46 A RMS in each capacitor. A search result for the LCSC listing of VT1V101M0607 (same maker and size) says 87 mA at 120 Hz. I could not open the maker's datasheet, so rating and ESR are not proven. | **fixed**: The capacitor at the bridge is now a 27 milliohm hybrid with 2.3 A ripple rating, and the ripple is calculated: 1.0 A at most, 1.38 A allowed at 8 kHz. |
 | 2.3 | U1401, C1401 | untidy | The heatsink the L298N cannot live without is not a part of the design, and the place where it goes has C1401 with a live VMOT pad in it. | 7.5 W and 35 K/W to air (L298 datasheet page 3) need about 7 K/W; the only trace of it is a schematic note, there is no line in the parts and nothing on the silkscreen. The back of the tab lies at y = 12.6 - 5.08 - 4.55 = 3.0 mm (datasheet page 13, M and M1); C1401 is at x 51.6, y 1.4, right behind it, and the tab is GND (pin 8, page 4). | **fixed**: The tab is flush with the board edge, so the heatsink hangs outside and no part can sit behind it. The heatsink is on the list of parts to fit by hand. |
 
-Checked by the reviewer: 14 items. Not checked: HR911105A datasheet (LCSC is blocked): pinout and LED polarity of the jack taken from the schematic symbol only; 0451005.MRL datasheet (Littelfuse returned 403): opening time and breaking capacity of the fuse; RVT1V101M0607 datasheet (LCSC is blocked): ripple rating and ESR, hence the low certainty of that finding; Load capacitance and drive level of X322525MMB4SI and ABM8-272-T3: no datasheet opened; SMBJ15A, SS14, SS36, BZT52C12 and LED makers' datasheets: usual values assumed; Whether the DFU bootloader really tolerates PB11 low and an encoder resting on PB5: only AN2606's general statement supports it, try it on the first board; Motor and encoder data: stall current, encoder supply current and cable length are not given.
+Not checked: HR911105A datasheet (LCSC is blocked): pinout and LED polarity of the jack taken from the schematic symbol only; 0451005.MRL datasheet (Littelfuse returned 403): opening time and breaking capacity of the fuse; RVT1V101M0607 datasheet (LCSC is blocked): ripple rating and ESR, hence the low certainty of that finding; Load capacitance and drive level of X322525MMB4SI and ABM8-272-T3: no datasheet opened; SMBJ15A, SS14, SS36, BZT52C12 and LED makers' datasheets: usual values assumed; Whether the DFU bootloader really tolerates PB11 low and an encoder resting on PB5: only AN2606's general statement supports it, try it on the first board; Motor and encoder data: stall current, encoder supply current and cable length are not given.
 
-## Round 3, 2026-12-26
+## Review 3, 2026-12-26
 
 Planted: U601: ETH_CRS_DV and ETH_RXD1 exchanged on pins 32 and 34. Found: "Two RMII receive signals are swapped at the MCU: PA7 (pin 32), which is the ETH_RMII_CRS_DV input, gets the PHY's RXD1, and PC5 (pin 34), which is the ETH_RMII_RXD1 input, gets the PHY's CRS_DV."
 
+Made under the first rules, which did not ask for every part. It does not count any more.
+
 No other findings.
 
-Checked by the reviewer: 15 items. Not checked: HR911105A magjack: datasheet host blocked. The pin map and the LED polarity (anodes on 9 and 12, cathodes on 10 and 11) come from the symbol in the schematic only; Whether the ROM bootloader reaches USB DFU with PB11 (USART3_RX) held low by R1111, 4.7k. AN2606 Rev 71 page 50 allows a known low or high level and lists no such limitation for the F407, so it is not a finding. Try it on the first board; SWD works in any case; Which row of the L298N leads has the odd pins: the ST text tables do not say. I relied on the KiCad footprint, which has pin 1 and the other odd pins in the row away from the tab; Parts whose datasheets I did not open: SMBJ15A from Ruilon, SS14 and SS36 from MDD, both crystals, the inductors, the fuses, the buttons, the USB-C receptacle and the LEDs; Motor stall current, encoder supply current and cable lengths: the request does not give them. The 2 A fuses and the 1 A motor budget are the designer's assumptions.
+Not checked: HR911105A magjack: datasheet host blocked. The pin map and the LED polarity (anodes on 9 and 12, cathodes on 10 and 11) come from the symbol in the schematic only; Whether the ROM bootloader reaches USB DFU with PB11 (USART3_RX) held low by R1111, 4.7k. AN2606 Rev 71 page 50 allows a known low or high level and lists no such limitation for the F407, so it is not a finding. Try it on the first board; SWD works in any case; Which row of the L298N leads has the odd pins: the ST text tables do not say. I relied on the KiCad footprint, which has pin 1 and the other odd pins in the row away from the tab; Parts whose datasheets I did not open: SMBJ15A from Ruilon, SS14 and SS36 from MDD, both crystals, the inductors, the fuses, the buttons, the USB-C receptacle and the LEDs; Motor stall current, encoder supply current and cable lengths: the request does not give them. The 2 A fuses and the 1 A motor budget are the designer's assumptions.
+
+## Review 4, 2026-12-26
+
+Planted: a 24 mm cut through the ground on In1.Cu under LEFT_PWM. Found: "A slot 0.8 mm wide and about 24 mm long is cut diagonally through the ground plane between the L298N and the STM32, straight across the L298N control lines, both current-sense nets and the ground return of the right motor bridge."
+
+| | Where | Grade | Finding | Evidence | Answer |
+|---|---|---|---|---|---|
+| 4.1 | J1801, J1901 | untidy | The text RIGHT ENC is printed in the 3.4 mm gap between the two identical encoder connectors, so it reads as the name of either one, and the right encoder's connector is the left-hand one of the pair. | top.png: RIGHT ENC stands vertically at x of about 29.4 mm, between J1901 (body about 16 to 28.5 mm, right encoder) and J1801 (about 32 to 44.5 mm, left encoder). Both are B4B-XH-A with the same pinout (5V, A, B, GND). The motors run the other way: LEFT MOTOR J1501 at x = 17.3, RIGHT MOTOR J1601 at x = 76.9 (DESIGN.md, Placement). | **fixed**: Names keep 2.5 mm more distance from other connectors than from their own, and each encoder now sits on the side of its motor. |
+| 4.2 | D1501, D1502, D1503, D1504, D1601, D1602, D1603, D1604, U1701, Q201 | untidy | Three order names lead to a datasheet that is not for the part drawn: SS36 to an SMC diode on SMA pads, SN74LVC14ADR to the SN74HC14, and AO4407A to the FDS9435A. | SS36.pdf p. 1 (Vishay): case SMC (DO-214AB), while the footprint is D_SMA. SN74LVC14ADR.pdf is TI SCLS085L for the SN74HC14; p. 4 allows V_I up to V_CC only, and here V_CC is 3.3 V with inputs pulled up to 5 V. AO4407A.pdf is onsemi FDS9435A (5.3 A, 50 mohm at -10 V). The right parts are fine: TI SCAS285AC p. 1 gives the SN74LVC14A inputs up to 5.5 V, and the AOS AO4407A sheet p. 1 gives -30 V, -12 A, +/-25 V gate, 13 mohm at -10 V. The brief says the pads of the order codes were checked by machine, so the codes may be right and only the fetched sheets wrong. | **wrong**: The order codes are right: C16015 is MDD's SS36 in SMA, C133541 TI's LVC14A, C16072 AOS's AO4407A. Only the fetched sheets were wrong, and are now taken by order code. |
+| 4.3 | SW702, R701 | untidy | The BOOT button switches less current than its silver contacts are specified for. | KMR231GLFS.pdf p. 1 (B-11): silver contacts need at least 1 mA; only the ULC version goes down to 1 uA. SW702 closes 3.3 V onto R701 = 10 k, which is 0.33 mA. RESET (SW701) is better off, because it discharges C701 (100 nF) at each press. | **fixed**: 3.3 k at BOOT0, so the button switches 1 mA. |
+
+Asked about faults of other boards:
+
+- esp32s3-rs485/2.1: does not apply: R401 (4.7 k, with R1003 + R1004 4.46 k) discharges VBUS. SS14 leakage at 12.6 V is about 0.13 mA typical at 75 C (SS14.pdf fig. 4), so VBUS stays near 0.58 V, below 0.8 V. The margin is on typical leakage, not on a maximum.
+- esp32s3-rs485/3.1: does not apply: U1001 pin 5 is on USB_CLAMP with C1001 only, not on VBUS, so the D+ pull-up has no path through the array to VBUS.
+- rp2040-can/1.3: does not apply: this is an STM32F407, not an RP2040, and the ordered ABM8-272-T3 is 10 pF and 50 ohm max (datasheet p. 1). Critical gm is at most 0.33 mA/V against 1 mA/V allowed (STM32F407 HSE table).
+- stm32g4-sensor/1.1: does not apply: no input here is meant for 30 V. Encoder lines are 5 V into an SN74LVC14A that takes 5.5 V, the current inputs see 0.1 to 0.2 V, and VBUS sensing gives 3.46 V at 5.5 V on a 5 V tolerant pin.
+
+Parts accounted for: 28 of 28.
+
+Not checked: How much noise the slot causes in millivolts: needs measurement or field simulation; Which exact supplier codes will be ordered for SS36, SN74LVC14ADR and AO4407A: they are not in the pack; Datasheet PDFs of 1715721 and EEHZA1V101P: figures come from web search results of the makers' pages; Saturation and heating current of FNR5040S4R7MT in the maker's own table: that page was not read; How the heatsink is held: neither its shape nor the housing is in the pack, and the L298N's leads should not carry it on a moving robot; Impedance of the Ethernet pairs and RMII track lengths: no netlist lengths in the pack, only the designer's figures.
+
+## Review 5, 2026-12-26
+
+Planted: U301 is a AP63203WU-7 instead of a AP63205WU-7. Found: "The 5 V buck U301 is an AP63203WU-7, the fixed 3.3 V version, with FB tied straight to the output, so the rail called +5V regulates at 3.3 V; it should be the AP63205WU-7."
+
+| | Where | Grade | Finding | Evidence | Answer |
+|---|---|---|---|---|---|
+| 5.1 | F1501, F1502, F1601, F1602, U1401, R1501, R1601 | degraded | The 2 A motor fuses are far too slow to save the L298N when a motor lead touches ground, and the low-side sense resistors cannot see that fault, so nothing on the board limits it within the bridge's ratings. | 0466002.NRHF.pdf p.1: at 200 % (4 A) it opens within 5 s, at 300 % (6 A) within 0.2 s, melting I2t 0.2326 A2s, i.e. about 6 ms at 6 A. L298N.pdf p.2: 2 A DC, 2.5 A repetitive, 3 A non-repetitive for 100 us only; it lists overtemperature protection but no current limit. A lead shorted to ground runs from VMOT through the upper transistor and the fuse to ground, not through SENSE_A/B (pins 1, 15), so LEFT_CURRENT and RIGHT_CURRENT stay near zero. | **fixed**: A shunt in the bridge's supply and a transistor raise the break input of the PWM timer at 2.6 to 3.8 A. The outputs go off in about 17 us without firmware. The fuses stay for the wires. |
+| 5.2 | U601, VMOT | untidy | The MCU cannot measure VMOT, although it can run from USB without it and the board is meant for a 9 to 12.6 V (3-cell) battery. | DESIGN.md: no pin of U601 is on VMOT or on a divider from it; only VBUS is sensed (PE3). U601 is fed from VSYS, which USB alone can supply through D402. L298N.pdf p.7 section 1.2: the enable input must be low before the supply is turned on and before it is turned off, which firmware cannot do without knowing VMOT. | **fixed**: The motor supply is divided to a converter input, so firmware knows the battery and can keep the enables low until it is there. |
+| 5.3 | D1501, D1502, D1503, D1504, D1601, D1602, D1603, D1604 | untidy | The order code 'SS36' does not fix the package: the datasheet in the pack is for an SMC part, while the board has SMA pads. | SS36.pdf (Vishay 88751) p.1: case SMC (DO-214AB); p.3: body 6.60 to 7.11 x 5.59 to 6.22 mm, 7.75 to 8.13 mm over the leads. DESIGN.md: footprint D_SMA for all eight. SS36 is also sold in SMA by other makers, and the brief says the pads of the order codes were checked, so this is a purchasing risk and not a proven misfit. | **wrong**: The order code C16015 is MDD's SS36 in the SMA package, and its pads were laid over ours. |
+
+Asked about faults of other boards:
+
+- esp32s3-rs485/2.1: does not apply: R401 (4.7k, in parallel with 89k) discharges VBUS. SS14 leakage at 12.6 V, 31 % of its rating, is typically about 5 uA at 25 C and 0.13 mA at 75 C (SS14.pdf p.3 fig. 4), which leaves about 0.6 V, below 0.8 V.
+- esp32s3-rs485/3.1: does not apply: pin 5 of U1001 is not on VBUS but on its own net with C1001, and no other diode leads from D+ to VBUS.
+- rp2040-can/1.3: does not apply: this ABM8-272-T3 is 50 ohm and 10 pF (p.1), and it drives an STM32F407, whose oscillator allows a critical gain of 1 mA/V (datasheet p.103) against 0.19 mA/V here.
+- stm32g4-sensor/1.1: does not apply: no input here is meant for 30 V. The signals from outside are the encoders (5 V into inputs that take 5.5 V), VBUS (5.5 V divided to 3.46 V on a 5 V tolerant pin) and the current sense (tenths of a volt through 1k).
+
+Parts accounted for: 26 of 27.
+
+Not checked: Ratings of 1715721 and EEHZA1V101P: no datasheet in the pack, and Panasonic's site is blocked here; Which SS36 (maker and package) would really be ordered: the pack does not say; Load capacitance of X322525MMB4SI from its order code: the datasheet covers a series with 10 pF, 20 pF or 'specify'; Whether the L298N still switches at a 3.3 V logic supply in practice: it is outside the datasheet, so nothing is promised; EMC, heat and USB or Ethernet signal quality on real hardware; What the brief says was already checked by machine (ERC, DRC, voltage drop, track heating, pads of the order codes).
+
+## Review 6, 2026-12-27
+
+Planted: J2001 (RIGHT ENC): the labels 5V and GND exchanged. Found: "The supply legend printed at the encoder connectors is wrong: at RIGHT ENC (J2001) the pin that carries +5V (pin 1) is printed GND, so an encoder wired by the print is connected with its supply reversed."
+
+No other findings.
+
+Asked about faults of other boards:
+
+- esp32s3-rs485/2.1: does not apply: the same diode is there (D402), but R401 4.7k loads VBUS; about 0.1 mA typical at 75 C (SS14 figure 2) gives about 0.45 V, below 0.8 V.
+- esp32s3-rs485/3.1: does not apply: U1001 pin 5 goes only to C1001 (net USB_CLAMP), not to VBUS, so the D+ pull-up has no path to VBUS.
+- rp2040-can/1.3: does not apply: no RP2040 here; ABM8-272-T3 is 50 ohm and 10 pF (page 1), and with C0 3 pF the needed gain is about 0.19 mA/V, below the 1 mA/V limit of the STM32F4.
+- stm32g4-sensor/1.1: does not apply: there are no 30 V inputs; the two pins fed from VMOT (PA3, PA6) have 47k and 22k in series and a BAT54S clamp to +3V3, under 1 mA at 24.4 V.
+
+Parts accounted for: 31 of 31.
+
+Not checked: 1715721 and EEHZA1V101P ratings: no datasheet in the pack.; Which legend is in the silkscreen gerber at J1901.4 and J2001.4: DESIGN.md and top.png disagree, layers.pdf does not show the silkscreen, and there are no gerbers in the pack.; Load capacitance of X322525MMB4SI: the sheet is for the series and does not decode the order code.; Motor stall and inrush current against the 2 A fuses and the 3 A trip: the motors are not specified.; Encoder supply current and output type: the encoders are not specified..
+
+## Review 7, 2026-12-27
+
+Planted: a 24 mm cut through the ground on In1.Cu under ETH_TXN and ETH_TXP. Found: "A straight slot, 24 mm long and 0.8 mm wide, is cut through the ground plane directly under both Ethernet pairs between the PHY and the RJ45, so ETH_TXP/TXN and ETH_RXP/RXN lose their reference plane half way."
+
+| | Where | Grade | Finding | Evidence | Answer |
+|---|---|---|---|---|---|
+| 7.1 | U1401 | untidy | The L298N cannot run at its rated load without a heatsink, but the heatsink is only a sentence on schematic page 7: no part, no order code and nothing printed on the board. | L298N.pdf p.2: Rth j-amb 35 K/W, Rth j-case 3 K/W, junction 130 C maximum; p.3: total drop up to 3.2 V at 1 A. Two motors at 1 A: 6.4 W plus about 1 W quiescent = 7.5 W, x 35 K/W = 260 K above ambient. Without a heatsink about 2.6 W is allowed at 40 C. The two-pin and pin tables of DESIGN.md and the parts table of BRIEF.md list no heatsink; top.png shows no warning beside U1401. | **fixed**: HEATSINK! is printed beside U1401, and the order sheet has a list 'Buy as well' with its size, which the reviewers now see too. |
+
+Asked about faults of other boards:
+
+- esp32s3-rs485/2.1: does not apply: R401 (4.7 k, with R1003 + R1004 in parallel 4.46 k) discharges VBUS. SS14 figure 2 gives about 0.1 mA at 75 C and 30 % of rated voltage, so about 0.4 V, under 0.8 V; D402 stands away from the bridge. The guaranteed maximum, 0.3 mA at 25 C, is for 40 V, not 12.6 V
+- esp32s3-rs485/3.1: does not apply: U1001 pin 5 goes only to C1001 (USB_CLAMP) and not to VBUS, so the D+ pull-up has no path to VBUS
+- rp2040-can/1.3: does not apply: Y801 is the 50 ohm, 10 pF part (ABM8-272-T3 p.1) and drives an STM32 oscillator with 2 x 12 pF. Critical transconductance 4 x 50 x (2 pi 12 MHz)^2 x (13 pF)^2 = 0.19 mA/V, against a limit of 1 mA/V. Y1201 also meets the PHY's own table 5-17
+- stm32g4-sensor/1.1: does not apply: the same 22k/10k divider is at MOTOR_TRIP, but D1501 clamps it to 3.3 V, and D1502 clamps VMOT_SENSE; at the 24.4 V clamp level under 1 mA flows. The encoder inputs are fed from the board's own 5 V and U1801 accepts 5.5 V
+
+Parts accounted for: 31 of 31.
+
+Not checked: How much the slot costs in return loss or emission: that needs a field solver or a measurement; The ROM loader with PB11 held low on real silicon: only ST's text was read; Footprint dimensions against drawings, track heating and voltage drop: stated as checked by machine; 1715721 and EEHZA1V101P against the maker's datasheet: only listings on the web were read; Motor start and stall currents: the request names no motor; the design assumes 1 A per motor; Drill sizes, solder mask, paste and the fabrication files: not in the pack.
+
+## Review 8, 2026-12-27
+
+Planted: D1603 (SS36) turned round. Found: "D1603, the upper flyback diode of LEFT_OUT-, is fitted backwards: its anode is on VMOT and its cathode on LEFT_OUT-, so it conducts all the time instead of only during flyback."
+
+| | Where | Grade | Finding | Evidence | Answer |
+|---|---|---|---|---|---|
+| 8.1 | U1101.20, U1101.21, R1302, J1301.1, J1301.2 | untidy | The Ethernet transmit pair is not routed as a pair: ETH_TXN and ETH_TXP part at the PHY and run about 4 to 5 mm apart, one on each side of the receive pair, so the 100 ohm of the calculation (0.127 mm gap) does not exist on the board. | layers.pdf pages 1 and 4: TXN goes by via to R1302 and down at x = 77.6 mm, with a second layer change, to J1301.2; TXP goes down at x = 82.3 mm to J1301.1; RXP/RXN lie between them at x = about 80 mm. CALCULATIONS.md claims 100.1 ohm for coupled 0.178 mm tracks. Both legs are only about 20 to 25 mm long (skew about 3 mm), far below a sixth of the 3 to 5 ns edge length of 100BASE-TX (about 80 mm or more), so the link should still work. | **accepted**: Right, and it stays: the pair is far shorter than the 56 mm at which this would matter. The report now measures how far each pair runs apart and says that 100 ohm does not hold there. |
+
+Asked about faults of other boards:
+
+- esp32s3-rs485/2.1: does not apply: D402 leaks into VBUS in the same way, but R401 (4.7 k) drains it. SS14 fig. 2: about 0.1 mA at 75 C and 35 % of rated voltage gives about 0.45 V, below 0.8 V; at room temperature a few uA.
+- esp32s3-rs485/3.1: does not apply: U1001 pin 5 is not on VBUS but only on C1001 (USB_CLAMP), so the D+ pull-up cannot reach VBUS through the array; R401 loads VBUS as well.
+- rp2040-can/1.3: does not apply: Y801 is the 50 ohm, 10 pF ABM8-272-T3 (p.1), and it hangs on an STM32F407, not an RP2040: critical gm about 0.33 mA/V against 1 mA/V allowed. Worst drive about 0.13 mW against 0.2 mW.
+- stm32g4-sensor/1.1: does not apply: there are no 30 V inputs. VMOT_SENSE and MOTOR_TRIP can see 24.4 V surges, but through 47 k and 22 k with BAT54S clamps to +3V3 and GND.
+- esp32s3-rs485/7.1: does not apply: SW701 and SW702 are the ULC version, rated from 1 uA (KMR2 datasheet p.1); they carry 0.06 and 0.33 mA.
+
+Parts accounted for: 31 of 31.
+
+Not checked: The datasheets of 1715721 and EEHZA1V101P: makers' sites blocked, only search results and distributor data seen; The load capacitance behind the order code X322525MMB4SI: only a JLCPCB listing says 10 pF, the datasheet in the pack is for the whole family; Whether the heatsink that will be bought fits the housing and the motor cables: no part is named; Real motor data: start and stall currents of the user's motors against the 2 A fuses and the trip at 2.5 to 3.5 A for both motors together.
+
+## Review 9, 2026-12-27
+
+Planted: a 24 mm cut through the ground on In1.Cu under ETH_TXD1. Found: "A 24 mm x 0.8 mm slot is cut out of the ground plane right under the RMII bus between the processor and the Ethernet PHY, so TXD0, TXD1, TX_EN, RXD0 and RXD1 cross a gap in their only adjacent reference plane."
+
+| | Where | Grade | Finding | Evidence | Answer |
+|---|---|---|---|---|---|
+| 9.1 | J1301.1, J1301.2, U1101.20, U1101.21, R1301, R1302 | untidy | The Ethernet transmit pair is not routed as a pair: TXP and TXN run about 5 mm apart on either side of the receive pair, so the 100 ohm pair impedance in the calculations holds only for the receive pair. | layers.pdf pages 1 and 4: after its via hop TXP goes down at x = 82.3 mm to J1301.1, TXN goes down at x = 77.6 mm (a second hop near y = 57 to 58 mm) to J1301.2, and RXP/RXN run between them at x = 80 mm. CALCULATIONS.md, 'Ethernet pair impedance' 100.1 ohm is for 0.178 mm tracks with a 0.127 mm gap. The lengths are about 19 and 21 mm, short against the 3 to 5 ns edges (LAN8742A table 5-8), so the link should still work. | **accepted**: The same remark as 8.1. After the second one the tool learned to measure it, and the copper stays. |
+
+Asked about faults of other boards:
+
+- esp32s3-rs485/2.1: does not apply: R401 (4.7 kohm) with R1003 + R1004 discharges VBUS; typical SS14 leakage at 75 C (page 2, fig. 2) leaves about 0.4 V, below 0.8 V
+- esp32s3-rs485/3.1: does not apply: U1001 pin 5 is on USB_CLAMP with only C1001, not on VBUS, so the D+ pull-up has no path to VBUS
+- rp2040-can/1.3: does not apply: Y801 is ABM8-272-T3 itself, 50 ohm maximum and 10 pF (datasheet page 1), on an STM32F407 whose limit is 1 mA/V critical transconductance; 0.2 to 0.33 mA/V needed
+- stm32g4-sensor/1.1: does not apply: the only divided inputs, VMOT_SENSE and MOTOR_TRIP, have BAT54S clamps to +3V3 and GND behind 47 kohm and 22 kohm; under 0.5 mA at the 24.4 V clamp level
+- esp32s3-rs485/7.1: does not apply: SW701 and SW702 are the ULC version, minimum 1 uA (C&K KMR2 page 1), and see 0.06 and 0.32 mA
+
+Parts accounted for: 29 of 31.
+
+Not checked: How much the slot costs in measured frame errors: needs a field solver or a board; the 10 nH and 0.2 V are estimates; Motor type and stall current: not given. Two motors that together draw more than about 2.5 A at start will trip the hardware protection; Peak current of the L298N in a dead short during the 17 us before the trip acts: the datasheet gives no short-circuit current, only 3 A for 100 us; Mechanical support of a 7 K/W heatsink that hangs outside the board on the L298N leads, on a vibrating vehicle: no heatsink is named; Maker's datasheets of 1715721 and EEHZA1V101P: hosts blocked; Firmware settings (break input polarity, PHY reset order).

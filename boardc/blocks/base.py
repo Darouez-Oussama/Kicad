@@ -18,7 +18,7 @@ def add(b, ref, key, pins, **kw):
     """A catalogue part."""
     c = catalogue.part(key)
     args = dict(footprint=c.get("footprint"), lcsc=c.get("lcsc", ""), mpn=c["mpn"], maker=c.get("maker", ""),
-                assemble=c.get("assemble", "jlc"), face=c.get("face", ""), overhang=c.get("overhang", 0.0), metal=tuple(c.get("metal", ())))
+                assemble=c.get("assemble", "jlc"), face=c.get("face", ""), overhang=c.get("overhang", 0.0), datasheet=c.get("datasheet", ""), metal=tuple(c.get("metal", ())))
     args.update(kw)
     value = args.pop("value", c["mpn"])
     p = b.part(ref, c["symbol"], value, pins=pins, **args)

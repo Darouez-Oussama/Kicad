@@ -405,7 +405,7 @@
 	)
 	(sheet
 		(at 127 66.04)
-		(size 76.2 15.24)
+		(size 76.2 17.78)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -430,7 +430,7 @@
 			)
 		)
 		(property "Sheetfile" "diffdrive-eth-motors.kicad_sch"
-			(at 127 81.88 0)
+			(at 127 84.42 0)
 			(effects
 				(font
 					(size 1 1)
@@ -457,7 +457,7 @@
 		)
 		(uuid "d1692ab4-597e-5410-8a1f-0f26c03ebdfb")
 	)
-	(text "Left motor"
+	(text "Motor overcurrent trip"
 		(exclude_from_sim no)
 		(at 129.54 74.04 0)
 		(effects
@@ -468,7 +468,7 @@
 		)
 		(uuid "acfb2953-7f77-5fcc-a506-b2b44ca3fed5")
 	)
-	(text "Right motor"
+	(text "Left motor"
 		(exclude_from_sim no)
 		(at 129.54 77.04 0)
 		(effects
@@ -479,8 +479,19 @@
 		)
 		(uuid "39960548-2d4d-5aec-a134-3afa22b4d9f7")
 	)
+	(text "Right motor"
+		(exclude_from_sim no)
+		(at 129.54 80.04 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "3d2458b1-6ac3-5725-bf32-225e728a30a8")
+	)
 	(sheet
-		(at 127 93.98)
+		(at 127 96.52)
 		(size 76.2 15.24)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -496,7 +507,7 @@
 		)
 		(uuid "da86605a-dae5-5331-ae9a-bff7dd30edee")
 		(property "Sheetname" "Encoders"
-			(at 127 93.28 0)
+			(at 127 95.82 0)
 			(effects
 				(font
 					(size 1.8 1.8)
@@ -506,7 +517,7 @@
 			)
 		)
 		(property "Sheetfile" "diffdrive-eth-encoders.kicad_sch"
-			(at 127 109.82 0)
+			(at 127 112.36 0)
 			(effects
 				(font
 					(size 1 1)
@@ -524,18 +535,7 @@
 	)
 	(text "Schmitt-trigger inputs"
 		(exclude_from_sim no)
-		(at 129.54 98.98 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "3d2458b1-6ac3-5725-bf32-225e728a30a8")
-	)
-	(text "Left encoder"
-		(exclude_from_sim no)
-		(at 129.54 101.98 0)
+		(at 129.54 101.52 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -544,9 +544,9 @@
 		)
 		(uuid "3e78d953-971a-5dc7-8733-36ec1c93e704")
 	)
-	(text "Right encoder"
+	(text "Left encoder"
 		(exclude_from_sim no)
-		(at 129.54 104.98 0)
+		(at 129.54 104.52 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -554,6 +554,17 @@
 			(justify left bottom)
 		)
 		(uuid "bc35638a-8847-57e0-a6e9-33da62346fe3")
+	)
+	(text "Right encoder"
+		(exclude_from_sim no)
+		(at 129.54 107.52 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "c9a616da-e201-5653-8cfe-257a917c897d")
 	)
 	(sheet_instances
 		(path "/"

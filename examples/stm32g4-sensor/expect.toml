@@ -21,21 +21,21 @@ to = "STM32G431CBT6:ADC1_IN?"
 [[path]]
 name = "CAN high"
 from = "CAN:H"
-to = "SN65HVD230DR:CANH"
+to = "TCAN3414DR:CANH"
 
 [[path]]
 name = "CAN low"
 from = "CAN:L"
-to = "SN65HVD230DR:CANL"
+to = "TCAN3414DR:CANL"
 
 [[path]]
 name = "Transmit comes from the CAN controller"
-from = "SN65HVD230DR:D"
+from = "TCAN3414DR:TXD"
 to = "STM32G431CBT6:FDCAN1_TX"
 
 [[path]]
 name = "Receive goes to the CAN controller"
-from = "SN65HVD230DR:R"
+from = "TCAN3414DR:RXD"
 to = "STM32G431CBT6:FDCAN1_RX"
 
 [[path]]

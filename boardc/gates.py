@@ -103,6 +103,11 @@ def run(board, pro, log=print, rules=True, layout_only=False):
     for p in pairs:
         lim = calc.critical_mm(p["edge"] or 4) / 10                  # under 2 % of the edge: the halves still switch together
         add("Signals", f"{p['pair']} skew, {p['where']}", p["skew"] <= lim, f"{p['a']:.1f} / {p['b']:.1f} mm, {p['skew']:.2f} mm = {p['ps']:.0f} ps", f"{lim:.1f} mm")
+        far = p["critical"] / 2
+        add("Signals", f"{p['pair']} side by side, {p['where']}", p["apart"] <= far, f"{p['apart']:.0f} mm run apart" + (f", where the {p['z']:g} ohm do not hold" if p["apart"] >= 1 and p["z"] else ""),
+            f"{far:.0f} mm, which is too short to matter at {p['edge'] or 4:g} ns")
+    for c in physics.clamps(board, cu, board.net_names):
+        add("Signals", f"{c['ref']} in the way of a surge on {c['net']}", c["stub"] <= 6, f"hangs {c['stub']:.1f} mm beside the way from the connector to the chip", "6 mm, about 6 nH. Beyond that the chip needs an ESD rating of its own", soft=True)
     T, g = physics.heat(board, cu)
     hot = max(((physics.local_rise(T, g, p), p) for p in board.parts.values()), key=lambda q: q[0])
     add("Heat", "Board temperature above ambient", T.max() <= board.rise_limit, f"{T.max():.0f} K at the hottest spot, {hot[1].ref} sits on {hot[0]:.0f} K, average {T.mean():.0f} K", f"{board.rise_limit:g} K")

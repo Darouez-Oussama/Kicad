@@ -7,7 +7,7 @@ from boardc.blocks import Schmitt, buck, diode_or, encoder, entry, ethernet, l29
 
 MOTOR_A = 1.0            # worst continuous current of one motor, A. The L298N heat below follows from this number.
 
-b = Board("diffdrive-eth", size=(98, 78), stackup="JLC04161H-7628", title="Differential drive controller", ambient=(0, 40))
+b = Board("diffdrive-eth", size=(98, 78), stackup="JLC04161H-7628", title="Differential drive controller", ambient=(0, 40), board_rise=20)
 
 # power: 3S lithium pack, 9.0 V empty to 12.6 V full
 vm = entry(b, "VMOT", v=(9.0, 12.6), amps=2.8, edge="W", slide=(8, 30))
@@ -25,8 +25,8 @@ ethernet(b, mcu, v33, edge="E", slide=(20, 72))
 # motion
 l298(b, mcu, vm, v5, MOTOR_A, edge="N", slide=(10, 82))
 buffers = Schmitt(b, v33)
-for side in ("LEFT", "RIGHT"):
-    encoder(b, mcu, buffers, side, v5, edge="S", slide=(8, 80))
+for side, slide in (("LEFT", (8, 44)), ("RIGHT", (54, 88))):         # each encoder on the side of its motor
+    encoder(b, mcu, buffers, side, v5, edge="S", slide=slide)
 
 # people
 b.group("Status LEDs", "MCU")

@@ -8,6 +8,7 @@ from pathlib import Path
 from pcbgate import kicad
 
 from . import catalogue, gates, pcb, place, planes, route, rules, sch, shapes
+from .blocks import whole
 from .model import Board, DesignError  # noqa: F401
 from .sexp import kid, kids, parse
 
@@ -34,6 +35,7 @@ def load(folder):
         raise Stop(f"{src} must define exactly one Board, found {len(boards)}")
     b = boards[0]
     b.folder = folder
+    whole.check(b)
     b.key = fingerprint(b)                            # before the placer fills in pins
     return b
 

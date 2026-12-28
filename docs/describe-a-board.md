@@ -73,7 +73,7 @@ Put `<footprint name>.step` or `.wrl` into a folder `3d/` beside `board.py`. It 
 | Say | With |
 |---|---|
 | this capacitor belongs to that pin | `near=at(chip, "VDD", 2.5, 8, why="...")`, or `at(chip, "@NET", ...)` for a pin that is still being chosen |
-| this connector is on that edge | `edge="N"`, `slide=(10, 80)`, `overhang=0.4`, `face="S"` (side of the footprint where the cable enters) |
+| this connector is on that edge | `edge="N"`, `slide=(10, 80)` (where its pin 1 or origin may be along that edge, in mm), `overhang=0.4`, `face="S"` (side of the footprint where the cable enters) |
 | exactly here | `fixed=(x, y, rotation)` |
 | leave room round this chip | `gap=1.0` |
 | keep these apart | `b.apart.append(("U1", "U7", 25, 1.0))` |
@@ -111,7 +111,7 @@ The check walks KiCad's own netlist from pin to pin through resistors, fuses, bu
 | `boardc calc DIR` | arithmetic and consistency, in seconds |
 | `boardc build DIR` | everything, and `fab/` when it passes: Gerbers, BOM, CPL, `ORDER.md`, `BRINGUP.md`. `--seconds 150` searches longer, `--replace` looks for a new placement |
 | `boardc build DIR --easyeda-models` | the same, with JLCPCB's detailed 3D models where KiCad has none. Needs `pip install easyeda2kicad`. EasyEDA owns the models, so they go into a folder that git ignores: use them for yourself, do not publish them |
-| `boardc review DIR` | pack the next review round. `--findings FILE` reads what the reviewer found, `--answer ID fixed "why"` answers it, `--status` says whether the board may be ordered |
+| `boardc review DIR` | packs for two new reviewers. `--findings FILE` reads what one found, `--answer ID fixed "why"` answers it, `--judge` and `--verdict FILE` settle what the designer calls wrong, `--ask` and `--answers FILE` settle faults of other boards with one short question, `--status` says whether the board may be ordered |
 | `boardc check DIR` | judge the KiCad files as they are, after you routed by hand |
 | `boardc adopt DIR` | keep positions you changed in KiCad, then build again |
 | `boardc parts DIR` | compare order codes with JLCPCB's records |

@@ -335,6 +335,44 @@ def distance(cu, net, a, z):
     return None
 
 
+def clamps(board, cu, names):
+    """How far each surge clamp hangs beside the way from the connector to the chip. A fast edge goes past a clamp that has to be reached by a detour."""
+    out = {}
+    for d in board.parts.values():
+        if d.symbol.split(":")[0] != "Power_Protection":
+            continue
+        for pad, net in d.pins.items():
+            if board.nets[net].kind in ("ground", "power"):
+                continue
+            ends = {k: [(p.ref, m) for p in board.parts.values() if p.ref[0] == k and not p.ref.startswith("JP") and p is not d for m, x in p.pins.items() if x == net] for k in "JU"}
+            if ends["J"] and ends["U"]:
+                real = names.get(net, net)
+                a, b, c = (distance(cu, real, u, v) for u, v in ((ends["J"], [(d.ref, pad)]), ([(d.ref, pad)], ends["U"]), (ends["J"], ends["U"])))
+                if a and b and c:
+                    stub = max(0.0, (a + b - c) / 2)
+                    out[d.ref, net] = min(stub, out.get((d.ref, net), stub))              # an array with two pads per line counts once
+    return [dict(ref=r, net=n, stub=s) for (r, n), s in out.items()]
+
+
+def _apart(cu, a, b, near=0.8, step=0.2):
+    """Millimetres of net a's tracks that have no track of net b beside them (centre to centre, same layer). There the two are single tracks, not a pair."""
+    out = 0.0
+    for l, x0, y0, x1, y1, w in cu.tracks.get(a, []):
+        L = math.hypot(x1 - x0, y1 - y0)
+        k = max(1, int(L / step))
+        t = (np.arange(k) + 0.5) / k
+        px, py = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
+        best = np.full(k, 1e9)
+        for m, u0, v0, u1, v1, _ in cu.tracks.get(b, []):
+            if m != l:
+                continue
+            q = (u1 - u0) ** 2 + (v1 - v0) ** 2
+            s = np.clip(((px - u0) * (u1 - u0) + (py - v0) * (v1 - v0)) / q, 0, 1) if q else 0.0
+            best = np.minimum(best, np.hypot(px - u0 - s * (u1 - u0), py - v0 - s * (v1 - v0)))
+        out += L / k * float((best > near).sum())
+    return out
+
+
 def signals(board, cu, names):
     """Return paths, layer changes, lengths and pair skew of everything with a fast edge."""
     g = 0.1
@@ -385,7 +423,7 @@ def signals(board, cu, names):
             for u, v in zip(shared, shared[1:]):
                 d1, d2 = distance(cu, a, u[1], v[1]), distance(cu, b, u[2], v[2])
                 if d1 and d2:
-                    pairs.append(dict(pair=f"{n.name} / {n.mate}", where=f"{u[0]} to {v[0]}", a=d1, b=d2, skew=abs(d1 - d2), ps=calc.delay_ns(abs(d1 - d2)) * 1000, z=n.zdiff, edge=n.edge_ns))
+                    pairs.append(dict(apart=max(_apart(cu, a, b), _apart(cu, b, a)), critical=calc.critical_mm(n.edge_ns or 4), pair=f"{n.name} / {n.mate}", where=f"{u[0]} to {v[0]}", a=d1, b=d2, skew=abs(d1 - d2), ps=calc.delay_ns(abs(d1 - d2)) * 1000, z=n.zdiff, edge=n.edge_ns))
     return rows, pairs
 
 

@@ -36,8 +36,9 @@ class Docs(unittest.TestCase):
         for board in sorted((ROOT / "examples").glob("*/board.py")):
             fab, name = board.parent / "fab", board.parent.name
             v = json.loads((fab / "manifest.json").read_text())["verdict"]
-            self.assertEqual((v["warn"], v["fail"]), (0, 0), name)
-            self.assertIn(f"{v['pass']} of {v['pass']}", next(l for l in readme.splitlines() if l.startswith(f"| [{name}]")))
+            self.assertEqual(v["fail"], 0, name)
+            self.assertEqual(f"**{name}** " in readme, v["warn"] > 0, f"{name}: every warning is explained in the README, and nothing else is")
+            self.assertIn(f"{v['pass']} of {v['pass'] + v['warn']}", next(l for l in readme.splitlines() if l.startswith(f"| [{name}]")))
             sheet = (fab / "BRINGUP.md").read_text(encoding="utf-8")
             self.assertNotIn("()", sheet, "a reading without a place to measure it")
             self.assertNotIn("_SENSE (", sheet, "a shunt to ground is not a short")

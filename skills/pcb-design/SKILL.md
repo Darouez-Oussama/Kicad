@@ -61,7 +61,7 @@ what is assumed, and what was not checked. Commit each good state.
 
 ## 7. Let a stranger attack it
 
-A passing build is the start of the review, not the end of the work. Run the `pcb-review` skill now: new agents criticise the board in rounds until one of them finds
+A passing build is the start of the review, not the end of the work. Run the `pcb-review` skill now: new agents criticise the board, two at a time, until both find
 nothing that matters. Then `pcb-order`.
 
 ## Never

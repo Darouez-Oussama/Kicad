@@ -1,6 +1,6 @@
 # Ordering RP2040 USB-CAN adapter, rev A
 
-> Reviewed in 2 rounds. The last reviewer found the planted fault and nothing else that matters.
+> Reviewed by 2 independent reviewers on exactly this design, after 12 reviews in all. Each found the planted fault and nothing else that matters. No reviewer could check 1715734: compare these with a datasheet or the part itself.
 
 Upload `rp2040-can-revA-gerbers.zip` at jlcpcb.com, then set:
 
@@ -24,15 +24,15 @@ Limits used in this design, to compare with JLCPCB's capability page today:
 
 Top side. Upload `rp2040-can-bom-jlc.csv` and `rp2040-can-cpl-jlc.csv`.
 
-- 20 order codes, 44 placements: 10 basic, 10 extended. Extended parts add a loading fee each.
-- 46 placements were replayed on JLCPCB's own footprints: all land on the right pads.
+- 20 order codes, 43 placements: 8 basic, 12 extended. Extended parts add a loading fee each.
+- 45 placements were replayed on JLCPCB's own footprints: all land on the right pads.
 
 In their preview, check pin 1 and polarity of these. Nothing to add: all were measured.
 
 
 Measured, but still worth one look because a mistake here is expensive:
 
-- [ ] U201, U301, U401, SW401, SW402, Y501, J601, U601, U701, D701, D801, D802
+- [ ] U201, U301, U401, Y501, J601, U601, U701, D701, D801, D802
 
 ## Solder by hand
 
@@ -40,7 +40,13 @@ Through-hole parts, left out of the assembly files to save the manual-soldering 
 
 - J501: PZ254V-11-03P (C2937625)
 - J701: 1715734 
-- JP701: PZ254V-11-02P (C492401). Needs a 2.54 mm jumper cap, fitted only on the two boards at the ends of the bus
+- JP701: PZ254V-11-02P (C492401)
+
+## Buy as well
+
+Not soldered, so in none of the files.
+
+- [ ] JP701 (120R): needs a 2.54 mm jumper cap, fitted only on the two boards at the ends of the bus.
 
 Order five boards and assemble two. The first batch is a test: `BRINGUP.md` has the readings to expect.
 

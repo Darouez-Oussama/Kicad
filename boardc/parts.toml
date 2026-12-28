@@ -43,6 +43,8 @@ vout = 3.3
 amps = 1.0
 dropout = 0.36
 theta = 110.0          # K/W, minimum copper
+cin = "1u"                                      # what the datasheet recommends. Behind a USB plug more is too much
+cout = "4.7u"                                   # stable from 2.2 uF on
 
 [AO4407A]
 symbol = "Transistor_FET:FDS9435A"       # same pinout: 1-3 source, 4 gate, 5-8 drain
@@ -83,6 +85,8 @@ lcsc = "C32677"
 maker = "ProTek"
 seen = "jlc"
 about = "TVS for two bus lines, -7 V and +12 V standoff, 75 pF"
+hold = 12.0
+lets = 26.0            # volts at 17 A, 8/20 us
 
 [SMBJ33A]
 symbol = "Device:D_Zener"
@@ -129,6 +133,32 @@ lcsc = "C81598"
 maker = "Semtech"
 seen = "jlc"
 about = "Signal diode 100 V"
+
+[MMBT3906LT1G]
+symbol = "Transistor_BJT:MMBT3906"
+footprint = "Package_TO_SOT_SMD:SOT-23"
+lcsc = "C53444"
+maker = "onsemi"
+seen = "jlc"
+about = "PNP transistor, 40 V, 200 mA"
+
+[RC2512FK-7W120RL]
+symbol = "Device:R"
+footprint = "Resistor_SMD:R_2512_6332Metric"
+lcsc = "C7276687"
+maker = "YAGEO"
+seen = "jlc"
+about = "120 ohm 1 % 2 W 2512, stands 14.5 V for good"
+watts = 2.0
+
+["HoJLR2512-3W-200mR-1%"]
+symbol = "Device:R"
+footprint = "Resistor_SMD:R_2512_6332Metric"
+lcsc = "C2903473"
+maker = "Milliohm"
+seen = "jlc"
+about = "0.2 ohm 1 % 3 W 2512 current sense"
+watts = 3.0
 
 ["0466002.NRHF"]
 symbol = "Device:Fuse"
@@ -215,6 +245,7 @@ assemble = "hand"
 ["X322512MSB4SI"]
 symbol = "Device:Crystal_GND24"
 footprint = "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm"
+metal = [-0.35, -1.25, 0.35, 1.25]        # no foreign track between the pads
 lcsc = "C9002"
 maker = "YXC"
 seen = "jlc"
@@ -227,6 +258,7 @@ c0 = 5.0
 ["ABM8-272-T3"]
 symbol = "Device:Crystal_GND24"
 footprint = "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm"
+metal = [-0.35, -1.25, 0.35, 1.25]        # no foreign track between the pads
 lcsc = "C20625731"
 maker = "Abracon"
 seen = "jlc"
@@ -239,6 +271,7 @@ c0 = 7.0               # largest shunt capacitance usual for this family
 ["X322525MMB4SI"]
 symbol = "Device:Crystal_GND24"
 footprint = "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm"
+metal = [-0.35, -1.25, 0.35, 1.25]        # no foreign track between the pads
 lcsc = "C70582"
 maker = "YXC"
 seen = "jlc"
@@ -319,6 +352,36 @@ theta_ja = 35.0
 tj = 130.0
 assemble = "hand"
 
+[TCAN3414DR]
+symbol = "Interface_CAN_LIN:TCAN334"            # the same eight pins
+footprint = "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
+datasheet = "https://www.ti.com/lit/ds/symlink/tcan3414.pdf"
+lcsc = "C22396693"
+maker = "Texas Instruments"
+seen = "jlc"
+about = "3.3 V CAN transceiver, 5 Mbit/s, bus pins stand +-58 V, lets go of the bus when TXD hangs low"
+amps = 0.07
+bus = 58.0
+
+[NUP2105LT1G]
+symbol = "Power_Protection:NUP2105L"
+footprint = "Package_TO_SOT_SMD:SOT-23"
+lcsc = "C14486"
+maker = "onsemi"
+seen = "jlc"
+about = "TVS for the two lines of a CAN bus, 24 V standoff, 44 V at 8 A, 30 pF"
+hold = 24.0
+lets = 44.0
+
+[SN65HVD233DR]
+symbol = "Interface_CAN_LIN:SN65HVD233"
+lcsc = "C61643"
+maker = "Texas Instruments"
+seen = "jlc"
+about = "3.3 V CAN transceiver, 1 Mbit/s, bus pins stand +-36 V"
+amps = 0.07
+bus = 36.0
+
 [SN65HVD230DR]
 symbol = "Interface_CAN_LIN:SN65HVD230"
 lcsc = "C12084"
@@ -327,6 +390,16 @@ seen = "jlc"
 about = "3.3 V CAN transceiver, 1 Mbit/s"
 amps = 0.07
 
+[THVD2450DR]
+symbol = "Interface_UART:THVD1400D"             # the same eight pins
+datasheet = "https://www.ti.com/lit/ds/symlink/thvd2450.pdf"
+lcsc = "C2672621"
+maker = "Texas Instruments"
+seen = "jlc"
+about = "RS-485 transceiver, 3-5.5 V, bus pins stand +-70 V, idle bus reads high without bias"
+amps = 0.06
+bus = 70.0
+
 [THVD1400DR]
 symbol = "Interface_UART:THVD1400D"
 lcsc = "C3235232"
@@ -334,6 +407,7 @@ maker = "Texas Instruments"
 seen = "jlc"
 about = "RS-485 transceiver, 500 kbit/s, 3-5.5 V, idle bus reads high without bias, bus pins +-16 V and 12 kV contact"
 amps = 0.06
+bus = 16.0
 
 [SP3485EN]
 symbol = "Interface_UART:SP3485EN"
@@ -343,13 +417,14 @@ seen = "jlc"
 about = "3.3 V RS-485 transceiver, 10 Mbit/s"
 amps = 0.06
 
-["KMR231GLFS"]
-symbol = "Switch:SW_Push_Shielded"
-footprint = "Button_Switch_SMD:SW_Push_1P1T-SH_NO_CK_KMR2xxG"      # the G in the name is a ground pin
-lcsc = "C99271"
+["KMR232NGULCLFS"]
+symbol = "Switch:SW_Push"
+footprint = "Button_Switch_SMD:SW_Push_1P1T_NO_CK_KMR2"      # NG in the name: no ground pin
+lcsc = "C221681"
 maker = "C&K"
 seen = "jlc"
-about = "Tactile switch 4.2 x 2.8 mm"
+about = "Tactile switch 4.2 x 2.8 mm, low-current contacts"
+wet = 0.001                                     # mA. The ordinary KMR231GLFS wants 1 mA, more than any usual pull-up gives
 
 ["B4B-XH-A"]
 symbol = "Connector_Generic:Conn_01x04"
@@ -528,6 +603,7 @@ jlc = ["10", "33", "49.9", "120", "220", "270", "390", "499", "680", "1k", "1.5k
 "4.7n" = "C53987"
 "10n" = "C57112"
 "100n" = "C14663"
+"470n" = "C1623"
 "1u" = "C15849"
 "2.2u" = "C23630"
 
@@ -543,11 +619,12 @@ jlc = ["10", "33", "49.9", "120", "220", "270", "390", "499", "680", "1k", "1.5k
 "4.7n" = 50
 "10n" = 50
 "100n" = 50
+"470n" = 25
 "1u" = 50
 "2.2u" = 16
 
 [C0603.seen]
-jlc = ["12p", "30p", "100p", "470p", "10n", "100n", "1u", "2.2u"]
+jlc = ["12p", "30p", "100p", "470p", "10n", "100n", "470n", "1u", "2.2u"]
 
 [C0805]
 "100n" = "C28233"

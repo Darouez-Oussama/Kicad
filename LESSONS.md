@@ -58,3 +58,18 @@ Lessons 15 to 36 come from about a month of generated boards. The details are in
 | 48 | A diode's leakage, or the pull-up of D+ through the ESD array, charges an open USB port. A host that finds voltage there does not switch on. | test:test_an_open_usb_port_is_empty |
 | 49 | Solder mask is no insulation under a metal connector shell. | test:test_nothing_but_ground_under_a_metal_shell |
 | 50 | A shorted motor lead takes a path that the current sensor does not see. A capacitor's voltage was checked, its ripple current was not. | test:test_motor_bridge_survives_its_surroundings |
+| 51 | A fault that was drawn into the schematic but not into the copper was found by all 12 reviewers, because two papers disagreed. A test must look like the real thing. | test:test_a_turned_part_agrees_with_the_copper |
+| 52 | One clean review is weak evidence: the first reviewers found 10 of 14 faults that were there. | test:test_two_clean_reviews_end_the_loop |
+| 53 | Whoever made the fault must not be the one who dismisses it. | test:test_the_designer_cannot_call_a_serious_finding_wrong_alone |
+| 54 | "Not checked" was written in every review and read by nobody. | test:test_what_nobody_could_check_is_said_aloud |
+| 55 | A fault was fixed on the RS-485 board and left on two CAN boards, because fixing it would have reopened their reviews. A process must not reward silence. | test:test_a_real_fault_is_carried_to_boards_with_the_same_part |
+| 56 | A fuse saves the wires, not the transistor: 6 ms to open, 100 us to live. Protection that has to be fast must not need firmware either. | test:test_motor_bridge_survives_its_surroundings |
+| 57 | A 12 V TVS sat on a bus next to a 14.5 V supply terminal. Four reviewers found it independently, after two earlier ones had called it untidy. | test:test_a_bus_wire_may_touch_the_supply_beside_it |
+| 58 | "Untidy" six times over is a limit that is missed on every board. When strangers keep pointing at the same thing, look again. Changing the part beat changing the resistors: the reset pin of an STM32 has no resistor to change. | test:test_buttons_carry_the_current_their_contacts_need |
+| 59 | Two connectors side by side carry the same words. Look for a label beside its pin, not by its text. | test:test_labels_are_exchanged_at_the_right_one_of_two_neighbours |
+| 60 | An answer "fixed" that happened to be true once is not fixed. The range of a connector along its edge was a starting point and not a rule, so a later build undid it. | test:test_a_connector_stays_in_its_range_of_the_edge |
+| 61 | 10 uF in and 10 uF out is a habit, not a calculation. Behind a USB plug it is twice what the port has to charge. | test:test_a_usb_port_is_not_overloaded_at_plug_in |
+| 62 | A result that is handed in twice must not count for somebody else. | test:test_the_same_file_is_not_booked_to_another_open_review |
+| 63 | A claim about a terminal ("stands 24 V") holds only if everything on that wire was asked, not only the parts that are there to protect it. | test:test_everything_on_a_bus_terminal_stands_the_supply_beside_it |
+| 64 | The tool said that two reviewers had missed a fault which both had described. A judge that compares words must know how people write. | test:test_a_fault_is_recognised_as_people_write_it |
+| 65 | A surge clamp close to the terminal is not yet in the way of the surge: the track decides. | test:test_a_clamp_behind_the_chip_is_measured |

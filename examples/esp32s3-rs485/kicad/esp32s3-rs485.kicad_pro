@@ -226,14 +226,6 @@
       },
       {
         "netclass": "Signal",
-        "pattern": "/Interfaces/RS485_A_U"
-      },
-      {
-        "netclass": "Signal",
-        "pattern": "/Interfaces/RS485_B_U"
-      },
-      {
-        "netclass": "Signal",
         "pattern": "RS485_RX"
       },
       {

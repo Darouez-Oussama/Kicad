@@ -3,6 +3,47 @@ from .. import calc, catalogue
 from .base import C, R, add, at
 
 
+def _trip(b, mcu, u, vmotor, vs, amps, name, sheet):
+    """Overcurrent switch-off for a bridge that has none: a shunt in its supply, a transistor that sees 0.6 V across it, and the break input of the PWM timer.
+
+    The bulk capacitor and the flyback diodes sit in front of the shunt, so that nothing can feed a short past it."""
+    b.group("Motor overcurrent trip", sheet)
+    ohm, big = 0.2, b.nets[vmotor]
+    b.net(vs, kind="power", v=(0, big.v[1]), amps=amps, dT=20, drop=0.05, weight=1.5, area=True)
+    rs = add(b, "R", "HoJLR2512-3W-200mR-1%", {"1": vmotor, "2": vs}, value="0.2 1% 3W", near=at(u, "4", 9, 5, mine="2", why="shunt at the bridge"), draws={vmotor: amps})
+    rs.watts, rs.tol = amps ** 2 * ohm, 0.01
+    b.nets[vs].source = (rs.ref, "2")
+    base, out, net = f"{name}_TRIP_B", f"{name}_TRIP_C", f"{name}_TRIP"
+    for n in (base, out):
+        b.net(n, v=(0, big.v[1]), weight=0.8)
+    q = add(b, "Q", "MMBT3906LT1G", {"E": vmotor, "B": base, "C": out}, near=[at(rs, "1", 5, 4, mine="2", why="sees the voltage of the shunt")])
+    R(b, "1k", vs, base, near=at(q, "1", 4, 4, mine="2"))
+    C(b, "4.7n", base, vmotor, near=at(q, "1", 4, 4))
+    R(b, "22k", out, net)
+    R(b, "10k", net, "GND")
+    b.net(net, v=(0, 3.5), weight=0.8)
+    add(b, "D", "BAT54S,215", {"1": "GND", "2": str(mcu.vdd), "3": net}, near=at(mcu.part, "@" + net, 9, 3, mine="3", why="clamp before the pin"), value="BAT54S")
+    # A silicon transistor needs 0.65 V +- 0.05 V at 25 C for the 0.2 mA of its load, 2 mV less for each kelvin.
+    hot, cold = b.ambient[1] + b.board_rise + 10, b.ambient[0]
+    lo, hi = (0.60 - 0.002 * (hot - 25)) / (ohm * 1.01), (0.70 + 0.002 * (25 - cold)) / (ohm * 0.99)
+    b.calc("Trip current, lowest", lo, "A", amps * 1.05, None, f"(0.60 V - 2 mV/K x {hot - 25:g} K) / 0.2 ohm", "above both motors at full load, so that it never trips in normal use")
+    b.calc("Trip current, highest", hi, "A", None, 4.0, f"(0.70 V + 2 mV/K x {25 - cold:g} K) / 0.2 ohm", "both bridges together at their 2 A limit")
+    b.calc("Time to switch off", 3 * 1e3 * 4.7e-9 * 1e6 + 3, "us", None, 100, "3 R C of the base filter + 3 us turn-off of the L298", "ST L298: 3 A for 100 us, not repetitive")
+    b.calc("Trip level at the pin at the lowest supply", (big.work or big.v)[0] * 10 / 32, "V", 0.7 * 3.366, None, "V x 10k / (10k + 22k)", "STM32 V_IH = 0.7 V_DD")
+    b.calc("Shunt heat", amps ** 2 * ohm, "W", None, 1.5, "I^2 R", "half of the 3 W rating")
+    b.note("Above about 3 A the transistor raises the break input of the PWM timer, which switches both enables off without firmware. Set BKE, BKP = 1, AOE = 0, and re-arm by hand.")
+    # the battery, which the chip cannot see while it runs from USB
+    sense = f"{vmotor}_SENSE"
+    b.net(sense, kind="analog", v=(0, 3.5), weight=0.7)
+    R(b, "47k", vmotor, sense)
+    R(b, "12k", sense, "GND")
+    C(b, "10n", sense, near=at(mcu.part, "@" + sense, 6, 3, why="filter at the converter pin"))
+    add(b, "D", "BAT54S,215", {"1": "GND", "2": str(mcu.vdd), "3": sense}, near=at(mcu.part, "@" + sense, 9, 2, mine="3", why="clamp before the pin"), value="BAT54S")
+    b.calc("Motor supply at the converter", (big.work or big.v)[1] * 12.12 / (12.12 + 46.53), "V", None, 3.23, "V x 12k / (12k + 47k), 1 % parts", "full scale 3.3 V - 2 %")
+    mcu.adc([sense])
+    return net
+
+
 def l298(b, mcu, vmotor, v5, amps, names=("LEFT", "RIGHT"), edge="N", slide=(), pwm_khz=8, sheet="Motors"):
     """L298N driving two DC motors. amps: worst continuous current of one motor.
 
@@ -10,7 +51,8 @@ def l298(b, mcu, vmotor, v5, amps, names=("LEFT", "RIGHT"), edge="N", slide=(), 
     k = catalogue.part("L298N")
     b.group("L298N dual H-bridge", sheet)
     work = b.nets[vmotor].work or b.nets[vmotor].v
-    pins = {"Vs": vmotor, "Vss": v5, "GND": "GND"}
+    vs = f"{vmotor}_BRIDGE"
+    pins = {"Vs": vs, "Vss": v5, "GND": "GND"}
     sig = {}
     for ch, (n, (i1, i2, en, o1, o2, s)) in enumerate(zip(names, (("IN1", "IN2", "EnA", "OUT1", "OUT2", "SENSE_A"), ("IN3", "IN4", "EnB", "OUT3", "OUT4", "SENSE_B")))):
         sig[n] = dict(fwd=f"{n}_FWD", rev=f"{n}_REV", pwm=f"{n}_PWM", a=f"{n}_OUT+", b=f"{n}_OUT-", sense=f"{n}_SENSE", adc=f"{n}_CURRENT")
@@ -22,7 +64,7 @@ def l298(b, mcu, vmotor, v5, amps, names=("LEFT", "RIGHT"), edge="N", slide=(), 
         b.net(q["pwm"], edge_ns=5)
     drop = k["drop_1a"] + (k["drop_2a"] - k["drop_1a"]) * max(0, amps - 1) if amps > 1 else k["drop_1a"] * max(amps, 0.5)
     heat = 2 * amps * drop + work[1] * k["is"] + 5 * k["iss"]
-    u = add(b, "U", "L298N", pins, edge=edge, slide=slide, face="N", overhang=0.0, draws={v5: k["iss"], vmotor: 2 * amps + 0.05}, gap=1.5)
+    u = add(b, "U", "L298N", pins, edge=edge, slide=slide, face="N", overhang=0.0, draws={v5: k["iss"], vs: 2 * amps + 0.05}, gap=1.5)
     u.watts, u.heatsink = heat, True
     b.accept("erc", "ground_pin_not_ground", f"{u.ref} Pin 9", "the L298 calls its 5 V logic supply Vss")
     room = k["tj"] - (b.ambient[1] + 10)
@@ -36,13 +78,15 @@ def l298(b, mcu, vmotor, v5, amps, names=("LEFT", "RIGHT"), edge="N", slide=(), 
     b.calc("L298 heat, both motors", heat, "W", None, 25, "2 I V_CEsat + quiescent", "ST L298: 25 W total at 75 C case")
     b.calc("Heatsink needed", need, "K/W", 2.0, None, "(T_jmax - T_ambient - 10) / P - R_jc - R_interface",
            "R_jc 3 K/W from the datasheet, 0.5 K/W for a greased pad", why="Without a heatsink the part would run away: 35 K/W to air")
+    u.says = "HEATSINK!"
     u.note = f"Needs a heatsink of {need:.0f} K/W or better bolted to its tab, which is at GND. The tab is flush with the board edge, so that the heatsink stays outside"
     b.note(f"L298N loses up to {drop:.1f} V and {heat:.1f} W. Bolt a heatsink of {need:.0f} K/W or better to its tab (the tab is at GND).")
-    C(b, "100n", vmotor, near=at(u, "4", 6, 8, why="ST: 100 nF at V_S"))
+    C(b, "100n", vs, near=at(u, "4", 6, 8, why="ST: 100 nF at V_S"))
     C(b, "100n", v5, near=at(u, "9", 6, 8, why="ST: 100 nF at V_SS"))
     cap = catalogue.part("EEHZA1V101P")
-    add(b, "C", "EEHZA1V101P", {"1": vmotor, "2": "GND"}, value="100u 35V", near=at(u, "4", 14, 4, why="takes the PWM ripple"))
+    add(b, "C", "EEHZA1V101P", {"1": vmotor, "2": "GND"}, value="100u 35V", near=at(u, "4", 18, 3, why="takes the PWM ripple"))
     b.calc("Ripple current of the bridge's capacitor", 2 * amps * 0.5, "A", None, 0.6 * cap["ripple"], "2 x I / 2: both motors in phase at half duty, all of it from the capacitor", f"{cap['about']}, about 60 % of that at {pwm_khz} kHz")
+    trip = _trip(b, mcu, u, vmotor, vs, 2 * amps + 0.05, names[0].rpartition("_")[0] + "MOTOR", sheet)
     outs, enables = [], []
     for i, n in enumerate(names):
         q = sig[n]
@@ -72,8 +116,8 @@ def l298(b, mcu, vmotor, v5, amps, names=("LEFT", "RIGHT"), edge="N", slide=(), 
         mcu.io(q["fwd"], q["rev"])
     k2 = catalogue.part("0466002.NRHF")
     b.calc("Motor fuse loading", amps / k2["amps"], "", None, 0.75, "I / I_rated", "Littelfuse: run at 75 % or less at 25 C")
-    b.note("A fast 2 A fuse in every motor lead: a lead shorted to ground takes a path that the sense resistors do not see, and one bridge stands 2 A. Stall is for the firmware: "
-           "let the converter's watchdog switch the enables off above 2 A.")
+    b.note("A fast 2 A fuse in every motor lead keeps a shorted lead from burning. The bridge itself is saved by the trip at its supply, because a lead that touches ground takes "
+           "a path the sense resistors do not see. Stall is for the firmware: let the converter's watchdog switch the enables off above 2 A.")
     pwr = amps ** 2 * 0.1
     b.calc("Sense resistor heat", pwr, "W", None, 1.0, "I^2 R", "half of the 2 W rating")
     b.calc("Sense voltage", amps * 0.1, "V", None, 2.0, "I R", "ST L298: V_sens up to 2.3 V")
@@ -81,7 +125,7 @@ def l298(b, mcu, vmotor, v5, amps, names=("LEFT", "RIGHT"), edge="N", slide=(), 
     b.calc("PWM frequency", pwm_khz, "kHz", None, 25, "chosen", "ST L298: 25 kHz typical, 40 kHz maximum commutation")
     b.calc("Enables off while the MCU is in reset", 10e3 * 30e-6 * 1000, "mV", None, 800, "10 k pull-down x 30 uA leakage budget", "L298 V_en low below 1.5 V")
     b.apart.append((u.ref, mcu.part.ref, 30, 2.0))            # 7 W and motor edges against a crystal and a converter
-    mcu.pwm("motor PWM", enables)
+    mcu.pwm("motor PWM", enables, trip=trip)
     mcu.adc([sig[n]["adc"] for n in names])
     return u, outs
 

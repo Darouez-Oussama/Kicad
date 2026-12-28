@@ -8456,8 +8456,8 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "7f849fea-e1aa-50d0-aee6-102682e6f33a")
-		(property "Reference" "TP2101"
+		(uuid "7661733b-54d9-57a3-a913-1ab8578d5ccf")
+		(property "Reference" "TP2201"
 			(at 336.82 65.126 0)
 			(effects
 				(font
@@ -8530,12 +8530,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "e0295de6-fb50-536e-95d1-76dee0337cc3")
+			(uuid "b86b69b3-a6a5-516f-b204-ef112eb58300")
 		)
 		(instances
 			(project "diffdrive-eth"
 				(path "/28329a04-5976-5c76-9353-66085afc5623/0c8c8957-7b69-5530-a734-3d1af44d106e"
-					(reference "TP2101")
+					(reference "TP2201")
 					(unit 1)
 				)
 			)
@@ -8616,8 +8616,8 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "7ab2545d-6549-5cd4-85d9-38460e2367c3")
-		(property "Reference" "TP2102"
+		(uuid "58013676-6693-5347-9ffa-5718751b0bc3")
+		(property "Reference" "TP2202"
 			(at 349.52 65.126 0)
 			(effects
 				(font
@@ -8690,12 +8690,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "35ff840a-df2c-57d6-a574-33a556cd86cb")
+			(uuid "d4471a81-4964-535e-804f-9d4574793da9")
 		)
 		(instances
 			(project "diffdrive-eth"
 				(path "/28329a04-5976-5c76-9353-66085afc5623/0c8c8957-7b69-5530-a734-3d1af44d106e"
-					(reference "TP2102")
+					(reference "TP2202")
 					(unit 1)
 				)
 			)
@@ -8776,8 +8776,8 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "85952287-de83-5bb5-b83f-3fb3d55e3c1a")
-		(property "Reference" "TP2103"
+		(uuid "8c7eaf6c-d5c8-5f85-b5a2-5ee7772f5ca9")
+		(property "Reference" "TP2203"
 			(at 360.95 65.126 0)
 			(effects
 				(font
@@ -8850,12 +8850,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "4e143c0b-8f82-5231-95ee-6403521274d1")
+			(uuid "efedfd2a-8e9d-5048-ad08-95179c4fe527")
 		)
 		(instances
 			(project "diffdrive-eth"
 				(path "/28329a04-5976-5c76-9353-66085afc5623/0c8c8957-7b69-5530-a734-3d1af44d106e"
-					(reference "TP2103")
+					(reference "TP2203")
 					(unit 1)
 				)
 			)
@@ -8936,8 +8936,8 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "9a3b7ba5-79e7-5fdd-9060-e052f03fe475")
-		(property "Reference" "TP2104"
+		(uuid "3b0f7c8c-6732-59fe-8558-63a34f356232")
+		(property "Reference" "TP2204"
 			(at 372.38 65.126 0)
 			(effects
 				(font
@@ -9010,12 +9010,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "31adf457-4619-5291-b563-e111042d565a")
+			(uuid "1575b3c0-94a0-5500-8c24-9201237dd0f1")
 		)
 		(instances
 			(project "diffdrive-eth"
 				(path "/28329a04-5976-5c76-9353-66085afc5623/0c8c8957-7b69-5530-a734-3d1af44d106e"
-					(reference "TP2104")
+					(reference "TP2204")
 					(unit 1)
 				)
 			)
@@ -9096,8 +9096,8 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "b078e699-cc19-5494-85fd-3b5c6679daec")
-		(property "Reference" "TP2105"
+		(uuid "c287aea4-4f7f-5ac7-b7c8-94f699c97316")
+		(property "Reference" "TP2205"
 			(at 385.08 65.126 0)
 			(effects
 				(font
@@ -9170,12 +9170,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "91941e35-c941-568f-9fdb-bf13b572ca86")
+			(uuid "b9d4a61f-3610-52f3-947a-c60e71275dbe")
 		)
 		(instances
 			(project "diffdrive-eth"
 				(path "/28329a04-5976-5c76-9353-66085afc5623/0c8c8957-7b69-5530-a734-3d1af44d106e"
-					(reference "TP2105")
+					(reference "TP2205")
 					(unit 1)
 				)
 			)

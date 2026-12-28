@@ -1,5 +1,6 @@
 """The board as data: parts, nets, currents, and every calculation that justified them."""
 import re
+import sys
 from collections import OrderedDict
 from dataclasses import dataclass, field
 
@@ -29,6 +30,7 @@ class Net:
     cls: str = ""               # net class, filled by rules.py
     work: tuple = ()            # voltage range in normal use, when v includes surges
     fuse: float = 0.0           # rating of the fuse that protects this copper, A
+    area: bool = False          # a short, heavy supply whose pins a wide track cannot reach: give it copper on the inner power layer
 
     def __str__(self):
         return self.name
@@ -75,7 +77,8 @@ class Part:
     rots: tuple = (0, 90, 180, 270)
     labels: dict = field(default_factory=dict)   # pad number -> silkscreen text
     tol: float = 0.0
-    note: str = ""
+    note: str = ""                   # "Needs a ..." puts it on the shopping list of the order sheet
+    says: str = ""                   # words printed beside it, for the hands that finish the board
     x: float = 0.0
     y: float = 0.0
     rot: float = 0.0
@@ -151,6 +154,16 @@ def eng(x, unit=""):
     return f"{x:.3g}{unit}"
 
 
+def _block():
+    """The function in boardc.blocks that is at work, so that a fault found in it can be traced to other boards."""
+    f, name = sys._getframe(2), ""
+    while f:
+        if f.f_globals.get("__name__", "").startswith("boardc.blocks"):
+            name = f.f_code.co_name
+        f = f.f_back
+    return name
+
+
 class Board:
     def __init__(self, name, size, stackup="JLC04161H-7628", title="", rev="A", ambient=(0, 40), corner=2.0,
                  holes="M3", company="", rise_limit=45.0, board_rise=15.0):
@@ -177,7 +190,7 @@ class Board:
     def group(self, title, sheet=None):
         """Parts that follow belong to this functional block."""
         if title not in self.groups:
-            self.groups[title] = {"sheet": sheet or title, "notes": [], "index": len(self.groups) + 1}
+            self.groups[title] = {"sheet": sheet or title, "notes": [], "index": len(self.groups) + 1, "block": _block()}
         self._group = title
         return title
 

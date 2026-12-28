@@ -22,7 +22,7 @@ Each row says what it rests on:
 | Inserting a part in the middle of the design | Every later R and C was renumbered, and more than 100 nets had to be routed again | References are numbered per block | Lived |
 | CPL from KiCad's origins, corrected with a rotation table | Diodes, headers and connectors turned or shifted in the preview, found one at a time over several uploads | Each part's rotation measured on JLCPCB's own footprint | Lived |
 | Tools, caches, autosaves and archives in the same git repository | 15 GB of history, files over GitHub's limit, stuck adds | Tools are installed, not committed | Lived |
-| A team of AI agents handing work to each other | Useful as an independent reviewer. As a designer it repeated work and lost state when a session ended | One designer. A new reviewer for each round, with a planted fault to prove that it looked, and state in files | Lived |
+| A team of AI agents handing work to each other | Useful as an independent reviewer. As a designer it repeated work and lost state when a session ended | One designer. Two new reviewers for each round, with a planted fault to prove that they looked, a judge for disputes, and state in files | Lived |
 
 ## What worked, and was kept
 
