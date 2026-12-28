@@ -8,6 +8,7 @@ two papers, which proves nothing about a reviewer. So only faults are used that 
   part     a part that fits the pads and does something else
   legend   two pins of a connector with each other's name
   slit     a cut through the ground plane under a fast signal
+  missing  a part that is not there at all. Only before the layout, and only the last number of its kind in a block, so that no gap in the numbers gives it away
 
 Calculations and notes of the block are left out of the pack when they would give the fault away."""
 import copy
@@ -41,6 +42,7 @@ TWISTS = [("+", "-"), ("H", "L"), ("A", "B"), ("5V", "GND"), ("3V3", "GND")]
 SAYS = {                                                               # words that show that a finding is about this kind of fault
     "turned": r"revers|turned|backward|wrong way|orient|polarit|cathode|anode|rotat|180",
     "legend": r"label|legend|silk|print|mark|name|exchang|swap",
+    "missing": r"missing|\bno\b|\bnot\b|without|absent|lack|need|omit|nothing|nowhere|\bneither\b",
     "slit": r"slit|slot|gap|split|cut|void|broken|interrupt|unbroken|plane|return",
 }
 
@@ -74,6 +76,8 @@ def found(f, plant):
         return near and re.search(SAYS["slit"], text, re.I) is not None
     if not refs & {str(w).partition(".")[0] for w in plant["where"]}:
         return False
+    if plant.get("kind") == "missing":                 # nobody can name the number of a part that is not there: its neighbours, and what it would be
+        return re.search(SAYS["missing"], text, re.I) is not None and any(re.search(w, text, re.I) for w in plant["words"])
     if plant.get("kind") in SAYS:
         return re.search(SAYS[plant["kind"]], text, re.I) is not None
     return _says(text, plant["words"])
@@ -103,8 +107,41 @@ def candidates(b, tree=None):
             for a, z in TWISTS:
                 if a in by and z in by and not (a == "A" and "5V" in by):                # A and B of an encoder only turn its count round
                     out.append(Fault("legend", [p.ref], f"{p.ref} ({p.value}): the labels {a} and {z} exchanged", [a, z], (by[a], by[z])))
-    if tree is not None:
-        out += slits(b, tree)
+    return out + (slits(b, tree) if tree is not None else missing(b))
+
+
+CALLED = {"D": [r"diode|clamp|TVS|surge|flyback|free-?wheel|suppress|protect|schottky"], "R": [r"resistor|pull|terminat"], "C": [r"capacitor|decoupl|bypass|\bcaps?\b|[un]F\b"]}
+
+
+def missing(b):
+    """Parts whose absence does harm: a diode that protects, a resistor that holds a line, a capacitor that a datasheet asks for."""
+    from . import bench
+    last = {}
+    for p in b.parts.values():
+        if p.assemble != "none" and (m := re.fullmatch(r"([RCD])(\d+)\d\d", p.ref)):
+            last[m[1], m[2]] = max(last.get((m[1], m[2]), p.ref), p.ref)
+    c = bench.Circuit(b)
+    held = {*c.quiet_nets(), *(net for ref, pins in c.names.items() for names, net in pins if re.search(r"^CC\d?$|SDA|SCL", names[0]) or re.search(r"SDA|SCL", net))}
+    met = {(d.ref, d.id) for d in bench.asks(b, c) if d.ok}
+    out = []
+    for ref in last.values():
+        p, asked = b.parts[ref], set()
+        nets = [n for n in p.pins.values() if b.nets[n].kind != "ground"]
+        if ref[0] == "D":
+            if "LED" in p.symbol:
+                continue
+        elif ref[0] == "R":
+            others = [q for q in b.parts.values() if q.ref[0] == "R" and q.ref != ref and set(q.pins.values()) & (set(nets) & held)]
+            if not set(nets) & held or others or not {b.nets[n].kind for n in p.pins.values()} & {"power", "ground"}:
+                continue
+        else:
+            bad = copy.copy(b)
+            bad.parts = type(b.parts)((r, q) for r, q in b.parts.items() if r != ref)
+            asked = {d.ref for d in bench.asks(bad) if not d.ok and (d.ref, d.id) in met}
+            if not asked:
+                continue
+        near = [q.ref for q in b.parts.values() if q.ref != ref and any(n in q.pins.values() and (q.group == p.group or b.nets[n].kind != "power") for n in nets)]
+        out.append(Fault("missing", [ref, *dict.fromkeys([*asked, *near, *nets])], f"{ref} ({p.value}) between {' and '.join(dict.fromkeys(p.pins.values()))} is left out", CALLED[ref[0]]))
     return out
 
 
@@ -146,6 +183,11 @@ def spoil(b, fault):
     """A copy of the board with the fault, and the groups whose notes and calculations would betray it."""
     bad, hide = copy.deepcopy(b), set()
     if fault.kind == "slit":
+        return bad, hide
+    if fault.kind == "missing":
+        hide.add(bad.parts.pop(fault.where[0]).group)
+        for g in hide:
+            bad.groups[g]["notes"] = []
         return bad, hide
     p = bad.parts[fault.where[0]]
     if fault.kind == "turned":

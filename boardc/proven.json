@@ -1,5 +1,14 @@
 {
  "blocks": {
+  "2ce613933d17b664": {
+   "title": "+12V measurement",
+   "boards": [
+    "greenhouse"
+   ],
+   "loads": {
+    "greenhouse": "3.234 to 12.6 V, air 0 to 50 C"
+   }
+  },
   "65d0c1a71092f054": {
    "title": "10/100 Ethernet PHY",
    "boards": [
@@ -60,11 +69,20 @@
    "title": "3.3 V buck, 0.45 A",
    "boards": [
     "diffdrive-eth",
-    "esp32s3-rs485"
+    "greenhouse"
    ],
    "loads": {
     "diffdrive-eth": "up to 0.45 A, 3.234 to 24.2 V, air 0 to 40 C",
-    "esp32s3-rs485": "up to 0.7 A, 3.234 to 24.2 V, air 0 to 50 C"
+    "greenhouse": "up to 0.7 A, 3.234 to 24.2 V, air 0 to 50 C"
+   }
+  },
+  "dd5e40820b404d1f": {
+   "title": "3.3 V buck, 0.7 A",
+   "boards": [
+    "esp32s3-rs485"
+   ],
+   "loads": {
+    "esp32s3-rs485": "up to 0.7 A, 3.234 to 27.4 V, air 0 to 50 C"
    }
   },
   "6f88989a2787a3d5": {
@@ -132,6 +150,33 @@
     "pocket-robot": "up to 1.75 A, 2.75 to 5.5 V, air 0 to 40 C"
    }
   },
+  "2a4ace99b9e068dc": {
+   "title": "Connections between the blocks",
+   "boards": [
+    "diffdrive-eth"
+   ],
+   "loads": {
+    "diffdrive-eth": ""
+   }
+  },
+  "fdf3ef917629503c": {
+   "title": "Connections between the blocks",
+   "boards": [
+    "esp32s3-rs485"
+   ],
+   "loads": {
+    "esp32s3-rs485": ""
+   }
+  },
+  "c236cda59aaa5a59": {
+   "title": "Connections between the blocks",
+   "boards": [
+    "greenhouse"
+   ],
+   "loads": {
+    "greenhouse": ""
+   }
+  },
   "4a2654df55f8d5b1": {
    "title": "Connections between the blocks",
    "boards": [
@@ -150,31 +195,13 @@
     "rp2040-can": ""
    }
   },
-  "a188ad79e0688210": {
-   "title": "Connections between the blocks",
-   "boards": [
-    "diffdrive-eth"
-   ],
-   "loads": {
-    "diffdrive-eth": ""
-   }
-  },
-  "29d8ae7a8a3fa9bc": {
+  "8379dfab9ea3bed4": {
    "title": "Connections between the blocks",
    "boards": [
     "stm32g4-sensor"
    ],
    "loads": {
     "stm32g4-sensor": ""
-   }
-  },
-  "2d0228f5cbc98b18": {
-   "title": "Connections between the blocks",
-   "boards": [
-    "esp32s3-rs485"
-   ],
-   "loads": {
-    "esp32s3-rs485": ""
    }
   },
   "db6482e1bfe69bed": {
@@ -190,11 +217,31 @@
    "title": "ESP32-S3 module",
    "boards": [
     "esp32s3-rs485",
+    "greenhouse",
     "pocket-robot"
    ],
    "loads": {
     "esp32s3-rs485": "up to 0.5 A, 3.234 to 3.366 V, air 0 to 50 C",
+    "greenhouse": "up to 0.5 A, 3.234 to 3.366 V, air 0 to 50 C",
     "pocket-robot": "up to 0.5 A, 3.2 to 3.4 V, air 0 to 40 C"
+   }
+  },
+  "11a1c38a43bd110c": {
+   "title": "Fan switch",
+   "boards": [
+    "greenhouse"
+   ],
+   "loads": {
+    "greenhouse": "up to 0.3 A, 3.234 to 12.6 V, air 0 to 50 C"
+   }
+  },
+  "771a1725f0063f3a": {
+   "title": "I2C connector (Qwiic)",
+   "boards": [
+    "greenhouse"
+   ],
+   "loads": {
+    "greenhouse": "up to 0.1 A, 3.234 to 3.366 V, air 0 to 50 C"
    }
   },
   "2a4d0c4748c54cef": {
@@ -246,7 +293,7 @@
     "pocket-robot": "up to 0.001 A, 3.2 to 3.4 V, air 0 to 40 C"
    }
   },
-  "607e7bb6a028012b": {
+  "568f81438b1a92bf": {
    "title": "Motor overcurrent trip",
    "boards": [
     "diffdrive-eth"
@@ -255,7 +302,16 @@
     "diffdrive-eth": "up to 2.05 A, 0 to 24.4 V, air 0 to 40 C"
    }
   },
-  "b47e57ac56b259e4": {
+  "5b4aeec4664fe7e1": {
+   "title": "Power entry 11.4-12.6 V",
+   "boards": [
+    "greenhouse"
+   ],
+   "loads": {
+    "greenhouse": "up to 1.6 A, 11.4 to 12.6 V, air 0 to 50 C"
+   }
+  },
+  "c8d16301dbb9bf67": {
    "title": "Power entry 9-12.6 V",
    "boards": [
     "diffdrive-eth"
@@ -264,7 +320,7 @@
     "diffdrive-eth": "up to 2.8 A, 9 to 12.6 V, air 0 to 40 C"
    }
   },
-  "e5c9118082254823": {
+  "c0ca43b538f9107f": {
    "title": "Power entry 9-14.5 V",
    "boards": [
     "esp32s3-rs485",
@@ -282,6 +338,15 @@
    ],
    "loads": {
     "pocket-robot": "2.75 to 4.5 V, air 0 to 40 C"
+   }
+  },
+  "9d6a73cb5d138fe3": {
+   "title": "Pump switch",
+   "boards": [
+    "greenhouse"
+   ],
+   "loads": {
+    "greenhouse": "up to 1 A, 3.234 to 12.6 V, air 0 to 50 C"
    }
   },
   "b4b75694697873a6": {
@@ -385,12 +450,23 @@
     "diffdrive-eth": "up to 0.01 A, 3.234 to 3.366 V, air 0 to 40 C"
    }
   },
+  "d730f62eeba1bcbc": {
+   "title": "Soil 2 input",
+   "boards": [
+    "greenhouse"
+   ],
+   "loads": {
+    "greenhouse": "up to 0.01 A, 3.234 to 3.366 V, air 0 to 50 C"
+   }
+  },
   "c10f655f4972c60a": {
    "title": "Status LED",
    "boards": [
+    "greenhouse",
     "pocket-robot"
    ],
    "loads": {
+    "greenhouse": "air 0 to 50 C",
     "pocket-robot": "air 0 to 40 C"
    }
   },
@@ -429,10 +505,12 @@
    "title": "USB-C device",
    "boards": [
     "esp32s3-rs485",
+    "greenhouse",
     "pocket-robot"
    ],
    "loads": {
     "esp32s3-rs485": "up to 0.5 A, 4.4 to 5.5 V, air 0 to 50 C",
+    "greenhouse": "up to 0.5 A, 4.4 to 5.5 V, air 0 to 50 C",
     "pocket-robot": "up to 0.5 A, 4.4 to 5.5 V, air 0 to 40 C"
    }
   },
@@ -445,13 +523,22 @@
     "rp2040-can": "up to 0.5 A, 4.4 to 5.5 V, air 0 to 45 C"
    }
   },
-  "9cbdb449d9fee30e": {
+  "aec7b67bee32ac6b": {
+   "title": "VSYS from +12V or VBUS",
+   "boards": [
+    "greenhouse"
+   ],
+   "loads": {
+    "greenhouse": "up to 0.8 A, 3.85 to 24.2 V, air 0 to 50 C"
+   }
+  },
+  "72dddd0674c7fe37": {
    "title": "VSYS from VIN or VBUS",
    "boards": [
     "esp32s3-rs485"
    ],
    "loads": {
-    "esp32s3-rs485": "up to 0.8 A, 3.85 to 24.2 V, air 0 to 50 C"
+    "esp32s3-rs485": "up to 0.8 A, 3.85 to 27.4 V, air 0 to 50 C"
    }
   },
   "b0c32207c48d6292": {
@@ -550,11 +637,39 @@
    ],
    [
     "diffdrive-eth",
-    "A cell plugged in the wrong way round within about 2 s of unplugging a good one, without USB, meets not only C402 but also the 40 uF of VSYS, because the charger's battery FET is on when there is no input; this situation was not simulated."
+    "Same mechanism, different parts. Not present here: a Li-ion cell, a charger with a battery FET, and any path from VSYS (D401 SS14 blocks VSYS -> VMOT). BAT54S (D1501, D1502) only clamps MOTOR_TRIP and VMOT_SENSE and plays no part. (the same kind of fault was first found on pocket-robot)"
+   ],
+   [
+    "diffdrive-eth",
+    "Same input circuit: J201.1 - F201 (5 A) - Q201 (AO4407A) - VMOT, with D201 (SMBJ15A) from VMOT to GND and no overvoltage disconnect. Q201's gate goes to GND through R201 with only the 12 V zener D202, so Q201 conducts for any correct polarity. (the same kind of fault was first found on greenhouse)"
+   ],
+   [
+    "esp32s3-rs485",
+    "Same block: J201.1 - F201 - Q201 (D to S) - VIN, with D201 SMBJ15A from VIN (pad 1) to GND (pad 2). J201 is a screw terminal that takes the wires of any adapter; only the print 'VIN 9-14.5V' warns, and '12 V, never 24 V' is an assumption in BRIEF.md. (the same kind of fault was first found on greenhouse)"
+   ],
+   [
+    "greenhouse",
+    "A short between the two pump (or fan) terminals while the switch is on is limited by nothing on the board: with a stiff adapter the AO3400A gets more than its 30 A pulse rating and possibly more than 150 C, and the 5 A fuse does not open."
+   ],
+   [
+    "greenhouse",
+    "A 24 V (or 19 V) adapter with the same 5.5 x 2.1 mm plug fits J201, and then D201 has to carry the adapter's whole current continuously, because nothing on the board disconnects it."
+   ],
+   [
+    "greenhouse",
+    "With the 12 V input connected the wrong way round, the base-emitter junction of Q202 gets more reverse voltage than its 5 V limit, because D201 conducts forwards and R204 and R202 pull the base towards GND while the emitter sits at -12 V."
+   ],
+   [
+    "greenhouse",
+    "A short from +12V to GND (a loose PUMP + or FAN + wire touching GND) does not open the 5 A fuse with a 5 A adapter, and the collapsing input takes the gate drive away from Q201, which then stays half on and takes most of the heat."
    ],
    [
     "stm32g4-sensor",
-    "A cell plugged in the wrong way round within about 2 s of unplugging a good one, without USB, meets not only C402 but also the 40 uF of VSYS, because the charger's battery FET is on when there is no input; this situation was not simulated."
+    "There is no charger, battery FET or VSYS here, but the same situation exists at the supply input, and it was not checked beyond a voltage. Q201 (AO4407A, D=VIN_F, S=VIN, G=VIN_GATE) is the reverse-polarity switch. Behind it sit C301 10 uF (8.8 uF at bias) + C302 on VIN, with only R201 10k to GND and D202 on the gate. (the same kind of fault was first found on pocket-robot)"
+   ],
+   [
+    "stm32g4-sensor",
+    "Same chain: J201.1 - F201 (0451001, 1 A) - Q201 (AO4407A, conducts with correct polarity) - VIN - D201 (SMBJ15A) to GND, with nothing that disconnects on overvoltage. (the same kind of fault was first found on greenhouse)"
    ]
   ],
   "esp32s3": [
@@ -589,6 +704,28 @@
    [
     "diffdrive-eth",
     "The 2 A motor fuses are far too slow to save the L298N when a motor lead touches ground, and the low-side sense resistors cannot see that fault, so nothing on the board limits it within the bridge's ratings."
+   ],
+   [
+    "diffdrive-eth",
+    "The overcurrent trip can act when both motors start together: 2 x 1.5 A = 3.0 A flows through R1501, and the trip level lies between 2.5 and 3.8 A."
+   ],
+   [
+    "diffdrive-eth",
+    "One trip measures the sum of both bridges and acts only at 3.47 to 3.76 A, so a single L298N bridge can carry far more than its 2 A DC without the trip acting, and the board note that the trip saves the bridge is true only for a hard short."
+   ],
+   [
+    "diffdrive-eth",
+    "A motor lead that touches battery plus is not seen by the trip, because that current enters at the output and leaves through the lower transistor and never passes R1501."
+   ]
+  ],
+  "load_switch": [
+   [
+    "greenhouse",
+    "A short between the two pump (or fan) terminals while the switch is on is limited by nothing on the board: with a stiff adapter the AO3400A gets more than its 30 A pulse rating and possibly more than 150 C, and the 5 A fuse does not open."
+   ],
+   [
+    "greenhouse",
+    "A short from +12V to GND (a loose PUMP + or FAN + wire touching GND) does not open the 5 A fuse with a 5 A adapter, and the collapsing input takes the gate drive away from Q201, which then stays half on and takes most of the heat."
    ]
   ],
   "rp2040": [

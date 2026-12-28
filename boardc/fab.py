@@ -10,7 +10,7 @@ from collections import OrderedDict
 
 from pcbgate import kicad
 
-from . import __version__, jlcpart
+from . import __version__, bench, jlcpart, needs
 from .place import turn
 
 # Turn of JLCPCB's part against KiCad's footprint, by package family. A guess for parts that were never measured.
@@ -134,13 +134,38 @@ def export(board, pro, checks, lock, commit="", extra=None, log=print):
     return bad, guessed
 
 
+def needs_page(board):
+    """What the board was designed for, who said so, and what the reviewers would have asked."""
+    from . import review
+    if not board.outside:
+        return []
+    t = ["## What it was designed for", "", "Read this before the money goes out. Whatever is assumed, nobody has confirmed: compare it with what you will really connect, and say so if it differs.", "",
+         "| Connector | What | In numbers | Who said so |", "|---|---|---|---|",
+         *[f"| {at} | {what}{'. ' + why[0].upper() + why[1:] if why else ''} | {nums} | {'**assumed**' if said == 'assumed' else said} |" for at, what, nums, said, why in needs.table(board)], ""]
+    if asked := review.asked(board):
+        t += ["The last reviewer would have asked you:", "", *[f"- [ ] {q}" for q in asked], ""]
+    return t
+
+
+def _unconfirmed(board):
+    """What is only assumed and has no margin: see needs.tight()."""
+    from .build import load
+    if not board.folder or not (board.folder / "board.py").exists() or not board.outside:
+        return []
+    b = load(board.folder)
+    return needs.tight(b, bench.run(b).rows)
+
+
 def _reviewed(board):
     from . import review
     good, line = review.status(board)
     gone, _ = review.unchecked(board)
     danger = [w for w, released in board.hazards if len(released.split()) < 3]
-    if danger:
-        return "> **Do not order yet.** A qualified person has to release this first: " + " ".join(danger) + " " + line + "."
+    ask = _unconfirmed(board)
+    first = (["A qualified person has to release this: " + " ".join(danger)] if danger else []) + (
+        ["The user has to confirm what this board stands or falls with: " + " ".join(f"{at}: {what}. {text}." for at, what, text in ask)] if ask else [])
+    if first:
+        return "> **Do not order yet.** " + " ".join(first) + " " + line + "."
     return ("> " if good else "> **Do not order yet.** ") + line + "." + (f" No reviewer could check {', '.join(gone)}: compare these with a datasheet or the part itself." if gone else "")
 
 
@@ -149,7 +174,7 @@ def stamp(board):
     path = board.folder / "fab" / "ORDER.md"
     if path.exists():
         t = path.read_text(encoding="utf-8").split("\n")
-        at = next((i for i, l in enumerate(t) if l.startswith("> ") and ("Reviewed " in l or "Do not order yet" in l)), None)
+        at = next((i for i, l in enumerate(t) if i < 6 and l.startswith("> ")), None)
         if at is not None:
             t[at] = _reviewed(board)
             path.write_text("\n".join(t), encoding="utf-8")
@@ -169,6 +194,7 @@ def order_page(board, out, rows, lock, n, bad, guessed, checks, commit):
     W, H = board.size
     hole, ring = min([(lim["drill"], lim["via"])] + [(q.drill, min(q.w, q.h)) for p in board.parts.values() for q in p.fp.pads if q.drill and q.kind == "thru_hole"])
     t = [f"# Ordering {board.title}, rev {board.rev}", "", _reviewed(board), ""]
+    t += needs_page(board)
     if fails:
         t += ["> **Do not order.** These checks failed:", *[f"> - {c.area}: {c.name}: {c.detail}" for c in fails], ""]
     t += [f"Upload `{board.name}-rev{board.rev}-gerbers.zip` at jlcpcb.com, then set:", "", "| Field | Value | Why |", "|---|---|---|",

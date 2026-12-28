@@ -79,12 +79,13 @@ def spin(x, y, deg):
     return x * c + y * s, -x * s + y * c
 
 
-def measure(rec, footprint, pins, polar):
+def measure(rec, footprint, pins, polar, spare=()):
     """Lay JLCPCB's pads over the KiCad footprint.
 
-    pins: {number: name} of the KiCad symbol. polar: the part has a polarity. Returns a dictionary of facts."""
+    pins: {number: name} of the KiCad symbol. polar: the part has a polarity. spare: pads of theirs that ours leaves out on purpose. Returns a dictionary of facts."""
     fp = library.footprint(footprint, _extra())
     theirs, names, facts = read(rec)
+    theirs = [q for q in theirs if q[0] not in spare]
     ours = defaultdict(list)
     for p in fp.pads:
         if p.number and p.kind != "np_thru_hole":
@@ -131,7 +132,9 @@ def measure(rec, footprint, pins, polar):
             err = max(min(math.dist((x + t[0], y + t[1]), a) for a in A) for x, y in R)
             if best is None or err < best[0] - 1e-6:
                 best = (err, th, t)
-        note = (note + " pads are numbered differently, matched by position").strip()
+        more = sorted(set(E) - set(K))
+        note = (note + (f" their footprint also has pad {', '.join(more)}, and ours has no copper there. Choose a KiCad footprint with that pad, or, if the maker allows to leave it out, write spare = {json.dumps(more)} into parts.toml"
+                        if more and set(K) < set(E) and len(common) >= 3 else " pads are numbered differently, matched by position")).strip()
     if not byshape and len(common) < len(E):             # what they number and we do not must still meet a pad
         R = [(x, y) for n, x, y in theirs if n and n not in K for x, y in [spin(x, y, best[1])]]
         best = (max([best[0]] + [min(math.dist((x + best[2][0], y + best[2][1]), a) for a in loose) for x, y in R]), *best[1:])
@@ -241,7 +244,7 @@ def lock(folder=None):
 
 
 def key(p):
-    return f"{p.lcsc}|{p.footprint.split(':')[1]}"
+    return f"{p.lcsc}|{p.footprint.split(':')[1]}" + (f"|without {','.join(p.spare)}" if p.spare else "")
 
 
 def is_polar(p):
@@ -265,7 +268,7 @@ def survey(board, log=print, shared=False):
             log(f"  {p.lcsc} ({p.value}): not measured, {e}")
             continue
         try:
-            m = measure(rec, p.footprint, {q.number: q.name for q in p.sym.pins}, is_polar(p))
+            m = measure(rec, p.footprint, {q.number: q.name for q in p.sym.pins}, is_polar(p), p.spare)
         except (KeyError, ValueError, IndexError, TypeError) as e:
             log(f"  {p.lcsc} ({p.value}): record not understood, {type(e).__name__} {e}")
             continue

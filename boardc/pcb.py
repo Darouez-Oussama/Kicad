@@ -103,7 +103,12 @@ class Writer:
                 for q in kids(pts, "xy"):
                     x, y = turn(float(q[1]), float(q[2]), rot)
                     q[1:] = [x + p.x + OX, y + p.y + OY]
-                kid(n, "layers")[1:] = [Q(l) for l in self.b.layers]
+                on = kid(n, "layers") or kid(n, "layer")
+                here = [l for l in self.b.layers if l in on or "*.Cu" in on] + [l for l in on[1:] if not l.endswith(".Cu")]
+                if not here:                                             # it speaks of inner layers that this board does not have
+                    continue
+                if on[0] == "layers":
+                    on[1:] = [Q(l) for l in here]
             if n[0] == "pad" and n[1]:
                 net = self.pin_net.get(f"{p.ref}.{n[1]}")
                 if net and net.startswith("unconnected-("):              # the netlist export shows the slash that the board file must escape

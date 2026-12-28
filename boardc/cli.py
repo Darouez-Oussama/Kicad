@@ -9,7 +9,7 @@ from pathlib import Path
 
 from pcbgate.kicad import GateError
 
-from . import __version__, bench, build, circuit, fab, gates, jlcpart, library
+from . import __version__, bench, build, circuit, fab, gates, jlcpart, library, sheets
 from .model import DesignError
 
 
@@ -95,7 +95,7 @@ def cmd_review(a):
               f"then: boardc review {a.board} --findings {path / 'findings.json'}")
         return 0
     if a.answer:
-        f = review.answer(b, *a.answer, user=a.user_said or "")
+        f = review.answer(b, *a.answer, user=a.user_said or "", rule=a.rule or "")
         print(f"{f['id']} {f['answer']}: {f['why']}")
         told = review.carry(b, f)
         if told:
@@ -207,6 +207,17 @@ def cmd_parts(a):
     return 1 if left or any(not lock[k]["ok"] for k in n & set(lock)) else 0
 
 
+def cmd_cards(a):
+    """Compare the cards with the datasheets: seconds, and no opinion."""
+    rows = sheets.board(build.load(a.board))
+    for name, verdict, what in rows:
+        if verdict != "ok" or a.all:
+            print(f"  {'LOOK' if verdict == 'look' else verdict:5} {name}: {what}")
+    n = [v for _, v, _ in rows]
+    print(f"{n.count('ok')} of {len(n)} cards stand on the pages they name" + (f", {n.count('look')} to look at" if "look" in n else "") + (f", {n.count('none')} that a machine cannot compare" if "none" in n else ""))
+    return 1 if "look" in n else 0
+
+
 def cmd_adopt(a):
     """Take part positions from the KiCad board after moving things by hand, so that the next build keeps them."""
     b = build.load(a.board)
@@ -244,6 +255,7 @@ def main(argv=None):
     flag = dict(action="store_true")
     add("new", cmd_new, "start a board from the template")
     add("bench", cmd_bench, "try the circuit in a simulator before it is placed: every supply, every wrong wire", (["--all"], dict(action="store_true", help="show the demands that are met, too")))
+    add("cards", cmd_cards, "compare the figures of the cards with the datasheets, and find typical values taken for limits", (["--all"], dict(action="store_true", help="show the good ones, too")))
     add("calc", cmd_calc, "run the calculations only, in seconds")
     add("build", cmd_build, "calculate, place, route, check, solve the copper, write report and fab/",
         (["--seconds"], dict(type=float, default=60, help="time for the placement search, roughly")), (["--replace"], dict(**flag, help="search a new placement even if the design is unchanged")),
@@ -253,6 +265,7 @@ def main(argv=None):
     add("check", cmd_check, "judge the KiCad files as they are, for example after hand routing", (["--fast"], flag))
     add("review", cmd_review, "independent review: packs for two new reviewers, their findings, your answers",
         (["--findings"], dict(metavar="FILE", help="read a reviewer's findings.json")), (["--answer"], dict(nargs=3, metavar=("ID", "fixed|wrong|accepted", "WHY"), help="answer one finding")),
+        (["--rule"], dict(metavar="WORDS", help="with fixed: words from the demand or situation with which the bench finds this fault now. Boards that meet it need no agent")),
         (["--user-said"], dict(metavar="WORDS", help="with accepted: the user's own words. Only the user may accept a serious fault")), (["--judge"], dict(**flag, help="pack what the designer calls wrong for a neutral agent")),
         (["--ask"], dict(**flag, help="pack only the questions that faults of other boards raise, for one new agent")), (["--answers"], dict(metavar="FILE", help="read its answers.json")),
         (["--verdict"], dict(metavar="FILE", help="read the judge's verdict.json")),

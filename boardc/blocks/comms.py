@@ -203,8 +203,8 @@ def rs485(b, mcu, vdd, edge="W", slide=(), name="RS485", sheet="Interfaces"):
     return u, j
 
 
-def qwiic(b, mcu, vdd, edge="E", slide=(), khz=400, cable_pf=100, name="I2C", sheet="Interfaces"):
-    """I2C on the 4-pin JST-SH connector used by Qwiic and STEMMA QT."""
+def qwiic(b, mcu, vdd, edge="E", slide=(), khz=400, cable_pf=100, name="I2C", sheet="Interfaces", outside=False):
+    """I2C on the 4-pin JST-SH connector used by Qwiic and STEMMA QT. outside: the cable leaves the box, where people touch what hangs on it."""
     b.group("I2C connector (Qwiic)", sheet)
     lo, hi = calc.i2c_pullup(3.3, cable_pf + 40, khz)
     r = "2.2k"
@@ -213,5 +213,9 @@ def qwiic(b, mcu, vdd, edge="E", slide=(), khz=400, cable_pf=100, name="I2C", sh
             labels={"1": "GND", "2": "3V3", "3": "SDA", "4": "SCL"}, value="QWIIC")
     for n in ("SDA", "SCL"):
         R(b, r, vdd, f"{name}_{n}")
+        if not outside:
+            b.stands(f"{name}_{n}", "a keyed plug on a short cable inside the device, for ready-made sensor boards that are wired the same way. The pull-ups hold it at 3.3 V")
+    if outside:
+        add(b, "U", "USBLC6-2SC6", {"1": f"{name}_SDA", "6": f"{name}_SDA", "3": f"{name}_SCL", "4": f"{name}_SCL", "2": "GND", "5": vdd}, near=at(j, "3", 6, 6, mine="1", why="takes the spark at the plug"))
     mcu.i2c("I2C", f"{name}_SDA", f"{name}_SCL")
     return j

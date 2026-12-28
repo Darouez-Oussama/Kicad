@@ -17,12 +17,15 @@ Only things that `pcbgate` and KiCad do **not** prove. For each line write the e
 - [ ] Logic levels match in both directions; open-drain outputs have pull-ups
 - [ ] Crystal load capacitors calculated, crystal close to its pins
 - [ ] Exposed pad connected as its datasheet says, with vias
+- [ ] Every part of the maker's reference circuit is there, or its absence has a reason
 
 ## Outside world
 - [ ] Each connector: pin 1, mating side, cable order, and gender, against the real part
 - [ ] TX goes to RX; the label on the silkscreen says whose TX it is
 - [ ] ESD protection on every line a person can touch, placed at the connector
 - [ ] Relay, motor and solenoid loads have a path for their turn-off current
+- [ ] Each load works at the lowest supply, and its start melts no fuse and trips no limit
+- [ ] A supply plug or its bare wires cannot go into another connector, or do no harm there
 
 ## Layout
 - [ ] Switching regulator matches its datasheet layout figure

@@ -68,8 +68,8 @@ A check that cannot run counts as a failure.
 
 ## The circuit first
 
-Reviewers have looked at finished boards of this tool 44 times. They found 23 serious faults, and every one was in the circuit. None was in the placement or in the copper. So the circuit
-now has to be finished before anything is placed, while a change costs a minute:
+Reviewers have looked at finished boards of this tool 44 times. They found 23 serious faults, and every one was in the circuit. None was in the placement or in the copper, although
+13 remarks about the copper called it untidy. So the circuit now has to be finished before anything is placed, while a change costs a minute:
 
 ```
 request ─► datasheets read once, facts on cards ─► circuit ─► virtual bench ─► one independent check of all of it ─► layout, once
@@ -78,19 +78,35 @@ request ─► datasheets read once, facts on cards ─► circuit ─► virtua
 **Cards.** [`cards.toml`](../boardc/cards.toml) holds what the datasheets say, with page numbers: the limits of every pin, what a pin does before firmware runs, and what the part demands around it. A
 demand that nothing meets stops the build. A part without a card does too.
 
-**The virtual bench.** [`bench.py`](../boardc/bench.py) turns the circuit into a simulation, with the ngspice that comes with KiCad, and mistreats it:
+`boardc cards` compares every figure with the page that the card names, and notices when it stands in the column of typical values. On its first day it found a limit that no datasheet gives: 5.5 V for a pin
+that stands 3.63. It cannot tell whether somebody read the right row.
+
+**What will be connected.** [`expect.toml`](../examples/greenhouse/expect.toml) has one entry for each connector: which pump, with which current while it runs and at the start, whether it has a coil, and who
+said so. A connector without an entry stops the build. An assumption that leaves less than a fifth of its limit keeps the order sheet closed until the user has confirmed it, because the board stands or falls
+with it.
+
+**The virtual bench.** [`bench.py`](../boardc/bench.py) turns the circuit into a simulation, with the ngspice that comes with KiCad. First it uses the board as intended: each load starts, gets what it needs at
+the lowest supply, stands still in reset, and is switched off with the current of its coil still flowing. Then it mistreats it:
 
 - every combination of supplies, lowest and highest, in reset, running and switched off
 - a supply connected the wrong way round, with and without the others
 - the highest supply, or ground, on every wire of every connector, and across every pair
 - motor leads that touch ground or each other while they are driven
 - a live cable that is plugged in, whose inductance rings with the capacitors
-- the battery's plug in a wider socket of the same series, on every pair of its pins
+- the battery's plug in a wider socket of the same series, on every pair of its pins, and the wires of a supply in every other screw terminal. A supply with any other kind of plug is not tried elsewhere
 - a slide switch on its way, with all contacts bridged, unless its datasheet promises that it opens first
 
 Every pin, resistor, diode, transistor and capacitor is then compared with its limits. That takes about a second. All 18 kinds of faults that the reviews had found are put back into the
 circuits in [`tests/test_bench.py`](../tests/test_bench.py), and the bench sees each one. It was written with those faults in mind, so that proves less than it seems. But on its first day it also
 found one that six reviewers had left open: a live USB plug rings to 8.2 V, and the regulator behind it stood 6.5 V.
+
+**What it had not asked.** An agent that was told to look for weaknesses in this method built a new board with it, a greenhouse controller, and then nine wrong versions of it. All nine passed: a pump without a
+flyback diode, a pump that runs in reset, a transistor that never switches on, a fuse that melts at the start. The bench had only asked how a board fails, never whether it does its job, and its rules were tied to
+the blocks of this library, so a circuit from outside had none. Now they look at the nets. The wrong boards are kept in [`tests/test_mistakes.py`](../tests/test_mistakes.py), with others since, and each has to be
+stopped. A mistake that somebody finds later is added there first.
+
+Five of those mistakes were then hidden in one board, with one planted fault more, and given to a new reviewer who saw the tool's old verdict that all was well. That reviewer found all six in four minutes. So the
+check by a stranger does see what is missing. The numbers of a green build do not: "163 of 163" says that 163 questions were answered well, and nothing about the question that nobody asked.
 
 **What no layout can change.** Before the placement the build also compares the heat with the size of the board, walks the wiring that `expect.toml` asks for with all pins still open, and lays
 JLCPCB's pads over the footprints. A placement then gets a heat map before it is routed. On five routed boards that estimate was 0.4 to 2.5 K too high, never too low.
@@ -121,6 +137,23 @@ whole board, and each is a rule now that every later board is held to. The layou
 They are judged before it now, and supply areas are computed as they will be poured, so the first or second placement usually passes. The copper has not had a full review since the last changes, only the circuit has. One board is little
 evidence, and none of it is a measurement.
 
+**And on the next one.** [`greenhouse`](../examples/greenhouse) was made after the bench had learned to ask whether a board does its job. All of this happened before anything was placed:
+
+- The bench stopped the first draft in a second: the wires of the supply would have fitted into the pump terminal. The board got a round plug for its adapter.
+- Two checks of the whole circuit and two of what had changed. All four found their planted fault. The first three also found something that mattered, each time something else:
+  - two pump wires that touch destroy the transistor, which then stays on, and the pump runs for ever
+  - adapters for 19 and 24 V have the same plug. The surge clamp burns, and no fuse melts
+  - in the circuit that cures this, a hand calculation had left out a path
+  - the plus wire of the pump on ground pulls the adapter down, and with it the gates of the input transistors
+- The fourth found nothing that mattered. Pump and fan now have switches that limit their current and tell it, and a second transistor keeps a wrong supply out. Then came the layout, and the third placement
+  passed every check.
+- The question about the wrong supply went to the other boards by itself. All three with such an input had the gap, after a dozen reviews each. While that was being cured, a reviewer of
+  the largest board saw that its two motors never start alone: together they could have tripped the protection.
+
+So a board is still not right at the first thought. It is right before the layout, and what it taught is a rule for every board after it. The wrong versions of this one are kept as tests, more than twenty of them.
+
+When a fault has become a rule of the bench (`--answer 3.1 fixed "..." --rule "a short to ground"`), the bench answers for the other boards, and no agent has to be asked.
+
 ## Review by strangers
 
 None of the rules notices a wrong idea that the board follows perfectly. For a finished board that must not fail, [`review.py`](../boardc/review.py) runs a loop with two reviewers:
@@ -134,7 +167,7 @@ boardc review ─► two packs, a different fault planted in each ─► two new
 - The reviewers are new agents each time. They get the request, pin tables, schematic, copper plots, pictures, and the datasheet of every part by its order code. They
   do not get the design conversation, other reviews or the project folder, because those would tell them what the designer believed.
 - Each pack contains one planted fault: a part turned round, a value wrong by ten, a part that fits the pads and does something else, two labels exchanged, or a cut
-  through the ground plane under a fast signal. [`plant.py`](../boardc/plant.py) draws it into every document, so comparing them with each other does not find it.
+  through the ground plane under a fast signal. In the check of a circuit it can also be a part that is not there at all. [`plant.py`](../boardc/plant.py) draws it into every document, so comparing them with each other does not find it.
 - Every part needs an answer. What nobody could check is printed on the order sheet.
 - The designer cannot close a serious finding alone. If they call it wrong, a neutral agent rules on it. Only the user can accept a fault, and their words are printed
   on the order sheet, where they will notice words they never said. The tool cannot check who typed them.

@@ -25,6 +25,22 @@ class Docs(unittest.TestCase):
             for link in re.findall(r"\]\((?!https?:|#)([^)#]+)", page.read_text()):
                 self.assertTrue((page.parent / link).exists(), f"{page.relative_to(ROOT)} -> {link}")
 
+    def test_everything_the_tool_reads_is_in_the_package(self):
+        """Installed with pip, the tool had no cards and stopped at every board. In the repository nobody noticed."""
+        import fnmatch
+        import tomllib
+        pats = tomllib.loads((ROOT / "pyproject.toml").read_text())["tool"]["setuptools"]["package-data"]["boardc"]
+        data = [str(f.relative_to(ROOT / "boardc")) for f in (ROOT / "boardc").rglob("*") if f.is_file() and f.suffix != ".py" and "__pycache__" not in f.parts]
+        self.assertIn("cards.toml", data)
+        self.assertEqual([f for f in data if not any(fnmatch.fnmatchcase(f, p) for p in pats)], [])
+
+    def test_the_template_is_a_finished_circuit(self):
+        """A new board must start from something that works, also after a rule was added."""
+        from boardc import bench, build
+        b = build.load(ROOT / "boardc/template")
+        r = bench.run(b)
+        self.assertEqual(b.problems() + build.on_paper(b, offline=True) + ([] if r.ok else r.lines()), [])
+
     def test_skills_stay_small(self):
         """Every description is loaded in every session, so the whole set must stay cheap."""
         files = list((ROOT / "skills").glob("*/SKILL.md"))

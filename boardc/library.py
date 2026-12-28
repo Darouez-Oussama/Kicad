@@ -88,8 +88,11 @@ class Symbol:
         return (min(xs), min(ys), max(xs), max(ys)) if xs else (0, 0, 0, 0)
 
 
+OWN = Path(__file__).with_name("symbols")                  # drawn for this tool from the pin tables of the datasheets
+
+
 def _symbol_text(lib, name, extra):
-    for root in [*extra, share() / "symbols"]:
+    for root in [*extra, OWN, share() / "symbols"]:          # own ones, for chips that KiCad has not drawn
         packed, unpacked = Path(root) / f"{lib}.kicad_sym", Path(root) / f"{lib}.kicad_symdir" / f"{name}.kicad_sym"
         if unpacked.exists():
             return parse(unpacked.read_text(encoding="utf-8"))
@@ -175,7 +178,7 @@ class Footprint:
     body: tuple
     smd: bool
     court_poly: list  # segments of the courtyard outline
-    keepouts: list = field(default_factory=list)   # polygons where the footprint forbids copper
+    keepouts: list = field(default_factory=list)   # (polygon, outer sides it holds on, {"tracks", "vias"} it forbids)
     ink: list = field(default_factory=list)        # boxes of the printed outlines
 
 
@@ -244,7 +247,13 @@ def footprint(lib_id, extra=()):
         court = (min(xs) - .25, min(ys) - .25, max(xs) + .25, max(ys) + .25)
     outline = [_points(n) for n in raw if isinstance(n, list) and n[0] in ("fp_line", "fp_rect", "fp_poly", "fp_circle", "fp_arc")
                and val(n, "layer") == "F.CrtYd"]
-    keepouts = [[tuple(map(float, q[1:3])) for q in kids(kid(kid(z, "polygon"), "pts"), "xy")] for z in kids(raw, "zone") if kid(z, "keepout")]
+    keepouts = []
+    for z in kids(raw, "zone"):
+        on = (kid(z, "layers") or kid(z, "layer") or [""])[1:]
+        sides = tuple(i for i, l in enumerate(("F.Cu", "B.Cu")) if l in on or "*.Cu" in on)
+        bans = {q[0] for q in (kid(z, "keepout") or [])[1:] if q[1] == "not_allowed"} & {"tracks", "vias"}
+        if sides and bans:
+            keepouts.append(([tuple(map(float, q[1:3])) for q in kids(kid(kid(z, "polygon"), "pts"), "xy")], sides, bans))
     ink = []
     for n in raw:
         if isinstance(n, list) and n[0] in ("fp_line", "fp_rect", "fp_poly", "fp_circle", "fp_arc") and val(n, "layer") == "F.SilkS":

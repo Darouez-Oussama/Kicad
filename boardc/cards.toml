@@ -11,6 +11,9 @@
 #   pull     {pin: "up 36k VCC"} resistors inside the part, at their weakest
 #   restless  pins that move or pull by themselves at power-up: mcu.io(net, quiet=True) avoids them
 #   quiet    {pin: ["high", "0.7*VCC"]} level the pin needs while nobody drives it, so that nothing happens by itself
+#   on       a MOSFET: the gate voltage from which rds is guaranteed. protected = true: it survives a short by itself, and limit is the least that it lets through
+#   computed {"abs PIN": how}  figures that the datasheet does not print because they follow from others. boardc cards compares all others with the PDF
+#   vth, vf, rds, leak   always the end of the range that is guaranteed, never the typical value. vth: the highest, because the transistor has to switch on
 #   asks     demands. Each has a check that the tool can do, or needs an answer in the block: b.answer("part", "id", "how it is met")
 #     cap     {pin, min, max}       capacitors from that pin's net to ground, together
 #     between {pins, min}           a capacitor between two pins
@@ -72,8 +75,8 @@ doc = "AOS AO4407A, p. 1 and 2"
 model = "pmos"
 vds = 30.0
 vgs = 25.0
-vth = -1.7
-rds = 0.014
+vth = -3.0
+rds = 0.038                                 # at 5 V, which every supply of these boards exceeds
 watts = 1.1
 
 [SMBJ15A]
@@ -83,8 +86,15 @@ vbr = 16.7
 slope = 0.31                            # ohm: 24.4 V at 24.6 A
 watts = 1.0
 
+[SMBJ17A]
+doc = "Littelfuse SMBJ series, p. 2"
+model = "tvs"
+vbr = 18.9
+slope = 0.4                             # ohm: 27.6 V at 21.8 A
+watts = 1.0
+
 [SMBJ33A]
-doc = "SMBJ series"
+doc = "SMBJ series, p. 3"
 model = "tvs"
 vbr = 36.7
 slope = 1.5                             # ohm: 53.3 V at 11.3 A
@@ -97,6 +107,20 @@ vbr = 11.4
 slope = 25                              # ohm: at 5 mA
 watts = 0.35
 
+[BZT52C15]
+doc = "MDD BZT52 series, p. 3"
+model = "zener"
+vbr = 14.25
+slope = 40                              # ohm: at 5 mA
+watts = 0.35
+
+[BZT52C13]
+doc = "MDD BZT52 series, p. 3"
+model = "zener"
+vbr = 12.35
+slope = 35                              # ohm: at 5 mA
+watts = 0.35
+
 ["BAT54S,215"]
 doc = "Nexperia BAT54 series, p. 2 and 3"
 model = "series pair"
@@ -107,9 +131,10 @@ amps = 0.2
 [SS14]
 doc = "MDD SS12-SS120, p. 1 and 2"
 model = "schottky"
+computed = { leak = "figure 2 x 3.3" }
 vf = [0.35, 0.01, 0.55, 1.0]
 vr = 40.0
-leak = 0.13e-3                          # at 14 V and 75 C, figure 2, typical
+leak = 0.43e-3                          # at 14 V and 75 C: figure 2 times 3.3, as far as the guaranteed 10 mA at 100 C lies above its curve
 amps = 1.0
 
 [SS36]
@@ -121,9 +146,9 @@ leak = 0.2e-3
 amps = 3.0
 
 [1N4148W]
-doc = "Semtech 1N4148W"
+doc = "Semtech 1N4148W, p. 1"
 model = "schottky"
-vf = [0.6, 0.001, 1.0, 0.1]
+vf = [0.715, 0.001, 0.855, 0.01]
 vr = 75.0
 amps = 0.15
 
@@ -132,6 +157,7 @@ doc = "onsemi MMBT3906L, p. 1 and 2"
 model = "pnp"
 vce = 40.0
 amps = 0.2
+vebo = 5.0
 
 [NUP2105LT1G]
 doc = "onsemi NUP2105L, p. 1 and 2"
@@ -148,14 +174,14 @@ slope = 0.75                            # ohm: 26 V at 17 A
 watts = 0.3
 
 [USBLC6-2SC6]
-doc = "ST USBLC6-2, p. 2"
+doc = "TECH PUBLIC USBLC6-2SC6, p. 2"          # a scan: read by eye
 model = "array"
 vbr = 6.0
-slope = 2.2                             # ohm: 17 V at 5 A
+slope = 5.0                             # ohm: 11 V at 1 A
 watts = 0.2
 
 ["0466002.NRHF"]
-doc = "Littelfuse 466, p. 2"
+doc = "Littelfuse 466, p. 1 and 2"
 model = "fuse"
 i2t = 0.2326
 ohm = 0.031
@@ -163,7 +189,8 @@ ohm = 0.031
 [fuse451]                                # every rating of the 451 series that the entry block picks from
 doc = "Littelfuse 451, p. 2"
 model = "fuse"
-i2t = { "1" = 0.6029, "2" = 0.53, "5" = 5.566 }
+i2t = { "1" = 0.459, "2" = 0.53, "3" = 1.65, "5" = 5.566, "7" = 10.32, "10" = 26.46 }
+computed = { "i2t 1" = "the lower of two editions: 0.459 in the sheet of the 5 A type, 0.6029 in that of the 1 A type" }
 
 ["LED red 0603"]
 doc = "KENTO KT-0603R, p. 3"
@@ -174,7 +201,7 @@ amps = 0.02
 ["LED green 0603"]
 doc = "KENTO KT-0603G, p. 3"
 model = "led"
-vf = 2.9
+vf = 2.5
 amps = 0.02
 
 [KMR232NGULCLFS]
@@ -209,6 +236,64 @@ vth = -1.3
 rds = 0.06
 watts = 0.9
 
+[TPS27S100BPWPR]
+doc = "TI TPS27S100, ZHCSHQ0B, p. 4 to 7"
+model = "highside"
+supply = "IN"
+abs = { IN = [-0.3, 40.0], EN = [-0.3, 7.0], DIAG_EN = [-0.3, 7.0], ILIM = [-0.3, 7.0], IMON = [-2.7, 6.5] }
+run = { IN = [5.0, 40.0] }
+rds = 0.166                             # at 150 C, 0.1 at 25
+on = 2.0                                # V at EN
+pull = { EN = "down 500k", DIAG_EN = "down 150k" }
+ratio = [2000, 500]                     # load current over the current of ILIM and of IMON
+reference = 1.233                       # V at ILIM
+spread = [[1.6, 0.18], [0.5, 0.28]]     # of the current limit: from 1.6 A, from 0.5 A
+clamp = 50.0                            # V from IN to OUT, at least
+computed = { rds = "p. 6", "abs IN" = "the sheet gives no lower limit", clamp = "p. 6" }
+asks = [
+    { id = "in", text = "100 nF at IN, p. 25", cap = { pin = "IN", min = "100n" } },
+    { id = "out", text = "22 nF at OUT against sparks, p. 25", cap = { pin = "OUT", min = "22n" } },
+    { id = "limit", text = "a resistor from ILIM to ground sets the limit, p. 17", res = { pin = "ILIM", lo = 300, hi = 5000 } },
+]
+
+[LM2903DR2G]
+doc = "TI SLCS005, the sheet behind this order code, p. 1 and 4. onsemi LM393/D says the same on its pages 2 and 3"
+model = "comparator"
+supply = "V+"
+abs = { "V+" = [-0.3, 36.0], "*" = [-0.3, 36.0] }
+run = { "V+" = [2.0, 36.0] }
+channels = [["1", "2", "3"], ["7", "6", "5"]]          # output, minus, plus
+computed = { "abs V+" = "the sheet gives no lower limit", "run V+" = "p. 1" }
+asks = [{ id = "vs", text = "100 nF at V+", cap = { pin = "V+", min = "100n" } }]
+
+[INA301A1IDGKR]
+doc = "TI SBOS713A (INA301), p. 3 to 6"
+model = "trip"
+supply = "VS"
+abs = { VS = [-0.3, 6.0], "IN*" = [-0.3, 40.0], LIMIT = [-0.3, "VS+0.3"], RESET = [-0.3, "VS+0.3"], OUT = [-0.3, "VS+0.3"], "~{ALERT}" = [-0.3, 6.0] }
+run = { VS = [2.7, 5.5], "IN*" = [0.0, 36.0] }
+gain = 20.0
+source = 80e-6                          # A into the resistor at LIMIT: 79.2 to 80.8
+computed = { "abs VS" = "the sheet gives no lower limit" }
+asks = [
+    { id = "vs", text = "100 nF at VS", cap = { pin = "VS", min = "100n" } },
+    { id = "pull", text = "ALERT is an open drain and needs a resistor to the supply, p. 3", res = { pin = "~{ALERT}", lo = 2000, hi = 100000 } },
+    { id = "reset", text = "RESET low: the output follows the current. High: it stays, p. 3", tied = { pin = "RESET" } },
+]
+
+[ZXMS6005DGTA]
+doc = "Diodes DS32247, p. 2 to 4"
+model = "nmos"
+vds = 60.0
+vgs = 6.0
+vth = 1.5
+rds = 0.25                              # at 3 V. The input needs 3.0 V, and draws up to 0.1 mA
+watts = 0.8
+on = 3.0                                # V at the gate, from which rds is guaranteed
+limit = 2.2                             # A, the least that its current limit lets through at 3 V. Usual is 5
+protected = true                        # a short up to 24 V: it limits, switches off when hot, and starts again
+computed = { watts = "1.3 W less 10.4 mW for each kelvin above 25 C, at 70 C" }
+
 [AO3400A]
 doc = "AOS AO3400A, p. 1 and 2"
 model = "nmos"
@@ -217,6 +302,7 @@ vgs = 12.0
 vth = 1.45
 rds = 0.032
 watts = 0.9
+on = 2.5
 
 ["0466003.NRHF"]
 doc = "Littelfuse 466, p. 1"
@@ -224,7 +310,7 @@ model = "fuse"
 i2t = 0.576
 
 [PCM12SMTR]
-doc = "C&K PCM, p. I-44"
+doc = "C&K PCM, p. 1 (I-44 of the catalogue)"
 model = "slide"
 amps = 0.3
 breaks_first = false                     # the sheet says nothing about it, so the bench bridges all contacts while the lever moves
@@ -274,6 +360,7 @@ asks = [
 
 [DRV8833PWPR]
 doc = "TI SLVSAR1E, p. 3 to 7, 10, 11 and 16"
+computed = { "abs ?OUT*" = "VM + 0.5 V, the body diode", "abs VCP" = "VM + 7 V, the charge pump" }
 model = "bridge"
 supply = "VM"
 abs = { VM = [-0.3, 11.8], "?OUT*" = [-0.5, 12.3], "?ISEN" = [-0.3, 0.5], VCP = [-0.3, 18.8], VINT = [-0.3, 7.0], "*" = [-0.5, 7.0] }
@@ -290,7 +377,7 @@ asks = [
 ]
 
 ["LSM6DS3TR-C"]
-doc = "ST DocID030071, p. 18 to 20, 29 and 45"
+doc = "ST DocID030071, p. 18 to 20, 24, 29 and 45"
 model = "load"
 supply = "VDD"
 abs = { VDD = [-0.3, 4.8], VDDIO = [-0.3, 4.8], "*" = [-0.3, "VDDIO+0.3"] }
@@ -318,7 +405,7 @@ asks = [
 # --- processors -----------------------------------------------------------------------------------------------------------------
 
 [STM32G431CBT6]
-doc = "ST DS12589, tables 12, 14 and 15"
+doc = "ST DS12589, p. 69 to 73"
 model = "mcu"
 supply = "VDD"
 abs = { VDD = [-0.3, 4.0], "VDDA*" = [-0.3, 4.0], VBAT = [-0.3, 4.0], "VREF+" = [-0.3, 4.0], "PA[0-7]" = [-0.3, 4.0], "PB[0-2]" = [-0.3, 4.0], "PB1[0-4]" = [-0.3, 4.0], "P*" = [-0.3, "VDD+4"] }
@@ -330,7 +417,7 @@ asks = [
 ]
 
 [STM32F407VGT6]
-doc = "ST DS8626, tables 7, 11 and 12; AN2606 for the bootloader"
+doc = "ST DS8626, p. 78 to 80; AN2606 for the bootloader"
 model = "mcu"
 supply = "VDD"
 abs = { VDD = [-0.3, 4.0], VDDA = [-0.3, 4.0], VBAT = [-0.3, 4.0], "VREF+" = [-0.3, 4.0], PA4 = [-0.3, 4.0], PA5 = [-0.3, 4.0], "P*" = [-0.3, "VDD+4"], BOOT0 = [-0.3, 9.0], NRST = [-0.3, 4.0] }
@@ -347,11 +434,11 @@ asks = [
 ]
 
 [RP2040]
-doc = "RP2040 datasheet, 5.2.3 (p. 632) and Hardware design with RP2040"
+doc = "RP2040 datasheet, p. 632, 635 and 636; Hardware design with RP2040"
 model = "mcu"
 supply = "IOVDD"
-abs = { IOVDD = [-0.5, 3.63], USB_VDD = [-0.5, 3.63], ADC_AVDD = [-0.5, 3.63], VREG_VIN = [-0.5, 5.5], DVDD = [-0.5, 1.21], "*" = [-0.5, "IOVDD+0.5"] }
-run = { IOVDD = [1.8, 3.6], USB_VDD = [3.135, 3.6], DVDD = [0.99, 1.21] }
+abs = { IOVDD = [-0.5, 3.63], USB_VDD = [-0.5, 3.63], ADC_AVDD = [-0.5, 3.63], VREG_VIN = [-0.5, 3.63], DVDD = [-0.5, 1.21], "*" = [-0.5, "IOVDD+0.5"] }
+run = { IOVDD = [1.62, 3.63], USB_VDD = [3.135, 3.63], DVDD = [0.99, 1.21] }
 inner = { from = "VREG_VIN", to = "VREG_VOUT", volts = 1.1 }
 reset = { "GPIO*" = "down 50k", "~{QSPI_SS}" = "up 80k", RUN = "up 80k", "*" = "open" }
 asks = [
@@ -367,8 +454,8 @@ model = "mcu"
 supply = "3V3"
 abs = { 3V3 = [-0.3, 3.6], "*" = [-0.3, "3V3+0.3"] }
 run = { 3V3 = [3.0, 3.6] }
-restless = ["IO18", "IO39"]              # high for 60 us at power-up, and pulled up after reset (MTCK). Never for a signal that must stay quiet
-reset = { IO0 = "up 45k", IO39 = "up 45k", IO45 = "down 45k", IO46 = "down 45k", RXD0 = "up 45k", "*" = "open" }
+restless = ["IO18", "IO39", "TXD0", "RXD0"]              # high for 60 us at power-up, pulled up after reset (MTCK), and the messages of the boot program. Never for a signal that must stay quiet
+reset = { IO0 = "up 45k", IO39 = "up 45k", IO45 = "down 45k", IO46 = "down 45k", RXD0 = "up 45k", TXD0 = "up 45k", "*" = "open" }
 asks = [
     { id = "bulk", text = "22 uF at 3V3 for the transmit bursts, p. 26", cap = { pin = "3V3", min = "22u" } },
     { id = "enable", text = "EN rises only after the supply is stable: 10 k and 1 uF, p. 26", calc = "Reset delay" },
@@ -438,6 +525,7 @@ run = { VCC = [1.65, 3.6] }
 
 [L298N]
 doc = "ST L298, p. 2, 3 and 6"
+computed = { "abs OUT*" = "Vs + 2 V, the outer diode" }
 model = "bridge"
 supply = "Vs"
 logic = "Vss"

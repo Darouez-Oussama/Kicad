@@ -38,7 +38,10 @@ quiet = { "~{SLEEP}" = ["low", "0.5"] }                # level it needs while no
 asks = [{ id = "vcp", text = "10 nF from VCP to VM, p. 3", between = { pins = ["VCP", "VM"], min = "10n" } }]
 ```
 
-Every figure needs its page. The head of `boardc/cards.toml` explains all fields.
+Every figure needs its page, and is the end of the range that the maker guarantees, never the typical value. `boardc cards <board>` compares them with the PDF. A figure that you work
+out goes into `computed = { "abs VCP" = "VM + 7 V, p. 5" }`. The head of `boardc/cards.toml` explains all fields.
+
+Then list every part of the maker's typical circuit or evaluation board that your block leaves out, with the reason. Nothing else finds an omission: there is nothing to look at.
 
 ## The block
 

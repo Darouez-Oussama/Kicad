@@ -1,17 +1,21 @@
 """Power entry, bucks and LDOs. Each block picks its own parts from the numbers and refuses when they do not close."""
 
-from .. import calc, catalogue
+from .. import bench, calc, catalogue
 from ..model import DesignError
 from .base import C, R, add, at, number
 
 
-def entry(b, out, v, amps, edge="W", slide=(), connector="MKDS 1,5/2-5,08", bulk="RVT1V101M0607", fuse=True):
-    """Screw terminal, fuse, reverse-polarity MOSFET, TVS and bulk capacitance. v = (min, max) of the source."""
+def entry(b, out, v, amps, edge="W", slide=(), connector="MKDS 1,5/2-5,08", bulk="RVT1V101M0607", fuse=True, cutoff=True):
+    """Screw terminal, fuse, reverse-polarity MOSFET, TVS and bulk capacitance. v = (min, max) of the source.
+    cutoff: a second MOSFET stays off as soon as the source gives too much. 19 and 24 V come with the same plug and the same wires, and would burn the surge clamp without melting a fuse."""
     b.group(f"Power entry {v[0]:g}-{v[1]:g} V", "Power")
     raw, fused, gate = f"{out}_IN", f"{out}_F", f"{out}_GATE"
-    for tvs in ("SMBJ15A", "SMBJ33A"):
+    zener = next((z for z in CUTS if _cut(z)[0] >= v[1] * 1.05), None) if cutoff else None
+    if cutoff and not zener:
+        raise DesignError(f"the cut-off is made for sources up to 14.5 V, not for {v[1]:g} V. Choose its parts, or say with cutoff=False and b.limit() what a wrong source does")
+    for tvs in ("SMBJ15A", "SMBJ17A", "SMBJ33A"):
         t = catalogue.part(tvs)
-        if t["standoff"] >= v[1]:
+        if t["standoff"] >= v[1] and (not zener or bench.cards()[tvs]["vbr"] > _cut(zener)[1]):
             break
     else:
         raise DesignError(f"no TVS in the catalogue stands off {v[1]} V")
@@ -20,7 +24,7 @@ def entry(b, out, v, amps, edge="W", slide=(), connector="MKDS 1,5/2-5,08", bulk
     b.net(fused, kind="power", v=(v[0], top), amps=amps)
     b.rail(out, (v[0], top), amps, drop=0.02 * v[0])
     b.nets[out].work = b.nets[raw].work = b.nets[fused].work = v
-    j = add(b, "J", connector, {"1": raw, "2": "GND"}, edge=edge, slide=slide, labels={"1": "+", "2": "-"}, value=f"{out} {v[0]:g}-{v[1]:g}V")
+    j = add(b, "J", connector, {"1": raw, "2": "GND", **catalogue.part(connector).get("more", {})}, edge=edge, slide=slide, labels={"1": "+", "2": "-"}, value=f"{out} {v[0]:g}-{v[1]:g}V")
     b.calc(f"{connector} contact current", amps, "A", None, catalogue.part(connector)["amps"] * 0.7, "worst trunk current", "connector rating, 70 % used")
     if fuse:
         stock = {float(k): v for k, v in catalogue.table()["fuses"].items()}
@@ -38,7 +42,8 @@ def entry(b, out, v, amps, edge="W", slide=(), connector="MKDS 1,5/2-5,08", bulk
     else:
         prot = j
     q = catalogue.part("AO4407A")
-    m = add(b, "Q", "AO4407A", {"D": fused, "S": out, "G": gate}, near=at(prot, "2" if fuse else "1", 9, 2, mine="5"))
+    inner = _cutoff(b, out, fused, v, top, amps, prot, "2" if fuse else "1", zener, tvs) if cutoff else fused
+    m = add(b, "Q", "AO4407A", {"D": inner, "S": out, "G": gate}, near=at(prot, "2" if fuse else "1", 9, 2, mine="5"))
     # The TVS stands behind the MOSFET. In front of it, a reversed source would drive it forward and blow the fuse that the MOSFET could have saved.
     add(b, "D", t["mpn"], {"K": out, "A": "GND"}, near=at(m, "1", 7, 3, why="clamp close to the entry"))
     b.calc("MOSFET voltage when a source is reversed onto charged capacitors", 2 * v[1], "V", None, q["vds"], "V_source + V_capacitors", q["about"])
@@ -54,7 +59,7 @@ def entry(b, out, v, amps, edge="W", slide=(), connector="MKDS 1,5/2-5,08", bulk
     b.nets[raw].source, b.nets[fused].source, b.nets[out].source = (j.ref, "1"), (prot.ref, "2" if fuse else "1"), (m.ref, "S")
     if fuse:
         f.draws[raw] = amps
-    m.draws[fused] = amps
+    m.draws[inner] = amps
     if bulk:
         k = catalogue.part(bulk)
         add(b, "C", bulk, {"1": out, "2": "GND"}, value="100u 35V", near=at(m, "1", 14, 2, why="bulk at the entry"))
@@ -65,6 +70,42 @@ def entry(b, out, v, amps, edge="W", slide=(), connector="MKDS 1,5/2-5,08", bulk
     b.note("Wait two seconds before you turn a supply round. The capacitors have to be empty first, or the MOSFET cannot block.")
     b.note(f"Source {v[0]:g} to {v[1]:g} V, {amps:g} A. Surges are clamped at {top:g} V, so everything on {out} is rated above that.")
     return out
+
+
+CUTS = {"BZT52C13": "6.8k", "BZT52C15": "10k"}              # zener -> the resistor in series with it. 4.7k lies across the base of the transistor
+
+
+def _cut(zener):
+    """(lowest, highest) voltage at which the cut-off acts: V_Z at 0.1 mA, and V_BE times the divider. V_BE is 0.50 V in a hot transistor and 0.75 V in a cold one."""
+    z, k = catalogue.part(zener), 1 + number(CUTS[zener]) / 4700
+    return z["vz"][0] - (5e-3 - 0.1e-3) * z["ohm"] + k * 0.50, z["vz"][1] + k * 0.75
+
+
+def _cutoff(b, out, fused, v, top, amps, prot, pin, zener, tvs):
+    """A MOSFET in front of the other one, that a zener diode and a PNP transistor hold off as soon as the source gives too much. Returns the net behind it."""
+    inner, gate, base, ref = f"{out}_M", f"{out}_CUT", f"{out}_CUT_B", f"{out}_CUT_Z"
+    q = catalogue.part("AO4407A")
+    b.net(inner, kind="power", v=(v[0], top), amps=amps)
+    b.nets[inner].work, b.nets[inner].drop = v, 0.02 * v[0]
+    m = add(b, "Q", "AO4407A", {"D": inner, "S": fused, "G": gate}, near=at(prot, pin, 8, 3, mine="1"))
+    m.watts = amps ** 2 * q["rds"] * 1.5
+    m.draws[fused] = amps
+    b.nets[inner].source = (m.ref, "D")
+    for n in (gate, base, ref):
+        b.net(n, v=(0, 26), weight=0.8)
+    p = add(b, "Q", "MMBT3906LT1G", {"E": fused, "B": base, "C": gate}, near=at(m, "4", 5, 3, mine="3"))
+    R(b, "47k", fused, gate, near=at(m, "4", 4, 3))
+    R(b, "22k", gate, "GND")
+    R(b, "4.7k", fused, base, near=at(p, "1", 4, 3))
+    add(b, "D", "1N4148W", {"K": fused, "A": base}, near=at(p, "1", 4, 2))          # a source that is turned round pulls the base above the emitter, which stands 5 V
+    R(b, CUTS[zener], base, ref)
+    add(b, "D", zener, {"K": ref, "A": "GND"}, value=f"{zener[-2:]}V")
+    low, high = _cut(zener)
+    b.calc("Cut-off, lowest", low, "V", v[1] * 1.05, None, f"V_Z(min) at 0.1 mA + 0.50 V x (1 + {CUTS[zener]} / 4.7k)", f"MDD {zener} p. 3, V_BE of a hot transistor", why="must never act on the right source")
+    b.calc("Cut-off, highest", high, "V", None, bench.cards()[tvs]["vbr"], f"V_Z(max) + 0.75 V x (1 + {CUTS[zener]} / 4.7k)", f"{tvs}: the lowest voltage at which it conducts", why="or the surge clamp carries the wrong source and burns")
+    b.calc("Gate of the cut-off MOSFET", 25.2 * 47 / 69, "V", None, q["vgs"], "25.2 V x 47k / (47k + 22k), before the transistor acts", q["about"])
+    b.note("A source of 19 or 24 V is kept out: the board stays dark until the right one is connected.")
+    return inner
 
 
 def buck(b, vin, out, amps, key="AP63205WU-7", inductor="FNR5040S4R7MT"):

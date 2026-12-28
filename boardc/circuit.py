@@ -105,7 +105,9 @@ def _whole(r):
 
 
 def passed(log):
-    """({fingerprint: title} of the blocks that an attentive reviewer found nothing serious in, {fingerprint} of those with a real fault)."""
+    """({fingerprint: title} of the blocks that an attentive reviewer found nothing serious in, {fingerprint} of those with a real fault).
+
+    The last look counts: a fault may be cured in the block beside, and a later reviewer who finds nothing passes this one as it is."""
     good, bad = {}, set()
     for r in log.get("rounds", []):
         if "blocks" not in r or "findings" not in r:
@@ -113,9 +115,13 @@ def passed(log):
         at = lambda f: {r["home"].get(str(w).partition(".")[0]) for w in f["where"]} - {None}
         real = [f for f in r["findings"] if review._serious(f) and f.get("answer") != "wrong"]
         hit = {t for f in real for t in at(f) or {LINKS}}
-        bad |= {sig for t, sig in r["blocks"].items() if t in hit}
-        if _counts(r):
-            good.update({sig: t for t, sig in r["blocks"].items() if t not in hit})
+        for t, sig in r["blocks"].items():
+            if t in hit:
+                bad.add(sig)
+                good.pop(sig, None)
+            elif _counts(r):
+                good[sig] = t
+                bad.discard(sig)
     return good, bad
 
 
@@ -149,15 +155,17 @@ def seen(b, beside=None):
 
 def found(b, beside=None):
     """{kind of block: [(board, what was wrong)]}: the serious faults that were ever found in blocks of that kind."""
-    out = {k: [tuple(q) for q in v] for k, v in _shipped()["found"].items()}
-    for o, log in _siblings(b) if beside is None else beside:
+    beside = _siblings(b) if beside is None else beside
+    here = {o.name for o, _ in beside}                       # their own logs say it better
+    out = {k: [tuple(q) for q in v if q[0] not in here] for k, v in _shipped()["found"].items()}
+    for o, log in beside:
         for r in log.get("rounds", []):
             for f in r.get("findings", []):
                 if review._serious(f) and f.get("answer") == "fixed":
                     refs = [str(w).partition(".")[0] for w in f["where"]]
                     homes = {r.get("home", {}).get(x) or (o.parts[x].group if x in o.parts else None) for x in refs}
                     for kind in {o.groups[t].get("block") for t in homes if t in o.groups} - {"", None}:
-                        row = (o.name, f["what"])
+                        row = (o.name, f["what"] if "source" not in f else f"{review.short(f['evidence'])} (the same kind of fault was first found on {f['source'].partition('/')[0]})")
                         if row not in out.setdefault(kind, []):
                             out[kind].append(row)
     return out
@@ -381,7 +389,7 @@ def pack(b, again=False):
     sides = [s for s in ([t for t in new if sigs[t] in known], [t for t in new if sigs[t] not in known]) if any(p.group in s for p in b.parts.values())] if whole else [[*new, *near]]
     area = rng.choice(sides)
     refs = [p.ref for p in b.parts.values() if p.group in area]
-    pool = [f for f in plant.candidates(b) if f.kind in ("turned", "value", "part")]
+    pool = [f for f in plant.candidates(b) if f.kind in ("turned", "value", "part", "missing")]
     past = [q.get("planted") for q in log["rounds"]]
     mine = [f for f in pool if f.where[0] in refs] or pool
     mine = [f for f in mine if f.what not in past] or mine
@@ -424,6 +432,7 @@ def pack(b, again=False):
 def ship(folders):
     """Write proven.json, which tells the reviewers of other people's boards what is known about a block: for whoever maintains this tool."""
     out, before, today, stands, faults = {}, _shipped()["blocks"], {}, {}, {}
+    names = {load(folder).name for folder in folders}
     for folder in folders:
         b = load(folder)
         now = set(blocks(b).values())
@@ -431,7 +440,7 @@ def ship(folders):
             today.setdefault(sig, []).append(b.name)
             stands.setdefault(sig, {})[b.name] = told(loads(b)[t]) if t != LINKS else ""
         for kind, rows in found(b, [(b, review._log(b))]).items():
-            faults.setdefault(kind, []).extend(q for q in map(list, rows) if q not in faults.get(kind, []))
+            faults.setdefault(kind, []).extend(q for q in map(list, rows) if q not in faults.get(kind, []) and (q[0] == b.name or q[0] not in names))          # what was shipped before is replaced by the logs
         for sig, title in ((s, t) for s, t in passed(review._log(b))[0].items() if s in now):          # a version that was replaced had a reason to be
             out.setdefault(sig, dict(title=title, boards=[]))["boards"].append(b.name)
         from_kicad(b)

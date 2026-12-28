@@ -17,7 +17,7 @@ import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import calc, catalogue, spice
+from . import calc, catalogue, needs, spice
 from .model import DesignError
 
 VT = 0.02585
@@ -48,6 +48,11 @@ def card(b, p):
         return t["fuse451"]
     key = next((k for k, v in catalogue.table().items() if isinstance(v, dict) and v.get("mpn") == p.mpn and k in t), None)
     return t.get(key)
+
+
+def spread(card, amps):
+    """How far a current limit may be off, as a share of it."""
+    return next((s for least, s in card["spread"] if amps >= least), 1.0)
 
 
 def needs_card(p):
@@ -91,6 +96,10 @@ class Case:
     lever: str = ""                          # a slide switch on its way, all three contacts bridged
     load: float = 0.2                        # share of its rated current that every part draws. Little load is the worst case for a voltage that rises
     group: str = ""
+    works: str = ""                          # a load of the request that is switched on and has to run
+    kick: str = ""                           # a load with a coil that has just been switched off
+    touch: str = ""                          # a load whose wires touch while it is on
+    jam: str = ""                            # a load that is blocked: it draws its start current for as long as it is on
 
 
 class Circuit:
@@ -103,6 +112,8 @@ class Circuit:
         self.card = {p.ref: card(b, p) for p in b.parts.values()}
         self.cat = {p.ref: next((v for k, v in catalogue.table().items() if isinstance(v, dict) and (k == p.mpn or v.get("mpn") == p.mpn)), {}) for p in b.parts.values()}
         self.names = {p.ref: self._pins(p) for p in b.parts.values()}
+        self.behind = _behind_fuses(b)       # a net behind a fuse -> the net before it
+        self.loads = [(q, k) for q in b.outside if q.get("amps") and (k := needs.kind(b, q)) in ("switch", "bridge", "high")]
         self.state = {}
         self.seen = {}                       # diodes in the circuit: name -> nodes, to read their currents afterwards
 
@@ -142,12 +153,55 @@ class Circuit:
             f = getattr(self, "_" + re.match(r"[A-Z]+", p.ref)[0].lower(), None)
             if f and p.assemble != "none":
                 out += f(p, case)
+        for i, (q, how) in enumerate(self.loads):
+            x, y = n[q["plus"]], n[q["minus"]]
+            if case.kick == q["at"]:                         # a coil keeps its current going, wherever that finds a way
+                out.append(f"Ikick{i} {x} {y} {q['amps']:g}")
+            elif case.kind != "plug" and (how != "bridge" or case.works == q["at"]):
+                out.append(f"Rwork{i} {x} {y} {self.nominal(q) / q['start' if case.jam == q['at'] else 'amps']:g}")
         if case.kind == "plug":
             out.append(".tran 50n 60u")
         if case.nudge:
             for net in self.quiet_nets():
                 out.append(f"Inudge{n[net]} 0 {n[net]} {case.nudge:g}")
         return out
+
+    def nominal(self, q):
+        """The voltage that a load is made for: the highest of the supply it hangs on."""
+        z = self.b.nets[q["plus"]]
+        if z.kind != "power":                                # behind a bridge: what feeds the bridge
+            z = self.b.nets[self.net(h.ref, "IN")] if (h := self.highside(q["plus"])) else next((self.b.nets[self.net(r, k["supply"])] for r, k in self.card.items() if k and k["model"] == "bridge" and self.behind.get(q["plus"], q["plus"]) in {n for _, n in self.names[r]}), z)
+        return (z.work or z.v)[1]
+
+    def limit(self, p):
+        """The current limit of a high-side switch, as its resistor sets it."""
+        k, pin = self.card[p.ref], self.net(p.ref, "ILIM")
+        ohm = next((number(q.value.split()[0]) for q in self.b.parts.values() if q.ref[0] == "R" and set(q.pins.values()) == {pin, "GND"}), None)
+        return k["reference"] * k["ratio"][0] / ohm if ohm else 13.0
+
+    def highside(self, plus):
+        """The switch in the plus wire of a load."""
+        return next((p for p in self.b.parts.values() if (k := self.card[p.ref]) and k["model"] == "highside" and self.net(p.ref, "OUT") == plus), None)
+
+    def drive(self, q, how):
+        """The net with which the processor switches this load."""
+        if how != "high":
+            return self.gate(q["minus"])[1]
+        en = self.net(self.highside(q["plus"]).ref, "EN")
+        return next((c.nets[0] for c in self.b.choices if en in c.nets), None) or next((m for r in self.b.parts.values() if re.match(r"R\d", r.ref) and en in r.pins.values()
+                                                                                         for m in r.pins.values() if m not in (en, "GND")), None)
+
+    @functools.cache
+    def gate(self, minus):
+        """(gate net, net that the processor drives) of the transistor that switches this net."""
+        b = self.b
+        chip = {net for ref, k in self.card.items() if k and k["model"] == "mcu" for _, net in self.names[ref] if b.nets[net].kind not in ("power", "ground")} | {n for c in b.choices for n in c.nets}
+        for p in b.parts.values():
+            if (k := self.card[p.ref]) and k["model"] in ("nmos", "pmos") and self.net(p.ref, "D") == minus:
+                g = self.net(p.ref, "G")
+                near = {g} | {m for r in b.parts.values() if re.match(r"R\d", r.ref) and g in r.pins.values() for m in r.pins.values()}
+                return g, next(iter(sorted(near & chip)), None)
+        return None, None
 
     def two(self, p):
         return self.node[p.pins["1"]], self.node[p.pins["2"]]
@@ -296,6 +350,22 @@ class Circuit:
         if m == "mcu" and case.running:                     # a running USB device shows itself with 1.5 k on D+
             for net in {net for _, net in self.names[r]} & self.usb_plus():
                 out.append(f"Rusb{r} {n[net]} {n[self.net(r, c['supply'])]} 1500")
+        if m == "highside":                                 # a resistance until the current reaches its limit. Its lowest limit has to be enough to work, its highest is what an accident gets
+            x = {q.name: n[p.pins[q.number]] for q in p.sym.pins if q.number in p.pins}
+            top = self.limit(p) * (1 + (-1 if case.works or case.jam else 1) * spread(c, self.limit(p)))
+            on = f"(1+tanh(20*(V({x['EN']})-{c['on'] - 0.6:g})))/2*(1+tanh(5*(V({x['IN']})-3.5)))/2"
+            out += [f"B{r} {x['IN']} {x['OUT']} I={on}*{top:g}*tanh((V({x['IN']})-V({x['OUT']}))/{c['rds'] * top:g})", f"Rq{r} {x['IN']} 0 4000", f"Rk{r} {x['OUT']} 0 1e6"]
+            out += [f"B{r}m {x['IN']} {x['IMON']} I={on}*{top:g}*tanh((V({x['IN']})-V({x['OUT']}))/{c['rds'] * top:g})/{c['ratio'][1]}"] if "IMON" in x else []
+            out += [f"Vf{r} f{r} 0 4.9", f"Rf{r} f{r} {x['IMON']} 100"] if case.touch and "IMON" in x else []          # its way to report a fault
+            out += self._diode(r + "body", x["OUT"], x["IN"], (0.6, 0.01, 0.8, 1.0))
+        if m == "trip":                                     # pulls ALERT to ground while the shunt shows too much
+            x = {q.name: n[p.pins[q.number]] for q in p.sym.pins if q.number in p.pins}
+            out += [f"B{r}l 0 {x['LIMIT']} I={c['source']:g}*(1+tanh(5*(V({x['VS']})-2)))/2", f"B{r} c{r} 0 V=tanh(200*({c['gain']:g}*(V({x['IN+']})-V({x['IN-']}))-V({x['LIMIT']})))", f"Rc{r} c{r} 0 1e6",
+                    f"S{r} {x['~{ALERT}']} 0 c{r} 0 SW{r}", f".model SW{r} SW(RON=90 ROFF=1e7 VT=0 VH=0.05)"]
+            out += [f"B{r}o o{r} 0 V=max(0,min({c['gain']:g}*(V({x['IN+']})-V({x['IN-']})),V({x['VS']})))", f"Ro{r} o{r} {x['OUT']} 10"] if "OUT" in x else []
+        if m == "comparator":                               # an open collector: pulls low while minus is above plus
+            for i, (o_, minus, plus) in enumerate([n[p.pins[q]] for q in ch] for ch in c["channels"] if ch[0] in p.pins):
+                out += [f"B{r}{i} k{r}{i} 0 V=tanh(500*(V({minus})-V({plus})))", f"Rk{r}{i} k{r}{i} 0 1e6", f"S{r}{i} {o_} 0 k{r}{i} 0 SW{r}{i}", f".model SW{r}{i} SW(RON=90 ROFF=1e7 VT=0 VH=0.05)"]
         if m == "bridge":
             o, vs = c["outputs"], n[self.net(r, c["supply"])]
             for i, (names, net) in enumerate(self.names[r]):
@@ -322,7 +392,8 @@ class Circuit:
 
     @functools.cache
     def quiet_nets(self):
-        return tuple(dict.fromkeys(net for p in self.b.parts.values() if (c := self.card[p.ref]) and c.get("quiet") for names, net in self.names[p.ref] if match(names[0], c["quiet"])))
+        return tuple(dict.fromkeys(net for p in self.b.parts.values() if (c := self.card[p.ref]) and c.get("quiet") for names, net in self.names[p.ref] if match(names[0], c["quiet"]))
+                     | dict.fromkeys(g for q, how in self.loads if how == "switch" and (g := self.gate(q["minus"])[0])))
 
     def jumped(self, net):
         """Does a jumper decide what hangs on this wire?"""
@@ -469,6 +540,11 @@ def screw(p):
     return "MKDS" in p.footprint or "TerminalBlock" in p.footprint
 
 
+def catalogue_others(c, p):
+    """Voltages of other sources that fit the same connector. Wires fit every screw."""
+    return c.cat[p.ref].get("others") or ((19.0, 25.2) if screw(p) else ())
+
+
 def wired(p):
     """Connectors that a person wires pin by pin. A USB plug, a network jack or a debug header is not one of them."""
     return p.ref[0] == "J" and p.assemble != "none" and (screw(p) or "JST" in p.footprint)
@@ -502,10 +578,17 @@ def cases(b, c):
         if p.ref.startswith("SW") and "3" in p.pins and not (c.card.get(p.ref) or {}).get("breaks_first"):          # unless its sheet promises to open first
             out.append(Case(f"{p.value} lever on its way, all contacts bridged", "accident", all_hi, lever=p.ref, group="A slide switch is moved"))
     for p, net, _, hi in feeds:
-        if wired(p):
+        if wired(p) or "BarrelJack" in p.footprint:          # some round plugs have the minus in the middle
             others = {n: h for _, n, _, h in feeds if n != net}
             for on in [{}] + ([others] if others else []):
                 out.append(Case(f"{tag(net)} connected the wrong way round" + (", " + ", ".join(f"{tag(n)} {h:g} V" for n, h in on.items()) if on else ""), "accident", {**on, net: -hi}, group="Reversed supply"))
+        for other in catalogue_others(c, p):                 # adapters with another voltage and the same plug
+            if not lows[net] - 0.5 <= other <= hi * 1.05:
+                rest = {n: h for _, n, _, h in feeds if n != net}
+                for on in [{}] + ([rest] if rest else []):
+                    out.append(Case(f"a source of {other:g} V on the {tag(net)} connector" + (", " + ", ".join(f"{tag(n)} {h:g} V" for n, h in on.items()) if on else ""), "accident", {**on, net: other}, group="A source of another voltage"))
+                    if other > hi:
+                        out.append(Case(f"a source of {other:g} V on the {tag(net)} connector, the wrong way round" + (", " + ", ".join(f"{tag(n)} {h:g} V" for n, h in on.items()) if on else ""), "accident", {**on, net: -other}, group="A source of another voltage"))
     for p, net, _, hi in feeds:                              # the plug of a supply, pushed into a wider socket of the same series
         two = [k for k in p.pins if k.isdigit()]
         for j in (j for j in b.parts.values() if len(two) == 2 and j is not p and j.ref[0] == "J" and family(p) and family(j) == family(p)):
@@ -517,8 +600,30 @@ def cases(b, c):
                     out.append(Case(f"the {tag(net)} plug in the {j.value} socket, on {j.labels.get(pair[0], pair[0])} and {j.labels.get(pair[1], pair[1])}" + (", " + ", ".join(f"{tag(n)} {h:g} V" for n, h in on.items()) if on else ""),
                                     "accident", on, cells=((x, y, hi),), running=bool(on), group="A supply in the wrong socket"))
     top = max([hi for p, _, _, hi in feeds if wired(p)] + [12.0])
+    for p, net, _, hi in feeds:                              # wires that end in screws fit into every terminal of the board, either way round
+        for j in (j for j in b.parts.values() if screw(p) and screw(j) and j is not p and j.assemble != "none"):
+            pins = sorted((k for k in j.pins if k.isdigit()), key=int)
+            for one, two in zip(pins, pins[1:]):
+                for x, y in ((one, two), (two, one)):
+                    for on in [{}] + ([{n: h for _, n, _, h in feeds if n != net}] if len(feeds) > 1 else []):
+                        out.append(Case(f"the {tag(net)} wires in the {j.value} terminal, + on {j.labels.get(x, x)} and - on {j.labels.get(y, y)}" + (", " + ", ".join(f"{tag(n)} {h:g} V" for n, h in on.items()) if on else ""),
+                                        "accident", on, cells=((j.pins[x], j.pins[y], hi),), running=bool(on), group="A supply in the wrong terminal"))
+    for q, how in c.loads:                                   # what the board is for: each load runs at the lowest supply, and stops at the highest
+        low, group = {net: lo for _, net, lo, _ in feeds}, f"{q['at']} does its work"
+        if how != "bridge" and (drive := c.drive(q, how)):
+            up = 0.97 * min((b.nets[c.net(r, k["supply"])].v[0] for r, k in c.card.items() if k and k["model"] == "mcu"), default=3.2)         # a pin that has nothing to drive but a gate
+            out.append(Case(f"{q['at']} switched on, {say(low)}", "normal", low, wires=((drive, up),), works=q["at"], group=group))
+            if q["start"] > q["amps"]:
+                out.append(Case(f"{q['at']} is blocked and draws {q['start']:g} A for hours", "accident", all_hi, wires=((drive, up),), jam=q["at"], group=group))
+            if how == "high":
+                out.append(Case(f"the plus wire of {q['at']} touches ground, or its two wires each other, while it is on", "accident", all_hi, wires=((drive, up),), ties=((q["plus"], "GND"),), touch=q["at"], group=group))
+            if q.get("coil"):
+                out.append(Case(f"{q['at']} has just been switched off", "accident", all_hi, wires=((drive, 0.0),), kick=q["at"], group=group))
+        elif how == "bridge":
+            for way, (x, y) in (("forward", ("high", "low")), ("backward", ("low", "high"))):
+                out.append(Case(f"{q['at']} runs {way}, {say(low)}", "normal", low, works=q["at"], drive={c.behind.get(q["plus"], q["plus"]): x, c.behind.get(q["minus"], q["minus"]): y}, group=group))
     driven = {net for ref, card_ in c.card.items() if card_ and card_["model"] == "bridge" for names, net in c.names[ref] if fnmatch.fnmatchcase(names[0], card_["outputs"]["pins"])}
-    behind = _behind_fuses(b)
+    behind = c.behind
     for p in (p for p in b.parts.values() if wired(p)):
         nets = [(q, net) for q, net in p.pins.items() if b.nets[net].kind != "ground"]
         name = lambda q: f"{p.value} {p.labels.get(q, q)}"
@@ -542,6 +647,9 @@ def cases(b, c):
         outs = [(q, net, behind.get(net, net)) for q, net in nets if behind.get(net, net) in driven]
         for q, net, o in outs:
             out.append(Case(f"{name(q)} touches ground while it is driven", "short", all_hi, wires=((net, 0.0),), drive={o: "high"}, group=f"Shorted {p.value}"))
+            for feed, net_, _, hi in feeds:                  # and the plus of the battery beside it: this current enters at the output, and passes nothing that looks at the supply
+                if wired(feed) or "BarrelJack" in feed.footprint:
+                    out.append(Case(f"{name(q)} touches the plus of {tag(net_)} while it is driven low", "short", all_hi, wires=((net, hi),), drive={o: "low"}, group=f"Shorted {p.value}"))
         for (q, x, o1), (r, y, o2) in itertools.combinations(outs, 2):
             out.append(Case(f"{name(q)} touches {p.labels.get(r, r)}", "short", all_hi, ties=((x, y),), drive={o1: "high", o2: "low"}, group=f"Shorted {p.value}"))
     return out
@@ -630,8 +738,14 @@ def judge(b, c, case, v):
             q = {x.name: v[p.pins[x.number]] for x in p.sym.pins if x.number in p.pins}
             add(f"{p.ref} ({p.value}) gate", q["G"] - q["S"], k["vgs"], "V", abs(q["G"] - q["S"]) <= k["vgs"])
             add(f"{p.ref} ({p.value}) drain to source", q["D"] - q["S"], k["vds"], "V", abs(q["D"] - q["S"]) <= k["vds"])
+            if case.works and "on" in k and c.net(p.ref, "D") == next(z["minus"] for z, _ in c.loads if z["at"] == case.works):
+                add(f"{p.ref} ({p.value}) gate, to be surely on", q["G"] - q["S"], k["on"], "V", q["G"] - q["S"] >= k["on"], 0)
             w = abs(q["D"] - q["S"]) * c.current(p, v)
             add(f"{p.ref} ({p.value}) heat", w, k["watts"], "W", w <= k["watts"])
+        if m in ("pnp", "npn") and "vebo" in k:
+            q = {x.name: v[p.pins[x.number]] for x in p.sym.pins if x.number in p.pins}
+            back = (q["B"] - q["E"]) * (1 if m == "pnp" else -1)
+            add(f"{p.ref} ({p.value}) base to emitter, backwards", back, k["vebo"], "V", back <= k["vebo"])
         if m == "button" and case.pressed == p.ref:
             i = abs(v[p.pins["1"]] - v[p.pins["2"]]) / 0.1 * 1000
             wet = c.cat[p.ref].get("wet", 1.0)
@@ -645,6 +759,19 @@ def judge(b, c, case, v):
                 net = c.net(p.ref, pin)
                 if net not in case.feeds and not accident:
                     add(f"{p.value} {pin} while nothing is plugged in", v[net], limit, "V", v[net] < limit)
+    for q, how in c.loads if case.kind == "normal" else []:
+        got, full = abs(v[q["plus"]] - v[q["minus"]]), c.nominal(q)
+        if case.works == q["at"]:
+            need = q.get("least", 0.85 * full)
+            add(f"{q['at']} gets", got, need, "V", got >= need, (full - got) / max(full - need, 0.01))
+        elif how != "bridge" and not case.running and not case.works:
+            add(f"{q['at']} is off while nobody drives it, but gets", got, 0.05 * full, "V", got <= 0.05 * full, got / full)
+    if case.touch or case.jam:                               # a source that gives up takes the gates of its own protection with it
+        for i, net in enumerate(case.feeds):
+            z = next((z for z in b.outside if needs.kind(b, z) == "supply" and net in b.parts[z["ref"]].pins.values() and z.get("amps")), None)
+            if z:
+                i_ = abs(v[""].get(f"vfeed{i}#branch", 0.0))
+                add(f"{z['at']} gives", i_, z["amps"], "A", i_ <= z["amps"])
     if not accident:
         for n in b.nets.values():                          # a rail is up, or it is down
             if n.kind == "power" and n.source and n.name not in {x for _, x, _, _ in supplies(b)}:
@@ -825,13 +952,80 @@ def run(b):
                         amps = abs(v[""].get(f"vfeed{i}#branch", 0.0))
                         rows.append(Row(case, f"Current through a reversed {net}", amps * 1000, 10.0, "mA", amps <= 0.01, amps / 0.01))
         todo = again
+    rows += _starts(b, c, failed)
     bare = [f"{p.ref} ({p.mpn or p.value})" for p in b.parts.values() if needs_card(p) and not c.card[p.ref]]
     for r in rows:
         why = None if r.ok else next((e["why"] for e in b.excused if e["case"] in r.case.name and e["what"] in r.what), None)
         if why:
             r.ok = True
             known.append((r.case.name, why))
-    return Report(rows, asks(b, c), list(dict.fromkeys(known)), list(dict.fromkeys(bare)), whole, failed, blown)
+    return Report(rows, asks(b, c) + principles(b, c), list(dict.fromkeys(known)), list(dict.fromkeys(bare)), whole, failed, blown)
+
+
+def principles(b, c):
+    """Rules for every circuit, whoever drew it. They look at nets and not at blocks, so they also see what no block of this library has made."""
+    out = []
+    chip = {}                                                # net -> the processor pin on it
+    for ref, k in c.card.items():
+        if k and k["model"] == "mcu":
+            for names, net in c.names[ref]:
+                if b.nets[net].kind not in ("power", "ground"):
+                    chip[net] = f"{b.parts[ref].value}"
+    for ch in b.choices:
+        for net in ch.nets:
+            chip.setdefault(net, b.parts[ch.ref].value)
+    clamps = {net for p in b.parts.values() for net in p.pins.values() if p.ref[0] == "D" and "LED" not in p.symbol or "USBLC6" in p.symbol}
+    for p in b.parts.values():
+        if wired(p):
+            for pin, net in p.pins.items():
+                if net in chip:
+                    name = f"{p.value} {p.labels.get(pin, pin)}"
+                    ok = net in clamps or net in b.bare
+                    out.append(Demand(p.ref, "every board", "wire", f"nothing goes from a plug straight into a processor: {name}", ok,
+                                      b.bare.get(net) or ("a clamp sits on it" if ok else f"it goes straight to {chip[net]}. A resistor of 1 k or a clamp, or b.stands({net!r}, why)")))
+    fed, raw = {p.ref for p, _, _, _ in supplies(b)}, set().union(*(needs.behind(b, net) for _, net, _, _ in supplies(b)))
+    for p in b.parts.values():                               # a supply that leaves the board has to end its own shorts: no fuse does that before the source gives up
+        if p.ref[0] == "J" and not p.ref.startswith("JP") and p.ref not in fed and p.assemble != "none":
+            for pin, net in p.pins.items():
+                n = b.nets[net]
+                if n.kind == "power":
+                    ok = net not in raw or net in b.bare
+                    out.append(Demand(p.ref, "every board", "limited", f"a short to ground at {p.value} {p.labels.get(pin, pin)} is limited", ok, b.bare.get(net) or (f"a regulator makes {net} and limits it" if ok else
+                                      f"{net} comes straight from the source. Use a switch that limits the current, or b.stands({net!r}, why)")))
+    words = lambda t: {w for w in re.split(r"[^A-Z0-9]+", t.upper()) if len(w) > 2}
+    for q, how in c.loads:                                   # firmware goes by the names of the pins
+        for p in b.parts.values():
+            k = c.card[p.ref]
+            if k and k["model"] in ("nmos", "pmos") and c.net(p.ref, "D") == q["minus"] and how == "switch":
+                ok = bool(k.get("protected")) or q["minus"] in {g["net"] for g in b.guards}
+                out.append(Demand(p.ref, p.mpn, "short", f"it survives when the two wires of {q['at']} touch while it is switched on", ok, "it limits the current by itself" if k.get("protected") else "a guard switches it off in time" if ok else
+                                  "the fuse is slower than the transistor. A broken one stays on for good. Use one that protects itself, or b.guard()"))
+        drive = c.drive(q, how) if how != "bridge" else None
+        if drive:
+            others = {w for o, _ in c.loads if o["at"] != q["at"] for w in words(o["at"])} - words(q["at"])
+            wrong = words(drive) & others
+            out.append(Demand(q["ref"], "every board", "name", f"the pin that switches {q['at']} is called after it", not wrong, f"{drive} switches {q['at']}" + (": the firmware would take one for the other" if wrong else "")))
+    return out
+
+
+def _starts(b, c, failed):
+    """A start lasts longer than a fast fuse waits, and may need more than a driver gives."""
+    rows = []
+    for q, how in c.loads:
+        case = Case(f"{q['at']} starts with {q['start']:g} A for {q['seconds'] * 1000:g} ms", "normal", {}, group=f"{q['at']} does its work")
+        if how != "bridge" and not c.drive(q, how):
+            failed.append((case, "no transistor found with which the processor switches it"))
+        lead = {n for n in b.parts[q["ref"]].pins.values() if b.nets[n].kind != "ground"}
+        entry = {net for p, net, _, _ in supplies(b)}
+        for p in (p for p in b.parts.values() if (k := c.card[p.ref]) and k["model"] == "fuse" and set(p.pins.values()) & (lead | entry)):
+            own = bool(set(p.pins.values()) & lead)
+            t = c.card[p.ref]["i2t"]
+            t = t if isinstance(t, float) else t[f"{c.rating(p):g}"]
+            rest = 0.0 if own else max(0.0, max(b.nets[n].amps or 0 for n in p.pins.values()) - q["amps"])
+            amps = q["start"] + rest
+            if amps > 1.35 * c.rating(p):                    # below that no fuse of these series opens within an hour
+                rows.append(Row(case, f"{p.ref} ({p.value}) heats by", amps ** 2 * q["seconds"], 0.5 * t, "A2s", amps ** 2 * q["seconds"] <= 0.5 * t, amps ** 2 * q["seconds"] / (0.5 * t)))
+    return rows
 
 
 def bridge(b, c, case, v, hot):
@@ -843,8 +1037,9 @@ def bridge(b, c, case, v, hot):
             continue
         o = k["outputs"]
         for i, (names, net) in enumerate(c.names[p.ref]):
-            if net in case.drive and case.drive[net] == "high":
-                amps = max(0.0, (v[c.net(p.ref, k["supply"])] - v[""].get(f"b{p.ref}_{i}".lower(), 0.0)) / o["ohm"])
+            alone = set(case.drive.values()) == {"low"}
+            if net in case.drive and (case.drive[net] == "high" or alone):
+                amps = max(0.0, ((v[net] if alone else v[c.net(p.ref, k["supply"])]) - v[""].get(f"b{p.ref}_{i}".lower(), 0.0)) / o["ohm"])
                 if o["protected"] or amps <= o["survives"]:
                     out.append(Row(case, f"{p.value} {names[0]} limits a short by itself", min(amps, o["survives"]), o["survives"], "A", True, 0))
                     continue
@@ -855,8 +1050,8 @@ def bridge(b, c, case, v, hot):
                         t = t if isinstance(t, float) else t[f"{c.rating(b.parts[ref]):g}"]
                         ways.append((t / through ** 2, f"{ref} melts"))
                 for g in b.guards:
-                    if v[g["net"]] >= g["level"]:
-                        ways.append((g["seconds"], f"{g['net']} rises"))
+                    if (v[g["net"]] <= g["level"]) if g["falls"] else (v[g["net"]] >= g["level"]):
+                        ways.append((g["seconds"], f"{g['net']} {'falls' if g['falls'] else 'rises'}"))
                 best = min(ways, default=(math.inf, "nothing ends it"))
-                out.append(Row(case, f"{p.value} {names[0]} drives {amps:.0f} A into it until {best[1]}", best[0] * 1e6, o["seconds"] * 1e6, "us", best[0] <= o["seconds"], best[0] / o["seconds"]))
+                out.append(Row(case, f"{p.value} {names[0]} {'takes' if alone else 'drives'} {amps:.0f} A {'from' if alone else 'into'} it until {best[1]}", best[0] * 1e6, o["seconds"] * 1e6, "us", best[0] <= o["seconds"], best[0] / o["seconds"]))
     return out

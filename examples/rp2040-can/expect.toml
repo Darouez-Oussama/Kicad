@@ -37,3 +37,22 @@ to = "RP2040:QSPI_SCLK"
 name = "Flash select"
 from = "W25Q16JVSSIQ:~{CS}"
 to = "RP2040:~{QSPI_SS}"
+
+# What will be connected, in numbers, and who said so.
+
+[[outside]]
+at = "CAN"
+what = "a classical CAN bus up to 1 Mbit/s with other nodes on it, on the same ground"
+said = "standard"
+
+[[outside]]
+at = "USB-C"
+what = "any USB port or charger"
+volts = [4.4, 5.5]
+amps = 0.5
+said = "standard"
+
+[[outside]]
+at = "SWD"
+what = "a debug probe with 3.3 V levels"
+said = "standard"

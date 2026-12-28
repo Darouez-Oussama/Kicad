@@ -218,9 +218,32 @@ def _calcs(b, supply, hide=(), skip=()):
     return "\n".join(t) + "\n"
 
 
+def short(text, most=320):
+    """Whole sentences, up to about so many letters."""
+    out = ""
+    for s in re.split(r"(?<=[.!?]) (?=[A-Z])", text):
+        if out and len(out) + len(s) > most:
+            break
+        out += (" " if out else "") + s
+    return out if len(out) <= 2 * most else out[:most].rpartition(" ")[0] + " ..."
+
+
+def asked(b):
+    """What the last attentive reviewer of this board would have asked the user."""
+    for r in reversed(_log(b)["rounds"]):
+        if r.get("caught") and r.get("questions"):
+            return r["questions"]
+    return []
+
+
 def _request(b):
+    from . import needs
     doc = re.search(r'^\s*"""(.*?)"""', (b.folder / "board.py").read_text(encoding="utf-8"), re.S)
-    return "\n".join(l.strip() for l in (doc[1] if doc else b.title).strip().splitlines())
+    text = "\n".join(l.strip() for l in (doc[1] if doc else b.title).strip().splitlines())
+    if b.outside:
+        text += "\n\nWhat will be connected, and who said so. What is assumed may be wrong: say what the board does then.\n\n| Connector | What | In numbers | Source |\n|---|---|---|---|\n" + "\n".join(
+            f"| {at} | {what} | {nums} | {said} |" for at, what, nums, said, _ in needs.table(b))
+    return text
 
 
 FILES = """- `DESIGN.md`: supplies, every pin of every chip and connector with its net, all other parts, positions
@@ -330,7 +353,7 @@ def _draw(b, pro, out, bad, fault=None):
 
 def _names(b, bad, fault, subj):
     """{name in the pack: true name}. Only the planted part goes by another name in the log."""
-    here = {datasheets.label(bad.parts[r]): datasheets.label(b.parts[r]) for r in fault.where if r in b.parts} if fault.kind != "slit" else {}
+    here = {datasheets.label(bad.parts[r]): datasheets.label(b.parts[r]) for r in fault.where if r in b.parts and r in bad.parts} if fault.kind != "slit" else {}
     return {k: here.get(k, k) for k in subj}
 
 
@@ -416,7 +439,7 @@ def take(b, path):
         raise Stop("findings.json is incomplete. Ask the same reviewer to complete it: " + "; ".join(miss[:12]) + (f" and {len(miss) - 12} more" if len(miss) > 12 else ""))
     best = min((f for f in data["findings"] if plant.found(f, fault)), key=lambda f: GRADES.index(f["grade"]), default=None)
     rest = [f for f in data["findings"] if f is not best]
-    r.update(sha=sha, reviewer=data.get("reviewer", ""), planted=fault["what"], caught=bool(best), caught_by=best["what"] if best else "", checked=data["checked"], not_checked=data["not_checked"],
+    r.update(sha=sha, reviewer=re.sub(r"\s*\(?\bclaude-[a-z]+-[\w.-]+\)?", "", str(data.get("reviewer", "")), flags=re.I), planted=fault["what"], caught=bool(best), caught_by=best["what"] if best else "", checked=data["checked"], not_checked=data["not_checked"],
              parts={fault["names"].get(k, k): data["parts"][k] for k in fault["ask"]}, carried={k: data["carried"][k] for k in fault["carried"]},
              findings=[dict(id=f"{r['n']}.{i}", **{k: f.get(k, "") for k in ("where", "grade", "sure", "what", "evidence", "consequence", "fix")}) for i, f in enumerate(rest, 1)])
     if "questions" in data:
@@ -432,7 +455,7 @@ def _find(log, which):
     return f
 
 
-def answer(b, which, verdict, why, user=""):
+def answer(b, which, verdict, why, user="", rule=""):
     log = _log(b)
     f = _find(log, which)
     if verdict not in ANSWERS or len(why.split()) < 4:
@@ -442,6 +465,10 @@ def answer(b, which, verdict, why, user=""):
     if _serious(f) and verdict == "wrong" and f.get("judge", {}).get("verdict") == "right":
         raise Stop(f"a judge has already ruled that {which} is right: {f['judge']['evidence']}")
     f.update(answer=verdict, why=why)
+    if rule:
+        if verdict != "fixed" or not ruled(b, rule)[0]:
+            raise Stop(f"the bench has no demand or situation with the words {rule!r} on this board, or it is not met. --rule is for a fault that the bench finds now")
+        f["rule"] = rule
     if user:
         f["user"] = user
     _save(b, log)
@@ -595,14 +622,25 @@ def hear(b, path):
 
 # --- other boards ------------------------------------------------------------------------------------------------------------
 
+def ruled(b, rule):
+    """(does the bench ask this of the board, and is it met, in how many places)"""
+    from . import bench, needs
+    r = bench.run(b)
+    rows = [(f"{d.id} {d.text}", d.ok) for d in r.asks] + [(f"{x.case.group} {x.case.name}: {x.what}", x.ok or bool(getattr(x, "why", ""))) for x in r.rows] + [(text, ok) for ok, text, _, _ in needs.paper(b)]
+    hit = [ok for text, ok in rows if rule.lower() in text.lower()]
+    return bool(hit) and all(hit), len(hit)
+
+
 def carry(b, f, folders=None):
-    """Tell the boards beside this one about a real fault, if they share the part or the block it was found in. Returns their names."""
+    """Tell the boards beside this one about a real fault, if they share the part or the block it was found in. Returns their names.
+
+    Connectors and fuses are everywhere and say nothing. When the fault has become a rule of the bench, and the rule is met on the other board, the machine has answered for it."""
     if not _serious(f) or f.get("answer") != "fixed":
         return []
     refs = [str(w).partition(".")[0] for w in f["where"]]
     here = [b.parts[r] for r in refs if r in b.parts]
     special = set(datasheets.subjects(b))
-    parts = {datasheets.label(p) for p in here} & special
+    parts = ({datasheets.label(p) for p in here if p.ref[0] not in "JF"} or {datasheets.label(p) for p in here}) & special
     blocks = {b.groups[p.group].get("block") for p in here if p.group in b.groups} - {"", None}
     told = []
     for path in folders if folders is not None else sorted(b.folder.parent.glob("*/board.py")):
@@ -622,7 +660,12 @@ def carry(b, f, folders=None):
             continue
         if all(c["id"] != name for c in log.setdefault("carried", [])):
             log["carried"].append(dict(id=name, source=first, grade=f["grade"], what=f["what"], evidence=f["evidence"], parts=sorted(same)))
+            met, n = ruled(o, f["rule"]) if f.get("rule") else (False, 0)
+            if met:
+                log["carried"][-1]["answer"] = dict(design="", applies=False, evidence=f"The bench asks this of every board now (\"{f['rule']}\"), and it is met here in {n} place{'s' if n > 1 else ''}. No agent was asked.")
             _save(o, log)
+            if met:
+                continue
         told.append(o.name)
     return told
 

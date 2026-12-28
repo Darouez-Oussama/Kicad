@@ -2,6 +2,22 @@
 
 > The whole circuit, 7 blocks and their connections, was checked by an independent reviewer who found a planted fault (12 times over the versions of this board), and what has changed since by 1 more.
 
+## What it was designed for
+
+Read this before the money goes out. Whatever is assumed, nobody has confirmed: compare it with what you will really connect, and say so if it differs.
+
+| Connector | What | In numbers | Who said so |
+|---|---|---|---|
+| CAN | a classical CAN bus up to 1 Mbit/s with other nodes on it, on the same ground |  | given by the standard |
+| USB-C | any USB port or charger | 0.5 A, 4.4 to 5.5 V | given by the standard |
+| SWD | a debug probe with 3.3 V levels |  | given by the standard |
+
+The last reviewer would have asked you:
+
+- [ ] Which cable and port will be used: USB-A to C, or C to C on a laptop that only has USB-C? The second needs both CC resistors right.
+- [ ] Is classical CAN up to 1 Mbit/s enough, or is there CAN FD on the bus? can2040 does classical CAN only, although the transceiver could do FD.
+- [ ] Will the PC and the CAN network have different grounds (vehicle, machine, mains-powered laptop)? The adapter is not isolated and joins the CAN ground to the USB ground.
+
 Upload `rp2040-can-revA-gerbers.zip` at jlcpcb.com, then set:
 
 | Field | Value | Why |

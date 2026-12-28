@@ -387,9 +387,12 @@ class Router:
                 x0, y0, x1, y1 = p.metal
                 x, y = turn((x0 + x1) / 2, (y0 + y1) / 2, p.rot)
                 _stamp_pad(self.blk, self.hs, 0, x + p.x, y + p.y, x1 - x0, y1 - y0, 0.0, math.radians(p.rot), 0.05, self.code.get("GND", -1), self.ny, self.nx)
-            for poly in p.fp.keepouts:
+            for poly, sides, bans in p.fp.keepouts:
                 pts = [(p.x + turn(*c, p.rot)[0], p.y + turn(*c, p.rot)[1]) for c in poly]
-                self._polygon(pts, 0.1)
+                if len(sides) == 2 and "tracks" in bans:
+                    self._polygon(pts, 0.1)
+                else:                                  # often drawn close round the pads, which then have to be reached through its notches: exact, not by cells
+                    self._forbid(pts, sides if "tracks" in bans else (), "vias" in bans)
         for poly in b.keepouts:
             self._polygon(poly, 0.0)
         yy, xx = np.mgrid[0:self.ny, 0:self.nx] * G
@@ -419,6 +422,26 @@ class Router:
             for _ in range(r):
                 z[1:] |= z[:-1].copy(); z[:-1] |= z[1:].copy(); z[:, 1:] |= z[:, :-1].copy(); z[:, :-1] |= z[:, 1:].copy()
             self.blk[k][:, z] = -1
+
+    def _forbid(self, pts, sides, vias):
+        """No track edge, or no via edge, inside this polygon."""
+        far = max([*self.hs, self.b.stack.limits["via"] / 2]) + G
+        x0, x1, y0, y1 = min(q[0] for q in pts) - far, max(q[0] for q in pts) + far, min(q[1] for q in pts) - far, max(q[1] for q in pts) + far
+        win = np.s_[max(0, int(y0 / G)):min(self.ny, int(y1 / G) + 2), max(0, int(x0 / G)):min(self.nx, int(x1 / G) + 2)]
+        yy, xx = np.mgrid[win] * G
+        d, inside = np.full(xx.shape, 1e9), np.zeros(xx.shape, bool)
+        for (ax, ay), (bx, by) in zip(pts, pts[1:] + pts[:1]):
+            dx, dy = bx - ax, by - ay
+            t = np.clip(((xx - ax) * dx + (yy - ay) * dy) / max(dx * dx + dy * dy, 1e-12), 0, 1)
+            d = np.minimum(d, np.hypot(xx - ax - t * dx, yy - ay - t * dy))
+            if dy:
+                inside ^= ((ay > yy) != (by > yy)) & (xx < (yy - ay) * dx / dy + ax)
+        d[inside] = 0
+        for k, h in enumerate(self.hs):
+            for side in sides:
+                self.blk[k][side][win][d < h] = -1
+        if vias:
+            self.novia[win][d < self.b.stack.limits["via"] / 2] = True
 
     # --- cells -----------------------------------------------------------------------------------
     def cell(self, x, y):
@@ -920,7 +943,8 @@ class Router:
         self._last_mile(log, time.time(), extra)
         self._mainland(log, extra)
         left = sum(w["open"] for w in self.wires)
-        log(f"routing: {len(self.wires)} nets, {left} connections open, {time.time() - t0:.0f} s, overlaps per round {history}")
+        names = sorted({w["net"] for w in self.wires if w["open"]})
+        log(f"routing: {len(self.wires)} nets, {left} connections open{' (' + ', '.join(names[:8]) + ')' if names else ''}, {time.time() - t0:.0f} s, overlaps per round {history}")
         return left
 
     def _filled(self, net, more=()):

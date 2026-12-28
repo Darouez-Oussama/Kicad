@@ -5,8 +5,8 @@
 	(condition "A.NetClass == 'Power_0.3mm'")
 	(constraint track_width (min 0.199mm)))
 
-(rule "Power_0.4mm neck"
-	(condition "A.NetClass == 'Power_0.4mm'")
+(rule "Power_0.5mm neck"
+	(condition "A.NetClass == 'Power_0.5mm'")
 	(constraint track_width (min 0.199mm)))
 
 # Clocks: every millimetre is an antenna.

@@ -1,9 +1,15 @@
 # Reviews of ESP32-S3 RS-485 gateway, revision A
 
-**The whole circuit, 8 blocks and their connections, was checked by an independent reviewer who found a planted fault (12 times over the versions of this board), and what has changed since by 2 more.**
+**The whole circuit, 8 blocks and their connections, was checked by an independent reviewer who found a planted fault (12 times over the versions of this board), and what has changed since by 3 more.**
 
 Made by `boardc review`. Every review was done by an agent that had not seen the design conversation or the other reviews. One fault was planted in each
 pack: a reviewer who misses it is replaced.
+
+Asked separately about faults of other boards:
+
+- greenhouse/1.1: does not apply. The board has no switched load output: no AO3400A or other low-side MOSFET, and no pump or fan terminal. The shared part 1715721 is J201 here, the power input (pad 1 VIN_IN to F201.1, pad 2 GND). A short across J201 is fed by the adapter through its own cable and does not pass through a part of the board; D301 (K = VSYS, A = VIN) blocks C401 and the USB supply from feeding back into it. The only MOSFET, Q201 AO4407A, is the reverse-polarity switch in series with VIN behind the 1 A fuse F201, not an output switch. Every output that can be shorted outside is limited by a chip: J801.2 (+3V3) by U401 AP63203, high-side limit 2.5 to 3.1 A (datasheet p. 5), hiccup after 2 ms with 16 ms off (p. 11) and thermal shutdown; J701.1/.2 (RS485_A/B) by U701 THVD2450, IOS +-250 mA for -70 to +70 V (p. 6) with fold-back and thermal shutdown (p. 12). J601 VBUS is never driven by the board (D302 blocks).
+- greenhouse/1.2: applies. Same block: J201.1 - F201 - Q201 (D to S) - VIN, with D201 SMBJ15A from VIN (pad 1) to GND (pad 2). J201 is a screw terminal that takes the wires of any adapter; only the print 'VIN 9-14.5V' warns, and '12 V, never 24 V' is an assumption in BRIEF.md. Q201 conducts for correct polarity (gate to GND through R201, D202 limits VGS) and nothing disconnects on overvoltage. SMBJ15A p. 2: breakdown 16.7 to 18.5 V, 24.4 V at 24.6 A, so 24 V always, and 19 V as well, drives D201 into conduction. p. 1 and fig. 6: 5 W at a lead temperature of 75 C on an infinite heat sink, i.e. about 0.27 A at 18 V. The difference from the other board is the fuse: F201 is 1 A (0451001), not 5 A. It narrows the fault but does not remove it: Littelfuse 451 p. 1 guarantees at least 4 hours at 100 % and opening within 5 s only at 200 % (2 A). A 24 V adapter limited to 0.5 to 1 A therefore puts about 9 to 19 W into D201 continuously and F201 never opens; between 1 and 2 A opening is not guaranteed. At 2 A, about 37 W may last up to 5 s (up to 185 J), while fig. 2 (p. 4) allows about 0.2 kW for 10 ms (2 J), so D201 can fail before the fuse opens. Only a stiff supply of roughly 10 A opens F201 in milliseconds (melting I2t 0.60 A2s, p. 2). The parts behind D201 would stand 24 V (AP63203 32 V operating, p. 4; C401 and C402 50 V): the part that overheats is D201. CALCULATIONS.md treats 24.4 V only as a surge and has no line for a steady overvoltage.
+- greenhouse/3.1: does not apply. The bench asks this of every board now ("a short to ground"), and it is met here in 1 place. No agent was asked.
 
 ## Review 1, 2026-12-26
 
@@ -264,8 +270,26 @@ Not checked: Leakage of D302 into an open VBUS (0.611 V of 0.8 V in CALCULATIONS
 
 Planted: D302 (SS14) turned round. Found: "D302 is fitted the wrong way round: its cathode (pad 1) is on VBUS and its anode (pad 2) on VSYS, so it conducts from VSYS into the USB port and blocks the USB supply."
 
-No other findings.
+| | Where | Grade | Finding | Evidence | Answer |
+|---|---|---|---|---|---|
+| 14.1 | J201, F201, D201 | degraded | A 24 V (or 19 V) adapter with the same 5.5 x 2.1 mm plug fits J201, and then D201 has to carry the adapter's whole current continuously, because nothing on the board disconnects it. | Same block: J201.1 - F201 - Q201 (D to S) - VIN, with D201 SMBJ15A from VIN (pad 1) to GND (pad 2). J201 is a screw terminal that takes the wires of any adapter; only the print 'VIN 9-14.5V' warns, and '12 V, never 24 V' is an assumption in BRIEF.md. Q201 conducts for correct polarity (gate to GND through R201, D202 limits VGS) and nothing disconnects on overvoltage. SMBJ15A p. 2: breakdown 16.7 to 18.5 V, 24.4 V at 24.6 A, so 24 V always, and 19 V as well, drives D201 into conduction. p. 1 and fig. 6: 5 W at a lead temperature of 75 C on an infinite heat sink, i.e. about 0.27 A at 18 V. The difference from the other board is the fuse: F201 is 1 A (0451001), not 5 A. It narrows the fault but does not remove it: Littelfuse 451 p. 1 guarantees at least 4 hours at 100 % and opening within 5 s only at 200 % (2 A). A 24 V adapter limited to 0.5 to 1 A therefore puts about 9 to 19 W into D201 continuously and F201 never opens; between 1 and 2 A opening is not guaranteed. At 2 A, about 37 W may last up to 5 s (up to 185 J), while fig. 2 (p. 4) allows about 0.2 kW for 10 ms (2 J), so D201 can fail before the fuse opens. Only a stiff supply of roughly 10 A opens F201 in milliseconds (melting I2t 0.60 A2s, p. 2). The parts behind D201 would stand 24 V (AP63203 32 V operating, p. 4; C401 and C402 50 V): the part that overheats is D201. CALCULATIONS.md treats 24.4 V only as a surge and has no line for a steady overvoltage. | **fixed**: A second MOSFET in front stays off as soon as the source gives too much, so the clamp never carries a wrong supply. The bench puts 19 and 25.2 V on every screw terminal that takes a supply. |
 
 Parts accounted for: 3 of 3.
 
 Not checked: Datasheets of the unchanged neighbours (AO4407A, SMBJ15A, THVD2450, NUP2105, ESP32-S3 module, USB-C connector): not in the folder; looked at only as far as the change reaches them; Capacitance of C401 at DC bias: the maker's number is not given, so the designer's 7.7 uF estimate could not be compared with a curve; Minimum off time and efficiency of the AP63203 at 3.85 V input: the datasheet gives no figure; Pins that the layout has still to choose (RS-485, I2C, LED); Footprints: only names were available, no pad drawings.
+
+## Review 15, 2026-12-28
+
+Planted: D204 is a BZT52C2V4 instead of a BZT52C12. Found: "The gate clamp D204 of the reverse-polarity switch Q203 is a 2.4 V zener (BZT52C2V4, cathode on VIN, anode on VIN_GATE), so Q203 never gets more than about 2 V of gate drive, stays below its threshold, and the whole input current runs through its body diode."
+
+No other findings.
+
+Asked about faults of other boards:
+
+- greenhouse/1.1: does not apply: no switched load output and no AO3400A on this board. The 3.3 V that leaves on J801 is limited by U401 (2.5-3.1 A peak, hiccup, AP63203 p. 5 and 10).
+- greenhouse/1.2: does not apply: Q202, D202 and Q201 disconnect the input at 15.7-18.3 V, before the TVS D203 begins to conduct (18.9 V minimum), and D203 sits behind the switch. Q201 then holds 25.2 V of its 30 V.
+- greenhouse/2.1: does not apply: D201 lies across base and emitter of Q202 (cathode on the emitter) and limits the reverse voltage to less than 0.9 V of the allowed 5 V, at 1.3-2.4 mA through R204.
+
+Parts accounted for: 10 of 11.
+
+Not checked: 1715721 and the parts of the unchanged blocks against datasheets: none are in the folder. Their pins were compared from general knowledge only.; Loop stability of U401 and capacitance at bias: only against the recommended values and the designer's estimate.; Copper area under Q203, D301, D302 and U401, creepage and track width: nothing is placed yet.; Free ESP32-S3 pins: the layout has not given them out yet..

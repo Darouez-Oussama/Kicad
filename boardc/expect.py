@@ -8,8 +8,9 @@ from types import SimpleNamespace
 
 from .library import symbol
 from .model import DesignError, library_paths
+from .needs import KEYS as OUTSIDE
 
-SCHEMA = {"path": {"name", "from", "to", "why"}, "same": {"name", "of", "pattern", "why"}, "volts": {"name", "pin", "net", "why"}, "never": {"name", "from", "to", "why"}}
+SCHEMA = {"outside": OUTSIDE, "path": {"name", "from", "to", "why"}, "same": {"name", "of", "pattern", "why"}, "volts": {"name", "pin", "net", "why"}, "never": {"name", "from", "to", "why"}}
 
 
 def load(path):
@@ -44,6 +45,10 @@ def _through(ref, sym, pins):
     live = [q for q in sym.pins if q.number in pins]
     if kind in ("R", "L", "F", "FB") and len(live) == 2:
         join(live[0].number, live[1].number)
+    if kind == "Q" and {"G", "D"} <= {q.name for q in live}:                 # what hangs on the drain of a MOSFET is switched by whoever drives its gate
+        join(next(q.number for q in live if q.name == "D"), next(q.number for q in live if q.name == "G"), both=False)
+    if kind == "U" and {"OUT", "EN", "ILIM"} <= {q.name for q in live}:      # a protected switch: whoever drives its EN switches what hangs on OUT
+        join(next(q.number for q in live if q.name == "OUT"), next(q.number for q in live if q.name == "EN"), both=False)
     if "USBLC6" in sym.lib_id:
         join("1", "6"), join("3", "4")
     if re.search(r"74\w*(14|04|125|17)$", sym.lib_id):
@@ -53,6 +58,14 @@ def _through(ref, sym, pins):
             if i and o:
                 join(i[0].number, o[0].number, both=False), join(o[0].number, i[0].number, both=False)
     return out
+
+
+def by_label(b, p, pin):
+    """The number of a pin, given as number, printed label or name."""
+    hit = [n for n, t in p.labels.items() if t == pin] or [q.number for q in p.sym.pins if pin in (q.number, q.name)]
+    if not hit:
+        raise DesignError(f"{p.value or p.ref} has no pin {pin!r}")
+    return hit[0]
 
 
 class Wiring:

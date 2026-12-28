@@ -10,8 +10,8 @@ description: Turn a finished or failed PCB project into lessons that cannot be f
 - `git log --stat` on the project. Look for the same file fixed again and again, reverts, and
   commits named fix, again, really, final.
 - `pcbgate diff --rev <old>` between milestones: which pins and values kept changing?
-- Past Claude Code sessions, in `~/.claude/projects/<project path>/*.jsonl`. Look for the user correcting
-  Claude, for "done" followed by a failure, and for long stretches with no commit.
+- Past Claude Code sessions, in `~/.claude/projects/<project path>/*.jsonl`: the user correcting Claude,
+  "done" followed by a failure, long stretches with no commit.
 - Bench notes and fab emails. Ask the user what cost them the most time.
 
 ## 2. Judge each habit
@@ -22,10 +22,10 @@ habit merely because the board worked in the end.
 
 ## 3. Write lessons with guards
 
-A lesson is finished only when something will stop the mistake next time. In order of preference:
-a rule in `pcbgate`, a `[[calc]]` or other contract entry in the template, a sign-off question,
-a line in a skill. Prove the guard by planting the mistake and watching it fail. Then add the
-lesson to `LESSONS.md` in the format used there.
+A lesson is finished only when something will stop the mistake next time: a wrong board in
+`tests/test_mistakes.py` and the rule that stops it, a rule in `pcbgate`, a contract entry, a line in a skill, in
+that order. Ask which principle was broken, not which part: the rule has to hold for circuits that nobody has
+drawn yet. Watch it fail first. Then add the lesson to `LESSONS.md`.
 
 ## 4. Before publishing
 

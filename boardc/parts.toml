@@ -102,6 +102,16 @@ about = "TVS for two bus lines, -7 V and +12 V standoff, 75 pF"
 hold = 12.0
 lets = 26.0            # volts at 17 A, 8/20 us
 
+[SMBJ17A]
+symbol = "Device:D_Zener"
+footprint = "Diode_SMD:D_SMB"
+lcsc = "C157523"
+maker = "Littelfuse"
+seen = "jlc"
+about = "TVS 17 V standoff, 27.6 V clamp at 21.8 A, 600 W"
+standoff = 17.0
+clamp = 27.6
+
 [SMBJ33A]
 symbol = "Device:D_Zener"
 footprint = "Diode_SMD:D_SMB"
@@ -147,6 +157,26 @@ lcsc = "C81598"
 maker = "Semtech"
 seen = "jlc"
 about = "Signal diode 100 V"
+
+[BZT52C15]
+symbol = "Device:D_Zener"
+footprint = "Diode_SMD:D_SOD-123"
+lcsc = "C173427"
+maker = "MDD"
+seen = "jlc"
+about = "Zener 15 V, 14.25 to 15.75 V at 5 mA, 500 mW"
+vz = [14.25, 15.75]
+ohm = 40.0
+
+[BZT52C13]
+symbol = "Device:D_Zener"
+footprint = "Diode_SMD:D_SOD-123"
+lcsc = "C173428"
+maker = "MDD"
+seen = "jlc"
+about = "Zener 13 V, 12.35 to 13.65 V at 5 mA, 500 mW"
+vz = [12.35, 13.65]
+ohm = 35.0
 
 [MMBT3906LT1G]
 symbol = "Transistor_BJT:MMBT3906"
@@ -485,6 +515,70 @@ face = "S"
 assemble = "hand"
 amps = 13.5
 
+[TPS27S100BPWPR]
+symbol = "boardc:TPS27S100BPWP"
+footprint = "Package_SO:Texas_HTSSOP-14-1EP_4.4x5mm_P0.65mm_EP3.4x5mm_Mask3.155x3.255mm"
+lcsc = "C2680365"
+maker = "Texas Instruments"
+seen = "jlc"
+about = "High-side switch that protects itself: 5 to 40 V, 4 A, 100 mohm, current limit set by a resistor, and it tells the current. HTSSOP-14"
+
+[LM2903DR2G]
+symbol = "Comparator:LM2903"
+footprint = "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
+lcsc = "C57474"
+maker = "onsemi"
+seen = "jlc"
+about = "Two comparators with open collectors, -40 to 105 C, 15 mV offset at most"
+
+[INA301A1IDGKR]
+symbol = "boardc:INA301"
+footprint = "Package_SO:VSSOP-8_3x3mm_P0.65mm"
+lcsc = "C471062"
+maker = "Texas Instruments"
+seen = "jlc"
+about = "Overcurrent switch with a shunt in the supply: gain 20, 0 to 36 V, answers within 1.5 us"
+
+["FMF25FPJR020-LH"]
+symbol = "Device:R"
+footprint = "Resistor_SMD:R_2512_6332Metric"
+lcsc = "C105360"
+maker = "PSA"
+seen = "jlc"
+about = "20 mohm 1 % 2 W 2512 current sense"
+watts = 2.0
+
+[ZXMS6005DGTA]
+symbol = "Transistor_FET:Q_NMOS_GDSD"
+footprint = "Package_TO_SOT_SMD:SOT-223"
+lcsc = "C174045"
+maker = "Diodes Incorporated"
+seen = "jlc"
+about = "Low-side switch that protects itself: 60 V, 250 mohm at 3 V, limits a short to a few amperes, switches off when hot and starts again. SOT-223"
+
+[PJ-102AH]
+symbol = "Connector:Barrel_Jack_Switch"
+footprint = "Connector_BarrelJack:BarrelJack_CUI_PJ-102AH_Horizontal"
+lcsc = "C3096093"
+maker = "CUI Devices"
+seen = "jlc"
+about = "Jack for the round plug of an adapter, 5.5 mm with a 2.1 mm hole, 24 V 5 A. 1 is the pin in the middle"
+more = { 3 = "GND" }            # a contact that rests on the sleeve until a plug opens it
+assemble = "hand"
+amps = 5.0
+others = [5.0, 19.0, 25.2]      # V: common adapters with the same plug. The bench tries them
+
+["B3B-XH-A"]
+symbol = "Connector_Generic:Conn_01x03"
+footprint = "Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical"
+lcsc = "C144394"
+mpn = "B3B-XH-A(LF)(SN)"
+maker = "JST"
+seen = "jlc"
+about = "JST XH, 3 way, 2.5 mm, upright, 3 A"
+assemble = "hand"
+amps = 3.0
+
 ["MKDS 1,5/3-5,08"]
 symbol = "Connector:Screw_Terminal_01x03"
 footprint = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal"
@@ -722,6 +816,7 @@ farad = 100e-6
 "220" = "C22962"
 "270" = "C22966"
 "330" = "C23138"
+"665" = "C23096"
 "390" = "C23151"
 "470" = "C23179"
 "499" = "C23065"
@@ -731,14 +826,18 @@ farad = 100e-6
 "2.2k" = "C4190"
 "2.4k" = "C22940"
 "3.3k" = "C22978"
+"2k" = "C22975"
 "4.7k" = "C23162"
+"6.8k" = "C23212"
 "5.1k" = "C23186"
 "10k" = "C25804"
+"18k" = "C25810"
 "12k" = "C22790"
 "12.1k" = "C22864"
 "15k" = "C22809"
 "20k" = "C4184"
 "22k" = "C31850"
+"220k" = "C22961"
 "27" = "C25190"
 "33k" = "C4216"
 "39k" = "C23153"

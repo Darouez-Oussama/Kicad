@@ -372,6 +372,20 @@ class Reviewed(unittest.TestCase):
             self.assertEqual(c.verdict, "pass", name)
             self.assertGreater(c.value, 1e-4)
 
+    def test_parts_do_not_touch_by_a_hundredth(self):
+        """The optimiser called 0.008 mm nothing, KiCad called it a fault, and a whole routing was thrown away."""
+        b = small()
+        R(b, "1k", "A", "GND"), R(b, "1k", "B", "GND")
+        p, q = [p for p in b.parts.values() if p.ref[0] == "R"]
+        p.x, p.y, q.y = 10, 10, 10
+        x0, _, x1, _ = place.world_rects(p, names=False)[0]
+        q.x = round(10 + (x1 - x0) - 0.008, 4)
+        sol = dict(parts={r.ref: [r.x, r.y, r.rot] for r in (p, q)})
+        self.assertTrue(place.overlaps(b))
+        place.settle(b, sol)
+        self.assertEqual(place.overlaps(b), [])
+        self.assertLess(abs(sol["parts"][q.ref][0] - (10 + x1 - x0)), 0.01)
+
     def test_a_small_change_keeps_the_placement(self):
         """Two resistors more, and a proven placement of 162 parts was thrown away. Ten minutes later there was still no new one."""
         b = build.load(Path(__file__).parents[1] / "examples/pocket-robot")
@@ -572,12 +586,12 @@ class Routing(unittest.TestCase):
     def test_a_placement_that_breaks_a_limit_is_not_accepted(self):
         """Every candidate routes. The first loses too much voltage, the second has an open net, only one of the next search is clean."""
         b, tried = small(), []
-        said = {"a": (0, ["drop"]), "b": (2, []), "c": (0, ["drop", "length"]), "d": (0, []), "e": (0, [])}
+        said, warned = {"a": (0, ["drop"]), "b": (2, []), "c": (0, ["drop", "length"]), "d": (0, []), "e": (0, []), "f": (0, [])}, {"f": ["a clamp beside the way"]}
 
         def fake_route(board, log, extra=0):
             board.routing = {"vias": [], "name": board.now}
             return said[board.now][0]
-        with tempfile.TemporaryDirectory() as d, mock.patch.object(build, "do_route", fake_route), mock.patch.object(build, "_faults", lambda b, log: said[b.now][1]), \
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(build, "do_route", fake_route), mock.patch.object(build, "_faults", lambda b, log: (said[b.now][1], warned.get(b.now, []))), \
                 mock.patch.object(place, "apply", lambda b, s: (setattr(b, "now", s["n"]), tried.append(s["n"]))), mock.patch.object(build, "_too_far", lambda b, s: 0), \
                 mock.patch.object(build, "_cool", lambda b, c, log: c):
             b.folder, b.key = Path(d), "k"
@@ -586,6 +600,10 @@ class Routing(unittest.TestCase):
             tried.clear()
             self.assertEqual(build.prove(b, [{"n": "a"}], lambda s: None), ["drop"])          # a saved placement is judged, not replaced
             self.assertEqual(tried, ["a", "a"])
+            tried.clear()
+            self.assertEqual(build.prove(b, [{"n": "f"}, {"n": "a"}, {"n": "d"}], lambda s: None), [])          # a warning is no reason to stop, only to look further
+            self.assertEqual((tried, b.routing["name"]), (["f", "a", "d", "d"], "d"))
+            self.assertEqual((build.prove(b, [{"n": "f"}, {"n": "a"}], lambda s: None), b.routing["name"]), ([], "f"))
 
     def test_width_follows_current(self):
         b = small()

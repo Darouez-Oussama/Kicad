@@ -99,3 +99,46 @@ net = "+3V3"
 name = "Qwiic is a 3.3 V system"
 pin = "QWIIC:3V3"
 net = "+3V3"
+
+# What will be connected, in numbers, and who said so.
+
+[[outside]]
+at = ["LEFT MOTOR", "RIGHT MOTOR"]
+what = "small gear motor, N20 size, for 3 to 6 V"
+between = ["M+", "M-"]
+amps = 0.12
+start = 0.28
+seconds = 0.1
+least = 2.4
+said = "assumed"
+why = "many N20 windings start with 0.4 to 1.6 A. They turn on this board, but weakly"
+
+[[outside]]
+at = ["LEFT ENC", "RIGHT ENC"]
+what = "encoder of that motor, open collector or push-pull"
+between = ["3V3", "GND"]
+amps = 0.02
+said = "assumed"
+why = "it has to work from 3.3 V, and the wires have to be in the printed order"
+
+[[outside]]
+at = "LiPo 3.7V"
+what = "one Li-ion or LiPo cell, 1000 to 2400 mAh, with its own protection circuit, plus on the pad printed +"
+volts = [3.2, 4.2]
+amps = 2.0
+said = "assumed"
+
+[[outside]]
+at = "USB-C"
+what = "any USB port or charger"
+volts = [4.4, 5.5]
+amps = 0.5
+said = "standard"
+
+[[outside]]
+at = "QWIIC"
+what = "one distance sensor"
+between = ["3V3", "GND"]
+amps = 0.1
+said = "assumed"
+why = "a second board with its own 2.2k pull-ups is too much for the bus"

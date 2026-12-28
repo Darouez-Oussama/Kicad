@@ -190,6 +190,10 @@
       },
       {
         "netclass": "Power_0.3mm",
+        "pattern": "VIN_M"
+      },
+      {
+        "netclass": "Power_0.3mm",
         "pattern": "VBUS"
       },
       {
@@ -203,6 +207,18 @@
       {
         "netclass": "Power_0.3mm",
         "pattern": "/Power/BST_3V3"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/Power/VIN_CUT"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/Power/VIN_CUT_B"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/Power/VIN_CUT_Z"
       },
       {
         "netclass": "Signal",

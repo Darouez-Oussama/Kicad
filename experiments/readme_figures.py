@@ -16,7 +16,8 @@ from pcbgate import kicad  # noqa: E402
 OUT = ROOT / "docs" / "img"
 WHAT = {"diffdrive-eth": "STM32F407, L298N, two encoders, Ethernet, USB-C", "esp32s3-rs485": "ESP32-S3, RS-485, Qwiic, USB-C, 9-14.5 V or USB", "rp2040-can": "RP2040, CAN, USB-C",
         "stm32g4-sensor": "STM32G431, four 0-10 V inputs, CAN, Qwiic",
-        "pocket-robot": "ESP32-S3, one Li-ion cell with USB-C charging, two motors with encoders, motion sensor"}
+        "pocket-robot": "ESP32-S3, one Li-ion cell with USB-C charging, two motors with encoders, motion sensor",
+        "greenhouse": "ESP32-S3, two soil probes, air sensor, 12 V pump and fan, adapter"}
 
 
 def main():

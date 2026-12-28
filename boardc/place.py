@@ -916,6 +916,7 @@ def solve(board, seconds=30, seeds=None, moves=None, log=print, weights=None, la
                    picks=[[list(c.options[int(k)][0]), list(c.options[int(k)][2])] for c, k in zip(cs, S.pick)],
                    info={**info, **dict(zip(("cost", "length", "crossings", "facing", "overlap", "near"), (round(float(v), 2) for v in score)))})
         apply(board, sol)
+        settle(board, sol)
         clash = overlaps(board)
         if clash:
             worst = clash
@@ -1009,6 +1010,34 @@ def world_rects(p, names=True):
     return out
 
 
+def settle(board, sol, most=0.03):
+    """Parts that lie on each other by a hundredth of a millimetre: nothing to the optimiser, a fault to KiCad. They move apart by just that."""
+    ps = list(board.parts.values())
+    for _ in range(4):
+        moved = False
+        rects = {p.ref: world_rects(p, names=False) for p in ps}
+        for i, p in enumerate(ps):
+            for q in ps[i + 1:]:
+                for r in rects[p.ref]:
+                    for s in rects[q.ref]:
+                        ox, oy = min(r[2], s[2]) - max(r[0], s[0]), min(r[3], s[3]) - max(r[1], s[1])
+                        free = next((z for z in (q, p) if not z.edge and not z.fixed), None)
+                        if ox > 0 and oy > 0 and min(ox, oy) <= most and free:
+                            way = 1 if free is q else -1
+                            if ox <= oy:
+                                free.x = round(free.x + way * (ox + 0.002) * (1 if s[0] + s[2] >= r[0] + r[2] else -1), 4)
+                            else:
+                                free.y = round(free.y + way * (oy + 0.002) * (1 if s[1] + s[3] >= r[1] + r[3] else -1), 4)
+                            sol["parts"][free.ref] = [free.x, free.y, free.rot]
+                            rects[free.ref], moved = world_rects(free, names=False), True
+                            break
+                    else:
+                        continue
+                    break
+        if not moved:
+            return
+
+
 def overlaps(board):
     """Courtyard conflicts of the finished placement, computed apart from the optimiser."""
     ps = [(p, world_rects(p, names=False)) for p in board.parts.values()]          # room for the name of a test point is a wish, not a part
@@ -1019,7 +1048,7 @@ def overlaps(board):
             for r in a:
                 for s in b:
                     ox, oy = min(r[2], s[2]) - max(r[0], s[0]), min(r[3], s[3]) - max(r[1], s[1])
-                    if ox > 0.01 and oy > 0.01:
+                    if ox > 0.001 and oy > 0.001:
                         out.append(f"{p.ref} and {q.ref} overlap by {min(ox, oy):.2f} mm")
         at = p.x if p.edge in ("N", "S") else p.y
         if p.edge and p.slide and not p.slide[0] - 0.06 <= at <= p.slide[1] + 0.06:

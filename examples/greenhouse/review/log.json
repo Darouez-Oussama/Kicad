@@ -1,0 +1,1291 @@
+{
+ "rounds": [
+  {
+   "n": 1,
+   "scope": "circuit",
+   "whole": true,
+   "pack": "35277eaa21",
+   "design": "b3bec0985bf7bd91",
+   "copper": "",
+   "blocks": {
+    "Power entry 11.4-12.6 V": "c50989e5449e8a49",
+    "VSYS from +12V or VBUS": "aec7b67bee32ac6b",
+    "3.3 V buck, 0.7 A": "b7e70e657f74aa88",
+    "ESP32-S3 module": "9d5549a03b4e7180",
+    "USB-C device": "854fabd56521f54a",
+    "Pump switch": "3dc04bdce7867e9e",
+    "Fan switch": "3dc04bdce7867e9e",
+    "Soil 1 input": "8ad2e380a48bc070",
+    "Soil 2 input": "8ad2e380a48bc070",
+    "I2C connector (Qwiic)": "771a1725f0063f3a",
+    "Status LED": "c10f655f4972c60a",
+    "Connections between the blocks": "111e1d54a58c59fc"
+   },
+   "loads": {
+    "Power entry 11.4-12.6 V": {
+     "nets": {
+      "+12V": [
+       11.4,
+       12.6,
+       1.6
+      ],
+      "+12V_F": [
+       11.4,
+       12.6,
+       1.6
+      ],
+      "+12V_IN": [
+       11.4,
+       12.6,
+       1.6
+      ]
+     },
+     "air": [
+      0.0,
+      50.0
+     ],
+     "rise": 18.0
+    },
+    "VSYS from +12V or VBUS": {
+     "nets": {
+      "+12V": [
+       11.4,
+       12.6,
+       0.2839
+      ],
+      "VBUS": [
+       4.4,
+       5.5,
+       0.0
+      ],
+      "VSYS": [
+       3.8500000000000005,
+       24.2,
+       0.8
+      ]
+     },
+     "air": [
+      0.0,
+      50.0
+     ],
+     "rise": 18.0
+    },
+    "3.3 V buck, 0.7 A": {
+     "nets": {
+      "+3V3": [
+       3.234,
+       3.3659999999999997,
+       0.7
+      ],
+      "VSYS": [
+       3.8500000000000005,
+       24.2,
+       0.6818
+      ]
+     },
+     "air": [
+      0.0,
+      50.0
+     ],
+     "rise": 18.0
+    },
+    "ESP32-S3 module": {
+     "nets": {
+      "+3V3": [
+       3.234,
+       3.3659999999999997,
+       0.5
+      ]
+     },
+     "air": [
+      0.0,
+      50.0
+     ],
+     "rise": 18.0
+    },
+    "USB-C device": {
+     "nets": {
+      "VBUS": [
+       4.4,
+       5.5,
+       0.5
+      ]
+     },
+     "air": [
+      0.0,
+      50.0
+     ],
+     "rise": 18.0
+    },
+    "Pump switch": {
+     "nets": {
+      "+12V": [
+       11.4,
+       12.6,
+       1.0
+      ]
+     },
+     "air": [
+      0.0,
+      50.0
+     ],
+     "rise": 18.0
+    },
+    "Fan switch": {
+     "nets": {
+      "+12V": [
+       11.4,
+       12.6,
+       0.3
+      ]
+     },
+     "air": [
+      0.0,
+      50.0
+     ],
+     "rise": 18.0
+    },
+    "Soil 1 input": {
+     "nets": {
+      "+3V3": [
+       3.234,
+       3.3659999999999997,
+       0.01
+      ]
+     },
+     "air": [
+      0.0,
+      50.0
+     ],
+     "rise": 18.0
+    },
+    "Soil 2 input": {
+     "nets": {
+      "+3V3": [
+       3.234,
+       3.3659999999999997,
+       0.01
+      ]
+     },
+     "air": [
+      0.0,
+      50.0
+     ],
+     "rise": 18.0
+    },
+    "I2C connector (Qwiic)": {
+     "nets": {
+      "+3V3": [
+       3.234,
+       3.3659999999999997,
+       0.1
+      ]
+     },
+     "air": [
+      0.0,
+      50.0
+     ],
+     "rise": 18.0
+    },
+    "Status LED": {
+     "nets": {},
+     "air": [
+      0.0,
+      50.0
+     ],
+     "rise": 18.0
+    }
+   },
+   "home": {
+    "H101": "Mechanical",
+    "H102": "Mechanical",
+    "H103": "Mechanical",
+    "H104": "Mechanical",
+    "J201": "Power entry 11.4-12.6 V",
+    "F201": "Power entry 11.4-12.6 V",
+    "Q201": "Power entry 11.4-12.6 V",
+    "D201": "Power entry 11.4-12.6 V",
+    "R201": "Power entry 11.4-12.6 V",
+    "D202": "Power entry 11.4-12.6 V",
+    "C201": "Power entry 11.4-12.6 V",
+    "R202": "Power entry 11.4-12.6 V",
+    "R203": "Power entry 11.4-12.6 V",
+    "D301": "VSYS from +12V or VBUS",
+    "D302": "VSYS from +12V or VBUS",
+    "R301": "VSYS from +12V or VBUS",
+    "U401": "3.3 V buck, 0.7 A",
+    "L401": "3.3 V buck, 0.7 A",
+    "C401": "3.3 V buck, 0.7 A",
+    "C402": "3.3 V buck, 0.7 A",
+    "C403": "3.3 V buck, 0.7 A",
+    "C404": "3.3 V buck, 0.7 A",
+    "C405": "3.3 V buck, 0.7 A",
+    "U501": "ESP32-S3 module",
+    "C501": "ESP32-S3 module",
+    "C502": "ESP32-S3 module",
+    "R501": "ESP32-S3 module",
+    "C503": "ESP32-S3 module",
+    "SW501": "ESP32-S3 module",
+    "R502": "ESP32-S3 module",
+    "SW502": "ESP32-S3 module",
+    "J601": "USB-C device",
+    "U601": "USB-C device",
+    "C601": "USB-C device",
+    "R601": "USB-C device",
+    "R602": "USB-C device",
+    "C602": "USB-C device",
+    "J701": "Pump switch",
+    "Q701": "Pump switch",
+    "D701": "Pump switch",
+    "R701": "Pump switch",
+    "R702": "Pump switch",
+    "J801": "Fan switch",
+    "Q801": "Fan switch",
+    "D801": "Fan switch",
+    "R801": "Fan switch",
+    "R802": "Fan switch",
+    "J901": "Soil 1 input",
+    "R901": "Soil 1 input",
+    "R902": "Soil 1 input",
+    "C901": "Soil 1 input",
+    "D901": "Soil 1 input",
+    "J1001": "Soil 2 input",
+    "R1001": "Soil 2 input",
+    "R1002": "Soil 2 input",
+    "C1001": "Soil 2 input",
+    "D1001": "Soil 2 input",
+    "J1101": "I2C connector (Qwiic)",
+    "R1101": "I2C connector (Qwiic)",
+    "R1102": "I2C connector (Qwiic)",
+    "U1101": "I2C connector (Qwiic)",
+    "D1201": "Status LED",
+    "R1201": "Status LED",
+    "TP1301": "Test points",
+    "TP1302": "Test points",
+    "TP1303": "Test points"
+   },
+   "started": "2026-12-28",
+   "sheets": [
+    "PJ-102AH",
+    "0451005.MRL",
+    "AO4407A",
+    "SMBJ15A",
+    "BZT52C12",
+    "RVT1V101M0607",
+    "SS14",
+    "AP63203WU-7",
+    "FNR5040S4R7MT",
+    "ESP32-S3-WROOM-1-N8R2",
+    "KMR232NGULCLFS",
+    "TYPE-C-31-M-12",
+    "USBLC6-2SC6",
+    "AO3400A",
+    "SS36",
+    "B3B-XH-A(LF)(SN)",
+    "BAT54S,215",
+    "SM04B-SRSS-TB(LF)(SN)",
+    "KT-0603G"
+   ],
+   "sha": "7f7ee9725d7515f5",
+   "reviewer": "Claude, a new agent without the design conversation",
+   "planted": "R601 is 51k instead of 5.1k",
+   "caught": true,
+   "caught_by": "R601, the pull-down on CC1, is 51 k instead of 5.1 k (R602 on CC2 is right), so a USB-C source sees nothing connected when the plug is in with CC on the A5 side.",
+   "checked": [
+    "Pump off in the states between: PUMP_GATE has 10 k to GND through R702; the pins stay open in reset and in the bootloader (CARDS.md), 23 choices for PUMP_ON against 25 for LED_RUN fits IO18 and IO39 being left out. With USB only, D301 blocks and +12V stays off, so the pump cannot run.",
+    "Reverse polarity at J201: Q201 blocks, D201 sits behind it. Turning the plug round quickly: C201 falls below the threshold in about 0.6 s through R202 and R203.",
+    "Unplugged or broken soil probe: R902 / R1002 pull the input to 0 V, which on a capacitive probe means wet, so the pump stays off. OUT shorted to 3V3 gives 2.78 V, the dry side: the firmware should treat values above the probe's range as a fault.",
+    "Shorted probe or AIR cable: AP63203 hiccup (p. 11, 2 ms on, 16 ms off), 3.1 A peak against 3.5 A of L401; the processor resets and R702 holds the pump off.",
+    "USB at 4.4 V: VSYS about 3.9 V, above the 3.7 V start threshold; low-dropout mode still gives 3.3 V at 0.6 A.",
+    "The three earlier faults of the USB and button blocks are corrected here: R301 = 1 k, U601 pin 5 off VBUS, ULC buttons.",
+    "I2C: 2.2 k with a further 10 k on the sensor board gives 1.8 mA, below 3 mA.",
+    "PUMP and FAN terminals swapped by the user: both switches are identical, nothing breaks, but the pump then runs whenever the firmware wants the fan. The print on the board is the only guard.",
+    "If the adapter is smaller than assumed (12 V 2 A is common): the 3 A pump start pushes it into its limit, 12 V collapses, the processor resets and tries again, so the board restarts in a loop without damage. With 3.5 A, pump start plus fan start plus the board is 3.85 A: the firmware should start them one after the other. Print the amperes beside the jack.",
+    "Polarity and pad order of every diode, electrolytic, MOSFET and the LED, from the tables in DESIGN.md."
+   ],
+   "not_checked": [
+    "Pin choices of the layout: DESIGN.md gives only the number of ways, not the pins. PUMP_ON and FAN_ON must not land on TXD0 (the ROM prints on it at every reset) or RXD0 (pulled up); CARDS.md lists TXD0 as open, which is not true while the ROM runs.",
+    "Power-up glitch table of the ESP32-S3: it is in the chip datasheet, which is not in the folder.",
+    "1715721: no datasheet.",
+    "The short-circuit figures for Q701 depend on the adapter, which is unknown; they are an estimate, not a proof.",
+    "The circuit of the soil probe: no datasheet, the usual schematic is from memory and a web search did not confirm its values.",
+    "Watchdog: I recall that the task watchdog of ESP-IDF by default only prints a message and does not restart the chip; the firmware must set it to do so. Not verified here.",
+    "Footprints against the drawings, antenna clearance and heat on the real board: nothing is placed yet."
+   ],
+   "parts": {
+    "PJ-102AH": "ok: p. 1 and 2: 2.0 mm pin takes a 5.5 x 2.1 plug, 5 A, 24 V; schematic: 1 = centre pin = +12V_IN, 2 = sleeve and 3 = switch contact = GND.",
+    "0451005.MRL": "ok as a part: p. 57 and 58: 5 A, 125 V, 12.5 mohm, 5.566 A2s, 1.6 A is 32 %. It does not protect against shorts behind a 3.5 A adapter: see the findings on Q701 and D201.",
+    "AO4407A": "ok: p. 1 and 2: S 1-3, G 4, D 5-8; drain to the input and source to the load is right for reverse polarity; VGS 25 V max against a 12 V Zener; 30 V; 13 mohm at -10 V.",
+    "SMBJ15A": "finding: right polarity and right clamp (p. 2, 24.4 V) for surges, but a 24 V adapter destroys it.",
+    "BZT52C12": "ok: p. 2: 11.4 to 12.6 V; cathode at the source, anode at the gate; about 1.2 mA through R201 at 24.4 V.",
+    "RVT1V101M0607": "finding (untidy): 35 V and 105 C are fine (p. 1), ripple rating 87 mA (p. 3) only suits on/off switching. The PDF is images; I read it by eye.",
+    "SS14": "ok: p. 1 and 2: 40 V against 24.2 V, 1 A against 0.8 A, 0.55 V; cathodes to VSYS. Leakage near 75 C at 12.6 V is about 0.1 mA, so with R301 = 1 k the open VBUS stays below 0.8 V.",
+    "AP63203WU-7": "ok: p. 2 pins FB 1, EN 2, VIN 3, GND 4, SW 5, BST 6 match; p. 4 VIN 35 V abs., 32 V operating, EN may go to VIN; p. 5 UVLO rises at 3.7 V max against 3.85 V; p. 13 asks 3.9 uH, 10 uF, 2 x 22 uF, 100 nF (4.7 uH is inside the 2.2 to 10 uH allowed); p. 14 low-dropout mode covers 3.85 V in; p. 11 hiccup covers a shorted probe cable.",
+    "FNR5040S4R7MT": "ok electrically: p. 13: 4.7 uH, 39 mohm, 3.5 A saturation, 3.0 A heating, above the 3.1 A peak limit of U401. This catalogue lists the 4.7 uH part only as FNR5040S4R7NT (30 %), not MT: confirm the order number. With 30 % the ripple is still about 0.8 A.",
+    "ESP32-S3-WROOM-1-N8R2": "ok: the English card was compared with a Chinese datasheet v1.3: all 41 pads match p. 11 and 12, IO19 = D- and IO20 = D+; N8R2 has quad PSRAM so IO35 to 37 are not taken by it (p. 12 note b); strapping pins left alone (p. 13 to 15); 22 uF + 100 nF, 10 k and 1 uF on EN (p. 28).",
+    "KMR232NGULCLFS": "ok: ULC version is specified from 1 uA at 1.8 V (p. 1 note), so 0.33 mA is enough; NG = no ground pin. The earlier fault is corrected.",
+    "TYPE-C-31-M-12": "finding: pin table matches (A5 = CC1, B5 = CC2, A6/B6 = D+, A7/B7 = D-), but the CC1 resistor R601 is 51 k.",
+    "USBLC6-2SC6": "ok: TECH PUBLIC p. 1 and 2 (images): 1/6 = I/O1, 3/4 = I/O2, 2 = GND, 5 = VBUS, 5 V working. U601 pin 5 on its own 100 nF instead of VBUS keeps D+ from feeding VBUS. U1101 pin 5 on +3V3 is right for I2C.",
+    "1715721": "not checked: no datasheet. From memory it is Phoenix MKDS 1,5/2-5,08, which fits the footprint name.",
+    "AO3400A": "finding: pins 1 G, 2 S, 3 D match; 30 V, 48 mohm at 2.5 V (p. 1 and 2), fine for 1 A and for 3 A at the start; not protected against a short of the load.",
+    "SS36": "ok: p. 1: 60 V, 3 A, SMA; cathode to +12V, anode to the drain; takes the pump current at switch-off.",
+    "B3B-XH-A(LF)(SN)": "ok: p. 1 and 3: 3 circuits, 2.5 mm, 3 A, AWG 30 to 22, keyed housing. The order GND, 3V3, OUT is printed; the probe's own cable has another plug, so the user has to crimp one.",
+    "BAT54S,215": "ok: Nexperia p. 1: 1 = A1 to GND, 2 = K2 to +3V3, 3 = common to the signal; behind 10 k, so the clamp current is tiny.",
+    "SM04B-SRSS-TB(LF)(SN)": "ok: p. 1 and 2: 4 circuits, side entry, 1 A; GND, 3V3, SDA, SCL is the Qwiic order (order from memory of the Qwiic convention).",
+    "KT-0603G": "ok: p. 3 (file is titled KT-CITAPG 0603 green): VF 2.5 to 3.0 V at 5 mA, 20 mA max; 220 ohm gives about 1.5 to 3.5 mA; cathode to R1201."
+   },
+   "carried": {},
+   "findings": [
+    {
+     "id": "1.1",
+     "where": [
+      "Q701",
+      "Q801",
+      "J701",
+      "J801",
+      "F201"
+     ],
+     "grade": "degraded",
+     "sure": "medium",
+     "what": "A short between the two pump (or fan) terminals while the switch is on is limited by nothing on the board: with a stiff adapter the AO3400A gets more than its 30 A pulse rating and possibly more than 150 C, and the 5 A fuse does not open.",
+     "evidence": "AO3400A p. 1: IDM 30 A, Tj 150 C; p. 3 fig. 1: at VGS = 3 V it still passes 40 A at 1.6 V, so it does not limit the current itself. My estimate, assuming an adapter with 470 to 2200 uF at its output, 0.12 to 0.25 ohm up to the board, 30 mohm in the short and a MOSFET that saturates at 45 A (my extrapolation of fig. 1): the peak reaches those 45 A, 8 to 65 mJ in Q701, junction rise 45 to 250 K (p. 4 fig. 11, 125 K/W) on top of 60 to 77 C. I2t is 0.15 to 1.0 A2s in the first millisecond against 5.57 A2s for the fuse (Littelfuse 451, p. 58), and a 3.5 A adapter can never hold the 10 A that opens the fuse within 5 s (p. 57). BENCH.md simulated only 'PUMP + shorted to ground', which does not pass through Q701. The adapter values are assumptions; above roughly 0.4 ohm in the whole loop the current stays below 30 A. With USB also plugged in, the processor stays alive and keeps the switch on during the short.",
+     "consequence": "One loose strand at the screw terminal can destroy the MOSFET. MOSFETs usually fail as a short, and then the pump runs whenever 12 V is present, whatever the firmware does: exactly what must never happen.",
+     "fix": "Use a self-protected low-side switch (current limit and thermal shutdown) that is specified for a 3.3 V input and 3 A start current, or add a sense resistor with a fast hardware cut-off. At least simulate this short with the switch on, and use a bigger MOSFET.",
+     "answer": "fixed",
+     "why": "True, and I had not asked it either. Pump and fan are now switched by ZXMS6005DGTA, which limit the current, switch off when hot and start again (Diodes DS32247 p. 1, 2 and 4, up to 24 V). Two share the pump, because one is only sure to give 2.2 A at the start. The bench asks this of every switched output now."
+    },
+    {
+     "id": "1.2",
+     "where": [
+      "J201",
+      "D201",
+      "F201"
+     ],
+     "grade": "degraded",
+     "sure": "medium",
+     "what": "A 24 V (or 19 V) adapter with the same 5.5 x 2.1 mm plug fits J201, and then D201 has to carry the adapter's whole current continuously, because nothing on the board disconnects it.",
+     "evidence": "SMBJ15A p. 2: breakdown 16.7 to 18.5 V, 24.4 V at 24.6 A, so a 24 V 2 A adapter is held near 19 V and D201 takes about 38 W; p. 1 allows 5 W on an infinite heat sink. F201 is 5 A and carries 100 % for at least 4 hours (Littelfuse 451, p. 57), so an adapter below 5 A never opens it. Q201 passes the correct polarity. This case is not in BENCH.md.",
+     "consequence": "D201 overheats within a second or so and normally ends as a short: the board is dead on 12 V, with a burnt spot, after one wrong adapter from the drawer.",
+     "fix": "Add an over-voltage cut-off that opens Q201 above about 15 V, which is cheap because the MOSFET is already there. Otherwise print '12 V ONLY' beside the jack and accept the risk knowingly. A higher TVS alone does not do: SMBJ24A clamps at 38.9 V, above the 30 V of Q201, Q701 and Q801.",
+     "answer": "fixed",
+     "why": "True. A second MOSFET in front stays off as soon as the source gives more than 13.4 to 15.5 V, so neither the clamp nor the pump sees a wrong adapter. The bench tries 5, 19 and 25.2 V in every such jack, and the minus in the middle."
+    },
+    {
+     "id": "1.3",
+     "where": [
+      "U501",
+      "J701",
+      "+12V"
+     ],
+     "grade": "untidy",
+     "sure": "high",
+     "what": "The firmware cannot see whether 12 V is present or whether the pump takes current, so it cannot tell a working pump from a missing adapter, a blown fuse, a loose wire, a dry pump or a jammed one.",
+     "evidence": "DESIGN.md: the only signals on U501 are PUMP_ON, FAN_ON, SOIL1, SOIL2, I2C, LED_RUN, USB, EN and BOOT; nothing measures +12V or PUMP_SW. A jammed pump draws its start current, 3 A, for as long as PUMP_ON is high: Q701 is then at 122 to 149 C by the designer's own thermal formula (32 to 48 mohm), and the 5 A fuse does not open.",
+     "consequence": "The controller reports 'watered' while the plants stay dry, or cooks a jammed pump.",
+     "fix": "A divider from +12V to a free ADC1 pin, and a small sense resistor with filter and clamp under Q701 to another. Without them: a hard maximum run time in the firmware, and an alarm when the soil does not get wetter.",
+     "answer": "fixed",
+     "why": "The firmware now measures the 12 V behind both MOSFETs (V12_SENSE). Whether the pump draws current stays a question for the user, because the request does not ask for it."
+    },
+    {
+     "id": "1.4",
+     "where": [
+      "C201"
+     ],
+     "grade": "untidy",
+     "sure": "medium",
+     "what": "C201 is not rated for switching the pump or the fan fast (PWM), although the calculations treat fast switching as allowed.",
+     "evidence": "RVT1V101M0607 p. 3: 100 uF 35 V 6.3 x 7.7 mm, 87 mA at 120 Hz, times 1.5 above 10 kHz = 130 mA. The pump at 1 A and 50 % duty makes up to 0.5 A rms, the fan at 0.3 A up to 0.15 A rms, less what the adapter supplies. CALCULATIONS.md has 'heat in the diode if it is switched fast' for both, but no line for the capacitor. It is the only bulk capacitor on +12V.",
+     "consequence": "Nothing with plain on/off switching. With fan speed control or a soft start by PWM, C201 heats up and loses its capacitance early.",
+     "fix": "Write 'on/off only' into the firmware notes, or fit a low-impedance capacitor rated 0.6 A or more plus 10 uF ceramic at the drains.",
+     "answer": "fixed",
+     "why": "True. The switches are for on and off only, and the notes and the request say so. The line about fast switching is gone."
+    },
+    {
+     "id": "1.5",
+     "where": [
+      "R901",
+      "R902",
+      "R1001",
+      "R1002"
+     ],
+     "grade": "untidy",
+     "sure": "low",
+     "what": "The soil inputs load the probe with 57 k; the common cheap capacitive probes have an unbuffered peak detector as output and would read clearly lower and with less span.",
+     "evidence": "R901 + R902 = 10k + 47k to GND. For the usual circuit (555, 10 k, diode, 1 uF with 1 M; from memory, I could not confirm it in a datasheet) a small simulation gives 2.22 V falling to 1.58 V dry and 1.32 V falling to 1.07 V wet, so the span shrinks from 0.90 to 0.51 V, 0.42 V at the converter. A probe with a buffered output is not affected.",
+     "consequence": "Published threshold values for the probe are wrong on this board and resolution is about halved; it still works after calibration on this board.",
+     "fix": "Name the probe first. If its output is not buffered, put an op-amp follower in front of the divider. Do not simply raise the resistors: the leakage of D901 and D1001 then becomes the error. Tell the user to calibrate on this board.",
+     "answer": "fixed",
+     "why": "The divider is 47k and 220k now, so the probe sees 267k instead of 57k. What the clamp leaks costs at most 2.6 % and is calibrated away."
+    }
+   ],
+   "questions": [
+    "Which soil probe exactly (link or photo)? Is its output buffered, does it really work from 3.3 V (versions with an NE555 do not), and what plug is on its cable?",
+    "What happens if the pump runs for a day: is there a small tank, or a tap and a floor? If it does harm, the board needs a second, independent way to stop the pump (hardware time limit, or a second switch in series), because one shorted MOSFET or a pump minus wire touching ground runs it for ever.",
+    "Which adapter do you have, in volts and amperes, and are there 19 V or 24 V adapters with the same plug in the house?",
+    "Which pump exactly, and what is its start or jammed current? Everything about the 12 V side rests on an assumed 1 A / 3 A.",
+    "Should the fan (or pump) change speed, or only go on and off?",
+    "Should the board report that the pump really ran, and that the 12 V is there?"
+   ]
+  },
+  {
+   "n": 2,
+   "scope": "circuit",
+   "whole": true,
+   "pack": "7ae78b36a3",
+   "design": "f502dac1786743f5",
+   "copper": "",
+   "blocks": {
+    "Power entry 11.4-12.6 V": "a4e6248262f142b1",
+    "VSYS from +12V or VBUS": "aec7b67bee32ac6b",
+    "3.3 V buck, 0.7 A": "b7e70e657f74aa88",
+    "ESP32-S3 module": "9d5549a03b4e7180",
+    "USB-C device": "854fabd56521f54a",
+    "Pump switch": "8fc42430ad965269",
+    "Fan switch": "7628d42910661762",
+    "+12V measurement": "2ce613933d17b664",
+    "Soil 1 input": "d730f62eeba1bcbc",
+    "Soil 2 input": "d730f62eeba1bcbc",
+    "I2C connector (Qwiic)": "771a1725f0063f3a",
+    "Status LED": "c10f655f4972c60a",
+    "Connections between the blocks": "30f546a1d01f2c94"
+   },
+   "loads": {
+    "Power entry 11.4-12.6 V": {
+     "nets": {
+      "+12V": [
+       11.4,
+       12.6,
+       1.6
+      ],
+      "+12V_F": [
+       11.4,
+       12.6,
+       1.6
+      ],
+      "+12V_IN": [
+       11.4,
+       12.6,
+       1.6
+      ],
+      "+12V_M": [
+       11.4,
+       12.6,
+       1.6
+      ]
+     },
+     "air": [
+      0.0,
+      50.0
+     ],
+     "rise": 18.0
+    },
+    "VSYS from +12V or VBUS": {
+     "nets": {
+      "+12V": [
+       11.4,
+       12.6,
+       0.2839
+      ],
+      "VBUS": [
+       4.4,
+       5.5,
+       0.0
+      ],
+      "VSYS": [
+       3.8500000000000005,
+       24.2,
+       0.8
+      ]
+     },
+     "air": [
+      0.0,
+      50.0
+     ],
+     "rise": 18.0
+    },
+    "3.3 V buck, 0.7 A": {
+     "nets": {
+      "+3V3": [
+       3.234,
+       3.3659999999999997,
+       0.7
+      ],
+      "VSYS": [
+       3.8500000000000005,
+       24.2,
+       0.6818
+      ]
+     },
+     "air": [
+      0.0,
+      50.0
+     ],
+     "rise": 18.0
+    },
+    "ESP32-S3 module": {
+     "nets": {
+      "+3V3": [
+       3.234,
+       3.3659999999999997,
+       0.5
+      ]
+     },
+     "air": [
+      0.0,
+      50.0
+     ],
+     "rise": 18.0
+    },
+    "USB-C device": {
+     "nets": {
+      "VBUS": [
+       4.4,
+       5.5,
+       0.5
+      ]
+     },
+     "air": [
+      0.0,
+      50.0
+     ],
+     "rise": 18.0
+    },
+    "Pump switch": {
+     "nets": {
+      "+12V": [
+       11.4,
+       12.6,
+       1.0
+      ]
+     },
+     "air": [
+      0.0,
+      50.0
+     ],
+     "rise": 18.0
+    },
+    "Fan switch": {
+     "nets": {
+      "+12V": [
+       11.4,
+       12.6,
+       0.3
+      ]
+     },
+     "air": [
+      0.0,
+      50.0
+     ],
+     "rise": 18.0
+    },
+    "+12V measurement": {
+     "nets": {
+      "+12V": [
+       11.4,
+       12.6,
+       0.0
+      ],
+      "+3V3": [
+       3.234,
+       3.3659999999999997,
+       0.0
+      ]
+     },
+     "air": [
+      0.0,
+      50.0
+     ],
+     "rise": 18.0
+    },
+    "Soil 1 input": {
+     "nets": {
+      "+3V3": [
+       3.234,
+       3.3659999999999997,
+       0.01
+      ]
+     },
+     "air": [
+      0.0,
+      50.0
+     ],
+     "rise": 18.0
+    },
+    "Soil 2 input": {
+     "nets": {
+      "+3V3": [
+       3.234,
+       3.3659999999999997,
+       0.01
+      ]
+     },
+     "air": [
+      0.0,
+      50.0
+     ],
+     "rise": 18.0
+    },
+    "I2C connector (Qwiic)": {
+     "nets": {
+      "+3V3": [
+       3.234,
+       3.3659999999999997,
+       0.1
+      ]
+     },
+     "air": [
+      0.0,
+      50.0
+     ],
+     "rise": 18.0
+    },
+    "Status LED": {
+     "nets": {},
+     "air": [
+      0.0,
+      50.0
+     ],
+     "rise": 18.0
+    }
+   },
+   "home": {
+    "H101": "Mechanical",
+    "H102": "Mechanical",
+    "H103": "Mechanical",
+    "H104": "Mechanical",
+    "J201": "Power entry 11.4-12.6 V",
+    "F201": "Power entry 11.4-12.6 V",
+    "Q201": "Power entry 11.4-12.6 V",
+    "Q202": "Power entry 11.4-12.6 V",
+    "R201": "Power entry 11.4-12.6 V",
+    "R202": "Power entry 11.4-12.6 V",
+    "R203": "Power entry 11.4-12.6 V",
+    "R204": "Power entry 11.4-12.6 V",
+    "D201": "Power entry 11.4-12.6 V",
+    "Q203": "Power entry 11.4-12.6 V",
+    "D202": "Power entry 11.4-12.6 V",
+    "R205": "Power entry 11.4-12.6 V",
+    "D203": "Power entry 11.4-12.6 V",
+    "C201": "Power entry 11.4-12.6 V",
+    "R206": "Power entry 11.4-12.6 V",
+    "R207": "Power entry 11.4-12.6 V",
+    "D301": "VSYS from +12V or VBUS",
+    "D302": "VSYS from +12V or VBUS",
+    "R301": "VSYS from +12V or VBUS",
+    "U401": "3.3 V buck, 0.7 A",
+    "L401": "3.3 V buck, 0.7 A",
+    "C401": "3.3 V buck, 0.7 A",
+    "C402": "3.3 V buck, 0.7 A",
+    "C403": "3.3 V buck, 0.7 A",
+    "C404": "3.3 V buck, 0.7 A",
+    "C405": "3.3 V buck, 0.7 A",
+    "U501": "ESP32-S3 module",
+    "C501": "ESP32-S3 module",
+    "C502": "ESP32-S3 module",
+    "R501": "ESP32-S3 module",
+    "C503": "ESP32-S3 module",
+    "SW501": "ESP32-S3 module",
+    "R502": "ESP32-S3 module",
+    "SW502": "ESP32-S3 module",
+    "J601": "USB-C device",
+    "U601": "USB-C device",
+    "C601": "USB-C device",
+    "R601": "USB-C device",
+    "R602": "USB-C device",
+    "C602": "USB-C device",
+    "J701": "Pump switch",
+    "Q701": "Pump switch",
+    "Q702": "Pump switch",
+    "Q703": "Pump switch",
+    "D701": "Pump switch",
+    "R701": "Pump switch",
+    "R702": "Pump switch",
+    "J801": "Fan switch",
+    "Q801": "Fan switch",
+    "D801": "Fan switch",
+    "R801": "Fan switch",
+    "R802": "Fan switch",
+    "R901": "+12V measurement",
+    "R902": "+12V measurement",
+    "C901": "+12V measurement",
+    "D901": "+12V measurement",
+    "J1001": "Soil 1 input",
+    "R1001": "Soil 1 input",
+    "R1002": "Soil 1 input",
+    "C1001": "Soil 1 input",
+    "D1001": "Soil 1 input",
+    "J1101": "Soil 2 input",
+    "R1101": "Soil 2 input",
+    "R1102": "Soil 2 input",
+    "C1101": "Soil 2 input",
+    "D1101": "Soil 2 input",
+    "J1201": "I2C connector (Qwiic)",
+    "R1201": "I2C connector (Qwiic)",
+    "R1202": "I2C connector (Qwiic)",
+    "U1201": "I2C connector (Qwiic)",
+    "D1301": "Status LED",
+    "R1301": "Status LED",
+    "TP1401": "Test points",
+    "TP1402": "Test points",
+    "TP1403": "Test points"
+   },
+   "started": "2026-12-28",
+   "sheets": [
+    "PJ-102AH",
+    "0451005.MRL",
+    "AO4407A",
+    "MMBT3906LT1G",
+    "BZT52C13",
+    "SMBJ15A",
+    "BZT52C12",
+    "RVT1V101M0607",
+    "SS14",
+    "AP63203WU-7",
+    "FNR5040S4R7MT",
+    "ESP32-S3-WROOM-1-N8R2",
+    "KMR232NGULCLFS",
+    "TYPE-C-31-M-12",
+    "USBLC6-2SC6",
+    "ZXMS6005DGTA",
+    "SS36",
+    "BAT54S,215",
+    "B3B-XH-A(LF)(SN)",
+    "SM04B-SRSS-TB(LF)(SN)",
+    "KT-0603G"
+   ],
+   "sha": "d7fbe1257409fb2c",
+   "reviewer": "a new agent (Claude) without the design conversation; worked only from this folder and its datasheets",
+   "planted": "R202 is 2.2k instead of 22k",
+   "caught": true,
+   "caught_by": "When the over-voltage cut works (19 V or 24 V adapter in the jack), Q202 puts the whole input voltage across R202 (2.2k, 0603), which then has to turn 0.16 to 0.29 W into heat for as long as the adapter stays plugged in, with a rating of 0.1 W.",
+   "checked": [
+    "Reset, bootloader and empty chip: PUMP_GATE and FAN_GATE are held low by 10k, and the switch needs at least 0.7 V (ZXMS6005DG p. 3 and 4). Even a 45k pull-up inside the chip gives only 0.6 V",
+    "Reversed adapter: Q203 blocks, with VDS within 30 V up to 25.2 V; the path through the switches and the freewheel diodes is behind Q203",
+    "Over-voltage cut: the direction of Q201, the base drive of Q202 at 19 V and 24 V (enough for saturation), the trip range against 12.6 V and against D202",
+    "Quick change to a reversed adapter: R206 and R207 (2.35k) empty C201 with a time constant of 0.24 s, so Q203 is off again before a plug can be changed",
+    "USB only: the pump cannot run because +12V is not fed; D301 blocks, and R206 and R207 hold the leakage near ground",
+    "12 V only: VBUS stays below 0.8 V through R301, and D+ cannot feed VBUS because U601.5 is not on it",
+    "Supply of the buck at the lowest USB voltage: 4.4 V less the diode is about 3.9 V, above 3.8 V (AP63203 p. 4)",
+    "ADC inputs: +12V x 1/11 = 1.15 V at 12.6 V; soil 3 V gives 2.47 V; both on ADC1, which works beside Wi-Fi",
+    "Short on a 3.3 V cable: the buck goes into hiccup (p. 11), EN follows 3.3 V through R501 and C503, and the pump gate falls low",
+    "Pump and fan swapped at the terminals: one ZXMS6005 carries 1 A and protects itself while the pump starts"
+   ],
+   "not_checked": [
+    "Phoenix 1715721: no datasheet in the folder",
+    "The layout: copper areas for the switches and the buck, antenna clearance, the exact GPIOs. Nothing is placed yet",
+    "The exact power rating of the 0603 resistors: no datasheet; 0.1 W is taken from BENCH.md",
+    "The reverse gain and the true emitter-base breakdown of the MMBT3906: not in its datasheet, so the 5.1 to 6.7 V is a range from an own model, not a simulation",
+    "KT-0603G: the file is for a relative (KT-CITAPG)",
+    "Firmware: the watchdog reset and the order in which the loads start"
+   ],
+   "parts": {
+    "PJ-102AH": "ok: p. 1: 24 V, 5 A, 2.0 mm pin (takes the 5.5 x 2.1 mm plug). p. 2: terminal 1 is the centre pin, 2 and 3 are the sleeve and its switch contact. Pad 1 on +12V_IN, 2 and 3 on GND agree with plus in the middle",
+    "0451005.MRL": "ok: p. 2: 5 A, 125 V, 5.566 A2s, 12.5 mohm. Normal 1.6 A and 3.9 A at the start stay below it. A 3.5 A adapter will normally limit before it opens",
+    "AO4407A": "ok: p. 1: S 1-3, G 4, D 5-8 agree. Q201 has its source at the input (cuts off), Q203 its source at the output (blocks reversal), so the body diodes oppose each other. VDS 30 V and VGS 25 V: worst VGS 24.1 V at 25.2 V in. p. 2: 38 mohm at 5 V",
+    "MMBT3906LT1G": "finding: VEBO 5 V (p. 1) is exceeded with a reversed adapter. Pins B 1, E 2, C 3 agree (p. 1)",
+    "BZT52C13": "ok: MDD file, p. 3: 12.35 to 13.65 V at 5 mA. Cathode towards R204, anode on GND is right. Trip point about 13.7 to 15.2 V: above 12.6 V and below the 16.7 V of D202. 3 mA and about 45 mW at 25 V",
+    "SMBJ15A": "ok: p. 2: stand-off 15 V, breakdown 16.7 to 18.5 V, clamp 24.4 V at 24.6 A. It sits behind the cut, so a 24 V adapter does not load it continuously",
+    "BZT52C12": "ok: p. 2: 11.4 to 12.6 V. Cathode on +12V, anode on the gate of Q203: limits VGS, with about 0.1 mA through R205 in normal use",
+    "RVT1V101M0607": "ok: scanned file read as a picture, p. 2 to 4: 1V = 35 V, 101 = 100 uF, 0607 = 6.3 x 7.7 mm, 87 mA ripple. Footprint and polarity agree. On/off switching only, so there is no steady ripple",
+    "SS14": "ok: p. 1: 40 V, 1 A, 0.55 V, SMA. D301 and D302 have their cathodes on VSYS. Leakage back into VBUS is held below 0.8 V by R301, and into +12V by R206 and R207",
+    "AP63203WU-7": "ok: p. 1 and 2: pins 1 FB, 2 EN, 3 VIN, 4 GND, 5 SW, 6 BST agree; EN may go to VIN (p. 11); fixed 3.3 V with FB on the output. p. 13 table 2: 10 uF, 2 x 22 uF, 100 nF present; the table names 3.9 uH, and 4.7 uH is inside the 2.2 to 10 uH of the text",
+    "FNR5040S4R7MT": "ok: scanned file read as a picture, p. 13: 4.7 uH, 39 mohm, saturation 3.5 A, 3.0 A heating, above the 3.1 A peak limit of the buck. The table lists it as FNR5040S4R7NT (30 %), not MT (20 %): check the order code",
+    "ESP32-S3-WROOM-1-N8R2": "ok: all 41 pins compared with the table on p. 10 to 12; IO19 = D-, IO20 = D+; IO35 to IO37 are free on the R2 version; 10k and 1 uF on EN, 22 uF and 100 nF on 3V3. The file is the Chinese edition, v1.3",
+    "KMR232NGULCLFS": "ok: p. 1: ULC version, minimum current 1 uA at 1.8 V, so 0.33 mA is enough. NG = no ground pin",
+    "TYPE-C-31-M-12": "ok: drawing read as a picture: the pin table agrees with every pad. 5.1k on each CC pin, both rows of D+ and D- joined, 5 A, 20 V",
+    "USBLC6-2SC6": "ok: TECH PUBLIC file read as a picture, p. 1 and 2: 1/6 and 3/4 are the two lines, 2 GND, 5 VBUS; 5 V working voltage. At U601 pin 5 goes only to C601, so D+ cannot feed VBUS; at U1201 it is on +3V3, which suits I2C at 3.3 V",
+    "1715721": "not checked: no datasheet in the folder. Only the use was compared: plus on pad 1, switched side on pad 2, printed + and -",
+    "ZXMS6005DGTA": "ok: p. 1: pins IN 1, D 2 and tab, S 3. p. 3: VIH 3.0 V, and the input gets 3.15 V or more. p. 4: 0.25 ohm at 3 V, limit at least 2.2 A each. Three share 3 A for the pump, one carries 0.6 A for the fan. p. 2: short-circuit protection up to 24 V, clamp 60 V",
+    "SS36": "ok: p. 1: 60 V, 3 A, SMA in this maker's version. Cathode on +12V, anode on the switched side: a correct freewheel diode",
+    "BAT54S,215": "ok: p. 1: 1 = anode, 2 = cathode, 3 = common. GND, +3V3 and signal agree at D901, D1001 and D1101. 2 uA at 25 V costs at most about 2.6 % of the soil reading",
+    "B3B-XH-A(LF)(SN)": "ok: p. 1: 3 A, 250 V, 2.5 mm, against 10 mA. Whether GND, 3V3, OUT is the order of the user's cable is a question for the user",
+    "SM04B-SRSS-TB(LF)(SN)": "ok: p. 1: 1 A, 50 V. Order GND, 3V3, SDA, SCL is that of Qwiic",
+    "KT-0603G": "ok, but the file is titled KT-CITAPG (0603-0.6), a relative. p. 2: the marked end 2 is minus. p. 3: 2.5 to 3.0 V at 5 mA, 20 mA at most. With 220 ohm it gets roughly 1 to 3 mA, enough for a status light"
+   },
+   "carried": {},
+   "findings": [
+    {
+     "id": "2.1",
+     "where": [
+      "Q202.1",
+      "Q202.2",
+      "R203",
+      "R204",
+      "D201"
+     ],
+     "grade": "degraded",
+     "sure": "medium",
+     "what": "With the 12 V input connected the wrong way round, the base-emitter junction of Q202 gets more reverse voltage than its 5 V limit, because D201 conducts forwards and R204 and R202 pull the base towards GND while the emitter sits at -12 V.",
+     "evidence": "MMBT3906L p. 1: VEBO = 5.0 V, a limit that is missing in CARDS.md (only vce and amps are listed). At -12.6 V: through D201 (0.65 V) and R204 alone the divider R204/R203 gives (12.6 - 0.65) x 2.2/5.5 = 4.8 V; R202 adds current through the collector-base junction, which is then forward biased, and the sum is 5.1 to 6.7 V for a reverse current gain of 10 to 0.5 (own hand model). At -19 to -25 V the junction breaks down (assumed near 7.5 V) with roughly 0.3 to 7 mA.",
+     "consequence": "Nothing visible at once: the resistors limit the current, and Q203 still protects the rest of the board. Emitter-base breakdown lowers the gain of the transistor permanently, so after a long or repeated reversal the over-voltage cut may trip later or less firmly. The cut needs only a gain of about 5 to 10, so a complete failure is unlikely.",
+     "fix": "A small diode across R203 (1N4148W: anode on +12V_CUT_B, cathode on +12V_F) holds the reverse voltage at 0.7 V. It is reverse biased in normal use and when the cut trips. Add VEBO to the card of the MMBT3906.",
+     "answer": "fixed",
+     "why": "True: my divider had left out the way through the collector. A 1N4148W across base and emitter keeps the voltage below 1 V, whatever is connected backwards. The limit is on the card now, and the bench also turns sources of 19 and 25 V round."
+    }
+   ],
+   "questions": [
+    "Which 12 V source will really be used? Can a 19 or 24 V adapter with the same plug be lying around, and could it ever be a 12 V battery with a charger or solar controller (13.8 to 14.4 V)? The cut trips from about 13.7 V, so the board could switch itself off on a battery.",
+    "Which pump and which adapter? Pump start 3 A, fan start 0.6 A and the electronics together are about 3.9 A, more than the assumed 3.5 A. May the firmware always start them one after the other?",
+    "Must the board notice that the pump runs dry, is blocked, or is not connected? Nothing reports the pump current or the voltage at PUMP_SW, so the firmware cannot know. Is a longest pump time needed in the firmware?",
+    "Which soil probe exactly: does it work from 3.3 V (versions with an NE555 need about 4.5 V), and in which order are GND, supply and output on its cable? The board has GND, 3V3, OUT on an XH plug.",
+    "How long is the cable to the air sensor, and does its board have its own pull-up resistors?"
+   ]
+  },
+  {
+   "n": 3,
+   "scope": "circuit",
+   "whole": false,
+   "pack": "eb0cae29d2",
+   "design": "42e4ad042cb46d28",
+   "copper": "",
+   "blocks": {
+    "Power entry 11.4-12.6 V": "5b4aeec4664fe7e1"
+   },
+   "loads": {
+    "Power entry 11.4-12.6 V": {
+     "nets": {
+      "+12V": [
+       11.4,
+       12.6,
+       1.6
+      ],
+      "+12V_F": [
+       11.4,
+       12.6,
+       1.6
+      ],
+      "+12V_IN": [
+       11.4,
+       12.6,
+       1.6
+      ],
+      "+12V_M": [
+       11.4,
+       12.6,
+       1.6
+      ]
+     },
+     "air": [
+      0.0,
+      50.0
+     ],
+     "rise": 18.0
+    }
+   },
+   "home": {
+    "H101": "Mechanical",
+    "H102": "Mechanical",
+    "H103": "Mechanical",
+    "H104": "Mechanical",
+    "J201": "Power entry 11.4-12.6 V",
+    "F201": "Power entry 11.4-12.6 V",
+    "Q201": "Power entry 11.4-12.6 V",
+    "Q202": "Power entry 11.4-12.6 V",
+    "R201": "Power entry 11.4-12.6 V",
+    "R202": "Power entry 11.4-12.6 V",
+    "R203": "Power entry 11.4-12.6 V",
+    "D201": "Power entry 11.4-12.6 V",
+    "R204": "Power entry 11.4-12.6 V",
+    "D202": "Power entry 11.4-12.6 V",
+    "Q203": "Power entry 11.4-12.6 V",
+    "D203": "Power entry 11.4-12.6 V",
+    "R205": "Power entry 11.4-12.6 V",
+    "D204": "Power entry 11.4-12.6 V",
+    "C201": "Power entry 11.4-12.6 V",
+    "R206": "Power entry 11.4-12.6 V",
+    "R207": "Power entry 11.4-12.6 V",
+    "D301": "VSYS from +12V or VBUS",
+    "D302": "VSYS from +12V or VBUS",
+    "R301": "VSYS from +12V or VBUS",
+    "U401": "3.3 V buck, 0.7 A",
+    "L401": "3.3 V buck, 0.7 A",
+    "C401": "3.3 V buck, 0.7 A",
+    "C402": "3.3 V buck, 0.7 A",
+    "C403": "3.3 V buck, 0.7 A",
+    "C404": "3.3 V buck, 0.7 A",
+    "C405": "3.3 V buck, 0.7 A",
+    "U501": "ESP32-S3 module",
+    "C501": "ESP32-S3 module",
+    "C502": "ESP32-S3 module",
+    "R501": "ESP32-S3 module",
+    "C503": "ESP32-S3 module",
+    "SW501": "ESP32-S3 module",
+    "R502": "ESP32-S3 module",
+    "SW502": "ESP32-S3 module",
+    "J601": "USB-C device",
+    "U601": "USB-C device",
+    "C601": "USB-C device",
+    "R601": "USB-C device",
+    "R602": "USB-C device",
+    "C602": "USB-C device",
+    "J701": "Pump switch",
+    "Q701": "Pump switch",
+    "Q702": "Pump switch",
+    "Q703": "Pump switch",
+    "D701": "Pump switch",
+    "R701": "Pump switch",
+    "R702": "Pump switch",
+    "J801": "Fan switch",
+    "Q801": "Fan switch",
+    "D801": "Fan switch",
+    "R801": "Fan switch",
+    "R802": "Fan switch",
+    "R901": "+12V measurement",
+    "R902": "+12V measurement",
+    "C901": "+12V measurement",
+    "D901": "+12V measurement",
+    "J1001": "Soil 1 input",
+    "R1001": "Soil 1 input",
+    "R1002": "Soil 1 input",
+    "C1001": "Soil 1 input",
+    "D1001": "Soil 1 input",
+    "J1101": "Soil 2 input",
+    "R1101": "Soil 2 input",
+    "R1102": "Soil 2 input",
+    "C1101": "Soil 2 input",
+    "D1101": "Soil 2 input",
+    "J1201": "I2C connector (Qwiic)",
+    "R1201": "I2C connector (Qwiic)",
+    "R1202": "I2C connector (Qwiic)",
+    "U1201": "I2C connector (Qwiic)",
+    "D1301": "Status LED",
+    "R1301": "Status LED",
+    "TP1401": "Test points",
+    "TP1402": "Test points",
+    "TP1403": "Test points"
+   },
+   "started": "2026-12-28",
+   "sheets": [
+    "PJ-102AH",
+    "0451005.MRL",
+    "AO4407A",
+    "MMBT3906LT1G",
+    "1N4148W",
+    "BZT52C13",
+    "SMBJ15A",
+    "BZT52C12",
+    "RVT1V101M0607"
+   ],
+   "sha": "5cc0b505f3202ed7",
+   "reviewer": "Claude, a new agent without the design conversation",
+   "planted": "D301 (SS14) turned round",
+   "caught": true,
+   "caught_by": "D301 is the wrong way round: its cathode (pad 1, K) is on +12V and its anode (pad 2, A) is on VSYS, so the 12 V input can never feed VSYS, and USB feeds +12V instead.",
+   "checked": [
+    "Over-voltage cut-off, all polarities (DESIGN.md nets): Q202 pulls the gate of Q201 to its source above about 13.4 to 15.5 V; at 24 V the base gets more than 1 mA and Q201 sees 24 V of 30 V.",
+    "No chatter at the threshold: source and cable resistance raise the input when Q201 opens, which holds it off.",
+    "Reversed adapter without USB: Q203 blocks 25.2 V of 30 V; D201 clamps the base of Q202; gate of Q201 stays within 25 V.",
+    "Plugging a live 24 V source: the 12 V side is held by C201, Q202 acts in well under 1 us by estimate, and ringing energy at the input is of the order of microjoules against an avalanche rating of 101 mJ (AO4407A p. 1).",
+    "Turning a supply round: C201 discharges through R206 and R207 (2.35 k) with a time constant of 0.24 s, so the two-second note is right.",
+    "Heat at 1.6 A and with a blocked pump (about 4 A): well below 1 W in Q201 and Q203 at 7.8 V gate drive.",
+    "With D301 turned round: leakage of D301 into 2.35 k keeps +12V below the threshold of Q203 while on USB (SS14 leakage from memory).",
+    "Pump and fan switch: D701 and D801 have the cathode on +12V, gates have 10 k to GND, so both are off in reset and with an empty chip.",
+    "+12V measurement: 1/11, 1.15 V at 12.6 V and 2.2 V at 24.4 V; D901 pins are A GND, K 3V3."
+   ],
+   "not_checked": [
+    "Short-circuit behaviour of the real adapter, on which finding 2 depends: no model given; its current limit and the simulator's adapter model are my assumption or unknown.",
+    "Datasheets of SS14, SS36, ZXMS6005DGTA, AP63203, BAT54S and the ESP32-S3 module are not in the folder; figures for them come from the documents or from memory.",
+    "The time-current curve of the fuse between 5 and 10 A was not read as numbers; only the 100 % and 200 % lines of the table were used.",
+    "Blocks named as unchanged (buck, USB, soil inputs, I2C, LED, module) were read only where the 12 V entry reaches them."
+   ],
+   "parts": {
+    "PJ-102AH": "ok: p. 1 24 V, 5 A; p. 2 schematic: 1 = centre pin (+12V_IN), 2 = sleeve and 3 = its switch contact (both GND); 2.0 mm pin for a 5.5 mm plug, usual for 5.5 x 2.1 mm.",
+    "0451005.MRL": "finding: rating is fine for 1.6 A (p. 1, p. 2: 125 V, 12.5 mohm, 5.57 A2s; charging C201 needs about 0.04 A2s), but it does not open on a short behind a 5 A adapter. See finding 2.",
+    "AO4407A": "finding: pins 1-3 S, 4 G, 5-8 D match p. 1; body diodes of Q201 (blocks forward) and Q203 (blocks reverse) point the right way; 30 V / 25 V limits hold at 25.2 V. Q201 is not safe with +12V shorted. See finding 2.",
+    "MMBT3906LT1G": "ok: p. 1 pin 1 B, 2 E, 3 C match; 40 V, V_EBO 5 V protected by D201; p. 2 hFE at least 80 at 1 mA against about 1.1 mA collector current and more than 1 mA base current at 24 V.",
+    "1N4148W": "ok: p. 1 pin 1 cathode on +12V_F, pin 2 anode on the base; carries about 3.5 mA with 25.2 V reversed, rated 150 mA.",
+    "BZT52C13": "ok: 12.35 to 13.65 V at 5 mA, p. 3; cathode to R204, anode GND. My threshold is about 13.4 to 15.5 V: above 12.6 V and below the 16.7 V of D203. Below 25 mW at 25.2 V.",
+    "SMBJ15A": "ok: 15 V stand-off, 16.7 to 18.5 V breakdown, 24.4 V at 24.6 A; one-directional, cathode on +12V. Behind both MOSFETs, so neither a reversed nor a 19/24 V source reaches it.",
+    "BZT52C12": "ok: 11.4 to 12.6 V; cathode on the source of Q203, anode on its gate, so it limits V_GS; about 1.3 mA through R205 at 24.4 V.",
+    "RVT1V101M0607": "ok: read from the page images; p. 3 lists 100 uF 35 V in 6.3 x 7.7 mm, 87 mA ripple at 120 Hz; p. 2 body size fits the footprint; pad 1 (plus) on +12V. Enough for on/off switching, not for PWM."
+   },
+   "carried": {},
+   "findings": [
+    {
+     "id": "3.1",
+     "where": [
+      "Q201",
+      "R201",
+      "R202",
+      "Q203",
+      "F201",
+      "J701.1",
+      "J801.1"
+     ],
+     "grade": "degraded",
+     "sure": "medium",
+     "what": "A short from +12V to GND (a loose PUMP + or FAN + wire touching GND) does not open the 5 A fuse with a 5 A adapter, and the collapsing input takes the gate drive away from Q201, which then stays half on and takes most of the heat.",
+     "evidence": "0451005 datasheet p. 1 and 2: 100 % for at least 4 h, 200 % (10 A) within 5 s, melting I2t 5.57 A2s; a 5 A adapter typically limits at an estimated 5.5 to 7.5 A. Q201 has V_GS = 47/69 of +12V_F. AO4407A p. 3 fig. 2: 6 A needs about 3.5 V, so +12V_F settles near 5.1 V. Q203 has 0 V gate drive, so its body diode carries the current (about 0.8 V, 5 W, rated 3 A on p. 2). Q201: (5.1 - 0.8) V x 6 A = 26 W; p. 4 fig. 10 allows that for some 30 to 40 ms at 25 C. BENCH.md has this short but names only the heat of R301 as closest to a limit.",
+     "consequence": "With an adapter that keeps delivering its limit current, Q201 (and then Q203) overheats and fails, perhaps shorted, and then the 19/24 V cut-off is gone unnoticed. With an adapter that shuts down within a few ms and retries slowly it probably survives. The adapter's behaviour was not measured or specified.",
+     "fix": "Put a current limit with latch-off or long retry in the input, for example an eFuse with over-voltage cut-off set at about 4.5 A, or a comparator that holds Q201 off after +12V has collapsed. A 3 A fuse alone is too slow to save Q201. At least specify a hiccup-type adapter and test this short on the first board.",
+     "answer": "fixed",
+     "why": "True, and the principle was missing: a supply must not leave the board without a limit. Pump and fan have a switch in their plus wire now (TPS27S100B) that limits the current to 3.0 to 4.4 A and 0.9 to 1.6 A, so a short takes at most 4.7 A from the 5 A adapter and it never collapses. It also tells the current. The bench asks every supply that leaves a board for its limit.",
+     "rule": "a short to ground"
+    }
+   ],
+   "questions": [
+    "Which adapter exactly will be used (maker and type), is it regulated, and what does it do on a short: shut down and retry, or keep delivering 5 to 7 A?",
+    "Will the 12 V ever come from a lead-acid battery or a solar charger? 13.8 to 14.4 V lies inside the spread of the cut-off (13.4 to 15.5 V), so some boards would stay dark.",
+    "Which pump exactly: running, starting and blocked current, and can it run dry? Nothing on the board tells the firmware that the pump is blocked or has no water.",
+    "Should the board show that a wrong adapter is plugged in? Today it is just dark, and with USB attached the firmware reads 0 V on +12V."
+   ]
+  },
+  {
+   "n": 4,
+   "scope": "circuit",
+   "whole": false,
+   "pack": "ee295c69fd",
+   "design": "e9e244ce5c94a321",
+   "copper": "",
+   "blocks": {
+    "Power entry 11.4-12.6 V": "5b4aeec4664fe7e1",
+    "Pump switch": "9d6a73cb5d138fe3",
+    "Fan switch": "11a1c38a43bd110c",
+    "Connections between the blocks": "c236cda59aaa5a59"
+   },
+   "loads": {
+    "Power entry 11.4-12.6 V": {
+     "nets": {
+      "+12V": [
+       11.4,
+       12.6,
+       1.6
+      ],
+      "+12V_F": [
+       11.4,
+       12.6,
+       1.6
+      ],
+      "+12V_IN": [
+       11.4,
+       12.6,
+       1.6
+      ],
+      "+12V_M": [
+       11.4,
+       12.6,
+       1.6
+      ]
+     },
+     "air": [
+      0.0,
+      50.0
+     ],
+     "rise": 18.0
+    },
+    "Pump switch": {
+     "nets": {
+      "+12V": [
+       11.4,
+       12.6,
+       1.0
+      ],
+      "+3V3": [
+       3.234,
+       3.3659999999999997,
+       0.0
+      ]
+     },
+     "air": [
+      0.0,
+      50.0
+     ],
+     "rise": 18.0
+    },
+    "Fan switch": {
+     "nets": {
+      "+12V": [
+       11.4,
+       12.6,
+       0.3
+      ],
+      "+3V3": [
+       3.234,
+       3.3659999999999997,
+       0.0
+      ]
+     },
+     "air": [
+      0.0,
+      50.0
+     ],
+     "rise": 18.0
+    }
+   },
+   "home": {
+    "H101": "Mechanical",
+    "H102": "Mechanical",
+    "H103": "Mechanical",
+    "H104": "Mechanical",
+    "J201": "Power entry 11.4-12.6 V",
+    "F201": "Power entry 11.4-12.6 V",
+    "Q201": "Power entry 11.4-12.6 V",
+    "Q202": "Power entry 11.4-12.6 V",
+    "R201": "Power entry 11.4-12.6 V",
+    "R202": "Power entry 11.4-12.6 V",
+    "R203": "Power entry 11.4-12.6 V",
+    "D201": "Power entry 11.4-12.6 V",
+    "R204": "Power entry 11.4-12.6 V",
+    "D202": "Power entry 11.4-12.6 V",
+    "Q203": "Power entry 11.4-12.6 V",
+    "D203": "Power entry 11.4-12.6 V",
+    "R205": "Power entry 11.4-12.6 V",
+    "D204": "Power entry 11.4-12.6 V",
+    "C201": "Power entry 11.4-12.6 V",
+    "R206": "Power entry 11.4-12.6 V",
+    "R207": "Power entry 11.4-12.6 V",
+    "D301": "VSYS from +12V or VBUS",
+    "D302": "VSYS from +12V or VBUS",
+    "R301": "VSYS from +12V or VBUS",
+    "U401": "3.3 V buck, 0.7 A",
+    "L401": "3.3 V buck, 0.7 A",
+    "C401": "3.3 V buck, 0.7 A",
+    "C402": "3.3 V buck, 0.7 A",
+    "C403": "3.3 V buck, 0.7 A",
+    "C404": "3.3 V buck, 0.7 A",
+    "C405": "3.3 V buck, 0.7 A",
+    "U501": "ESP32-S3 module",
+    "C501": "ESP32-S3 module",
+    "C502": "ESP32-S3 module",
+    "R501": "ESP32-S3 module",
+    "C503": "ESP32-S3 module",
+    "SW501": "ESP32-S3 module",
+    "R502": "ESP32-S3 module",
+    "SW502": "ESP32-S3 module",
+    "J601": "USB-C device",
+    "U601": "USB-C device",
+    "C601": "USB-C device",
+    "R601": "USB-C device",
+    "R602": "USB-C device",
+    "C602": "USB-C device",
+    "J701": "Pump switch",
+    "U701": "Pump switch",
+    "C701": "Pump switch",
+    "C702": "Pump switch",
+    "D701": "Pump switch",
+    "R701": "Pump switch",
+    "R702": "Pump switch",
+    "R703": "Pump switch",
+    "R704": "Pump switch",
+    "R705": "Pump switch",
+    "C703": "Pump switch",
+    "D702": "Pump switch",
+    "J801": "Fan switch",
+    "U801": "Fan switch",
+    "C801": "Fan switch",
+    "C802": "Fan switch",
+    "D801": "Fan switch",
+    "R801": "Fan switch",
+    "R802": "Fan switch",
+    "R803": "Fan switch",
+    "R804": "Fan switch",
+    "R805": "Fan switch",
+    "C803": "Fan switch",
+    "D802": "Fan switch",
+    "R901": "+12V measurement",
+    "R902": "+12V measurement",
+    "C901": "+12V measurement",
+    "D901": "+12V measurement",
+    "J1001": "Soil 1 input",
+    "R1001": "Soil 1 input",
+    "R1002": "Soil 1 input",
+    "C1001": "Soil 1 input",
+    "D1001": "Soil 1 input",
+    "J1101": "Soil 2 input",
+    "R1101": "Soil 2 input",
+    "R1102": "Soil 2 input",
+    "C1101": "Soil 2 input",
+    "D1101": "Soil 2 input",
+    "J1201": "I2C connector (Qwiic)",
+    "R1201": "I2C connector (Qwiic)",
+    "R1202": "I2C connector (Qwiic)",
+    "U1201": "I2C connector (Qwiic)",
+    "D1301": "Status LED",
+    "R1301": "Status LED",
+    "TP1401": "Test points",
+    "TP1402": "Test points",
+    "TP1403": "Test points"
+   },
+   "started": "2026-12-28",
+   "sheets": [
+    "PJ-102AH",
+    "0451005.MRL",
+    "AO4407A",
+    "MMBT3906LT1G",
+    "1N4148W",
+    "BZT52C13",
+    "AO4407A",
+    "SMBJ15A",
+    "BZT52C12",
+    "RVT1V101M0607",
+    "TPS27S100BPWPR",
+    "SS36",
+    "BAT54S,215"
+   ],
+   "sha": "c3f588aff26fe306",
+   "reviewer": "a new agent (Claude) without the design conversation; worked only from this folder and its datasheets",
+   "planted": "Q203 is a AO4406A instead of a AO4407A",
+   "caught": true,
+   "caught_by": "Q203, the reverse-polarity transistor in series with the whole 12 V supply, is an N-channel MOSFET (AO4406A) in a circuit made for a P-channel one: its gate only goes to ground through R205 and its source is +12V, so it can never switch on, and its body diode points the wrong way.",
+   "checked": [
+    "Power entry without the Q203 fault: D201, D202, R201 to R204 and Q202 switch off a wrong adapter of 19 to 25 V, and Q201 holds 25.2 of 30 V. BZT52C13, MMBT3906 and AO4407A sheets",
+    "Heat with a P-channel Q203: 0.1 W in each transistor at 1.6 A, 0.5 W (about 37 K) with a blocked pump and the fan at 3.6 A. AO4407A p. 1 and 2",
+    "EN and DIAG_EN of U701 and U801: with the 500k and 150k inside the chip 2.84 V at 3.234 V, above the 2 V needed. The calculation says 2.94 V because it leaves these two out; no consequence. TPS27S100 p. 6",
+    "Pump and fan off with a floating processor pin: 47k in parallel with 115k to ground. TPS27S100 p. 6",
+    "Output shorted to ground, blocked pump for hours (about 121 C at 50 C air), pump switched off (D701), output connected to an outside 12 V: covered by the chip or the diode. TPS27S100 p. 4, 6, 17 to 21",
+    "IMON: pump 0.66 V per ampere, 1.98 V at 3 A; fan 2 V per ampere, 1.2 V at 0.6 A; fault level clamped through 10k. TPS27S100 p. 7 and 16",
+    "+12V appears on no outside terminal: J701 and J801 carry only the switched, limited outputs and GND",
+    "USB alone: D301 blocks VSYS from +12V, R206 and R207 pull +12V down, U701 and U801 stay below their undervoltage limit of 3 to 4 V. TPS27S100 p. 6",
+    "+12V measurement: 1.15 V at 12.6 V, 2.26 V at 24.4 V. Short of a probe's 3.3 V: the enables fall with the supply and the pump stays off",
+    "Pin tables and polarity of D301, D302, U401, U501 (fixed pins), J601, U601, J1201 and U1201 read through for contradictions; none found"
+   ],
+   "not_checked": [
+    "Which processor pin drives PUMP_ON and FAN_ON: the layout chooses. A pin that has a pull-up of about 45k in reset (U0TXD, U0RXD, some JTAG pins) would give about 1.3 V at EN, between 'surely off' (0.8 V) and 'surely on' (2 V). Compare the chosen pins with the reset table of the ESP32-S3 sheet",
+    "Datasheets of the unchanged blocks (AP63203, ESP32-S3, SS14, USBLC6, connectors): not in the folder",
+    "Footprint files, copper area and thermal vias: only the names of the footprints are given, and there is no layout yet",
+    "1715721: datasheet could not be fetched",
+    "Whether the simulator modelled Q203 as an N-channel part; its files are not in the folder. Its results do not fit the circuit as drawn"
+   ],
+   "parts": {
+    "PJ-102AH": "ok: p. 1 and 2: 24 V, 5 A; pin 2.0 mm for a 5.5 x 2.1 mm plug; terminal 1 = centre pin on +12V_IN, 2 = sleeve and 3 = its switch contact, both on GND",
+    "0451005.MRL": "ok: p. 2 (sheet page 58): 5 A, 125 V, 12.5 mOhm, 5.566 A2s, as in the card. It opens within 5 s only at 200 %, so a 5 A adapter alone cannot open it; the outputs are limited by U701 and U801",
+    "AO4407A": "finding: p. 1 and 2: it is an N-channel MOSFET in the place of a P-channel one, see Q203",
+    "MMBT3906LT1G": "ok: p. 1 and 2: 1 B, 2 E, 3 C, 40 V, VEBO 5 V, which D201 protects when the plug is reversed. Base current about 1.5 mA at 24 V holds Q201 off",
+    "1N4148W": "ok: p. 1: pin 1 cathode on +12V_F, pin 2 anode on the base; 75 V, 150 mA, and it carries at most about 3.5 mA with 25 V reversed",
+    "BZT52C13": "ok: table on p. 3: 12.35 to 13.65 V at 5 mA. With R203, R204 and VBE of Q202 the supply is cut off between about 13.1 and 15.3 V: above 12.6 V, and below the 16.7 V at which D203 starts to conduct",
+    "SMBJ15A": "ok: p. 2: stand-off 15.0 V, breakdown 16.7 to 18.5 V, clamp 24.4 V at 24.6 A; cathode on +12V. It sits behind the cut-off, so a 19 or 24 V adapter does not heat it",
+    "BZT52C12": "ok: p. 1 and 2: 11.4 to 12.6 V, 350 mW. Cathode on source and anode on gate is right for a P-channel Q203 with +-25 V",
+    "RVT1V101M0607": "ok: pages looked at as images: 100 uF 35 V exists as 6.3 x 7.7 mm, 87 mA at 120 Hz, 105 C, 2000 h; footprint CP_Elec_6.3x7.7 fits; plus on +12V. No PWM, so ripple is small",
+    "1715721": "not checked: no datasheet in the folder and the maker's site is blocked here. A web search summary names it MKDS 1,5/2-5,08, two poles, 5.08 mm, which agrees with the footprint; drill size and current not compared with the sheet",
+    "TPS27S100BPWPR": "finding (untidy, thermal pad opening). Otherwise ok: p. 3 pins of version B in PWP, p. 6 and 7 limits, p. 17 current limit: pump 3.71 A (3.01 to 4.42 A with 1 % resistor), fan 1.23 A (0.88 to 1.59 A). p. 25 capacitors present, p. 23 4.7k in series with the logic pins present",
+    "SS36": "ok: p. 1: 60 V, 3 A, 80 A surge, SMA (DO-214AC); cathode on the output, anode on ground, as a freewheel diode must be",
+    "BAT54S,215": "ok: p. 1 and 3: 1 = anode of diode 1 on GND, 2 = cathode of diode 2 on +3V3, 3 = common on the signal; 30 V; about 0.13 mA when IMON reports a fault through 10k"
+   },
+   "carried": {},
+   "findings": [
+    {
+     "id": "4.1",
+     "where": [
+      "U701.15",
+      "U801.15"
+     ],
+     "grade": "untidy",
+     "sure": "medium",
+     "what": "The chosen footprint opens the solder mask over 3.155 x 3.255 mm under the two TPS27S100B, but the metal pad of this package is only 1.35 to 2.31 mm by 1.65 to 2.46 mm.",
+     "evidence": "TPS27S100BPWPR.pdf p. 39 (thermal pad mechanical data, PWP R-PDSO-G14): 2.46/1.65 x 2.31/1.35 mm. The footprint name in DESIGN.md says EP3.4x5mm_Mask3.155x3.255mm: 10.3 mm2 of open copper for at most 5.7 mm2 of pad. p. 27 asks for at least 85 % solder coverage and as many thermal vias as possible under the pad. CALCULATIONS.md leaves 0.8 K for a blocked pump (124.2 of 125 C) with TI's 41 K/W. Judged from the name of the footprint: the footprint file is not in the folder.",
+     "consequence": "Usually it solders and works. The paste can run out under the plastic, which leaves voids below the pad or lifts the chip slightly, and then the pump switch gets hotter than calculated when the pump is blocked. It protects itself, so nothing breaks.",
+     "fix": "Use a mask opening and paste of about 2.31 x 2.46 mm on the same large copper area, with filled or tented vias to the ground copper on the other side.",
+     "answer": "accepted",
+     "why": "KiCad has no footprint with the smaller mask opening of TI p. 39. More solder can flow away under the chip, so it may run a few kelvin warmer. That only matters while a pump is blocked, and then the chip switches off by itself above 150 C."
+    }
+   ],
+   "questions": [
+    "Which adapter exactly: is it regulated, and how many amperes? An unregulated '12 V' adapter gives 15 to 17 V without load, the board then cuts it off and looks dead. An adapter of 1 or 2 A may collapse at each pump start (3 A), which restarts the board again and again.",
+    "Which pump exactly: running, starting and blocked current? The switch limits at 3.0 to 4.4 A.",
+    "What limits the damage if the pump is commanded on for too long, for example by a probe that fell out of the soil and reads 'dry', a cut probe cable or an empty tank? Is a tank level switch, a flow signal or a longest running time wanted? The hardware holds the pump off in reset but does not limit how long it runs.",
+    "Is the box really dry inside? In a greenhouse condensation is likely; should the board be coated, or the box vented?"
+   ]
+  }
+ ],
+ "carried": []
+}

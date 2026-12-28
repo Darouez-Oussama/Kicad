@@ -129,6 +129,14 @@ class Book(unittest.TestCase):
         good, bad = circuit.passed(dict(rounds=[self.round([f])]))
         self.assertEqual((set(good), bad), ({"bbbb", "llll"}, {"aaaa"}))
 
+    def test_a_fault_that_was_cured_in_the_block_beside(self):
+        """The supply input was right, and the switch behind it let a short through. A later reviewer passed the input as it was."""
+        f = dict(where=["R1.2"], grade="degraded", what="x", answer="fixed")
+        good, bad = circuit.passed(dict(rounds=[self.round([f]), self.round()]))
+        self.assertEqual((set(good), bad), ({"aaaa", "bbbb", "llll"}, set()))
+        self.assertEqual(circuit.passed(dict(rounds=[self.round(), self.round([f])]))[1], {"aaaa"})
+        self.assertEqual(circuit.passed(dict(rounds=[self.round([f]), self.round(caught=False)]))[1], {"aaaa"}, "a reviewer who missed the planted fault cures nothing")
+
     def test_an_open_finding_passes_nothing_yet(self):
         self.assertEqual(circuit.passed(dict(rounds=[self.round([dict(where=["R1"], grade="untidy", what="x")])]))[0], {})
 
@@ -152,6 +160,15 @@ class Answers(unittest.TestCase):
             self.assertEqual((f["id"], f["where"]), ("3.1", ["Q201.4"]))                       # so that it finds its block, and from there the next board
 
 
+class PastFaults(unittest.TestCase):
+    def test_an_inherited_fault_is_told_in_the_words_of_its_board(self):
+        """The motor board was listed with a battery and a charger that it does not have."""
+        for kind, rows in json.loads(circuit.SHIPPED.read_text())["found"].items():
+            for name, what in rows:
+                if name in ("diffdrive-eth", "stm32g4-sensor", "esp32s3-rs485"):
+                    self.assertNotIn("without USB, meets not only C402", what, kind)
+
+
 class Travel(unittest.TestCase):
     def test_an_inherited_fault_travels_on_and_does_not_come_home(self):
         """The sensor board inherited a fault of the robot. The ESP32 board has the same input, and was never asked, because the fault had lost its place."""
@@ -167,6 +184,22 @@ class Travel(unittest.TestCase):
             self.assertEqual([(c["id"], c["source"]) for c in log["carried"]], [("stm32g4-sensor/3.1", "pocket-robot/6.1")])
             f["id"] = "4.1"                                                            # the same fault by another way
             self.assertEqual(review.carry(b, f), [])
+
+    def test_a_rule_of_the_bench_answers_for_the_other_boards(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as tmp:
+            for n in ("stm32g4-sensor", "esp32s3-rs485", "rp2040-can"):
+                shutil.copytree(ROOT / "examples" / n, Path(tmp) / n, ignore=shutil.ignore_patterns("kicad", "fab", "review", "*.html"))
+                (Path(tmp) / n / "review").mkdir()
+            b = build.load(Path(tmp) / "stm32g4-sensor")
+            f = dict(id="5.1", where=["Q201"], grade="degraded", answer="fixed", what="x", evidence="y", rule="a short to ground")
+            self.assertEqual(review.carry(b, f), [])                                    # the bench asks it there, and it is met
+            asked = review._log(build.load(Path(tmp) / "esp32s3-rs485"))["carried"][0]
+            self.assertIn("No agent was asked", asked["answer"]["evidence"])
+            self.assertEqual(review.unheard(review._log(build.load(Path(tmp) / "esp32s3-rs485"))), [])
+            self.assertEqual(review.carry(b, dict(f, id="5.2", rule="words that no demand has")), ["esp32s3-rs485"])
+            self.assertIn(b.parts["J801"].mpn, {p.mpn for p in build.load(Path(tmp) / "rp2040-can").parts.values()})
+            self.assertEqual(review.carry(b, dict(f, id="5.3", where=["J801", "U401"], rule="")), [], "a terminal block is no reason")
 
 
 class Pack(unittest.TestCase):

@@ -15,6 +15,7 @@ def check(b):
     plug_in(b)
     stray_wire(b)
     turned_round(b)
+    trips(b)
 
 
 def turned_round(b):
@@ -29,6 +30,17 @@ def turned_round(b):
         b.group(q.group)
         b.calc("Time until a supply may be turned round", farad / siemens * math.log(volts / 1.3) if siemens else math.inf, "s", None, 1.5, f"R C ln({volts:g} V / 1.3 V), {farad * 1e6:.0f} uF through {1 / siemens / 1e3 if siemens else math.inf:.3g} k alone",
                "AOS AO4407A p. 2: threshold 1.7 V, 1.3 V when hot; experiments/reversed_supply.py", why="nobody pulls a plug, turns it and puts it back in less")
+
+
+def trips(b):
+    """What the motors may take when they start, at the same moment: the overcurrent trip of an L298N sees both."""
+    trip = next((c.value for c in b.calcs if c.title == "Trip current, lowest"), None)
+    for u in [p for p in b.parts.values() if p.mpn == "L298N" and trip]:
+        outs = [u.pins[q.number] for q in u.sym.pins if q.name.startswith("OUT") and q.number in u.pins]
+        one = next((c.value for c in b.calcs if c.title == "Trip current of one bridge, lowest"), 2.0)
+        for net in outs:
+            b.gives(net, one, f"the trip of its bridge acts from {one:.3g} A")
+        b.together(outs, trip, f"the overcurrent trip sees both and acts from {trip:.3g} A")
 
 
 def stray_wire(b):

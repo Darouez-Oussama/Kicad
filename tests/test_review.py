@@ -313,7 +313,8 @@ class Plant(unittest.TestCase):
         for ref, want in (("J1901", b), ("J2001", bad)):
             for q, name in want.parts[ref].labels.items():
                 x, y = place.pad_xy(b.parts[ref], q)[0]
-                near = min((t for t in now if t[0] in ("5V", "A", "B", "GND")), key=lambda t: math.dist(t[1:], (x + dx, y + dy)))
+                here = [t for t in now if t[0] in ("5V", "A", "B", "GND") and math.dist(t[1:], (x + dx, y + dy)) < 6]
+                near = min(here, key=lambda t: abs(t[1] - x - dx) if b.parts[ref].edge in "NS" else abs(t[2] - y - dy))          # a long word that stands upright has its middle further out
                 self.assertEqual(near[0], name, f"{ref}.{q}")
 
     def test_a_wrong_value_or_part_leaves_no_trace_of_the_right_one(self):
