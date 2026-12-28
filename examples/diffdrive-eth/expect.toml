@@ -129,7 +129,7 @@ to = "STM32F407VGT6:GPIO"
 [[path]]
 name = "The processor sees the current of both bridges"
 from = "INA301A1:OUT"
-to = "STM32F407VGT6:ADC1_IN?*"
+to = "STM32F407VGT6:ADC1_IN?"
 
 [[path]]
 name = "An overcurrent in one bridge reaches a break input"

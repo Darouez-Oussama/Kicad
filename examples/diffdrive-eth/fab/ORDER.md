@@ -1,6 +1,6 @@
 # Ordering Differential drive controller, rev A
 
-> **Do not order yet.** The user has to confirm what this board stands or falls with: LEFT MOTOR, RIGHT MOTOR: brushed 12 V gear motor. LEFT MOTOR and RIGHT MOTOR start together with 3 A, and are sure to get 3.48 A: the overcurrent trip sees both and acts from 3.48 A. The whole circuit, 20 blocks and their connections, was checked by an independent reviewer who found a planted fault (9 times over the versions of this board), and what has changed since by 6 more.
+> **Do not order yet.** The user has to confirm what this board stands or falls with: LEFT MOTOR, RIGHT MOTOR: brushed 12 V gear motor. LEFT MOTOR and RIGHT MOTOR start together with 3 A, and are sure to get 3.48 A: the overcurrent trip sees both and acts from 3.48 A. The whole circuit, 20 blocks and their connections, was checked by an independent reviewer who found a planted fault (9 times over the versions of this board), and what has changed since by 6 more. The copper was drawn by hand, and nobody but the designer has looked at it as it is now: `boardc review --copper`.
 
 ## What it was designed for
 
@@ -32,7 +32,7 @@ Upload `diffdrive-eth-revA-gerbers.zip` at jlcpcb.com, then set:
 | Specify stackup | JLC04161H-7628 | impedances were solved on this one: another prepreg changes them |
 | Min via hole / pad | 0.3 / 0.5 mm | free of charge at this size |
 | Surface finish | ENIG | flat pads for the 0.5 mm pitch parts |
-| Via covering | Tented | |
+| Via covering | Tented | no via stands in a small pad, so filling them would only cost money |
 | Confirm production file | Yes | a person looks before it is etched |
 
 Limits used in this design, to compare with JLCPCB's capability page today:

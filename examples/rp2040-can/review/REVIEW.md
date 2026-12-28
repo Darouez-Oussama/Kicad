@@ -1,6 +1,6 @@
 # Reviews of RP2040 USB-CAN adapter, revision A
 
-**Circuit checked before the layout: 7 blocks and their connections, each passed by an independent reviewer who found a planted fault (1 check for this board, the rest on boards before it).**
+**The whole circuit, 7 blocks and their connections, was checked by an independent reviewer who found a planted fault (12 times over the versions of this board), and what has changed since by 1 more. The copper was drawn by hand, and nobody but the designer has looked at it as it is now: `boardc review --copper`.**
 
 Made by `boardc review`. Every review was done by an agent that had not seen the design conversation or the other reviews. One fault was planted in each
 pack: a reviewer who misses it is replaced.
@@ -283,3 +283,7 @@ No other findings.
 Parts accounted for: 1 of 1.
 
 Not checked: RP2040, W25Q16JV, ABM8-272-T3, NUP2105L and connector datasheets are not in the folder; the RP2040 hardware guide could not be downloaded (network rule). Their pins were compared from memory only; The USB Type-C specification itself was not opened; the CC limits are taken from the TI TUSB320 datasheet; Stability of the LDO at 3.3 V output: the datasheet shows the stability plan only for 5 V and 1.2 V (p. 14); 4.7 uF is inside both; Layout: copper area at the LDO tab, distance of C201 and C202, and the GPIO choice for CAN_TX, CAN_RX and LED_BUS do not exist yet.
+
+## Review 14
+
+Packed, waiting for a reviewer.

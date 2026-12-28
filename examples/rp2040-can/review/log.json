@@ -1159,6 +1159,212 @@
     "Is classical CAN up to 1 Mbit/s enough, or is there CAN FD on the bus? can2040 does classical CAN only, although the transceiver could do FD.",
     "Will the PC and the CAN network have different grounds (vehicle, machine, mains-powered laptop)? The adapter is not isolated and joins the CAN ground to the USB ground."
    ]
+  },
+  {
+   "n": 14,
+   "pack": "0994892e3d",
+   "design": "0bd37c266527db62",
+   "copper": "f25acfc533434461",
+   "blocks": {
+    "3.3 V LDO, 220 mA": "43d741b6def6f29d",
+    "RP2040": "bfd9765f3a9a8b29",
+    "QSPI flash and BOOTSEL": "b4b75694697873a6",
+    "12 MHz crystal XTAL": "99a834c301d2b9d4",
+    "USB-C device": "b70816e7e2e2bcac",
+    "CAN bus": "4fb5d5ad803530d9",
+    "Status LEDs": "69c6ed129e2e0b93",
+    "Connections between the blocks": "ca70adcd911f43f1"
+   },
+   "loads": {
+    "Mechanical": {
+     "nets": {},
+     "air": [
+      0.0,
+      45.0
+     ],
+     "rise": 15.0
+    },
+    "3.3 V LDO, 220 mA": {
+     "nets": {
+      "+3V3": [
+       3.234,
+       3.3659999999999997,
+       0.22
+      ],
+      "VBUS": [
+       4.4,
+       5.5,
+       0.22
+      ]
+     },
+     "air": [
+      0.0,
+      45.0
+     ],
+     "rise": 15.0
+    },
+    "RP2040": {
+     "nets": {
+      "+1V1": [
+       1.05,
+       1.16,
+       0.1
+      ],
+      "+3V3": [
+       3.234,
+       3.3659999999999997,
+       0.1
+      ]
+     },
+     "air": [
+      0.0,
+      45.0
+     ],
+     "rise": 15.0
+    },
+    "QSPI flash and BOOTSEL": {
+     "nets": {
+      "+3V3": [
+       3.234,
+       3.3659999999999997,
+       0.025
+      ]
+     },
+     "air": [
+      0.0,
+      45.0
+     ],
+     "rise": 15.0
+    },
+    "12 MHz crystal XTAL": {
+     "nets": {},
+     "air": [
+      0.0,
+      45.0
+     ],
+     "rise": 15.0
+    },
+    "USB-C device": {
+     "nets": {
+      "VBUS": [
+       4.4,
+       5.5,
+       0.5
+      ]
+     },
+     "air": [
+      0.0,
+      45.0
+     ],
+     "rise": 15.0
+    },
+    "CAN bus": {
+     "nets": {
+      "+3V3": [
+       3.234,
+       3.3659999999999997,
+       0.07
+      ]
+     },
+     "air": [
+      0.0,
+      45.0
+     ],
+     "rise": 15.0
+    },
+    "Status LEDs": {
+     "nets": {
+      "+3V3": [
+       3.234,
+       3.3659999999999997,
+       0.0
+      ]
+     },
+     "air": [
+      0.0,
+      45.0
+     ],
+     "rise": 15.0
+    },
+    "Test points": {
+     "nets": {},
+     "air": [
+      0.0,
+      45.0
+     ],
+     "rise": 15.0
+    }
+   },
+   "home": {
+    "H101": "Mechanical",
+    "H102": "Mechanical",
+    "H103": "Mechanical",
+    "H104": "Mechanical",
+    "U201": "3.3 V LDO, 220 mA",
+    "C201": "3.3 V LDO, 220 mA",
+    "C202": "3.3 V LDO, 220 mA",
+    "U301": "RP2040",
+    "C301": "RP2040",
+    "C302": "RP2040",
+    "C303": "RP2040",
+    "C304": "RP2040",
+    "C305": "RP2040",
+    "C306": "RP2040",
+    "C307": "RP2040",
+    "C308": "RP2040",
+    "C309": "RP2040",
+    "C310": "RP2040",
+    "C311": "RP2040",
+    "C312": "RP2040",
+    "U401": "QSPI flash and BOOTSEL",
+    "C401": "QSPI flash and BOOTSEL",
+    "R401": "QSPI flash and BOOTSEL",
+    "R402": "QSPI flash and BOOTSEL",
+    "SW401": "QSPI flash and BOOTSEL",
+    "R403": "QSPI flash and BOOTSEL",
+    "SW402": "QSPI flash and BOOTSEL",
+    "R501": "12 MHz crystal XTAL",
+    "Y501": "12 MHz crystal XTAL",
+    "C501": "12 MHz crystal XTAL",
+    "C502": "12 MHz crystal XTAL",
+    "J501": "12 MHz crystal XTAL",
+    "J601": "USB-C device",
+    "U601": "USB-C device",
+    "R601": "USB-C device",
+    "R602": "USB-C device",
+    "C601": "USB-C device",
+    "R603": "USB-C device",
+    "R604": "USB-C device",
+    "U701": "CAN bus",
+    "C701": "CAN bus",
+    "R701": "CAN bus",
+    "J701": "CAN bus",
+    "D701": "CAN bus",
+    "R702": "CAN bus",
+    "JP701": "CAN bus",
+    "D801": "Status LEDs",
+    "R801": "Status LEDs",
+    "D802": "Status LEDs",
+    "R802": "Status LEDs",
+    "TP901": "Test points",
+    "TP902": "Test points",
+    "TP903": "Test points"
+   },
+   "started": "2026-12-28",
+   "sheets": [
+    "LDL1117S33R",
+    "RP2040",
+    "W25Q16JVSSIQ",
+    "KMR232NGULCLFS",
+    "PZ254V-11-03P",
+    "TYPE-C-31-M-12",
+    "USBLC6-2SC6",
+    "TCAN3414DR",
+    "NUP2105LT1G",
+    "RC2512FK-7W120RL",
+    "PZ254V-11-02P",
+    "KT-0603G"
+   ]
   }
  ],
  "carried": [

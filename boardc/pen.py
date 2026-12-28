@@ -84,6 +84,20 @@ class Pen:
                 raise DesignError(f"layout.py places {ref} twice")
             self.at[ref] = (float(q[0]), float(q[1]), float(q[2]) if len(q) > 2 else 0.0)
 
+    def on_edge(self, **at):
+        """A connector on the edge that board.py gives it: J1=25 puts its origin 25 mm along that edge. Turned and pushed out as the part asks for."""
+        W, H = self.b.size
+        for ref, along in at.items():
+            q = self.b.parts.get(ref)
+            if q is None or not q.edge:
+                raise DesignError(f"{ref} has no edge in board.py")
+            rot, box = place.edge_rotation(q), q.fp.body
+            (ax, ay), (bx, by) = turn(box[0], box[1], rot), turn(box[2], box[3], rot)
+            x0, x1, y0, y1 = min(ax, bx), max(ax, bx), min(ay, by), max(ay, by)
+            over = place._stick_out(q, rot, (x0, y0, x1, y1))
+            x, y = {"N": (along, -over - y0), "S": (along, H + over - y1), "W": (-over - x0, along), "E": (W + over - x1, along)}[q.edge]
+            self.place(**{ref: (round(x, 4), round(y, 4), rot)})
+
     def beside(self, ref, pin, other, dx, dy, rot=0):
         """Put a part so that its pin lies dx, dy from a point or from the pin of a part that is placed: beside("C301", 1, "U301.1", 0, 1.4, 270)."""
         p = self.b.parts[ref]
@@ -170,6 +184,15 @@ class Pen:
         b.keep = dict(parts={r: list(q) for r, q in self.at.items()}, picks=self._picks(), info={"drawn": True})
         place.apply(b, b.keep)
         self.classes = rules.compile_rules(b, {"GND": True, **{n: True for n in self.rails()}})
+
+    def lands(self, net, x, y, margin=0.35):
+        """Does a via of this net meet its plane here? The supply area that was drawn last wins, and a pour on the other side counts too."""
+        if net == "GND":
+            return True
+        top = next((n for n, q in reversed(self.flat) if _within(q, x, y)), None)
+        if top == net and not any(n != net and _within(q, x, y, margin) for n, q in self.flat[max(i for i, (n, q) in enumerate(self.flat) if n == net and _within(q, x, y)) + 1:]):
+            return any(n == net and _inner(q, x, y, margin) for n, q in self.flat)
+        return any(q["net"] == net and q["layer"] != "F.Cu" and _inner(q["points"], x, y, margin) for q in self.b.pours)
 
     def rails(self):
         """Supplies that have an area on the inner layer."""
@@ -382,7 +405,7 @@ class Pen:
                         if have == 0:
                             lost.append(f"{p.ref}.{num}")
                         break
-                    neck = min(max(self.width(net), 0.3), min(w, h))
+                    neck = min(max(self.width(net), 0.3), min(w, h), 1.0)
                     self.tracks.append(Track(net, "F.Cu", round(x, 4), round(y, 4), *spot, neck))
                     self._via(net, *spot, "into the plane")
                     have += 1
@@ -404,6 +427,11 @@ class Pen:
             if inside(t.x0, t.y0) or inside(t.x1, t.y1):
                 seen.add(i)
                 front.append(i)
+        for q in self.b.pours:                                       # a pad in a pour has the vias of the pour
+            if q["net"] == net and q["layer"] == "F.Cu" and _within(q["points"], x, y):
+                near = sum(1 for v in self.vias if v.net == net and _within(q["points"], v.x, v.y))
+                if near:
+                    return near
         n = 0
         ends = [(x, y)]
         length = 0.0
@@ -434,7 +462,7 @@ class Pen:
                 u, v = round(x + far * c, 3), round(y + far * s, 3)
                 if best and far >= best[0]:
                     break
-                if self.map().via_fits(net, u, v) and self.map().line_fits(net, "F.Cu", x, y, u, v, min(max(self.width(net), 0.3), min(w, h))):
+                if self.lands(net, u, v) and self.map().via_fits(net, u, v) and self.map().line_fits(net, "F.Cu", x, y, u, v, min(max(self.width(net), 0.3), min(w, h), 1.0)):
                     best = (far, u, v)
                     break
         return best[1:] if best else None
@@ -752,11 +780,11 @@ class Map:
                         join(me, P0 + j)
                 for m in np.nonzero(self.to_pads(np.array([[v.x, v.y]]), idx)[0] < v.d / 2 - 0.01)[0]:
                     join(me, m)
-                if net.name == "GND" or net.name in flat and any(n == net.name and _within(q, v.x, v.y) for n, q in pen.flat):
+                if net.name == "GND" or net.name in flat and next((n for n, q in reversed(pen.flat) if _within(q, v.x, v.y)), None) == net.name:
                     join(me, len(items))
             for k, i in enumerate(idx):
                 x, y, hole = self.pad[i][0], self.pad[i][1], self.pad[i][7]
-                if net.name == "GND" or hole and any(n == net.name and _within(q, x, y) for n, q in pen.flat):
+                if net.name == "GND" or hole and next((n for n, q in reversed(pen.flat) if _within(q, x, y)), None) == net.name:
                     join(k, len(items))
             for q in pen.b.pours:
                 if q["net"] == net.name:
@@ -787,6 +815,13 @@ def _within(poly, x, y, grow=0.0):
             t = min(1, max(0, ((x - ax) * dx + (y - ay) * dy) / max(dx * dx + dy * dy, 1e-12)))
             near = min(near, math.hypot(x - ax - t * dx, y - ay - t * dy))
     return ins or near < grow
+
+
+def _inner(poly, x, y, margin):
+    """Inside, and not closer to the outline than margin."""
+    return _within(poly, x, y) and min(
+        math.hypot(x - ax - t * (bx - ax), y - ay - t * (by - ay)) for (ax, ay), (bx, by) in zip(poly, [*poly[1:], poly[0]])
+        for t in [min(1, max(0, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / max((bx - ax) ** 2 + (by - ay) ** 2, 1e-12)))]) >= margin
 
 
 class Helper(route.Router):

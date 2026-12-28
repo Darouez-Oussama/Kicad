@@ -2,21 +2,23 @@
   "board": "rp2040-can",
   "revision": "A",
   "commit": "",
-  "made": "2026-12-28T09:49:53Z",
+  "made": "2026-12-28T12:04:33Z",
   "kicad": "10.0.8",
   "boardc": "0.1.0",
   "verdict": {
     "pass": 85,
     "warn": 0,
-    "fail": 0
+    "fail": 0,
+    "aside": 0
   },
+  "copper": "f25acfc533434461",
   "sha256": {
-    "BRINGUP.md": "9461fb2a26e041caa7a404c643c0cb35434bdb1ff07054f6307146afcc01f118",
-    "ORDER.md": "0b3892237ef444c53fa9494bf8b6f6adce32b67ed19e8cc5452e2a1a8e5e667e",
+    "BRINGUP.md": "e549d66addc0615444be0e8fcfaa761c0c0f84e8b2b5565e73d0db2ac67fcfd3",
+    "ORDER.md": "6e07538c9c5263530cf02ef022b5cf1856cc142f0bb55fb7350b7c3206736016",
     "rp2040-can-bom-jlc.csv": "6235fed1b938413406fd38ffa54c93a7a32c2f3edcbb32a313459156ce9c9300",
-    "rp2040-can-cpl-jlc.csv": "a81ac6d6bcc0b4d6760f2334a5900fdc2ffee7f2dfd9e71fff40402c23b85811",
-    "rp2040-can-revA-gerbers.zip": "fca08c5fc2db345d77ca15081bd572bedc1998c4b70f854ae716aa003b784e1d",
-    "rp2040-can-schematic.pdf": "461c3f9d46a96d2ac58ea74daf0f3500d23cd4dbae14a90203b1f5d4ca081487",
+    "rp2040-can-cpl-jlc.csv": "377113ec28ebd021951ba1c78dcd54c7c126fb24a7e54cbb67f7e67e8dc81e7a",
+    "rp2040-can-revA-gerbers.zip": "26b1b773972a7b3e8375b05ac83551865046b1622af9578b777ccaa191410789",
+    "rp2040-can-schematic.pdf": "aeb2a19c6b73de5462ee94d08d6ae1eb69a734d09bb3c2caa4da095abeae5807",
     "rp2040-can-solder-by-hand.csv": "4def8739d6591629aefc11546c8dd72ce3d24555ee9c833c52ce94516bdbdf40"
   }
 }

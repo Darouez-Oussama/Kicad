@@ -1,6 +1,6 @@
 # Reviews of Differential drive controller, revision A
 
-**The whole circuit, 20 blocks and their connections, was checked by an independent reviewer who found a planted fault (9 times over the versions of this board), and what has changed since by 6 more.**
+**The whole circuit, 20 blocks and their connections, was checked by an independent reviewer who found a planted fault (9 times over the versions of this board), and what has changed since by 6 more. The copper was drawn by hand, and nobody but the designer has looked at it as it is now: `boardc review --copper`.**
 
 Made by `boardc review`. Every review was done by an agent that had not seen the design conversation or the other reviews. One fault was planted in each
 pack: a reviewer who misses it is replaced.
@@ -257,3 +257,7 @@ Planted: C201 (100u 35V) turned round. Found: "The input bulk capacitor C201, a 
 Parts accounted for: 4 of 4.
 
 Not checked: Whether the layout tool treats a timer as one resource. DESIGN.md offers TIM1 channels for the PWM pair and also TIM1_CH1 + TIM1_CH2 for either encoder. A timer in encoder mode cannot make PWM, and two encoders cannot share one timer. The three groups must end on three different timers; check this after pin assignment, because pin-by-pin legality does not show it; The onsemi datasheet of the LM2903DR2G: only the TI sheet is in the folder; Datasheets of the L298N, AO4407A, AP6320x, STM32F407, LAN8742A, RVT1V101M0607 and the fuses are not in the folder; their limits were taken from CALCULATIONS.md or general knowledge; The simulator results in BENCH.md were not run again; Layout matters: Kelvin connection of R1501, distance of C1401 to the L298N, ground return of R1504 (INA301 p. 23), heatsink.
+
+## Review 16
+
+Packed, waiting for a reviewer.

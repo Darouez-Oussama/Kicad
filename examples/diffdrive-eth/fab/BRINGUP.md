@@ -26,24 +26,24 @@ One step at a time. A reading that surprises you is information: write it down b
 | 20 | Voltage of +3V3_ETH at C1101 pin 1 | 3.23 to 3.37 V | |
 | 21 | Voltage of VMOT_BRIDGE at C1401 pin 1 | 0.00 to 24.40 V | |
 | 22 | Switch off and unplug the first supply. Feed only J1001 (USB-C): 5.0 V, current limit 100 mA | limit not reached, and the supplies that this input feeds read the same as before | |
-| 23 | Back to normal supply. Raise the current limit to the design value and connect the loads | VMOT_IN: up to 2.8 A, 3 mV lost on the way to F201.1; VMOT_F: up to 2.8 A, 6 mV lost on the way to Q201.1; VMOT: up to 2.4 A, 6 mV lost on the way to R1501.1; VMOT_M: up to 2.8 A, 3 mV lost on the way to Q203.8; +5V: up to 0.14 A, 10 mV lost on the way to J2001.1; VSYS: up to 0.44 A, 4 mV lost on the way to U501.2; +3V3: up to 0.3 A, 2 mV lost on the way to U1101.9; VMOT_BRIDGE: up to 2 A, 5 mV lost on the way to U1401.4 | |
-| 24 | After ten minutes at full load, temperature by camera or touch | board under D401 about 17 K above the room; board under R1501 about 17 K above the room; board under R1601 about 17 K above the room; board under U301 about 17 K above the room | |
+| 23 | Back to normal supply. Raise the current limit to the design value and connect the loads | VMOT_IN: up to 2.8 A, 4 mV lost on the way to F201.1; VMOT_F: up to 2.8 A, 1 mV lost on the way to Q201.3; VMOT: up to 2.4 A, 7 mV lost on the way to D401.2; VMOT_M: up to 2.8 A, 1 mV lost on the way to Q203.6; +5V: up to 0.14 A, 11 mV lost on the way to J2001.1; VSYS: up to 0.44 A, 0 mV lost on the way to U501.2; +3V3: up to 0.3 A, 1 mV lost on the way to U1101.9; VMOT_BRIDGE: up to 2 A, 2 mV lost on the way to U1401.4 | |
+| 24 | After ten minutes at full load, temperature by camera or touch | board under R1501 about 17 K above the room; board under D401 about 16 K above the room; board under R1601 about 16 K above the room; board under R1701 about 16 K above the room | |
 | 25 | Connect the debugger, or the bootloader over USB | the chip answers | |
 
 Then one function at a time. These are the paths the wiring tests proved, so a fault here is in assembly or firmware:
 
 | Function | Path | Works |
 |---|---|---|
-| Left encoder A reaches a timer | LEFT ENC:A -> U601.89 (TIM2_CH2) | |
-| Left encoder B reaches a timer | LEFT ENC:B -> U601.30 (TIM2_CH1) | |
-| Right encoder A reaches a timer | RIGHT ENC:A -> U601.40 (TIM1_CH1) | |
-| Right encoder B reaches a timer | RIGHT ENC:B -> U601.42 (TIM1_CH2) | |
-| Left speed is a PWM | L298N:EnA -> U601.64 (TIM8_CH2) | |
-| Right speed is a PWM | L298N:EnB -> U601.66 (TIM8_CH4) | |
+| Left encoder A reaches a timer | LEFT ENC:A -> U601.90 (TIM3_CH1) | |
+| Left encoder B reaches a timer | LEFT ENC:B -> U601.91 (TIM3_CH2) | |
+| Right encoder A reaches a timer | RIGHT ENC:A -> U601.92 (TIM4_CH1) | |
+| Right encoder B reaches a timer | RIGHT ENC:B -> U601.93 (TIM4_CH2) | |
+| Left speed is a PWM | L298N:EnA -> U601.66 (TIM8_CH4) | |
+| Right speed is a PWM | L298N:EnB -> U601.63 (TIM8_CH1) | |
 | Left motor plus | LEFT MOTOR:M+ -> U1401.2 (OUT1) | |
 | Right motor plus | RIGHT MOTOR:M+ -> U1401.13 (OUT3) | |
-| Left motor current is measured | L298N:SENSE_A -> U601.18 (ADC1_IN13) | |
-| Right motor current is measured | L298N:SENSE_B -> U601.23 (ADC1_IN0) | |
+| Left motor current is measured | L298N:SENSE_A -> U601.30 (ADC1_IN5) | |
+| Right motor current is measured | L298N:SENSE_B -> U601.36 (ADC1_IN9) | |
 | USB D+ | USB-C:D+ -> U601.71 (USB_OTG_FS_DP) | |
 | USB D- | USB-C:D- -> U601.70 (USB_OTG_FS_DM) | |
 | Ethernet transmit + | ETHERNET:TD+ -> U1101.21 (TXP) | |
@@ -55,14 +55,14 @@ Then one function at a time. These are the paths the wiring tests proved, so a f
 | PHY RXD1 to MAC RXD1 | LAN8742AI-CZ-TR:RXD1/MODE1 -> U601.34 (ETH_RXD1) | |
 | MAC TXD0 to PHY TXD0 | LAN8742AI-CZ-TR:TXD0 -> U601.51 (ETH_TXD0) | |
 | MAC TXD1 to PHY TXD1 | LAN8742AI-CZ-TR:TXD1 -> U601.52 (ETH_TXD1) | |
-| Firmware controls the PHY reset | LAN8742AI-CZ-TR:~{RST} -> U601.53 (GPIO) | |
-| The processor sees the current of both bridges | INA301A1:OUT -> U601.15 (ADC1_IN10) | |
+| Firmware controls the PHY reset | LAN8742AI-CZ-TR:~{RST} -> U601.23 (GPIO) | |
+| The processor sees the current of both bridges | INA301A1:OUT -> U601.35 (ADC1_IN8) | |
 | An overcurrent in one bridge reaches a break input | LM2903:1 -> U601.31 (TIM8_BKIN) | |
 | An overcurrent reaches a break input | INA301A1:~{ALERT} -> U601.31 (TIM8_BKIN) | |
-| The chip can tell whether USB is plugged in | USB-C:VBUS -> U601.26 (GPIO) | |
+| The chip can tell whether USB is plugged in | USB-C:VBUS -> U601.53 (GPIO) | |
 | Motor voltage never reaches a logic pin | L298N:OUT1 -> nothing on STM32F407VGT6 that can be * | |
-| Left encoder uses one timer | Left encoder A reaches a timer and Left encoder B reaches a timer share TIM2 | |
-| Right encoder uses one timer | Right encoder A reaches a timer and Right encoder B reaches a timer share TIM1 | |
+| Left encoder uses one timer | Left encoder A reaches a timer and Left encoder B reaches a timer share TIM3 | |
+| Right encoder uses one timer | Right encoder A reaches a timer and Right encoder B reaches a timer share TIM4 | |
 | Both speeds share one timer | Left speed is a PWM and Right speed is a PWM share TIM8 | |
 | The break input belongs to the timer of the speeds | An overcurrent reaches a break input and Left speed is a PWM and Right speed is a PWM share TIM8 | |
 | Encoders get 5 V | LEFT ENC:5V is on +5V | |

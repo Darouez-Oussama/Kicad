@@ -2709,6 +2709,652 @@
     "Will the robot reverse or spin on the spot at full speed, and should one overloaded motor stop both? The trip always stops both.",
     "Is it a battery or an adapter? If a battery: does the pack have its own undervoltage protection? Nothing on the board disconnects three Li-ion cells below 9 V; firmware can only read VMOT_SENSE. If an adapter: which one, and does it stand braking energy?"
    ]
+  },
+  {
+   "n": 16,
+   "pack": "b87d520684",
+   "design": "c83e84259a61b289",
+   "copper": "307ac45bd6cd0898",
+   "blocks": {
+    "Power entry 9-12.6 V": "c8d16301dbb9bf67",
+    "5 V buck, 0.3 A": "f3b3fbe4c1cadc2a",
+    "VSYS from VMOT or VBUS": "b0c32207c48d6292",
+    "3.3 V buck, 0.45 A": "b7e70e657f74aa88",
+    "STM32F407VGT6": "68638c27d9d8152f",
+    "Reset and boot": "e1d306b30a8dfc8b",
+    "12 MHz crystal HSE": "2edfbd982b9623e8",
+    "SWD debug header": "b95f7908fcc25f3e",
+    "USB-C device": "59f7293d1757408b",
+    "10/100 Ethernet PHY": "65d0c1a71092f054",
+    "25 MHz crystal ETHX": "4a3b64142bb7f608",
+    "RJ45 and line termination": "13ad90e4595c9779",
+    "L298N dual H-bridge": "93740b36d1651d04",
+    "Motor overcurrent trip": "568f81438b1a92bf",
+    "Left motor": "2d56ae4f0dfde32e",
+    "Right motor": "2d56ae4f0dfde32e",
+    "Schmitt-trigger inputs": "300404b6bcadd61e",
+    "Left encoder": "0d2ee97d66ada7ab",
+    "Right encoder": "0d2ee97d66ada7ab",
+    "Status LEDs": "fef2e5f3bfce7fff",
+    "Connections between the blocks": "2a4ace99b9e068dc"
+   },
+   "loads": {
+    "Mechanical": {
+     "nets": {},
+     "air": [
+      0.0,
+      40.0
+     ],
+     "rise": 20.0
+    },
+    "Power entry 9-12.6 V": {
+     "nets": {
+      "VMOT": [
+       9.0,
+       12.6,
+       2.8
+      ],
+      "VMOT_F": [
+       9.0,
+       12.6,
+       2.8
+      ],
+      "VMOT_IN": [
+       9.0,
+       12.6,
+       2.8
+      ],
+      "VMOT_M": [
+       9.0,
+       12.6,
+       2.8
+      ]
+     },
+     "air": [
+      0.0,
+      40.0
+     ],
+     "rise": 20.0
+    },
+    "5 V buck, 0.3 A": {
+     "nets": {
+      "+5V": [
+       4.9,
+       5.1,
+       0.3
+      ],
+      "VMOT": [
+       9.0,
+       12.6,
+       0.1894
+      ]
+     },
+     "air": [
+      0.0,
+      40.0
+     ],
+     "rise": 20.0
+    },
+    "VSYS from VMOT or VBUS": {
+     "nets": {
+      "VBUS": [
+       4.4,
+       5.5,
+       0.0
+      ],
+      "VMOT": [
+       9.0,
+       12.6,
+       0.205
+      ],
+      "VSYS": [
+       3.8500000000000005,
+       24.2,
+       0.45
+      ]
+     },
+     "air": [
+      0.0,
+      40.0
+     ],
+     "rise": 20.0
+    },
+    "3.3 V buck, 0.45 A": {
+     "nets": {
+      "+3V3": [
+       3.234,
+       3.3659999999999997,
+       0.45
+      ],
+      "VSYS": [
+       3.8500000000000005,
+       24.2,
+       0.4383
+      ]
+     },
+     "air": [
+      0.0,
+      40.0
+     ],
+     "rise": 20.0
+    },
+    "STM32F407VGT6": {
+     "nets": {
+      "+3V3": [
+       3.234,
+       3.3659999999999997,
+       0.17
+      ],
+      "+3V3A": [
+       3.234,
+       3.3659999999999997,
+       0.02
+      ],
+      "VCAP1": [
+       1.2,
+       1.3,
+       0.0
+      ],
+      "VCAP2": [
+       1.2,
+       1.3,
+       0.0
+      ]
+     },
+     "air": [
+      0.0,
+      40.0
+     ],
+     "rise": 20.0
+    },
+    "Reset and boot": {
+     "nets": {
+      "+3V3": [
+       3.234,
+       3.3659999999999997,
+       0.0
+      ]
+     },
+     "air": [
+      0.0,
+      40.0
+     ],
+     "rise": 20.0
+    },
+    "12 MHz crystal HSE": {
+     "nets": {},
+     "air": [
+      0.0,
+      40.0
+     ],
+     "rise": 20.0
+    },
+    "SWD debug header": {
+     "nets": {
+      "+3V3": [
+       3.234,
+       3.3659999999999997,
+       0.0
+      ]
+     },
+     "air": [
+      0.0,
+      40.0
+     ],
+     "rise": 20.0
+    },
+    "USB-C device": {
+     "nets": {
+      "VBUS": [
+       4.4,
+       5.5,
+       0.5
+      ]
+     },
+     "air": [
+      0.0,
+      40.0
+     ],
+     "rise": 20.0
+    },
+    "10/100 Ethernet PHY": {
+     "nets": {
+      "+3V3": [
+       3.234,
+       3.3659999999999997,
+       0.12
+      ],
+      "+3V3_ETH": [
+       3.234,
+       3.3659999999999997,
+       0.1
+      ],
+      "ETH_VDDCR": [
+       1.1,
+       1.3,
+       0.0
+      ]
+     },
+     "air": [
+      0.0,
+      40.0
+     ],
+     "rise": 20.0
+    },
+    "25 MHz crystal ETHX": {
+     "nets": {},
+     "air": [
+      0.0,
+      40.0
+     ],
+     "rise": 20.0
+    },
+    "RJ45 and line termination": {
+     "nets": {
+      "+3V3_ETH": [
+       3.234,
+       3.3659999999999997,
+       0.0
+      ]
+     },
+     "air": [
+      0.0,
+      40.0
+     ],
+     "rise": 20.0
+    },
+    "L298N dual H-bridge": {
+     "nets": {
+      "+5V": [
+       4.9,
+       5.1,
+       0.036
+      ],
+      "LEFT_SENSE": [
+       0.0,
+       1.0,
+       1.0
+      ],
+      "RIGHT_SENSE": [
+       0.0,
+       1.0,
+       1.0
+      ],
+      "VMOT": [
+       9.0,
+       12.6,
+       0.0
+      ],
+      "VMOT_BRIDGE": [
+       0.0,
+       24.4,
+       2.05
+      ]
+     },
+     "air": [
+      0.0,
+      40.0
+     ],
+     "rise": 20.0
+    },
+    "Motor overcurrent trip": {
+     "nets": {
+      "+3V3": [
+       3.234,
+       3.3659999999999997,
+       0.004
+      ],
+      "LEFT_SENSE": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "RIGHT_SENSE": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "VMOT": [
+       9.0,
+       12.6,
+       2.05
+      ],
+      "VMOT_BRIDGE": [
+       0.0,
+       24.4,
+       2.05
+      ]
+     },
+     "air": [
+      0.0,
+      40.0
+     ],
+     "rise": 20.0
+    },
+    "Left motor": {
+     "nets": {
+      "LEFT_SENSE": [
+       0.0,
+       1.0,
+       1.0
+      ],
+      "VMOT": [
+       9.0,
+       12.6,
+       0.0
+      ]
+     },
+     "air": [
+      0.0,
+      40.0
+     ],
+     "rise": 20.0
+    },
+    "Right motor": {
+     "nets": {
+      "RIGHT_SENSE": [
+       0.0,
+       1.0,
+       1.0
+      ],
+      "VMOT": [
+       9.0,
+       12.6,
+       0.0
+      ]
+     },
+     "air": [
+      0.0,
+      40.0
+     ],
+     "rise": 20.0
+    },
+    "Schmitt-trigger inputs": {
+     "nets": {
+      "+3V3": [
+       3.234,
+       3.3659999999999997,
+       0.01
+      ]
+     },
+     "air": [
+      0.0,
+      40.0
+     ],
+     "rise": 20.0
+    },
+    "Left encoder": {
+     "nets": {
+      "+5V": [
+       4.9,
+       5.1,
+       0.05
+      ]
+     },
+     "air": [
+      0.0,
+      40.0
+     ],
+     "rise": 20.0
+    },
+    "Right encoder": {
+     "nets": {
+      "+5V": [
+       4.9,
+       5.1,
+       0.05
+      ]
+     },
+     "air": [
+      0.0,
+      40.0
+     ],
+     "rise": 20.0
+    },
+    "Status LEDs": {
+     "nets": {
+      "+3V3": [
+       3.234,
+       3.3659999999999997,
+       0.0
+      ]
+     },
+     "air": [
+      0.0,
+      40.0
+     ],
+     "rise": 20.0
+    },
+    "Test points": {
+     "nets": {},
+     "air": [
+      0.0,
+      40.0
+     ],
+     "rise": 20.0
+    }
+   },
+   "home": {
+    "H101": "Mechanical",
+    "H102": "Mechanical",
+    "H103": "Mechanical",
+    "H104": "Mechanical",
+    "J201": "Power entry 9-12.6 V",
+    "F201": "Power entry 9-12.6 V",
+    "Q201": "Power entry 9-12.6 V",
+    "Q202": "Power entry 9-12.6 V",
+    "R201": "Power entry 9-12.6 V",
+    "R202": "Power entry 9-12.6 V",
+    "R203": "Power entry 9-12.6 V",
+    "D201": "Power entry 9-12.6 V",
+    "R204": "Power entry 9-12.6 V",
+    "D202": "Power entry 9-12.6 V",
+    "Q203": "Power entry 9-12.6 V",
+    "D203": "Power entry 9-12.6 V",
+    "R205": "Power entry 9-12.6 V",
+    "D204": "Power entry 9-12.6 V",
+    "C201": "Power entry 9-12.6 V",
+    "R206": "Power entry 9-12.6 V",
+    "R207": "Power entry 9-12.6 V",
+    "U301": "5 V buck, 0.3 A",
+    "L301": "5 V buck, 0.3 A",
+    "C301": "5 V buck, 0.3 A",
+    "C302": "5 V buck, 0.3 A",
+    "C303": "5 V buck, 0.3 A",
+    "C304": "5 V buck, 0.3 A",
+    "C305": "5 V buck, 0.3 A",
+    "D401": "VSYS from VMOT or VBUS",
+    "D402": "VSYS from VMOT or VBUS",
+    "R401": "VSYS from VMOT or VBUS",
+    "U501": "3.3 V buck, 0.45 A",
+    "L501": "3.3 V buck, 0.45 A",
+    "C501": "3.3 V buck, 0.45 A",
+    "C502": "3.3 V buck, 0.45 A",
+    "C503": "3.3 V buck, 0.45 A",
+    "C504": "3.3 V buck, 0.45 A",
+    "C505": "3.3 V buck, 0.45 A",
+    "U601": "STM32F407VGT6",
+    "C601": "STM32F407VGT6",
+    "C602": "STM32F407VGT6",
+    "C603": "STM32F407VGT6",
+    "C604": "STM32F407VGT6",
+    "C605": "STM32F407VGT6",
+    "C606": "STM32F407VGT6",
+    "C607": "STM32F407VGT6",
+    "C608": "STM32F407VGT6",
+    "FB601": "STM32F407VGT6",
+    "C609": "STM32F407VGT6",
+    "C610": "STM32F407VGT6",
+    "C611": "STM32F407VGT6",
+    "C612": "STM32F407VGT6",
+    "C613": "STM32F407VGT6",
+    "C701": "Reset and boot",
+    "SW701": "Reset and boot",
+    "R701": "Reset and boot",
+    "SW702": "Reset and boot",
+    "R702": "Reset and boot",
+    "R703": "Reset and boot",
+    "Y801": "12 MHz crystal HSE",
+    "C801": "12 MHz crystal HSE",
+    "C802": "12 MHz crystal HSE",
+    "J901": "SWD debug header",
+    "J1001": "USB-C device",
+    "U1001": "USB-C device",
+    "C1001": "USB-C device",
+    "R1001": "USB-C device",
+    "R1002": "USB-C device",
+    "C1002": "USB-C device",
+    "R1003": "USB-C device",
+    "R1004": "USB-C device",
+    "U1101": "10/100 Ethernet PHY",
+    "FB1101": "10/100 Ethernet PHY",
+    "C1101": "10/100 Ethernet PHY",
+    "C1102": "10/100 Ethernet PHY",
+    "C1103": "10/100 Ethernet PHY",
+    "C1104": "10/100 Ethernet PHY",
+    "C1105": "10/100 Ethernet PHY",
+    "C1106": "10/100 Ethernet PHY",
+    "R1101": "10/100 Ethernet PHY",
+    "R1102": "10/100 Ethernet PHY",
+    "R1103": "10/100 Ethernet PHY",
+    "R1104": "10/100 Ethernet PHY",
+    "R1105": "10/100 Ethernet PHY",
+    "R1106": "10/100 Ethernet PHY",
+    "R1107": "10/100 Ethernet PHY",
+    "R1108": "10/100 Ethernet PHY",
+    "R1109": "10/100 Ethernet PHY",
+    "R1110": "10/100 Ethernet PHY",
+    "R1111": "10/100 Ethernet PHY",
+    "R1112": "10/100 Ethernet PHY",
+    "R1201": "25 MHz crystal ETHX",
+    "Y1201": "25 MHz crystal ETHX",
+    "C1201": "25 MHz crystal ETHX",
+    "C1202": "25 MHz crystal ETHX",
+    "J1301": "RJ45 and line termination",
+    "R1301": "RJ45 and line termination",
+    "R1302": "RJ45 and line termination",
+    "R1303": "RJ45 and line termination",
+    "R1304": "RJ45 and line termination",
+    "C1301": "RJ45 and line termination",
+    "C1302": "RJ45 and line termination",
+    "R1305": "RJ45 and line termination",
+    "R1306": "RJ45 and line termination",
+    "R1307": "RJ45 and line termination",
+    "R1308": "RJ45 and line termination",
+    "R1309": "RJ45 and line termination",
+    "C1303": "RJ45 and line termination",
+    "U1401": "L298N dual H-bridge",
+    "C1401": "L298N dual H-bridge",
+    "C1402": "L298N dual H-bridge",
+    "C1403": "L298N dual H-bridge",
+    "R1501": "Motor overcurrent trip",
+    "U1501": "Motor overcurrent trip",
+    "R1502": "Motor overcurrent trip",
+    "R1503": "Motor overcurrent trip",
+    "C1501": "Motor overcurrent trip",
+    "C1502": "Motor overcurrent trip",
+    "R1504": "Motor overcurrent trip",
+    "R1505": "Motor overcurrent trip",
+    "R1506": "Motor overcurrent trip",
+    "C1503": "Motor overcurrent trip",
+    "U1502": "Motor overcurrent trip",
+    "R1507": "Motor overcurrent trip",
+    "C1504": "Motor overcurrent trip",
+    "R1508": "Motor overcurrent trip",
+    "C1505": "Motor overcurrent trip",
+    "C1506": "Motor overcurrent trip",
+    "R1509": "Motor overcurrent trip",
+    "R1510": "Motor overcurrent trip",
+    "C1507": "Motor overcurrent trip",
+    "R1511": "Motor overcurrent trip",
+    "R1512": "Motor overcurrent trip",
+    "C1508": "Motor overcurrent trip",
+    "D1501": "Motor overcurrent trip",
+    "J1601": "Left motor",
+    "F1601": "Left motor",
+    "F1602": "Left motor",
+    "D1601": "Left motor",
+    "D1602": "Left motor",
+    "D1603": "Left motor",
+    "D1604": "Left motor",
+    "R1601": "Left motor",
+    "R1602": "Left motor",
+    "C1601": "Left motor",
+    "R1603": "Left motor",
+    "J1701": "Right motor",
+    "F1701": "Right motor",
+    "F1702": "Right motor",
+    "D1701": "Right motor",
+    "D1702": "Right motor",
+    "D1703": "Right motor",
+    "D1704": "Right motor",
+    "R1701": "Right motor",
+    "R1702": "Right motor",
+    "C1701": "Right motor",
+    "R1703": "Right motor",
+    "U1801": "Schmitt-trigger inputs",
+    "C1801": "Schmitt-trigger inputs",
+    "J1901": "Left encoder",
+    "R1901": "Left encoder",
+    "R1902": "Left encoder",
+    "C1901": "Left encoder",
+    "R1903": "Left encoder",
+    "R1904": "Left encoder",
+    "C1902": "Left encoder",
+    "J2001": "Right encoder",
+    "R2001": "Right encoder",
+    "R2002": "Right encoder",
+    "C2001": "Right encoder",
+    "R2003": "Right encoder",
+    "R2004": "Right encoder",
+    "C2002": "Right encoder",
+    "D2101": "Status LEDs",
+    "R2101": "Status LEDs",
+    "D2102": "Status LEDs",
+    "R2102": "Status LEDs",
+    "D2103": "Status LEDs",
+    "R2103": "Status LEDs",
+    "TP2201": "Test points",
+    "TP2202": "Test points",
+    "TP2203": "Test points",
+    "TP2204": "Test points",
+    "TP2205": "Test points"
+   },
+   "started": "2026-12-28",
+   "sheets": [
+    "0451005.MRL",
+    "AO4407A",
+    "MMBT3906LT1G",
+    "1N4148W",
+    "BZT52C13",
+    "SMBJ15A",
+    "BZT52C12",
+    "RVT1V101M0607",
+    "AP63203WU-7",
+    "FNR5040S4R7MT",
+    "SS14",
+    "STM32F407VGT6",
+    "KMR232NGULCLFS",
+    "ABM8-272-T3",
+    "PZ254V-11-06P",
+    "TYPE-C-31-M-12",
+    "USBLC6-2SC6",
+    "LAN8742AI-CZ-TR",
+    "X322525MMB4SI",
+    "HR911105A",
+    "L298N",
+    "FMF25FPJR020-LH",
+    "INA301A1IDGKR",
+    "LM2903DR2G",
+    "BAT54S,215",
+    "0466002.NRHF",
+    "SS36",
+    "PE2512FKF7W0R1L",
+    "SN74LVC14ADR",
+    "B4B-XH-A(LF)(SN)",
+    "KT-0603G",
+    "KT-0603R"
+   ]
   }
  ],
  "carried": [
