@@ -38,10 +38,10 @@ files, and runs `boardc`. Without Claude: `boardc new boards/mine`, edit, `board
 <!-- TABLE -->
 | Board | | Parts | Layers | Description | Checks passed | Reviews |
 |---|---|---|---|---|---|---|
-| [diffdrive-eth](examples/diffdrive-eth) | STM32F407, L298N, two encoders, Ethernet, USB-C | 162 | 4 | 30 lines | 231 of 232 | 9 |
-| [esp32s3-rs485](examples/esp32s3-rs485) | ESP32-S3, RS-485, Qwiic, USB-C, 9-14.5 V or USB | 52 | 2 | 20 lines | 99 of 99 | 12 |
+| [diffdrive-eth](examples/diffdrive-eth) | STM32F407, L298N, two encoders, Ethernet, USB-C | 164 | 4 | 30 lines | 233 of 234 | 10 |
+| [esp32s3-rs485](examples/esp32s3-rs485) | ESP32-S3, RS-485, Qwiic, USB-C, 9-14.5 V or USB | 53 | 2 | 20 lines | 99 of 99 | 12 |
 | [rp2040-can](examples/rp2040-can) | RP2040, CAN, USB-C | 53 | 4 | 15 lines | 84 of 84 | 13 |
-| [stm32g4-sensor](examples/stm32g4-sensor) | STM32G431, four 0-10 V inputs, CAN, Qwiic | 69 | 2 | 16 lines | 100 of 100 | 11 |
+| [stm32g4-sensor](examples/stm32g4-sensor) | STM32G431, four 0-10 V inputs, CAN, Qwiic | 70 | 2 | 16 lines | 101 of 101 | 12 |
 | [pocket-robot](examples/pocket-robot) | ESP32-S3, one Li-ion cell with USB-C charging, two motors with encoders, motion sensor | 89 | 4 | 44 lines | 163 of 163 | 7 |
 <!-- /TABLE -->
 
@@ -78,7 +78,7 @@ Here is the motor supply of the board above, and its temperature:
 
 | ![Voltage lost along the motor supply](docs/img/drop.png) | ![Board temperature](docs/img/heat.png) |
 |---|---|
-| <!-- DROP -->Voltage lost along VMOT: 4.6 mV at R1501.1 with 2.5 A. Dark is none, yellow is most<!-- /DROP --> | <!-- HEAT -->30 K above ambient at the warmest spot, with the L298N's own heat going into its heatsink<!-- /HEAT --> |
+| <!-- DROP -->Voltage lost along VMOT: 4.9 mV at R1501.1 with 2.5 A. Dark is none, yellow is most<!-- /DROP --> | <!-- HEAT -->30 K above ambient at the warmest spot, with the L298N's own heat going into its heatsink<!-- /HEAT --> |
 
 **The request is a test.** [`expect.toml`](examples/diffdrive-eth/expect.toml) is written before the design and says what must reach what: "pin A of the left
 encoder connector reaches a timer channel". The check walks KiCad's own netlist through every resistor and buffer on the way.

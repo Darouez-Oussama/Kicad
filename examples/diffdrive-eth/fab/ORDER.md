@@ -1,6 +1,6 @@
 # Ordering Differential drive controller, rev A
 
-> Reviewed by 2 independent reviewers on exactly this design, after 9 reviews in all. Each found the planted fault and nothing else that matters.
+> Circuit checked before the layout: 20 blocks and their connections, each passed by an independent reviewer who found a planted fault (1 check for this board, the rest on boards before it).
 
 Upload `diffdrive-eth-revA-gerbers.zip` at jlcpcb.com, then set:
 
@@ -24,8 +24,8 @@ Limits used in this design, to compare with JLCPCB's capability page today:
 
 Top side. Upload `diffdrive-eth-bom-jlc.csv` and `diffdrive-eth-cpl-jlc.csv`.
 
-- 58 order codes, 145 placements: 30 basic, 28 extended. Extended parts add a loading fee each.
-- 150 placements were replayed on JLCPCB's own footprints: all land on the right pads.
+- 58 order codes, 147 placements: 30 basic, 28 extended. Extended parts add a loading fee each.
+- 152 placements were replayed on JLCPCB's own footprints: all land on the right pads.
 
 In their preview, check pin 1 and polarity of these. Nothing to add: all were measured.
 

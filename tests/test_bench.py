@@ -45,6 +45,15 @@ class Simulator(unittest.TestCase):
         self.assertAlmostEqual(r["c"], 10.0, 1)
 
 
+class Cards(unittest.TestCase):
+    def test_the_cards_of_the_fuses_say_what_the_sheet_says(self):
+        """Littelfuse 451 p. 2 and 466 p. 1, melting I2t in A2s."""
+        import tomllib
+        cards = tomllib.loads((ROOT / "boardc/cards.toml").read_text(encoding="utf-8"))
+        self.assertEqual(cards["fuse451"]["i2t"], {"1": 0.6029, "2": 0.53, "5": 5.566})
+        self.assertEqual((cards["0466002.NRHF"]["i2t"], cards["0466003.NRHF"]["i2t"]), (0.2326, 0.576))
+
+
 class ReversedCell(unittest.TestCase):
     """A cell the wrong way round, on a board whose capacitors are still charged by the one before it."""
 

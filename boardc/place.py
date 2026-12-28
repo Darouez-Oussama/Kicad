@@ -946,6 +946,51 @@ def apply(board, sol):
         done()
 
 
+def kind_of(p):
+    return f"{p.mpn or p.value}|{p.footprint}"
+
+
+def mend(board, data, most=8):
+    """The placement of the last build for a design that has changed a little: everything stays, and the few new parts get the best free spot. None if that is not possible."""
+    was = data.get("kinds", {})
+    old = {r: v for r, v in data["parts"].items() if r in board.parts and was.get(r, kind_of(board.parts[r])).split("|")[1] == board.parts[r].footprint}
+    new = [p for p in board.parts.values() if p.ref not in old]
+    fits = len(data["picks"]) == len(board.choices) and all(any(list(o[0]) == a and list(o[2]) == z for o in c.options) for c, (a, z) in zip(board.choices, data["picks"]))
+    if not fits or len(new) > most or any(p.edge or p.fixed or len(p.pins) > 8 for p in new):
+        return None
+    apply(board, dict(data, parts=old))
+    W, H = board.size
+    taken = [r for ref in old for r in world_rects(board.parts[ref])]
+    spots = {}
+    for ref in old:
+        for num, net in board.parts[ref].pins.items():
+            spots.setdefault(net, []).extend(pad_xy(board.parts[ref], num))
+    for p in sorted(new, key=lambda p: -abs((p.fp.court[2] - p.fp.court[0]) * (p.fp.court[3] - p.fp.court[1]))):
+        best = None
+        for p.rot in p.rots:
+            for i in range(2, int(2 * W) - 1):
+                for j in range(2, int(2 * H) - 1):
+                    p.x, p.y = i / 2, j / 2
+                    mine = world_rects(p)
+                    if any(r[0] < .5 or r[1] < .5 or r[2] > W - .5 or r[3] > H - .5 for r in mine):
+                        continue
+                    pads = {num: pad_xy(p, num) for num in p.pins}
+                    far = sum(n.weight * min(math.dist(a, b) for a in pads[board.pin(p, n.pin)] for b in pad_xy(board.parts[n.ref], _pin_of(board, n))) for n in p.near if n.ref in old)
+                    far += sum((0.2 if board.nets[net].kind == "ground" else 1.0) * min((math.dist(a, b) for a in pads[num] for b in spots.get(net, [])), default=0.0) for num, net in p.pins.items())
+                    if (best is None or far < best[0]) and not any(r[0] < s[2] + .15 and s[0] < r[2] + .15 and r[1] < s[3] + .15 and s[1] < r[3] + .15 for r in mine for s in taken):
+                        best = (far, p.x, p.y, p.rot)
+        if best is None:
+            return None
+        _, p.x, p.y, p.rot = best
+        old[p.ref] = [p.x, p.y, p.rot]
+        taken += world_rects(p)
+        for num, net in p.pins.items():
+            spots.setdefault(net, []).extend(pad_xy(p, num))
+    if overlaps(board):
+        return None
+    return dict(parts=old, picks=data["picks"], info=dict(data.get("info", {}), mended=[p.ref for p in new]))
+
+
 def _pin_of(board, n):
     q = board.parts[n.ref]
     if n.other.startswith("@"):

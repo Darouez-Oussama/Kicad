@@ -69,6 +69,10 @@ def do_place(b, seconds, log, again=False):
                 raise Stop("placement.json has overlapping parts: " + "; ".join(clash[:5]) + ". Move them in KiCad and run `boardc adopt`, or search again with `boardc build --replace`")
             log("placement: taken from placement.json, the design has not changed")
             return [data]
+        sol = place.mend(b, data)
+        if sol:
+            log(f"placement: kept from the last build, with {', '.join(sol['info']['mended']) or 'nothing'} new on it")
+            return [sol]
     return place.solve(b, seconds=seconds, log=log)
 
 
@@ -94,7 +98,7 @@ def from_kicad(b):
 
 
 def save_placement(b, sol):
-    (b.folder / "placement.json").write_text(json.dumps({"design": b.key, **sol}, indent=1) + "\n")
+    (b.folder / "placement.json").write_text(json.dumps({"design": b.key, "kinds": {p.ref: place.kind_of(p) for p in b.parts.values()}, **{k: v for k, v in sol.items() if k != "kinds"}}, indent=1) + "\n")
 
 
 def prove(b, candidates, log, again=None, most=4, laps=3):
@@ -103,12 +107,12 @@ def prove(b, candidates, log, again=None, most=4, laps=3):
     again(lap) searches for new candidates when all of these fail. Leaves the best one on the board and returns its faults."""
     best = None
     for lap in range(laps):
-        if again:
+        if again and len(candidates) > 1:
             candidates = _cool(b, candidates, log)
         far = {id(s): _too_far(b, s) for s in candidates}
         for sol in sorted(candidates, key=lambda s: far[id(s)] > 0)[:most]:           # stable: the cheapest first among equals
             place.apply(b, sol)
-            left = do_route(b, log, extra=60 if again is None else 14)
+            left = do_route(b, log, extra=60 if again is None or len(candidates) == 1 else 14)
             faults = [f"{left} connections open"] if left else _faults(b, log)
             score = (left, len(faults), len(b.routing["vias"]))
             if best is None or score < best[0]:

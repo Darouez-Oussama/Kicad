@@ -354,6 +354,19 @@ class Reviewed(unittest.TestCase):
             self.assertEqual(c.verdict, "pass", name)
             self.assertGreater(c.value, 1e-4)
 
+    def test_a_small_change_keeps_the_placement(self):
+        """Two resistors more, and a proven placement of 162 parts was thrown away. Ten minutes later there was still no new one."""
+        b = build.load(Path(__file__).parents[1] / "examples/pocket-robot")
+        data = json.loads((b.folder / "placement.json").read_text())
+        gone = [p.ref for p in b.parts.values() if p.ref.startswith("R50")]
+        short = dict(data, parts={r: v for r, v in data["parts"].items() if r not in gone})
+        sol = place.mend(b, short)
+        self.assertEqual(sorted(sol["info"]["mended"]), sorted(gone))
+        self.assertEqual({r: v for r, v in sol["parts"].items() if r not in gone}, short["parts"])
+        self.assertEqual(place.overlaps(b), [])
+        few = dict(data, parts={r: v for r, v in data["parts"].items() if r[0] != "C"})
+        self.assertIsNone(place.mend(b, few))                                                # that is no small change
+
     def test_the_tabs_of_a_plug_stay_on_the_board(self):
         """KiCad found ten pads on the edge of the first layout, because nobody had written down how far these plugs have to be set back."""
         b = build.load(Path(__file__).parents[1] / "examples/pocket-robot")

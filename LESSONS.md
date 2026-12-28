@@ -91,3 +91,5 @@ Lessons 15 to 36 come from about a month of generated boards. The details are in
 | 81 | The router said "0 open" and KiCad found a supply in three pieces: vias of other nets had cut its area. Compute the copper as it will be poured, with every clearance. | test:test_a_supply_area_stays_in_one_piece |
 | 82 | 164 checks passed and "VBAT" was printed beside the ground point. Look at the picture, every time, and then write the check. | test:test_a_test_point_is_not_read_as_its_neighbour |
 | 83 | The reversed cell of the robot board was a question to every board with such an input. Three finished ones, reviewed twice, had the same gap for up to 8 seconds. A finding belongs to the circuit, not to the board. | test:test_a_supply_input_is_empty_before_anybody_can_turn_it_round |
+| 84 | Two new resistors threw a proven placement of 162 parts away. A small change keeps what works and finds room for what is new. | test:test_a_small_change_keeps_the_placement |
+| 85 | A card said 11 A2s for a fuse that melts at 5.6. A simulator is as good as the figures that somebody typed: a reviewer compares them too. | test:test_the_cards_of_the_fuses_say_what_the_sheet_says |

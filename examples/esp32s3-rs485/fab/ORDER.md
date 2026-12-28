@@ -1,6 +1,6 @@
 # Ordering ESP32-S3 RS-485 gateway, rev A
 
-> **Do not order yet.** The design or its copper has changed since the last review. 2 more clean reviews needed. This board failed with 5 different designs: ask what the findings have in common before you go on.
+> Circuit checked before the layout: 8 blocks and their connections, each passed by an independent reviewer who found a planted fault.
 
 Upload `esp32s3-rs485-revA-gerbers.zip` at jlcpcb.com, then set:
 

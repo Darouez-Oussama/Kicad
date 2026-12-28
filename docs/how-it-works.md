@@ -20,6 +20,8 @@ allows. The report prints the reason beside each class.
 
 ## Place, and choose pins at the same time
 
+A small change to a finished board keeps its placement: up to eight new small parts get the best free spots, and everything else stays where it was proven.
+
 Whether a pin is the right one depends on where its connector ends up, and the other way round. So [`place.py`](../boardc/place.py) solves both together, by simulated
 annealing over one cost in millimetres of track:
 
@@ -103,6 +105,7 @@ next. The reviewer gets the new blocks and how they are connected, and has to fi
 - One of them listed as unverified whether the power switch opens before it closes. Its datasheet does not say, so the bench now assumes the worst, and there the battery fuse blew. Nobody had graded that.
 - The check of that change missed its planted fault, so it did not count. But it asked what a reversed cell does on a board that is still charged. The answer was 29.6 A through a transistor that stands 27.
   The battery input has other transistors now, and a new reviewer passed them.
+- That question then went to the other boards by itself. Three of them, finished and reviewed twice before, had the same gap at their supply input. Two resistors closed it.
 
 So the circuit was not right the first time, and the two reviewers of the finished board had not seen the last two faults either. What did change: each of these cost minutes and one block, not a new round for the
 whole board, and each is a rule now that every later board is held to. The layout took several rounds, because heat, the edge of the board and names in the request test were judged after the routing.

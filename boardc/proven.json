@@ -39,6 +39,7 @@
  "3ece61f53a793fc6": {
   "title": "3.3 V buck, 0.7 A",
   "boards": [
+   "diffdrive-eth",
    "esp32s3-rs485"
   ]
  },
@@ -124,14 +125,12 @@
  "9d5549a03b4e7180": {
   "title": "ESP32-S3 module",
   "boards": [
-   "esp32s3-rs485",
    "pocket-robot"
   ]
  },
  "2a4d0c4748c54cef": {
   "title": "I2C connector (Qwiic)",
   "boards": [
-   "esp32s3-rs485",
    "pocket-robot"
   ]
  },
@@ -165,16 +164,16 @@
    "diffdrive-eth"
   ]
  },
- "2acbb86d304002e4": {
+ "b47e57ac56b259e4": {
   "title": "Power entry 9-12.6 V",
   "boards": [
    "diffdrive-eth"
   ]
  },
- "b39237c553797ab6": {
+ "e5c9118082254823": {
   "title": "Power entry 9-14.5 V",
   "boards": [
-   "esp32s3-rs485"
+   "stm32g4-sensor"
   ]
  },
  "6eaf250c17b2909b": {
@@ -259,7 +258,9 @@
  "69c6ed129e2e0b93": {
   "title": "Status LEDs",
   "boards": [
-   "esp32s3-rs485"
+   "esp32s3-rs485",
+   "rp2040-can",
+   "stm32g4-sensor"
   ]
  },
  "fef2e5f3bfce7fff": {
@@ -271,7 +272,6 @@
  "854fabd56521f54a": {
   "title": "USB-C device",
   "boards": [
-   "esp32s3-rs485",
    "pocket-robot"
   ]
  },

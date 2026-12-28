@@ -12,7 +12,7 @@
   },
   "sha256": {
     "BRINGUP.md": "1401fb7f48426250f4ff179c008ab2ed6906460d7c8f07f1a8584d70b2499308",
-    "ORDER.md": "fc80ddb77b9a0185d371442ef2c4a8a2fc11aade63a1074f7ab2a112fac983f0",
+    "ORDER.md": "23245c0afef342d80ab7d5889c760ab9992d5a9a0bce379c74a90dc088f67c3b",
     "esp32s3-rs485-bom-jlc.csv": "e970f443f7a1fc1ce5a04499079ecc8fdb78e7a566385d69e4626648b38d7a6d",
     "esp32s3-rs485-cpl-jlc.csv": "008c8bf3b658c55c3c9fd58c514486dbf323dcd2e0f9f12d69b15947d26d5df3",
     "esp32s3-rs485-revA-gerbers.zip": "7c3371430a9c90ee82f5534cf06c2b0b3eeb57efd0a07956dea016352eb4d25a",
