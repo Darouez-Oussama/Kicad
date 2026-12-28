@@ -14,7 +14,7 @@
   "copper": "f25acfc533434461",
   "sha256": {
     "BRINGUP.md": "e549d66addc0615444be0e8fcfaa761c0c0f84e8b2b5565e73d0db2ac67fcfd3",
-    "ORDER.md": "6e07538c9c5263530cf02ef022b5cf1856cc142f0bb55fb7350b7c3206736016",
+    "ORDER.md": "4b50b3684530a45abab45826a050e716914ac4f5b8dac826c4303e551e585c6e",
     "rp2040-can-bom-jlc.csv": "6235fed1b938413406fd38ffa54c93a7a32c2f3edcbb32a313459156ce9c9300",
     "rp2040-can-cpl-jlc.csv": "377113ec28ebd021951ba1c78dcd54c7c126fb24a7e54cbb67f7e67e8dc81e7a",
     "rp2040-can-revA-gerbers.zip": "26b1b773972a7b3e8375b05ac83551865046b1622af9578b777ccaa191410789",

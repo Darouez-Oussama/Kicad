@@ -57,4 +57,4 @@ Do not run `pcbgate sign`. Those statements are the user's to make.
 
 ## If you are the reviewer or the judge
 
-Read `BRIEF.md` in the folder you were given, and nothing outside it but datasheets. Do not write "looks good" about something you did not check.
+Read `BRIEF.md` in the folder you were given, and nothing outside it but datasheets. Keep every file that you make in that folder: another reviewer may be at work beside you. Do not write "looks good" about something you did not check.

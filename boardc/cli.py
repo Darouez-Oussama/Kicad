@@ -147,7 +147,7 @@ def cmd_review(a):
         raise build.Stop("there is no layout of this design yet. The circuit comes first: `boardc review --circuit`")
     if a.circuit:
         path, n, whole, new = circuit.pack(build.load(a.board), again=a.again)
-        print(f"To be checked: {'the whole circuit' if whole else ', '.join(new) + ', and what is connected to it'}\n\nStart one new agent, without this conversation, with only this:\n\n  Check the circuit in {path}. Start with BRIEF.md and do what it says. Do not open files outside this folder, except datasheets.\n\n"
+        print(f"To be checked: {'the whole circuit' if whole else ', '.join(new) + ', and what is connected to it'}\n\nStart one new agent, without this conversation, with only this:\n\n  Check the circuit in {path}. Start with BRIEF.md and do what it says. Do not open files outside this folder, except datasheets. Pictures and notes that you make go into this folder too, nowhere else.\n\n"
               f"then: boardc review {a.board} --findings {path / 'findings.json'}")
         return 0
     if a.answer:
@@ -177,7 +177,7 @@ def cmd_review(a):
         pro = kicad.Project(b.folder / "kicad", b.name)
         b.net_names, _ = sch.verify(b, kicad.read_netlist(pro))
         supply = physics.supplies(b, physics.Copper(pro.file("pcb"), origin=(50, 50)), b.net_names)
-        ask = "{} the circuit board in {}. Start with BRIEF.md and do what it says. Do not open files outside this folder, except datasheets."
+        ask = "{} the circuit board in {}. Start with BRIEF.md and do what it says. Do not open files outside this folder, except datasheets. Pictures and notes that you make go into this folder too, nowhere else."
         if a.judge:
             path = review.pack_disputes(b, pro, supply)
             print("Start one new agent, without this conversation, with only this:\n\n  " + ask.format("Rule on a dispute about", path) + f"\n\nthen: boardc review {a.board} --verdict {path / 'verdict.json'}")
