@@ -763,7 +763,9 @@ def judge(b, c, case, v):
         got, full = abs(v[q["plus"]] - v[q["minus"]]), c.nominal(q)
         if case.works == q["at"]:
             need = q.get("least", 0.85 * full)
-            add(f"{q['at']} gets", got, need, "V", got >= need, (full - got) / max(full - need, 0.01))
+            at = next((c.net(r, k["supply"]) for r, k in c.card.items() if how == "bridge" and k and k["model"] == "bridge" and c.behind.get(q["plus"], q["plus"]) in {x for _, x in c.names[r]}), None) or (
+                c.net(h.ref, "IN") if (h := c.highside(q["plus"])) else q["plus"])
+            add(f"{q['at']} gets", got, need, "V", got >= need, (v[at] - got) / max(v[at] - need, 0.01))          # how much of the voltage that may be lost on the way is lost
         elif how != "bridge" and not case.running and not case.works:
             add(f"{q['at']} is off while nobody drives it, but gets", got, 0.05 * full, "V", got <= 0.05 * full, got / full)
     if case.touch or case.jam:                               # a source that gives up takes the gates of its own protection with it

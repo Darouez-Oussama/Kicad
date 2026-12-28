@@ -209,6 +209,13 @@ class Mistakes(unittest.TestCase):
             q["said"] = "user"
         self.assertEqual(needs.tight(b, bench.run(b).rows), [])
 
+    def test_a_load_with_plenty_of_voltage_is_not_called_tight(self):
+        """"RIGHT MOTOR gets 7.65 of 5.5 V" stood on an order sheet as a reason not to order."""
+        b = build.load(HERE / "examples/diffdrive-eth")
+        tight = needs.tight(b, bench.run(b).rows)
+        self.assertEqual([text for _, _, text in tight if " gets " in text], [])
+        self.assertTrue(any("start together with 3 A" in text for _, _, text in tight), tight)
+
     def test_the_order_sheet_says_what_was_assumed_and_asked(self):
         b = build.load(HERE / "examples/pocket-robot")
         page = "\n".join(fab.needs_page(b))

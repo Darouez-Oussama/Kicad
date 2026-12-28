@@ -1,6 +1,6 @@
 # Ordering Differential drive controller, rev A
 
-> **Do not order yet.** The user has to confirm what this board stands or falls with: LEFT MOTOR, RIGHT MOTOR: brushed 12 V gear motor. RIGHT MOTOR gets 7.65 of 5.5 V. The whole circuit, 20 blocks and their connections, was checked by an independent reviewer who found a planted fault (9 times over the versions of this board), and what has changed since by 6 more.
+> **Do not order yet.** The user has to confirm what this board stands or falls with: LEFT MOTOR, RIGHT MOTOR: brushed 12 V gear motor. LEFT MOTOR and RIGHT MOTOR start together with 3 A, and are sure to get 3.48 A: the overcurrent trip sees both and acts from 3.48 A. The whole circuit, 20 blocks and their connections, was checked by an independent reviewer who found a planted fault (9 times over the versions of this board), and what has changed since by 6 more.
 
 ## What it was designed for
 
