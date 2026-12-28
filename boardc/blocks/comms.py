@@ -16,7 +16,8 @@ def usb_c(b, dp, dm, vbus="VBUS", edge="E", slide=(), series=None, esd_rail=None
         b.pair(dp, dm, 90, edge_ns=4, weight=1.5)
     j = add(b, "J", "TYPE-C-31-M-12", {"VBUS": vbus, "GND": "GND", "SHIELD": "GND", "D+": cp, "D-": cm, "CC1": "CC1", "CC2": "CC2"},
             nc={"SBU1": "sideband, unused in USB 2.0", "SBU2": "sideband, unused in USB 2.0"}, edge=edge, slide=slide, value="USB-C")
-    shared = any(p.ref[0] == "D" and p.pins.get("2") == vbus for p in b.parts.values())           # a second supply exists: diode_or came first
+    other = any(n.kind == "power" and n.source and n.source[0].startswith("J") for n in b.nets.values())          # a battery, a screw terminal
+    shared = other or any(p.ref[0] == "D" and p.pins.get("2") == vbus for p in b.parts.values())
     if shared and not esd_rail:
         esd_rail = "USB_CLAMP"
         b.net(esd_rail, v=(0, 5.5), weight=0.8)
@@ -98,6 +99,7 @@ def ethernet(b, mcu, vdd, edge="S", slide=(), sheet="Ethernet"):
     b.note("The PHY stays in reset until firmware raises ETH_NRST. It needs 25 ms after its supplies are good (LAN8742A table 5-11), and the chip's own reset is over long "
            "before that. Raise it first, then start the MAC, whose clock comes from the PHY. TX_EN is held low until then.")
     R(b, "1.5k", vdd, "ETH_MDIO")
+    b.answer("LAN8742AI-CZ-TR", "reset", "ETH_NRST is pulled low and only firmware raises it, long after the chip's own reset is over")
     b.note("Straps: MODE = 111 (auto-negotiate), PHY address 0, REGOFF = 0 (internal 1.2 V on), nINTSEL = 0 (50 MHz out on pin 14).")
     b.calc("RMII series resistor + driver", 33 + 17, "ohm", 40, 60, "R + R_out (about 17 ohm)", "matches the 50 ohm track")
     fly = calc.delay_ns(60) * 2                       # the clock travels one way, the data the other
@@ -201,8 +203,8 @@ def rs485(b, mcu, vdd, edge="W", slide=(), name="RS485", sheet="Interfaces"):
     return u, j
 
 
-def qwiic(b, mcu, vdd, edge="E", slide=(), khz=400, cable_pf=100, name="I2C", sheet="Interfaces"):
-    """I2C on the 4-pin JST-SH connector used by Qwiic and STEMMA QT."""
+def qwiic(b, mcu, vdd, edge="E", slide=(), khz=400, cable_pf=100, name="I2C", sheet="Interfaces", outside=False):
+    """I2C on the 4-pin JST-SH connector used by Qwiic and STEMMA QT. outside: the cable leaves the box, where people touch what hangs on it."""
     b.group("I2C connector (Qwiic)", sheet)
     lo, hi = calc.i2c_pullup(3.3, cable_pf + 40, khz)
     r = "2.2k"
@@ -211,5 +213,9 @@ def qwiic(b, mcu, vdd, edge="E", slide=(), khz=400, cable_pf=100, name="I2C", sh
             labels={"1": "GND", "2": "3V3", "3": "SDA", "4": "SCL"}, value="QWIIC")
     for n in ("SDA", "SCL"):
         R(b, r, vdd, f"{name}_{n}")
+        if not outside:
+            b.stands(f"{name}_{n}", "a keyed plug on a short cable inside the device, for ready-made sensor boards that are wired the same way. The pull-ups hold it at 3.3 V")
+    if outside:
+        add(b, "U", "USBLC6-2SC6", {"1": f"{name}_SDA", "6": f"{name}_SDA", "3": f"{name}_SCL", "4": f"{name}_SCL", "2": "GND", "5": vdd}, near=at(j, "3", 6, 6, mine="1", why="takes the spark at the plug"))
     mcu.i2c("I2C", f"{name}_SDA", f"{name}_SCL")
     return j

@@ -1181,6 +1181,527 @@
     "stm32g4-sensor/5.1": "does not apply: 24 V stand-off is above the 14.5 V supply (NUP2105L page 2)."
    },
    "findings": []
+  },
+  {
+   "n": 13,
+   "scope": "circuit",
+   "whole": false,
+   "pack": "36e4dceb50",
+   "design": "3f75fea2003e115a",
+   "copper": "",
+   "blocks": {
+    "Power entry 9-14.5 V": "e5c9118082254823"
+   },
+   "loads": {
+    "Power entry 9-14.5 V": {
+     "nets": {
+      "VIN": [
+       9.0,
+       14.5,
+       0.5
+      ],
+      "VIN_F": [
+       9.0,
+       14.5,
+       0.5
+      ],
+      "VIN_IN": [
+       9.0,
+       14.5,
+       0.5
+      ]
+     },
+     "air": [
+      0.0,
+      50.0
+     ],
+     "rise": 18.0
+    }
+   },
+   "home": {
+    "H101": "Mechanical",
+    "H102": "Mechanical",
+    "H103": "Mechanical",
+    "H104": "Mechanical",
+    "J201": "Power entry 9-14.5 V",
+    "F201": "Power entry 9-14.5 V",
+    "Q201": "Power entry 9-14.5 V",
+    "D201": "Power entry 9-14.5 V",
+    "R201": "Power entry 9-14.5 V",
+    "D202": "Power entry 9-14.5 V",
+    "R202": "Power entry 9-14.5 V",
+    "D301": "VSYS from VIN or VBUS",
+    "D302": "VSYS from VIN or VBUS",
+    "R301": "VSYS from VIN or VBUS",
+    "U401": "3.3 V buck, 0.7 A",
+    "L401": "3.3 V buck, 0.7 A",
+    "C401": "3.3 V buck, 0.7 A",
+    "C402": "3.3 V buck, 0.7 A",
+    "C403": "3.3 V buck, 0.7 A",
+    "C404": "3.3 V buck, 0.7 A",
+    "C405": "3.3 V buck, 0.7 A",
+    "U501": "ESP32-S3 module",
+    "C501": "ESP32-S3 module",
+    "C502": "ESP32-S3 module",
+    "R501": "ESP32-S3 module",
+    "C503": "ESP32-S3 module",
+    "SW501": "ESP32-S3 module",
+    "R502": "ESP32-S3 module",
+    "SW502": "ESP32-S3 module",
+    "J601": "USB-C device",
+    "U601": "USB-C device",
+    "C601": "USB-C device",
+    "R601": "USB-C device",
+    "R602": "USB-C device",
+    "C602": "USB-C device",
+    "U701": "RS-485",
+    "C701": "RS-485",
+    "R701": "RS-485",
+    "R702": "RS-485",
+    "J701": "RS-485",
+    "D701": "RS-485",
+    "R703": "RS-485",
+    "JP701": "RS-485",
+    "J801": "I2C connector (Qwiic)",
+    "R801": "I2C connector (Qwiic)",
+    "R802": "I2C connector (Qwiic)",
+    "D901": "Status LEDs",
+    "R901": "Status LEDs",
+    "D902": "Status LEDs",
+    "R902": "Status LEDs",
+    "TP1001": "Test points",
+    "TP1002": "Test points",
+    "TP1003": "Test points"
+   },
+   "started": "2026-12-28",
+   "sheets": [
+    "0451001.MRL",
+    "AO4407A",
+    "SMBJ15A",
+    "BZT52C12"
+   ],
+   "sha": "c895c7f272090e78",
+   "reviewer": "a new agent without the design conversation; worked only from this folder, its datasheets and two web searches",
+   "planted": "D202 is a BZT52C2V4 instead of a BZT52C12",
+   "caught": true,
+   "caught_by": "The gate zener D202 is a 2.4 V type (BZT52C2V4), so it holds Q201's gate only about 2 V below its source, which is below the FET's typical threshold: the reverse-polarity FET never turns on properly and the whole input current runs through its body diode.",
+   "checked": [
+    "Reversed VIN: gate and source of Q201 both near 0 V, body diode blocks, VDS about -14.5 V of -30 V (AO4407A.pdf p. 1 and 2); D201 and D301 see no reverse supply. Still true with D202 as it is.",
+    "Reversed VIN with USB present: only the leakage of D301 reaches VIN, R202 (22k) carries it away.",
+    "VIN only: VSYS = 9 V - fuse 0.08 V - body diode 0.7 to 1 V - D301 0.55 V = about 7.4 to 7.7 V, enough for the buck (3.8 V, CALCULATIONS.md).",
+    "Input current: 0.7 A at 3.3 V with 88 % efficiency is 2.6 W, about 0.35 A at 9 V in, inside the 0.5 A budget and the derated fuse.",
+    "USB only: D301 blocks VSYS towards VIN; Q201 has its gate at 0 V and its body diode blocks from VIN to VIN_F, so J201 is not driven.",
+    "Both supplies: the higher one feeds VSYS, D302 blocks up to 14.5 V towards VBUS, SS14 rated 40 V.",
+    "One of the two OR diodes shorted or one supply lost: loss of either supply leaves the other feeding VSYS; no hold-up path from VSYS back to the lost input except diode leakage.",
+    "Surge at VIN: 24.4 V clamp of D201 (SMBJ15A.pdf p. 2) stays below 32 V for U401 and 50 V for C401.",
+    "Two earlier esp32s3-rs485 faults are corrected: R301 (4.7k) discharges VBUS, and U601 pin 5 is on USB_CLAMP, not on VBUS."
+   ],
+   "not_checked": [
+    "Leakage of D302 into an open VBUS (0.611 V of 0.8 V in CALCULATIONS.md, from 0.13 mA at 14 V and 75 C): no SS14 datasheet in the folder, and SS14 limits differ between makers, 0.2 to 0.5 mA at 25 C and 40 V. The figure looks like a typical value, not a guaranteed one, and depends on the maker that is bought.",
+    "Drawing and exact rating of 1715721: no datasheet could be fetched.",
+    "The insides of the unchanged blocks (buck, module, USB-C, RS-485, Qwiic, LEDs): looked at only as far as the power entry reaches them.",
+    "Real junction temperature of Q201: depends on the copper of a layout that does not exist yet."
+   ],
+   "parts": {
+    "1715721": "ok as far as checked: no datasheet in the folder. Distributor listings name it MKDS 1,5/2-5,08, 2 positions, 5.08 mm pitch, which fits the footprint; the published current figures differ (10 A, 17.5 A, 24 A) but all are far above 0.5 A. Drawing and pad numbering not compared.",
+    "0451001.MRL": "ok: 0451001.MRL.pdf p. 2, code 001. = 1 A, 125 V, 50 A at 125 VDC / 300 A at 32 VDC interrupting, 0.153 ohm, I2t 0.6029 A2s, equal to CARDS.md. p. 1: holds 100 % for 4 h, opens within 5 s at 200 %. p. 3: 25 % standard derating plus about 3 % for 50 C leaves about 0.73 A against 0.5 A. Inrush into C401 (10 uF at 14.5 V, about 1 mJ into some 0.3 ohm) is a few mA2s, far below I2t.",
+    "AO4407A": "finding: pinout is right (p. 1: 1-3 S, 4 G, 5-8 D), direction of the body diode is right, VDS -30 V stands the reversed 14.5 V, VGS +-25 V is respected, but the gate drive of about 2 V does not turn it on.",
+    "SMBJ15A": "ok: SMBJ15A.pdf p. 2, stand-off 15 V against 14.5 V, breakdown 16.70 to 18.5 V, clamps at 24.4 V at 24.6 A, which is below the 32 V working limit of the buck, the 30 V of Q201 and the 40 V of D301. Unidirectional, cathode on VIN. It sits behind Q201, so a reversed supply does not drive it forward. DO-214AA matches D_SMB.",
+    "BZT52C12": "finding: the datasheet is for this very part; polarity and SOD-123 footprint are right and 1.25 mA is harmless to it, but 2.4 V is the wrong value for this gate."
+   },
+   "carried": {
+    "stm32g4-sensor/11.1": "does not apply: this board has no battery, no cell holder and no charger. VSYS is fed only through D301 and D302, which block any current out of VSYS into an input. A reversed supply on J201 is blocked by Q201's body diode."
+   },
+   "findings": [],
+   "questions": [
+    "Can this board ever be connected to a 24 V supply? That is common where RS-485 is used. The SMBJ15A starts to conduct at 16.7 to 18.5 V, so a 24 V supply makes it conduct continuously until F201 opens or D201 is destroyed.",
+    "Does the firmware need to know which supply is present, or that VIN is low? No divider brings VIN or VBUS to the ESP32-S3."
+   ]
+  },
+  {
+   "n": 14,
+   "scope": "circuit",
+   "whole": false,
+   "pack": "d37203d05b",
+   "design": "8e3f7a1a4a0f99ae",
+   "copper": "",
+   "blocks": {
+    "VSYS from VIN or VBUS": "9cbdb449d9fee30e",
+    "3.3 V buck, 0.7 A": "b7e70e657f74aa88"
+   },
+   "loads": {
+    "VSYS from VIN or VBUS": {
+     "nets": {
+      "VBUS": [
+       4.4,
+       5.5,
+       0.0
+      ],
+      "VIN": [
+       9.0,
+       14.5,
+       0.3645
+      ],
+      "VSYS": [
+       3.8500000000000005,
+       24.2,
+       0.8
+      ]
+     },
+     "air": [
+      0.0,
+      50.0
+     ],
+     "rise": 18.0
+    },
+    "3.3 V buck, 0.7 A": {
+     "nets": {
+      "+3V3": [
+       3.234,
+       3.3659999999999997,
+       0.7
+      ],
+      "VSYS": [
+       3.8500000000000005,
+       24.2,
+       0.6818
+      ]
+     },
+     "air": [
+      0.0,
+      50.0
+     ],
+     "rise": 18.0
+    }
+   },
+   "home": {
+    "H101": "Mechanical",
+    "H102": "Mechanical",
+    "H103": "Mechanical",
+    "H104": "Mechanical",
+    "J201": "Power entry 9-14.5 V",
+    "F201": "Power entry 9-14.5 V",
+    "Q201": "Power entry 9-14.5 V",
+    "D201": "Power entry 9-14.5 V",
+    "R201": "Power entry 9-14.5 V",
+    "D202": "Power entry 9-14.5 V",
+    "R202": "Power entry 9-14.5 V",
+    "D301": "VSYS from VIN or VBUS",
+    "D302": "VSYS from VIN or VBUS",
+    "R301": "VSYS from VIN or VBUS",
+    "U401": "3.3 V buck, 0.7 A",
+    "L401": "3.3 V buck, 0.7 A",
+    "C401": "3.3 V buck, 0.7 A",
+    "C402": "3.3 V buck, 0.7 A",
+    "C403": "3.3 V buck, 0.7 A",
+    "C404": "3.3 V buck, 0.7 A",
+    "C405": "3.3 V buck, 0.7 A",
+    "U501": "ESP32-S3 module",
+    "C501": "ESP32-S3 module",
+    "C502": "ESP32-S3 module",
+    "R501": "ESP32-S3 module",
+    "C503": "ESP32-S3 module",
+    "SW501": "ESP32-S3 module",
+    "R502": "ESP32-S3 module",
+    "SW502": "ESP32-S3 module",
+    "J601": "USB-C device",
+    "U601": "USB-C device",
+    "C601": "USB-C device",
+    "R601": "USB-C device",
+    "R602": "USB-C device",
+    "C602": "USB-C device",
+    "U701": "RS-485",
+    "C701": "RS-485",
+    "R701": "RS-485",
+    "R702": "RS-485",
+    "J701": "RS-485",
+    "D701": "RS-485",
+    "R703": "RS-485",
+    "JP701": "RS-485",
+    "J801": "I2C connector (Qwiic)",
+    "R801": "I2C connector (Qwiic)",
+    "R802": "I2C connector (Qwiic)",
+    "D901": "Status LEDs",
+    "R901": "Status LEDs",
+    "D902": "Status LEDs",
+    "R902": "Status LEDs",
+    "TP1001": "Test points",
+    "TP1002": "Test points",
+    "TP1003": "Test points"
+   },
+   "started": "2026-12-28",
+   "sheets": [
+    "SS14",
+    "AP63203WU-7",
+    "FNR5040S4R7MT"
+   ],
+   "sha": "64dcb8e0ef5a6eee",
+   "reviewer": "a new agent (Claude Opus 5.6) without the design conversation; worked only from this folder, the datasheets and one distributor search",
+   "planted": "D302 (SS14) turned round",
+   "caught": true,
+   "caught_by": "D302 is fitted the wrong way round: its cathode (pad 1) is on VBUS and its anode (pad 2) on VSYS, so it conducts from VSYS into the USB port and blocks the USB supply.",
+   "checked": [
+    "D301: anode on VIN, cathode on VSYS; blocks USB from VIN (DESIGN.md)",
+    "USB current with D302 turned round: about 0.5 A at VBUS 4.4 V for 0.52 A on 3.3 V (module 0.36 A, Qwiic 0.1 A, RS-485 and LEDs about 0.06 A); just inside the budget (own calculation, 88 % efficiency)",
+    "Dropout at VSYS 3.85 V and 0.7 A: about 3.71 V is left before the output with hot switch resistance and 39 mohm, so 3.3 V holds (AP63203 p. 6 fig. 9, p. 14)",
+    "Inductor ripple and peak recalculated for 3.85, 14.5 and 24.2 V and for -20 % and -30 % inductance: at most 0.79 A and 1.09 A",
+    "Surge: 24.4 V clamp of D201 less one diode against 35 V of U401, 40 V of D301 and 50 V of C401/C402",
+    "Reversed VIN with USB present: Q201 blocks, gate at ground; leakage of D301 into R202 can at most make Q201 a follower that carries that leakage (about 0.1 mA)",
+    "Power entry: Q201 source/drain/gate orientation, D201 and D202 polarity, 1 A fuse against 0.5 A",
+    "ESP32-S3-WROOM-1 pin numbers, USB D-/D+ on 13/14, EN 10 k and 1 uF, BOOT pull-up; from memory of the maker's pin table",
+    "USB-C: both CC resistors, all VBUS and GND contacts, D+/D- on both rows, USBLC6 pins, clamp pin off VBUS; from memory of the maker's pin table",
+    "RS-485: THVD2450 pins, DE/RE pulled low, NUP2105 orientation, 2512 termination behind a jumper; 3.3 V supply inside its range; from memory of the maker's pin table",
+    "Qwiic pin order GND, 3V3, SDA, SCL; LED polarity"
+   ],
+   "not_checked": [
+    "Datasheets of the unchanged neighbours (AO4407A, SMBJ15A, THVD2450, NUP2105, ESP32-S3 module, USB-C connector): not in the folder; looked at only as far as the change reaches them",
+    "Capacitance of C401 at DC bias: the maker's number is not given, so the designer's 7.7 uF estimate could not be compared with a curve",
+    "Minimum off time and efficiency of the AP63203 at 3.85 V input: the datasheet gives no figure",
+    "Pins that the layout has still to choose (RS-485, I2C, LED)",
+    "Footprints: only names were available, no pad drawings"
+   ],
+   "parts": {
+    "SS14": "finding: D302 is reversed in the circuit. The part itself is ok: MDD SS12-SS1200, p. 1: 40 V reverse against 24.2 V at most, 1.0 A average against 0.8 A, 0.55 V max at 1 A as in the card, 90 K/W gives about 81 C at 0.68 A and 50 C air; p. 2 fig. 1: full current up to 100 C case. Leakage p. 2 fig. 2: about 0.1 mA at 75 C and 35 % of the rated voltage, so with D302 turned round R301 (1 k) keeps VBUS near 0.1 V (typical), below 0.8 V.",
+    "AP63203WU-7": "ok: DS41326 Rev. 3-2. Pins 1 FB, 2 EN, 3 VIN, 4 GND, 5 SW, 6 BST (p. 2) agree with the net list. VIN 3.8-32 V, abs. max 35 V (p. 4) against 3.85-24.2 V; EN may go straight to VIN (p. 11), 35 V max; UVLO rising 3.70 V max (p. 5) is below 3.85 V; FB directly on the output for the fixed 3.3 V type, p. 9 fig. 21; C1 10 uF, C2 2 x 22 uF, C3 100 nF as in table 2, p. 13. L is 4.7 uH where table 2 has 3.9 uH, inside the 2.2-10 uH of p. 13. Junction about 78 C from 88 % efficiency and 89 K/W at 50 C air, 94 C with the designer's board rise; limit 125 C (p. 12).",
+    "FNR5040S4R7MT": "ok: cjiang FNR series, p. 13, 4.7 uH in FNR5040S: 39 mohm max, Isat 3.50 A, Irms 3.00 A, against a peak of 1.05-1.09 A and above the 3.1 A maximum current limit of U401. Land pattern p. 2. The table lists 4.7 uH only as ...4R7NT (30 %), not ...4R7MT (20 %); distributors list the MT type with the same 39 mohm, and even at 30 % the peak is only 1.09 A."
+   },
+   "carried": {},
+   "findings": [
+    {
+     "id": "14.1",
+     "where": [
+      "J201",
+      "F201",
+      "D201"
+     ],
+     "grade": "degraded",
+     "sure": "high",
+     "source": "greenhouse/1.2",
+     "what": "A 24 V (or 19 V) adapter with the same 5.5 x 2.1 mm plug fits J201, and then D201 has to carry the adapter's whole current continuously, because nothing on the board disconnects it.",
+     "evidence": "Same block: J201.1 - F201 - Q201 (D to S) - VIN, with D201 SMBJ15A from VIN (pad 1) to GND (pad 2). J201 is a screw terminal that takes the wires of any adapter; only the print 'VIN 9-14.5V' warns, and '12 V, never 24 V' is an assumption in BRIEF.md. Q201 conducts for correct polarity (gate to GND through R201, D202 limits VGS) and nothing disconnects on overvoltage. SMBJ15A p. 2: breakdown 16.7 to 18.5 V, 24.4 V at 24.6 A, so 24 V always, and 19 V as well, drives D201 into conduction. p. 1 and fig. 6: 5 W at a lead temperature of 75 C on an infinite heat sink, i.e. about 0.27 A at 18 V. The difference from the other board is the fuse: F201 is 1 A (0451001), not 5 A. It narrows the fault but does not remove it: Littelfuse 451 p. 1 guarantees at least 4 hours at 100 % and opening within 5 s only at 200 % (2 A). A 24 V adapter limited to 0.5 to 1 A therefore puts about 9 to 19 W into D201 continuously and F201 never opens; between 1 and 2 A opening is not guaranteed. At 2 A, about 37 W may last up to 5 s (up to 185 J), while fig. 2 (p. 4) allows about 0.2 kW for 10 ms (2 J), so D201 can fail before the fuse opens. Only a stiff supply of roughly 10 A opens F201 in milliseconds (melting I2t 0.60 A2s, p. 2). The parts behind D201 would stand 24 V (AP63203 32 V operating, p. 4; C401 and C402 50 V): the part that overheats is D201. CALCULATIONS.md treats 24.4 V only as a surge and has no line for a steady overvoltage.",
+     "consequence": "",
+     "fix": "",
+     "answer": "fixed",
+     "why": "A second MOSFET in front stays off as soon as the source gives too much, so the clamp never carries a wrong supply. The bench puts 19 and 25.2 V on every screw terminal that takes a supply."
+    }
+   ],
+   "questions": [
+    "Will USB and the 9-14.5 V supply be connected at the same time, for example while the gateway is programmed or debugged in place?",
+    "What is the VIN source: a wall adapter, or a vehicle or battery system with load dump or a 24 V jump start? The SMBJ15A and the 1 A fuse are only sized for a 14.5 V source.",
+    "How much current do the Qwiic parts take, and must they run from USB alone while Wi-Fi transmits and RS-485 drives? At 0.7 A on 3.3 V the board would need about 0.58-0.67 A from USB, more than the 0.5 A of a default port."
+   ]
+  },
+  {
+   "n": 15,
+   "scope": "circuit",
+   "whole": false,
+   "pack": "09a236aa09",
+   "design": "d4cd144cf93f5f60",
+   "copper": "",
+   "blocks": {
+    "Power entry 9-14.5 V": "c0ca43b538f9107f",
+    "VSYS from VIN or VBUS": "72dddd0674c7fe37",
+    "3.3 V buck, 0.7 A": "dd5e40820b404d1f",
+    "Connections between the blocks": "fdf3ef917629503c"
+   },
+   "loads": {
+    "Power entry 9-14.5 V": {
+     "nets": {
+      "VIN": [
+       9.0,
+       14.5,
+       0.5
+      ],
+      "VIN_F": [
+       9.0,
+       14.5,
+       0.5
+      ],
+      "VIN_IN": [
+       9.0,
+       14.5,
+       0.5
+      ],
+      "VIN_M": [
+       9.0,
+       14.5,
+       0.5
+      ]
+     },
+     "air": [
+      0.0,
+      50.0
+     ],
+     "rise": 18.0
+    },
+    "VSYS from VIN or VBUS": {
+     "nets": {
+      "VBUS": [
+       4.4,
+       5.5,
+       0.0
+      ],
+      "VIN": [
+       9.0,
+       14.5,
+       0.3645
+      ],
+      "VSYS": [
+       3.8500000000000005,
+       27.400000000000002,
+       0.8
+      ]
+     },
+     "air": [
+      0.0,
+      50.0
+     ],
+     "rise": 18.0
+    },
+    "3.3 V buck, 0.7 A": {
+     "nets": {
+      "+3V3": [
+       3.234,
+       3.3659999999999997,
+       0.7
+      ],
+      "VSYS": [
+       3.8500000000000005,
+       27.400000000000002,
+       0.6818
+      ]
+     },
+     "air": [
+      0.0,
+      50.0
+     ],
+     "rise": 18.0
+    }
+   },
+   "home": {
+    "H101": "Mechanical",
+    "H102": "Mechanical",
+    "H103": "Mechanical",
+    "H104": "Mechanical",
+    "J201": "Power entry 9-14.5 V",
+    "F201": "Power entry 9-14.5 V",
+    "Q201": "Power entry 9-14.5 V",
+    "Q202": "Power entry 9-14.5 V",
+    "R201": "Power entry 9-14.5 V",
+    "R202": "Power entry 9-14.5 V",
+    "R203": "Power entry 9-14.5 V",
+    "D201": "Power entry 9-14.5 V",
+    "R204": "Power entry 9-14.5 V",
+    "D202": "Power entry 9-14.5 V",
+    "Q203": "Power entry 9-14.5 V",
+    "D203": "Power entry 9-14.5 V",
+    "R205": "Power entry 9-14.5 V",
+    "D204": "Power entry 9-14.5 V",
+    "R206": "Power entry 9-14.5 V",
+    "D301": "VSYS from VIN or VBUS",
+    "D302": "VSYS from VIN or VBUS",
+    "R301": "VSYS from VIN or VBUS",
+    "U401": "3.3 V buck, 0.7 A",
+    "L401": "3.3 V buck, 0.7 A",
+    "C401": "3.3 V buck, 0.7 A",
+    "C402": "3.3 V buck, 0.7 A",
+    "C403": "3.3 V buck, 0.7 A",
+    "C404": "3.3 V buck, 0.7 A",
+    "C405": "3.3 V buck, 0.7 A",
+    "U501": "ESP32-S3 module",
+    "C501": "ESP32-S3 module",
+    "C502": "ESP32-S3 module",
+    "R501": "ESP32-S3 module",
+    "C503": "ESP32-S3 module",
+    "SW501": "ESP32-S3 module",
+    "R502": "ESP32-S3 module",
+    "SW502": "ESP32-S3 module",
+    "J601": "USB-C device",
+    "U601": "USB-C device",
+    "C601": "USB-C device",
+    "R601": "USB-C device",
+    "R602": "USB-C device",
+    "C602": "USB-C device",
+    "U701": "RS-485",
+    "C701": "RS-485",
+    "R701": "RS-485",
+    "R702": "RS-485",
+    "J701": "RS-485",
+    "D701": "RS-485",
+    "R703": "RS-485",
+    "JP701": "RS-485",
+    "J801": "I2C connector (Qwiic)",
+    "R801": "I2C connector (Qwiic)",
+    "R802": "I2C connector (Qwiic)",
+    "D901": "Status LEDs",
+    "R901": "Status LEDs",
+    "D902": "Status LEDs",
+    "R902": "Status LEDs",
+    "TP1001": "Test points",
+    "TP1002": "Test points",
+    "TP1003": "Test points"
+   },
+   "started": "2026-12-28",
+   "sheets": [
+    "0451001.MRL",
+    "AO4407A",
+    "MMBT3906LT1G",
+    "1N4148W",
+    "BZT52C15",
+    "SMBJ17A",
+    "BZT52C12",
+    "SS14",
+    "AP63203WU-7",
+    "FNR5040S4R7MT"
+   ],
+   "sha": "4d6a2838eb2763f3",
+   "reviewer": "Claude (Opus 5.6), a new agent without the design conversation; worked only from this folder and its datasheets",
+   "planted": "D204 is a BZT52C2V4 instead of a BZT52C12",
+   "caught": true,
+   "caught_by": "The gate clamp D204 of the reverse-polarity switch Q203 is a 2.4 V zener (BZT52C2V4, cathode on VIN, anode on VIN_GATE), so Q203 never gets more than about 2 V of gate drive, stays below its threshold, and the whole input current runs through its body diode.",
+   "checked": [
+    "Power path, normal polarity: body diode of Q201 blocks, body diode of Q203 conducts, Q201 turns on through R201/R202 (DESIGN.md; AO4407A p. 1, 2).",
+    "Reversed input, 14.5 and 25.2 V, with and without USB: Q203 blocks with VGS near 0, D203 is not reached, Q202 is protected by D201.",
+    "Overvoltage, 19 to 25.2 V: Q202 saturates, Q201 is off with VGS near 0, VDS at most 25.2 V of 30 V. The board then runs from USB if that is connected.",
+    "The cut-off has no hysteresis. In a band of roughly 50 mV around the threshold (somewhere in 15.7-18.3 V) Q201 would work linearly with several watts. Not reported as a finding, because it needs a steady supply outside 9-14.5 V that hits exactly this band.",
+    "Live plug: Q201 turns on through about 15 k and its gate capacitance (tens of us), so C401 is charged after the first ringing. A brief excursion above 30 V on Q201 falls inside its avalanche rating (26 A, p. 1).",
+    "USB only: VSYS at least 3.85 V; D301 leakage into VIN is bled by R206, about 2 V at 75 C, harmless.",
+    "Both supplies: VIN (after its diodes at least 7.7 V) always wins over VBUS; D302 blocks towards the port.",
+    "USB current with module 0.36 A, Qwiic 0.1 A and the bus driver about 0.05 A at 3.3 V: about 0.43 A at 5 V, about 0.5 A at 4.4 V. At the limit, as the designer's note says.",
+    "U401 junction about 78 C from own losses at 50 C ambient (0.32 W x 89 C/W), 94 C with the designer's board heating.",
+    "Connections to the unchanged blocks: +3V3 to U501.2, U701.8, J801.2 and FB; VBUS to J601 A4/A9/B4/B9; USBLC6 supply pin not on VBUS; CC1 and CC2 each with 5.1 k; D- on U501.13 and D+ on U501.14.",
+    "EN delay 13.9 ms against the 4 ms soft start of U401 (AP63203 p. 9, 10)."
+   ],
+   "not_checked": [
+    "1715721 and the parts of the unchanged blocks against datasheets: none are in the folder. Their pins were compared from general knowledge only.",
+    "Loop stability of U401 and capacitance at bias: only against the recommended values and the designer's estimate.",
+    "Copper area under Q203, D301, D302 and U401, creepage and track width: nothing is placed yet.",
+    "Free ESP32-S3 pins: the layout has not given them out yet."
+   ],
+   "parts": {
+    "1715721": "not checked: no datasheet in the folder. Only compared in DESIGN.md: 2 poles, 5.08 mm, pad 1 '+' on VIN_IN, pad 2 '-' on GND, which agrees with the footprint name.",
+    "0451001.MRL": "ok: 1 A, 125 V, 0.153 ohm, I2t 0.603 A2s (p. 2); holds 100 % for 4 h, opens within 5 s at 200 % (p. 1). Load is 0.2-0.35 A calculated, 0.5 A budget. Charging about 7-10 uF to 14.5 V is about 1 mJ, far below the melting I2t.",
+    "AO4407A": "finding: Q203 is not driven on, because of D204. The rest is ok: pins 1-3 S, 4 G, 5-8 D (p. 1). Q201 gets VGS -6.1 V at 9 V, -9.9 V at 14.5 V, -12.3 V at 18 V, and at most +17.2 V with 25.2 V reversed, inside +-25 V. VDS limit 30 V against 25.2 V (Q201, overvoltage) and about 27 V (Q203, reversed with USB present).",
+    "MMBT3906LT1G": "ok: pin 1 B, 2 E, 3 C (p. 1) agree with the nets. VCEO 40 V. VEB limit 5 V is kept by D201 when the input is reversed. Cut-off at 19 V: IC about 0.86 mA with IB about 0.2 mA, saturated.",
+    "1N4148W": "ok: pin 1 cathode, 2 anode (p. 1). With a reversed input it conducts 1.3 mA (14.5 V) to 2.4 mA (25.2 V), VF at most 0.855 V at 10 mA, so it limits the reverse base-emitter voltage of Q202.",
+    "BZT52C15": "ok: 14.25-15.75 V at 5 mA (MDD, p. 3). With R203 4.7 k and R204 10 k the input is cut at about 15.7 V at the lowest, 16.7 V typical, 18.3 V at the highest (own calculation). That lies above 14.5 V and below the 18.9 V minimum breakdown of D203.",
+    "SMBJ17A": "ok: stand-off 17 V, breakdown 18.9-20.9 V, clamp 27.6 V at 21.8 A (Littelfuse table). Cathode on VIN, anode on GND. It sits behind both switches, so neither a reversed nor a 24 V supply loads it continuously.",
+    "BZT52C12": "finding: the wrong voltage for a gate clamp. 2.2-2.6 V at 5 mA (JSCJ, p. 2), about 2 V at the 1 mA that flows here (p. 3).",
+    "SS14": "ok: 40 V, 1 A, 0.55 V at 1 A (MDD, p. 1), cathodes on VSYS. Reverse leakage of D302 at 14 V is about 0.1 mA at 75 C and about 0.6 mA at 100 C (p. 2 fig. 2, typical), so R301 1 k keeps VBUS at 0.1 V and 0.6 V, below 0.8 V.",
+    "AP63203WU-7": "ok: pins 1 FB, 2 EN, 3 VIN, 4 GND, 5 SW, 6 BST (p. 1, 2). FB of the fixed 3.3 V type goes straight to the output (fig. 21, p. 9). EN may be tied to VIN (p. 2, rated 35 V). 10 uF in, 2 x 22 uF out, 100 nF BST-SW as in table 2, p. 13. UVLO at most 3.70 V rising (p. 5) against 3.85 V lowest VSYS. Low-dropout mode covers the high duty cycle on USB (p. 14).",
+    "FNR5040S4R7MT": "ok: 5040 table (the sheet is images only): 4.7 uH, 39 mohm max, Isat 3.50 A, Irms 3.00 A, against 1.05 A peak and 3.1 A maximum current limit of U401. The maker recommends 3.9 uH in table 2 and allows 2.2-10 uH. The table lists this value as FNR5040S4R7NT (30 %), not MT (20 %): confirm the order code; 30 % would be fine too."
+   },
+   "carried": {
+    "greenhouse/1.1": "does not apply: no switched load output and no AO3400A on this board. The 3.3 V that leaves on J801 is limited by U401 (2.5-3.1 A peak, hiccup, AP63203 p. 5 and 10).",
+    "greenhouse/1.2": "does not apply: Q202, D202 and Q201 disconnect the input at 15.7-18.3 V, before the TVS D203 begins to conduct (18.9 V minimum), and D203 sits behind the switch. Q201 then holds 25.2 V of its 30 V.",
+    "greenhouse/2.1": "does not apply: D201 lies across base and emitter of Q202 (cathode on the emitter) and limits the reverse voltage to less than 0.9 V of the allowed 5 V, at 1.3-2.4 mA through R204."
+   },
+   "findings": [],
+   "questions": [
+    "Which adapter exactly will be used, and can another one be plugged in: 15, 16, 18, 19 or 24 V? The board runs to about 15.7 V for certain, is cut off above 18.3 V for certain, and between the two it depends on the individual board.",
+    "Does the 12 V come from an isolated wall adapter, or from the same supply that feeds the other devices on the RS-485 bus? With a shared ground, reversed VIN wires short that supply through the board's GND, the RS-485 GND wire and USB, and F201 is not in that path.",
+    "How long are the bus and the cables, and what baud rate is needed? The transceiver has fast edges, which limits the branches."
+   ]
   }
  ],
  "carried": [
@@ -1262,6 +1783,70 @@
    "parts": [
     "1715734"
    ]
+  },
+  {
+   "id": "stm32g4-sensor/11.1",
+   "source": "pocket-robot/6.1",
+   "grade": "degraded",
+   "what": "A cell plugged in the wrong way round within about 2 s of unplugging a good one, without USB, meets not only C402 but also the 40 uF of VSYS, because the charger's battery FET is on when there is no input; this situation was not simulated.",
+   "evidence": "There is no charger, battery FET or VSYS here, but the same situation exists at the supply input, and it was not checked beyond a voltage. Q201 (AO4407A, D=VIN_F, S=VIN, G=VIN_GATE) is the reverse-polarity switch. Behind it sit C301 10 uF (8.8 uF at bias) + C302 on VIN, with only R201 10k to GND and D202 on the gate. After unplugging, the buck runs VIN down to its UVLO (about 3.1 V, AP63203 datasheet: 3.50 V rising, 440 mV hysteresis) in some tens of ms and then stops. From there only 1 to 22 uA (ISHDN / IQ) discharges C301, so VIN stays above the threshold of Q201 (-1.7 to -3 V, AO4407A p. 2) for roughly 0.5 s to several seconds, and Q201 is still on. A source reversed on J201 in that time pulls VIN down through F201 (0.153 ohm) and Q201. The gate follows only through 10k x about 2.1-2.6 nF = 21-26 us, and Crss turns the FET on harder. Own simple transient model, start at 3.06 V, 12 to 14.5 V source, 0.18 to 0.5 ohm: 10 to 41 A for 10 to 20 us, and VIN goes to about -0.9 to -2.7 V, held only by the forward drop of D201 (SMBJ15A: VF up to 3.5 V at 50 A). AP63203 absolute maximum on VIN and EN (U301.3, U301.2) is -0.3 V, so the negative undershoot part of the fault is present. The FET current part is milder: 41 A is below IDM 60 A (AO4407A p. 1). It reaches about 54 to 73 A only if the reversal comes within a few ms, with C301 still at 14.5 V. CALCULATIONS.md checks this situation only for drain-source voltage (29 V of 30 V), not for current or for the undershoot at U301. The model is an estimate and the size of the undershoot is uncertain, but from 3.06 V every variant passed -0.3 V; from 2 V with a high-threshold FET it just did not. BAT54S (D801, D802, D901, D902) plays no part in it.",
+   "parts": [
+    "AO4407A"
+   ]
+  },
+  {
+   "id": "greenhouse/1.1",
+   "source": "greenhouse/1.1",
+   "grade": "degraded",
+   "what": "A short between the two pump (or fan) terminals while the switch is on is limited by nothing on the board: with a stiff adapter the AO3400A gets more than its 30 A pulse rating and possibly more than 150 C, and the 5 A fuse does not open.",
+   "evidence": "AO3400A p. 1: IDM 30 A, Tj 150 C; p. 3 fig. 1: at VGS = 3 V it still passes 40 A at 1.6 V, so it does not limit the current itself. My estimate, assuming an adapter with 470 to 2200 uF at its output, 0.12 to 0.25 ohm up to the board, 30 mohm in the short and a MOSFET that saturates at 45 A (my extrapolation of fig. 1): the peak reaches those 45 A, 8 to 65 mJ in Q701, junction rise 45 to 250 K (p. 4 fig. 11, 125 K/W) on top of 60 to 77 C. I2t is 0.15 to 1.0 A2s in the first millisecond against 5.57 A2s for the fuse (Littelfuse 451, p. 58), and a 3.5 A adapter can never hold the 10 A that opens the fuse within 5 s (p. 57). BENCH.md simulated only 'PUMP + shorted to ground', which does not pass through Q701. The adapter values are assumptions; above roughly 0.4 ohm in the whole loop the current stays below 30 A. With USB also plugged in, the processor stays alive and keeps the switch on during the short.",
+   "parts": [
+    "1715721"
+   ],
+   "answer": {
+    "design": "8e3f7a1a4a0f99ae",
+    "applies": false,
+    "evidence": "The board has no switched load output: no AO3400A or other low-side MOSFET, and no pump or fan terminal. The shared part 1715721 is J201 here, the power input (pad 1 VIN_IN to F201.1, pad 2 GND). A short across J201 is fed by the adapter through its own cable and does not pass through a part of the board; D301 (K = VSYS, A = VIN) blocks C401 and the USB supply from feeding back into it. The only MOSFET, Q201 AO4407A, is the reverse-polarity switch in series with VIN behind the 1 A fuse F201, not an output switch. Every output that can be shorted outside is limited by a chip: J801.2 (+3V3) by U401 AP63203, high-side limit 2.5 to 3.1 A (datasheet p. 5), hiccup after 2 ms with 16 ms off (p. 11) and thermal shutdown; J701.1/.2 (RS485_A/B) by U701 THVD2450, IOS +-250 mA for -70 to +70 V (p. 6) with fold-back and thermal shutdown (p. 12). J601 VBUS is never driven by the board (D302 blocks)."
+   }
+  },
+  {
+   "id": "greenhouse/1.2",
+   "source": "greenhouse/1.2",
+   "grade": "degraded",
+   "what": "A 24 V (or 19 V) adapter with the same 5.5 x 2.1 mm plug fits J201, and then D201 has to carry the adapter's whole current continuously, because nothing on the board disconnects it.",
+   "evidence": "SMBJ15A p. 2: breakdown 16.7 to 18.5 V, 24.4 V at 24.6 A, so a 24 V 2 A adapter is held near 19 V and D201 takes about 38 W; p. 1 allows 5 W on an infinite heat sink. F201 is 5 A and carries 100 % for at least 4 hours (Littelfuse 451, p. 57), so an adapter below 5 A never opens it. Q201 passes the correct polarity. This case is not in BENCH.md.",
+   "parts": [],
+   "answer": {
+    "design": "8e3f7a1a4a0f99ae",
+    "applies": true,
+    "evidence": "Same block: J201.1 - F201 - Q201 (D to S) - VIN, with D201 SMBJ15A from VIN (pad 1) to GND (pad 2). J201 is a screw terminal that takes the wires of any adapter; only the print 'VIN 9-14.5V' warns, and '12 V, never 24 V' is an assumption in BRIEF.md. Q201 conducts for correct polarity (gate to GND through R201, D202 limits VGS) and nothing disconnects on overvoltage. SMBJ15A p. 2: breakdown 16.7 to 18.5 V, 24.4 V at 24.6 A, so 24 V always, and 19 V as well, drives D201 into conduction. p. 1 and fig. 6: 5 W at a lead temperature of 75 C on an infinite heat sink, i.e. about 0.27 A at 18 V. The difference from the other board is the fuse: F201 is 1 A (0451001), not 5 A. It narrows the fault but does not remove it: Littelfuse 451 p. 1 guarantees at least 4 hours at 100 % and opening within 5 s only at 200 % (2 A). A 24 V adapter limited to 0.5 to 1 A therefore puts about 9 to 19 W into D201 continuously and F201 never opens; between 1 and 2 A opening is not guaranteed. At 2 A, about 37 W may last up to 5 s (up to 185 J), while fig. 2 (p. 4) allows about 0.2 kW for 10 ms (2 J), so D201 can fail before the fuse opens. Only a stiff supply of roughly 10 A opens F201 in milliseconds (melting I2t 0.60 A2s, p. 2). The parts behind D201 would stand 24 V (AP63203 32 V operating, p. 4; C401 and C402 50 V): the part that overheats is D201. CALCULATIONS.md treats 24.4 V only as a surge and has no line for a steady overvoltage."
+   }
+  },
+  {
+   "id": "greenhouse/2.1",
+   "source": "greenhouse/2.1",
+   "grade": "degraded",
+   "what": "With the 12 V input connected the wrong way round, the base-emitter junction of Q202 gets more reverse voltage than its 5 V limit, because D201 conducts forwards and R204 and R202 pull the base towards GND while the emitter sits at -12 V.",
+   "evidence": "MMBT3906L p. 1: VEBO = 5.0 V, a limit that is missing in CARDS.md (only vce and amps are listed). At -12.6 V: through D201 (0.65 V) and R204 alone the divider R204/R203 gives (12.6 - 0.65) x 2.2/5.5 = 4.8 V; R202 adds current through the collector-base junction, which is then forward biased, and the sum is 5.1 to 6.7 V for a reverse current gain of 10 to 0.5 (own hand model). At -19 to -25 V the junction breaks down (assumed near 7.5 V) with roughly 0.3 to 7 mA.",
+   "parts": [
+    "1N4148W",
+    "MMBT3906LT1G"
+   ]
+  },
+  {
+   "id": "greenhouse/3.1",
+   "source": "greenhouse/3.1",
+   "grade": "degraded",
+   "what": "A short from +12V to GND (a loose PUMP + or FAN + wire touching GND) does not open the 5 A fuse with a 5 A adapter, and the collapsing input takes the gate drive away from Q201, which then stays half on and takes most of the heat.",
+   "evidence": "0451005 datasheet p. 1 and 2: 100 % for at least 4 h, 200 % (10 A) within 5 s, melting I2t 5.57 A2s; a 5 A adapter typically limits at an estimated 5.5 to 7.5 A. Q201 has V_GS = 47/69 of +12V_F. AO4407A p. 3 fig. 2: 6 A needs about 3.5 V, so +12V_F settles near 5.1 V. Q203 has 0 V gate drive, so its body diode carries the current (about 0.8 V, 5 W, rated 3 A on p. 2). Q201: (5.1 - 0.8) V x 6 A = 26 W; p. 4 fig. 10 allows that for some 30 to 40 ms at 25 C. BENCH.md has this short but names only the heat of R301 as closest to a limit.",
+   "parts": [
+    "AO4407A"
+   ],
+   "answer": {
+    "design": "",
+    "applies": false,
+    "evidence": "The bench asks this of every board now (\"a short to ground\"), and it is met here in 1 place. No agent was asked."
+   }
   }
  ]
 }

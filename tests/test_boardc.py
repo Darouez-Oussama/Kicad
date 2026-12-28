@@ -1,5 +1,6 @@
 """The compiler's own promises, on a small board and on synthetic copper with a known answer."""
 import json
+import math
 import tempfile
 import unittest
 from pathlib import Path
@@ -7,7 +8,7 @@ from unittest import mock
 
 import numpy as np
 
-from boardc import build, calc, expect, jlcpart, physics, place, planes, route, rules
+from boardc import bench, build, calc, expect, jlcpart, physics, place, planes, route, rules
 from boardc.blocks import C, R, add, at
 from boardc.mcu import Mcu
 from boardc.model import Board, DesignError
@@ -188,6 +189,24 @@ class Reviewed(unittest.TestCase):
         self.assertNotEqual(guard.pins["5"], "VBUS")                              # D+ would feed the port through the array's inner diode
         self.assertEqual(sorted(p.ref[0] for p, _ in b.on("VBUS")), ["C", "D", "J", "J", "J", "J", "R"])
 
+    def test_a_borrowed_symbol_does_not_bring_its_datasheet(self):
+        """The battery MOSFET had the sheet of another maker's part, in the reviewer's folder and in the schematic."""
+        for name in ("pocket-robot", "diffdrive-eth", "rp2040-can"):
+            b = build.load(Path(__file__).parents[1] / "examples" / name)
+            for p in b.parts.values():
+                if p.mpn in ("AON7421", "AO4407A", "SN74LVC14ADR", "LDL1117S33R"):
+                    self.assertIn(p.lcsc, p.datasheet, p.mpn)
+
+    def test_an_open_usb_port_is_empty_with_the_worst_diode(self):
+        from boardc.blocks import diode_or
+        b = small()
+        b.rail("VIN", (9, 24), 1.0), b.net("VBUS", kind="power", v=(4.4, 5.5), amps=0.5)
+        diode_or(b, "VSYS", ["VIN", "VBUS"], 0.4)
+        c = next(c for c in b.calcs if "leakage" in c.title)
+        self.assertEqual(c.verdict, "pass")
+        r = next(p for p in b.parts.values() if p.ref[0] == "R" and "VBUS" in p.pins.values())
+        self.assertLess(0.43e-3 * {"k": 1e3}[r.value.split()[0][-1]] * float(r.value.split()[0][:-1]), 0.8)       # MDD SS14 p. 1: at most 10 mA at 100 C, 3.3 times the curve of p. 2
+
     def test_nothing_but_ground_under_a_metal_shell(self):
         """The router may not pass a supply under the USB-C shell, where only solder mask would keep them apart."""
         b = small()
@@ -256,6 +275,156 @@ class Reviewed(unittest.TestCase):
                 self.assertAlmostEqual(c.value, 14.5 ** 2 / 120, 2)
                 self.assertEqual(c.ok, not weak)
 
+    def test_heat_is_judged_before_the_layout(self):
+        """The pocket robot was placed and routed three times before the last gate said that 3 W are too much for its size. Watts over area had known it."""
+        b = build.load(Path(__file__).parents[1] / "examples/pocket-robot")
+        self.assertEqual(b.problems(), [])
+        b.warm.clear()                                       # every part at its worst at once
+        self.assertIn("warm the board by", " ".join(b.problems()))
+
+    def test_plugs_that_a_person_wires_have_their_pins_named(self):
+        """The change to a finer plug silently took its pin names off the board. A reviewer saw it."""
+        for name in ("pocket-robot", "diffdrive-eth", "esp32s3-rs485", "stm32g4-sensor", "rp2040-can"):
+            b = build.load(Path(__file__).parents[1] / "examples" / name)
+            for p in b.parts.values():
+                if bench.wired(p) and "JST_SH" not in p.footprint:                       # Qwiic has one order and ready-made cables
+                    self.assertTrue(place.printable(p), f"{name} {p.ref} {p.value}")
+
+    def test_the_request_is_tested_before_the_layout(self):
+        """Two motor wires had names that the check did not know, and it said so after placing and routing. On paper the pins are still open, so only what is lost for certain counts."""
+        for name in ("pocket-robot", "diffdrive-eth"):
+            b = build.load(Path(__file__).parents[1] / "examples" / name)
+            want = expect.load(b.folder / "expect.toml")
+            self.assertEqual(expect.ahead(b, want), [], name)
+        j = next(p for p in b.parts.values() if p.value == "LEFT ENC")
+        a = next(n for n, t in j.labels.items() if t == "A")
+        j.pins[a] = "GND"
+        self.assertIn("Left encoder A reaches a timer", [r[0] for r in expect.ahead(b, want)])
+
+    def test_a_placement_that_gets_too_hot_is_not_routed(self):
+        from boardc import gates
+        b = build.load(Path(__file__).parents[1] / "examples/pocket-robot")
+        place.apply(b, json.loads((b.folder / "placement.json").read_text()))
+        self.assertIsNone(gates.too_hot(b))
+        u = next(p for p in b.parts.values() if p.mpn == "BQ24074RGTR")
+        u.x, u.y = 2.5, 2.5                                  # in the corner, only a quarter of the copper round it
+        self.assertGreater(gates.too_hot(b)[0], 2.5)
+
+        def put(b, s):
+            u.x, u.y = s["at"]
+        with mock.patch.object(place, "apply", put):
+            good, corner = {"at": (30, 30)}, {"at": (2.5, 2.5)}
+            self.assertEqual(build._cool(b, [corner, good], lambda s: None), [good])
+            with self.assertRaisesRegex(build.Stop, "every placement is too hot"):
+                build._cool(b, [corner], lambda s: None)
+
+    def test_warm_chips_have_vias_in_their_cooling_pads(self):
+        for name in ("pocket-robot", "diffdrive-eth", "rp2040-can"):
+            b = build.load(Path(__file__).parents[1] / "examples" / name)
+            build.from_kicad(b)
+            cu = physics.Copper(b.folder / "kicad" / f"{name}.kicad_pcb", origin=(50, 50))
+            pads = [(p, q) for p in b.parts.values() for q in p.fp.pads if p.watts > 0.2 and q.number and q.kind == "smd" and route.cooling_pad(p, q)]
+            self.assertTrue(pads, name)
+            for p, q in pads:
+                self.assertGreaterEqual(physics.vias_in(cu, p, q), 4, f"{name} {p.ref}")
+        r = next(p for p in b.parts.values() if p.ref[0] == "J")
+        self.assertFalse(any(route.cooling_pad(r, q) for q in r.fp.pads))                    # never in a pad that needs its solder
+
+    def test_a_shell_without_a_number_in_kicad(self):
+        """The switch fits to a tenth of a millimetre, but its four tabs have no number in KiCad, so every pad was matched by shape and it did not fit."""
+        pads = lambda *q: [["pad", n, x, y] for n, x, y in q]
+        ours = [("1", -2.25, -1.43), ("2", .75, -1.43), ("3", 2.25, -1.43)]
+        tabs = [("4", s * 3.65, y) for s in (-1, 1) for y in (-.7, 1.4)]
+        with mock.patch.object(jlcpart, "read", lambda rec: ([(n, x, y) for _, n, x, y in pads(*ours, *tabs)], {}, {})):
+            m = jlcpart.measure({}, "Button_Switch_SMD:SW_SPDT_PCM12", {}, False)
+            self.assertTrue(m["ok"], m)
+        with mock.patch.object(jlcpart, "read", lambda rec: ([(n, x, y) for _, n, x, y in pads(*ours, ("4", 6.0, 0.0))], {}, {})):
+            self.assertFalse(jlcpart.measure({}, "Button_Switch_SMD:SW_SPDT_PCM12", {}, False)["ok"])
+
+    def test_one_drain_pad_here_and_five_there(self):
+        """Power packages: KiCad draws the drain as one pad, JLCPCB numbers its leads. The names of the pins say what belongs together."""
+        leads = [(str(i + 1), -1.5, -.975 + .65 * i) for i in range(4)] + [(str(i + 5), 1.5, .975 - .65 * i) for i in range(4)] + [("8", .4, 0.0)]
+        names = {**{k: "S" for k in "123"}, "4": "G", **{k: "D" for k in "5678"}}
+        pins = {"1": "S", "2": "S", "3": "S", "4": "G", "5": "D"}
+        fit = lambda names: jlcpart.measure({}, "Package_SON:VSON-8_3.3x3.3mm_P0.65mm_NexFET", pins, False)
+        with mock.patch.object(jlcpart, "read", lambda rec: (leads, names, {})):
+            self.assertTrue(fit(names)["ok"])
+        with mock.patch.object(jlcpart, "read", lambda rec: (leads, {**names, "6": "S"}, {})):          # another pinout in the same package
+            self.assertFalse(fit(names)["ok"])
+
+    def test_a_test_point_is_not_read_as_its_neighbour(self):
+        """VBAT was printed 3.5 mm from the ground point and 5.6 mm from its own."""
+        for name in ("pocket-robot", "diffdrive-eth", "esp32s3-rs485", "stm32g4-sensor", "rp2040-can"):
+            b = build.load(Path(__file__).parents[1] / "examples" / name)
+            build.from_kicad(b)
+            points = [(next(iter(p.labels.values())), (p.x, p.y)) for p in b.parts.values() if p.ref.startswith("TP")]
+            tree = parse((b.folder / "kicad" / f"{name}.kicad_pcb").read_text(encoding="utf-8"))
+            texts = [(g[1], tuple(float(v) - 50 for v in next(k for k in g if k[0] == "at")[1:3])) for g in tree if isinstance(g, list) and g[0] == "gr_text"]
+            for text, here in points:
+                spot = min((q for s, q in texts if s == text), key=lambda q: math.dist(q, here))
+                self.assertEqual(min(points, key=lambda o: math.dist(o[1], spot))[0], text, f"{name}: {text} reads as another point")
+
+    def test_a_supply_input_is_empty_before_anybody_can_turn_it_round(self):
+        """Three finished boards kept their reverse-polarity MOSFET on for up to 8 s. The question came from another board."""
+        for name in ("diffdrive-eth", "stm32g4-sensor", "esp32s3-rs485"):
+            b = build.load(Path(__file__).parents[1] / "examples" / name)
+            c = next(c for c in b.calcs if "turned round" in c.title)
+            self.assertEqual(c.verdict, "pass", name)
+            self.assertGreater(c.value, 1e-4)
+
+    def test_parts_do_not_touch_by_a_hundredth(self):
+        """The optimiser called 0.008 mm nothing, KiCad called it a fault, and a whole routing was thrown away."""
+        b = small()
+        R(b, "1k", "A", "GND"), R(b, "1k", "B", "GND")
+        p, q = [p for p in b.parts.values() if p.ref[0] == "R"]
+        p.x, p.y, q.y = 10, 10, 10
+        x0, _, x1, _ = place.world_rects(p, names=False)[0]
+        q.x = round(10 + (x1 - x0) - 0.008, 4)
+        sol = dict(parts={r.ref: [r.x, r.y, r.rot] for r in (p, q)})
+        self.assertTrue(place.overlaps(b))
+        place.settle(b, sol)
+        self.assertEqual(place.overlaps(b), [])
+        self.assertLess(abs(sol["parts"][q.ref][0] - (10 + x1 - x0)), 0.01)
+
+    def test_a_small_change_keeps_the_placement(self):
+        """Two resistors more, and a proven placement of 162 parts was thrown away. Ten minutes later there was still no new one."""
+        b = build.load(Path(__file__).parents[1] / "examples/pocket-robot")
+        data = json.loads((b.folder / "placement.json").read_text())
+        gone = [p.ref for p in b.parts.values() if p.ref.startswith("R50")]
+        short = dict(data, parts={r: v for r, v in data["parts"].items() if r not in gone})
+        sol = place.mend(b, short)
+        self.assertEqual(sorted(sol["info"]["mended"]), sorted(gone))
+        self.assertEqual({r: v for r, v in sol["parts"].items() if r not in gone}, short["parts"])
+        self.assertEqual(place.overlaps(b), [])
+        few = dict(data, parts={r: v for r, v in data["parts"].items() if r[0] != "C"})
+        self.assertIsNone(place.mend(b, few))                                                # that is no small change
+
+    def test_the_tabs_of_a_plug_stay_on_the_board(self):
+        """KiCad found ten pads on the edge of the first layout, because nobody had written down how far these plugs have to be set back."""
+        b = build.load(Path(__file__).parents[1] / "examples/pocket-robot")
+        W, H = b.size
+        for p in (p for p in b.parts.values() if p.edge and p.ref[0] == "J"):
+            rot = place.edge_rotation(p)
+            u, v = place.turn(*p.fp.body[:2], rot), place.turn(*p.fp.body[2:], rot)
+            box = min(u[0], v[0]), min(u[1], v[1]), max(u[0], v[0]), max(u[1], v[1])
+            front = dict(N=-box[1], S=box[3], W=-box[0], E=box[2])[p.edge]
+            sx, sy = place.EDGE[p.edge]
+            for q in p.fp.pads:
+                x, y = place.turn(q.x, q.y, rot)
+                half = q.h / 2 if (p.edge in "NS") == (rot % 180 == 0) else q.w / 2
+                self.assertGreaterEqual(front - place._stick_out(p, rot, box) - (sx * x + sy * y + half), 0.349, f"{p.ref} {q.number}")
+
+    def test_a_hazard_keeps_the_order_sheet_closed(self):
+        from boardc import fab, review
+        b, _ = self.g4()
+        b.folder = Path("/nowhere")
+        with mock.patch.object(review, "status", lambda *_: (True, "Reviewed")), mock.patch.object(review, "unchecked", lambda *_: ({}, [])):
+            self.assertNotIn("Do not order", fab._reviewed(b))
+            b.hazard("Lithium charging can start a fire.")
+            self.assertIn("qualified person", fab._reviewed(b))
+            b.hazards = [("Lithium charging can start a fire.", "released by J. Doe, battery engineer")]
+            self.assertNotIn("Do not order", fab._reviewed(b))
+
     def test_buttons_carry_the_current_their_contacts_need(self):
         """Six reviewers called 0.33 mA untidy, the seventh called it what it is: below the maker's limit."""
         from boardc.blocks import esp32s3, rp2040, stm32
@@ -265,6 +434,16 @@ class Reviewed(unittest.TestCase):
             block(b)
             rows = [c for c in b.calcs if "contact current" in c.title]
             self.assertEqual((len(rows), all(c.ok for c in rows)), (names, True))
+
+    def test_four_outputs_of_an_esp32_are_four_choices(self):
+        """Every pin can do everything, so four outputs together had a million combinations and filled the memory."""
+        from boardc.blocks import esp32s3
+        b = Board("t", size=(60, 60), holes=None)
+        b.rail("+3V3", (3.23, 3.37), 0.5)
+        m = esp32s3(b, "+3V3")
+        m.pwm("motors", ["a", "b", "c", "d"])
+        self.assertEqual([len(c.nets) for c in b.choices], [1, 1, 1, 1])
+        self.assertLess(sum(len(c.options) for c in b.choices), 200)
 
     def test_boot_button_only_where_it_leads_somewhere(self):
         b, m = self.g4()
@@ -337,6 +516,20 @@ class Placement(unittest.TestCase):
         b.parts["J1"].x = 20
         self.assertIn("outside slide", " ".join(place.overlaps(b)))
 
+    def test_the_floor_plan_decides_where_a_block_lives(self):
+        """The search would put the two halves next to each other. The designer wants them apart."""
+        b = small()
+        for i, g in enumerate(("Left half", "Right half")):
+            b.group(g)
+            for k in range(3):
+                b.part(f"R{i}{k}", "Device:R", "1k", "Resistor_SMD:R_0603_1608Metric", {"1": f"n{k}", "2": f"m{k}"})
+        b.floor({"Left": (2, 4, 12, 26), "Right": (28, 4, 38, 26)})
+        place.solve(b, seconds=1, seeds=2, log=lambda s: None)
+        self.assertEqual(place.overlaps(b), [])
+        self.assertTrue(all(p.x <= 12.5 for r, p in b.parts.items() if r.startswith("R0")) and all(p.x >= 27.5 for r, p in b.parts.items() if r.startswith("R1")))
+        with self.assertRaises(DesignError):
+            b.floor({"Nowhere": (0, 0, 5, 5)})
+
     def test_capacitor_lands_beside_its_pin(self):
         b = small()
         u = b.part("U1", "Interface_CAN_LIN:SN65HVD230", "x", pins={"VCC": "+3V3", "GND": "GND"}, fixed=(20, 15, 0))
@@ -393,19 +586,24 @@ class Routing(unittest.TestCase):
     def test_a_placement_that_breaks_a_limit_is_not_accepted(self):
         """Every candidate routes. The first loses too much voltage, the second has an open net, only one of the next search is clean."""
         b, tried = small(), []
-        said = {"a": (0, ["drop"]), "b": (2, []), "c": (0, ["drop", "length"]), "d": (0, []), "e": (0, [])}
+        said, warned = {"a": (0, ["drop"]), "b": (2, []), "c": (0, ["drop", "length"]), "d": (0, []), "e": (0, []), "f": (0, [])}, {"f": ["a clamp beside the way"]}
 
         def fake_route(board, log, extra=0):
             board.routing = {"vias": [], "name": board.now}
             return said[board.now][0]
-        with tempfile.TemporaryDirectory() as d, mock.patch.object(build, "do_route", fake_route), mock.patch.object(build, "_faults", lambda b, log: said[b.now][1]), \
-                mock.patch.object(place, "apply", lambda b, s: (setattr(b, "now", s["n"]), tried.append(s["n"]))), mock.patch.object(build, "_too_far", lambda b, s: 0):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(build, "do_route", fake_route), mock.patch.object(build, "_faults", lambda b, log: (said[b.now][1], warned.get(b.now, []))), \
+                mock.patch.object(place, "apply", lambda b, s: (setattr(b, "now", s["n"]), tried.append(s["n"]))), mock.patch.object(build, "_too_far", lambda b, s: 0), \
+                mock.patch.object(build, "_cool", lambda b, c, log: c):
             b.folder, b.key = Path(d), "k"
             left = build.prove(b, [{"n": "a"}, {"n": "b"}], lambda s: None, again=lambda lap: [{"n": "c"}, {"n": "d"}, {"n": "e"}])
             self.assertEqual((left, tried, b.routing["name"]), ([], ["a", "b", "c", "d", "d"], "d"))
             tried.clear()
             self.assertEqual(build.prove(b, [{"n": "a"}], lambda s: None), ["drop"])          # a saved placement is judged, not replaced
             self.assertEqual(tried, ["a", "a"])
+            tried.clear()
+            self.assertEqual(build.prove(b, [{"n": "f"}, {"n": "a"}, {"n": "d"}], lambda s: None), [])          # a warning is no reason to stop, only to look further
+            self.assertEqual((tried, b.routing["name"]), (["f", "a", "d", "d"], "d"))
+            self.assertEqual((build.prove(b, [{"n": "f"}, {"n": "a"}], lambda s: None), b.routing["name"]), ([], "f"))
 
     def test_width_follows_current(self):
         b = small()
@@ -441,6 +639,32 @@ class Areas(unittest.TestCase):
         rings = planes.outlines(m)
         self.assertEqual(len(rings), 1)
         self.assertAlmostEqual(planes.area(rings[0]), 5 * 10 * planes.G ** 2)
+
+
+    def test_a_supply_area_stays_in_one_piece(self):
+        """The router counted every via inside the area as connected. On the poured copper, vias of other nets had cut it in three."""
+        from scipy import ndimage
+        for name in ("pocket-robot", "diffdrive-eth", "rp2040-can"):
+            b = build.load(Path(__file__).parents[1] / "examples" / name)
+            cu = physics.Copper(b.folder / "kicad" / f"{name}.kicad_pcb", origin=(50, 50))
+            layer = next(l for l, role in b.stack.plane.items() if role == "power")
+            for net in {n for n, fills in cu.fills.items() if n != "GND" and any(l == layer for l, _ in fills)}:
+                pieces = ndimage.label(cu.raster(net, layer, 0.1))[0]
+                on = {int(pieces[int(y / 0.1), int(x / 0.1)]) for x, y, *_ in cu.vias[net]} - {0}
+                self.assertEqual(len(on), 1, f"{name} {net}")
+
+    def test_a_corridor_goes_round_what_is_drilled(self):
+        b = Board("t", size=(40, 30), holes=None)
+        for n in ("+3V3", "VIN"):
+            b.net(n, kind="power", v=(3, 3.4), amps=1, dT=20)
+        for i, (x, y, net) in enumerate([(4, 15, "+3V3"), (36, 15, "+3V3"), (20, 3, "VIN"), (20, 27, "VIN")]):
+            b.part(f"TP{i}", "Connector:TestPoint", "", "TestPoint:TestPoint_Pad_D1.5mm", {"1": net}, fixed=(x, y, 0))
+        for i in range(8):                                   # a row of drilled ground pins right across the straight way
+            b.part(f"J{i}", "Connector_Generic:Conn_01x01", "", "Connector_PinHeader_2.54mm:PinHeader_1x01_P2.54mm_Vertical", {"1": "GND"}, fixed=(20, 9 + 1.7 * i, 0))
+        b.nets["+3V3"].v = b.nets["VIN"].v = (3, 3.4)
+        masks, _, cut = planes.partition(b, ["+3V3"])
+        self.assertEqual(cut, [])
+        self.assertTrue(masks["+3V3"].any())
 
 
 class Copper:

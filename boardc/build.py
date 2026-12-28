@@ -7,7 +7,7 @@ from pathlib import Path
 
 from pcbgate import kicad
 
-from . import catalogue, gates, pcb, place, planes, route, rules, sch, shapes
+from . import bench, catalogue, expect, gates, jlcpart, needs, pcb, place, planes, route, rules, sch, shapes
 from .blocks import whole
 from .model import Board, DesignError  # noqa: F401
 from .sexp import kid, kids, parse
@@ -36,6 +36,7 @@ def load(folder):
     b = boards[0]
     b.folder = folder
     whole.check(b)
+    b.need = needs.attach(b, (expect.load(folder / "expect.toml") or {}).get("outside", []))
     b.key = fingerprint(b)                            # before the placer fills in pins
     return b
 
@@ -45,7 +46,16 @@ def fingerprint(b):
     parts = [(p.ref, p.footprint, sorted(p.labels.items()), sorted(p.pins.items()), p.edge, p.slide, p.fixed, p.gap, p.overhang, [(n.pin, n.ref, n.other, n.mm, n.weight) for n in p.near], sorted(p.draws.items())) for p in b.parts.values()]
     nets = [(n.name, n.kind, n.amps, n.weight, n.mate) for n in b.nets.values()]
     picks = [(c.ref, c.nets, len(c.options)) for c in b.choices]
-    return hashlib.sha256(json.dumps([b.size, parts, nets, picks, b.apart], default=str).encode()).hexdigest()[:16]
+    return hashlib.sha256(json.dumps([b.size, parts, nets, picks, b.apart, *([sorted(b.homes.items())] if b.homes else [])], default=str).encode()).hexdigest()[:16]
+
+
+def try_out(b, log=print):
+    """The circuit is finished before anything is placed: every situation on the virtual bench, every demand of every datasheet."""
+    r = bench.run(b)
+    log(f"bench: {len(r.cases)} situations and accidents, {len(r.asks)} demands of datasheets" + (", all met" if r.ok else ""))
+    if not r.ok:
+        raise Stop("the circuit is not finished:\n  - " + "\n  - ".join(r.lines()))
+    return r
 
 
 def do_place(b, seconds, log, again=False):
@@ -60,6 +70,10 @@ def do_place(b, seconds, log, again=False):
                 raise Stop("placement.json has overlapping parts: " + "; ".join(clash[:5]) + ". Move them in KiCad and run `boardc adopt`, or search again with `boardc build --replace`")
             log("placement: taken from placement.json, the design has not changed")
             return [data]
+        sol = place.mend(b, data)
+        if sol:
+            log(f"placement: kept from the last build, with {', '.join(sol['info']['mended']) or 'nothing'} new on it")
+            return [sol]
     return place.solve(b, seconds=seconds, log=log)
 
 
@@ -85,7 +99,7 @@ def from_kicad(b):
 
 
 def save_placement(b, sol):
-    (b.folder / "placement.json").write_text(json.dumps({"design": b.key, **sol}, indent=1) + "\n")
+    (b.folder / "placement.json").write_text(json.dumps({"design": b.key, "kinds": {p.ref: place.kind_of(p) for p in b.parts.values()}, **{k: v for k, v in sol.items() if k != "kinds"}}, indent=1) + "\n")
 
 
 def prove(b, candidates, log, again=None, most=4, laps=3):
@@ -94,17 +108,19 @@ def prove(b, candidates, log, again=None, most=4, laps=3):
     again(lap) searches for new candidates when all of these fail. Leaves the best one on the board and returns its faults."""
     best = None
     for lap in range(laps):
+        if again and len(candidates) > 1:
+            candidates = _cool(b, candidates, log)
         far = {id(s): _too_far(b, s) for s in candidates}
         for sol in sorted(candidates, key=lambda s: far[id(s)] > 0)[:most]:           # stable: the cheapest first among equals
             place.apply(b, sol)
-            left = do_route(b, log, extra=60 if again is None else 14)
-            faults = [f"{left} connections open"] if left else _faults(b, log)
-            score = (left, len(faults), len(b.routing["vias"]))
+            left = do_route(b, log, extra=60 if again is None or len(candidates) == 1 else 14)
+            faults, warns = ([f"{left} connections open"], []) if left else _faults(b, log)
+            score = (left, len(faults), len(warns), len(b.routing["vias"]))
             if best is None or score < best[0]:
                 best = (score, sol, b.routing, faults)
-            if not faults:
+            if not faults and not warns:
                 break
-            log("  not accepted: " + "; ".join(faults[:4]) + (f" and {len(faults) - 4} more" if len(faults) > 4 else ""))
+            log(("  not accepted: " if faults else "  good, and another one may be better: ") + "; ".join((faults or warns)[:4]) + (f" and {len(faults) - 4} more" if len(faults) > 4 else ""))
         if not best[3] or again is None or lap == laps - 1:
             break
         log("  searching new placements")
@@ -115,16 +131,32 @@ def prove(b, candidates, log, again=None, most=4, laps=3):
     return best[3]
 
 
+def _cool(b, candidates, log):
+    """Only placements that can keep the heat limits are worth routing."""
+    hot = {}
+    for s in candidates:
+        place.apply(b, s)
+        hot[id(s)] = gates.too_hot(b)
+    good = [s for s in candidates if not hot[id(s)]]
+    if not good:
+        over, state = min(hot.values())
+        raise Stop(f"every placement is too hot{' ' + state if state else ''}: the best one misses the limit by about {over:.0f} K. No layout cures that. A larger board, less loss, "
+                   "or an area of the floor plan further from the edge for the hottest part")
+    if len(good) < len(candidates):
+        log(f"  {len(candidates) - len(good)} of {len(candidates)} placements would get too hot, not routed")
+    return good
+
+
 def _too_far(b, sol):
     place.apply(b, sol)
     return sum(r[2] > r[3] * 1.35 for r in place.near_report(b))
 
 
 def _faults(b, log):
-    """What another placement could cure: DRC, distances, voltage drop, return paths, lengths, heat."""
+    """What another placement could cure: DRC, distances, voltage drop, return paths, lengths, heat. (what fails, what warns)"""
     pro = write(b, lambda s: None)
     checks, _ = gates.run(b, pro, layout_only=True)
-    return [f"{c.name}, {c.detail[:90]}" for c in checks if c.verdict == "fail"]
+    return tuple([f"{c.name}, {c.detail[:90]}" for c in checks if c.verdict == v] for v in ("fail", "warn"))
 
 
 def do_route(b, log, rounds=40, budget=200, extra=60):
@@ -136,6 +168,7 @@ def do_route(b, log, rounds=40, budget=200, extra=60):
     where = {"GND": True, **{r: planes.upsample(m, ny, nx, route.G) for r, m in masks.items()}}
     classes = rules.compile_rules(b, where)
     r = route.Router(b, classes, where)
+    r.narrow(planes.poured(masks, ny, nx, route.G))
     left = r.run_all(rounds=rounds, log=log, budget=budget, extra=extra)
     # The same signals that the return path check looks at, the fastest first.
     fast = sorted((b.nets[w["net"]].edge_ns, x, y) for w in r.wires if w["kind"] in ("net", "leg") and b.nets[w["net"]].edge_ns and b.nets[w["net"]].kind != "switch" for x, y in w["vias"])
@@ -147,11 +180,28 @@ def do_route(b, log, rounds=40, budget=200, extra=60):
     return left
 
 
+def _own_symbols(b, out):
+    """Symbols that are not KiCad's own go into the project, with the table that tells KiCad where they are. Otherwise nobody else could edit the schematic."""
+    from .library import OWN
+    from .model import library_paths
+    found = {}
+    for lib in {p.symbol.partition(":")[0] for p in b.parts.values()}:
+        path = next((q for root in (*library_paths(), OWN) if (q := Path(root) / f"{lib}.kicad_sym").exists()), None)
+        if path:
+            found[lib] = path
+    for lib, path in found.items():
+        (out / path.name).write_bytes(path.read_bytes())
+    if found:
+        rows = "".join(f'  (lib (name "{lib}")(type "KiCad")(uri "${{KIPRJMOD}}/{path.name}")(options "")(descr ""))\n' for lib, path in sorted(found.items()))
+        (out / "sym-lib-table").write_text(f"(sym_lib_table\n  (version 7)\n{rows})\n", encoding="utf-8")
+
+
 def write(b, log):
     """Schematic, board, project and rules. The board's net names come from KiCad's own netlist of the schematic."""
     out = b.folder / "kicad"
     out.mkdir(exist_ok=True)
     where = sch.write(b, out)
+    _own_symbols(b, out)
     pro = kicad.Project(out, b.name)
     if not pro.file("pro").exists():
         pro.file("pro").write_text(json.dumps({"meta": {"filename": f"{b.name}.kicad_pro", "version": 3}}))
@@ -159,7 +209,7 @@ def write(b, log):
     names, pin_net = sch.verify(b, netlist)
     log(f"schematic: {len(b.parts)} parts, {len(names)} nets, KiCad's netlist equals board.py")
     r = b.routing
-    w = pcb.Writer(b, names, pin_net, where, shapes.choose(b, out, getattr(b, "easyeda_models", False), log))
+    w = pcb.Writer(b, names, pin_net, where, shapes.choose(b, out, getattr(b, "easyeda_models", False), log, getattr(b, "offline", False)))
     w.outline()
     refs, legends, plate = w.plan_silk(r["vias"])
     for p in b.parts.values():
@@ -193,14 +243,28 @@ def write(b, log):
     return pro
 
 
-def build(folder, seconds=60, again=False, log=print, easyeda=False):
+def on_paper(b, offline=False):
+    """What no layout can change: the request, the order codes, and the pads that JLCPCB will use. Found out now, it costs seconds."""
+    data = expect.load(b.folder / "expect.toml")
+    out = [f"the request: {x}" for x in b.need] + [f"the request: {text}" for ok, text, _, _ in needs.paper(b) if not ok]
+    out += [f"the request: {name}: {detail}" for name, _, detail in expect.ahead(b, data)] if data else ["expect.toml is missing. Write the wiring tests from the request, before the design"]
+    checks = []
+    gates.known(b, jlcpart.lock(b.folder) if offline else jlcpart.survey(b, log=lambda s: None), checks)
+    return out + [f"{c.name}: {c.detail}" for c in checks if c.verdict == "fail"]
+
+
+def build(folder, seconds=60, again=False, log=print, easyeda=False, offline=False):
     t0 = time.time()
     b = load(folder)
-    b.easyeda_models = easyeda
+    b.easyeda_models, b.offline = easyeda, offline
     log(f"{b.title}: {len(b.parts)} parts, {len(b.nets)} nets, {len(b.calcs)} calculations, {b.size[0]:g} x {b.size[1]:g} mm, {len(b.layers)} layers")
     bad = b.problems()
     if bad:
         raise Stop("the description does not hold together:\n  - " + "\n  - ".join(bad))
+    try_out(b, log)
+    bad = on_paper(b, offline)
+    if bad:
+        raise Stop("not worth a layout yet:\n  - " + "\n  - ".join(bad))
     candidates = do_place(b, seconds, log, again)
     bad = b.problems()
     if bad:

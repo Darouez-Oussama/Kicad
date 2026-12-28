@@ -1853,7 +1853,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.usb.org/sites/default/files/documents/usb_type-c.zip"
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C165948.pdf"
 			(at 26.67 39.37 0)
 			(hide yes)
 			(effects
@@ -3607,7 +3607,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "1u"
+		(property "Value" "470n"
 			(at 80.94 96.55 0)
 			(effects
 				(font
@@ -3643,7 +3643,7 @@
 				)
 			)
 		)
-		(property "MPN" "1u 50V 0603"
+		(property "MPN" "470n 25V 0603"
 			(at 78.74 95.25 0)
 			(hide yes)
 			(effects
@@ -3661,7 +3661,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C15849"
+		(property "LCSC" "C1623"
 			(at 78.74 95.25 0)
 			(hide yes)
 			(effects

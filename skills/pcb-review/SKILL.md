@@ -1,6 +1,6 @@
 ---
 name: pcb-review
-description: Independent review of a KiCad board by new agents that did not design it, two at a time, until both find nothing that matters. Use when a board passes its checks, before ordering, or when asked to check, criticise or approve a PCB.
+description: Independent review by new agents that did not design the board. One checks the whole circuit before the layout, and later what has changed. Two can review the finished board. Use before the layout, before ordering, or when asked to check, criticise or approve a PCB.
 ---
 
 # Review before ordering
@@ -8,7 +8,14 @@ description: Independent review of a KiCad board by new agents that did not desi
 The designer, human or AI, reads what they meant instead of what is there. So a reviewer is always a **new agent**: not you, not a fork of this conversation, and
 never the same one twice.
 
-## The loop, for a board with `board.py`
+## Before the layout: one agent, the whole circuit
+
+`boardc review <board> --circuit` packs the whole circuit of a new board and prints one prompt. Then steps 4 to 7 below. Blocks that passed on other boards are in it on purpose:
+serious faults have been found in such blocks later. Afterwards the same command packs only what has changed since, with its neighbours. More load on an unchanged block is a change.
+
+## The finished board: two agents
+
+For a board that must not fail, or a kind of layout that is new here.
 
 1. `boardc build <board>` passes.
 2. `boardc review <board>` makes a pack for each review that is still missing, normally two, and prints one prompt per pack.
@@ -17,7 +24,8 @@ never the same one twice.
 4. `boardc review <board> --findings <file>` for each. If it says that the file is incomplete, send that message to the same reviewer. Read the sentence that
    counted as finding the planted fault. If it is about something else, treat it as a real finding.
 5. Check each finding yourself against the datasheet before you touch the design, then answer it:
-   `boardc review <board> --answer 1.2 fixed "10 k from CAN_TX to 3.3 V, SN65HVD233 datasheet, layout guidelines"`
+   `boardc review <board> --answer 1.2 fixed "10 k from CAN_TX to 3.3 V, SN65HVD233 datasheet"`. If the bench finds this fault now, add `--rule "words of its demand"`:
+   it then answers for the other boards.
 
    | Answer | Meaning | For `dead` and `degraded` |
    |---|---|---|
@@ -26,17 +34,17 @@ never the same one twice.
    | `accepted` | it is right and stays | only the user. Ask them, and pass their own words with `--user-said "..."`. Never write those words yourself |
 
 6. `boardc review <board> --judge` packs what you called wrong for one more new agent. `--verdict <file>` reads the ruling. If the claim is right, fix it.
-7. For each real fault, ask what would have caught it without a reviewer: a calculation, a line in `expect.toml`, a rule in the block. Add that. The tool passes the
-   fault on to the boards beside this one that share the part or the block, and their next reviewers are asked about it. A board that had already finished needs only
-   one short question: `boardc review <that board> --ask` prints the prompt for one new agent, and `--answers <file>` reads the reply. A "yes" opens the board again.
-8. The same `untidy` remark from two reviewers is a limit that is missed on every board. Look at it again before you accept it a second time.
+7. For each real fault, ask what would have caught it without a reviewer: a rule of the bench, a calculation, a line in `expect.toml`. Add that. The tool passes the
+   fault on to the boards beside this one that share the part or the block. A board that had already finished needs only one short question: `boardc review <that board> --ask`
+   prints the prompt for one new agent, `--answers <file>` reads the reply. A "yes" opens the board again.
+8. The same `untidy` remark from two reviewers is a limit that is missed on every board.
 9. Build again, and start at 2.
 
-**When it ends.** When two reviewers of exactly this design and copper found their planted fault, accounted for every part, and found nothing `dead` or `degraded`. One
-is not enough: a single reviewer misses about three faults in ten. After four designs with real faults, stop and tell the user what the findings have in common.
+**When it ends.** When two reviewers of exactly this design and copper found their planted fault, accounted for every part, and found nothing `dead` or `degraded`. A
+single reviewer misses about three faults in ten. After four designs with real faults, stop and tell the user what the findings have in common.
 
-`review/REVIEW.md` keeps the record. `fab/ORDER.md` says "do not order yet" until the loop has ended, and afterwards names the parts that nobody could check.
-Tell the user in plain words what the reviewers found, and read them that list.
+`review/REVIEW.md` keeps the record. `fab/ORDER.md` stays closed until the loop has ended, and names the parts that nobody could check and what the reviewers would have
+asked. Tell the user in plain words what they found, and read them both lists.
 
 ## A board drawn by hand
 

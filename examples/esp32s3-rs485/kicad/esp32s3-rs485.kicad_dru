@@ -5,6 +5,6 @@
 	(condition "A.NetClass == 'Power_0.3mm'")
 	(constraint track_width (min 0.199mm)))
 
-(rule "Power_0.8mm neck"
-	(condition "A.NetClass == 'Power_0.8mm'")
+(rule "Power_0.6mm neck"
+	(condition "A.NetClass == 'Power_0.6mm'")
 	(constraint track_width (min 0.199mm)))

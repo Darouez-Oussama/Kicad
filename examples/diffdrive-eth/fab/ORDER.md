@@ -1,13 +1,32 @@
 # Ordering Differential drive controller, rev A
 
-> Reviewed by 2 independent reviewers on exactly this design, after 9 reviews in all. Each found the planted fault and nothing else that matters.
+> **Do not order yet.** The user has to confirm what this board stands or falls with: LEFT MOTOR, RIGHT MOTOR: brushed 12 V gear motor. LEFT MOTOR and RIGHT MOTOR start together with 3 A, and are sure to get 3.48 A: the overcurrent trip sees both and acts from 3.48 A. The whole circuit, 20 blocks and their connections, was checked by an independent reviewer who found a planted fault (9 times over the versions of this board), and what has changed since by 6 more.
+
+## What it was designed for
+
+Read this before the money goes out. Whatever is assumed, nobody has confirmed: compare it with what you will really connect, and say so if it differs.
+
+| Connector | What | In numbers | Who said so |
+|---|---|---|---|
+| VMOT 9-12.6V | a battery of three Li-ion cells, or an adapter that stands braking energy | 5 A, 9 to 12.6 V | **assumed** |
+| LEFT MOTOR, RIGHT MOTOR | brushed 12 V gear motor. Many motors of this size start with 3 to 6 A. Then the overcurrent trip acts, and the firmware has to start them slowly | 1 A, 1.5 A at the start, at least 5.5 V | **assumed** |
+| LEFT ENC, RIGHT ENC | encoder with a 5 V supply, open collector or push-pull | 0.05 A | **assumed** |
+| ETHERNET | 10/100 Mbit/s network |  | given by the standard |
+| USB-C | any USB port or charger | 0.5 A, 4.4 to 5.5 V | given by the standard |
+| SWD | a debug probe with 3.3 V levels |  | given by the standard |
+
+The last reviewer would have asked you:
+
+- [ ] What is the stall current of the real motors, from their datasheet or measured? Only 1.5 A is assumed. Above about 1.8 A per motor a stalled wheel, a hard start or a fast reversal trips the board and stops both motors, and above 2 A the L298N is the wrong bridge.
+- [ ] Will the robot reverse or spin on the spot at full speed, and should one overloaded motor stop both? The trip always stops both.
+- [ ] Is it a battery or an adapter? If a battery: does the pack have its own undervoltage protection? Nothing on the board disconnects three Li-ion cells below 9 V; firmware can only read VMOT_SENSE. If an adapter: which one, and does it stand braking energy?
 
 Upload `diffdrive-eth-revA-gerbers.zip` at jlcpcb.com, then set:
 
 | Field | Value | Why |
 |---|---|---|
 | Layers | 4 | |
-| Dimensions | 98 x 78 mm | the page should read the same from the Gerbers |
+| Dimensions | 100 x 90 mm | the page should read the same from the Gerbers |
 | PCB thickness | 1.6 mm | the stackup was calculated for it |
 | Outer copper | 1 oz | track widths were calculated for it |
 | Specify stackup | JLC04161H-7628 | impedances were solved on this one: another prepreg changes them |
@@ -24,15 +43,15 @@ Limits used in this design, to compare with JLCPCB's capability page today:
 
 Top side. Upload `diffdrive-eth-bom-jlc.csv` and `diffdrive-eth-cpl-jlc.csv`.
 
-- 58 order codes, 145 placements: 30 basic, 28 extended. Extended parts add a loading fee each.
-- 150 placements were replayed on JLCPCB's own footprints: all land on the right pads.
+- 68 order codes, 167 placements: 36 basic, 32 extended. Extended parts add a loading fee each.
+- 172 placements were replayed on JLCPCB's own footprints: all land on the right pads.
 
 In their preview, check pin 1 and polarity of these. Nothing to add: all were measured.
 
 
 Measured, but still worth one look because a mistake here is expensive:
 
-- [ ] Q201, D201, D202, C201, U301, D401, D402, U501, U601, Y801, J1001, U1001, U1101, Y1201, C1403, Q1501, D1501, D1502, D1601, D1602, D1603, D1604, D1701, D1702, D1703, D1704, U1801, D2101, D2102, D2103
+- [ ] Q201, Q202, D201, D202, Q203, D203, D204, C201, U301, D401, D402, U501, U601, Y801, J1001, U1001, U1101, Y1201, C1403, U1501, U1502, D1501, D1601, D1602, D1603, D1604, D1701, D1702, D1703, D1704, U1801, D2101, D2102, D2103
 
 ## Solder by hand
 

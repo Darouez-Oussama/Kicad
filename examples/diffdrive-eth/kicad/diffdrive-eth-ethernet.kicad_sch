@@ -6937,7 +6937,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C19330.pdf"
 			(at 153.67 179.07 0)
 			(hide yes)
 			(effects
@@ -8123,7 +8123,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C70582.pdf"
 			(at 204.47 26.67 0)
 			(hide yes)
 			(effects
@@ -8689,7 +8689,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://datasheet.lcsc.com/lcsc/1811141815_HANRUN-Zhongshan-HanRun-Elec-HR911105A_C12074.pdf"
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C12074.pdf"
 			(at 218.44 86.36 0)
 			(hide yes)
 			(effects
@@ -10852,7 +10852,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C41017.pdf"
 			(at 237.49 154.94 0)
 			(hide yes)
 			(effects

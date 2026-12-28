@@ -19,4 +19,4 @@ pcbgate = "pcbgate.cli:main"
 packages = ["boardc", "boardc.blocks", "pcbgate"]
 
 [tool.setuptools.package-data]
-boardc = ["parts.toml", "jlc.lock.json", "template/*"]
+boardc = ["*.toml", "*.json", "template/*", "symbols/*.kicad_sym"]

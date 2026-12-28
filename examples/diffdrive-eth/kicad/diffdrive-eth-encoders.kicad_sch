@@ -1607,7 +1607,7 @@
 	)
 	(symbol
 		(lib_id "74xx:74HC14")
-		(at 45.72 25.4 0)
+		(at 44.45 25.4 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -1615,7 +1615,7 @@
 		(dnp no)
 		(uuid "2e2392ef-5822-577f-884c-6f6dbed98502")
 		(property "Reference" "U1801"
-			(at 41.91 18.39 0)
+			(at 40.64 18.39 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1624,7 +1624,7 @@
 			)
 		)
 		(property "Value" "SN74LVC14ADR"
-			(at 41.91 20.39 0)
+			(at 40.64 20.39 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1633,7 +1633,7 @@
 			)
 		)
 		(property "Footprint" "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm"
-			(at 45.72 25.4 0)
+			(at 44.45 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -1641,8 +1641,8 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74HC14"
-			(at 45.72 25.4 0)
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C133541.pdf"
+			(at 44.45 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -1651,7 +1651,7 @@
 			)
 		)
 		(property "Description" "Hex inverter schmitt trigger"
-			(at 45.72 25.4 0)
+			(at 44.45 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -1660,7 +1660,7 @@
 			)
 		)
 		(property "MPN" "SN74LVC14ADR"
-			(at 45.72 25.4 0)
+			(at 44.45 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -1669,7 +1669,7 @@
 			)
 		)
 		(property "Manufacturer" "TI"
-			(at 45.72 25.4 0)
+			(at 44.45 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -1678,7 +1678,7 @@
 			)
 		)
 		(property "LCSC" "C133541"
-			(at 45.72 25.4 0)
+			(at 44.45 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -1739,8 +1739,8 @@
 	)
 	(wire
 		(pts
-			(xy 38.1 25.4)
-			(xy 33.02 25.4)
+			(xy 36.83 25.4)
+			(xy 31.75 25.4)
 		)
 		(stroke
 			(width 0)
@@ -1748,8 +1748,8 @@
 		)
 		(uuid "3ceb80d9-385e-55d2-a3c8-d5adcf70317a")
 	)
-	(label "RIGHT_ENC_A_F"
-		(at 33.02 25.4 180)
+	(label "LEFT_ENC_B_F"
+		(at 31.75 25.4 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -1760,8 +1760,8 @@
 	)
 	(wire
 		(pts
-			(xy 53.34 25.4)
-			(xy 58.42 25.4)
+			(xy 52.07 25.4)
+			(xy 57.15 25.4)
 		)
 		(stroke
 			(width 0)
@@ -1769,9 +1769,9 @@
 		)
 		(uuid "869a293c-b12c-549a-b52d-86c8f7845145")
 	)
-	(global_label "RIGHT_ENC_A"
+	(global_label "LEFT_ENC_B"
 		(shape bidirectional)
-		(at 58.42 25.4 0)
+		(at 57.15 25.4 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -1781,7 +1781,7 @@
 		)
 		(uuid "8ae5cb50-062f-532e-b4c0-82c71f074cf4")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 58.42 25.4 0)
+			(at 57.15 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -1792,7 +1792,7 @@
 	)
 	(symbol
 		(lib_id "74xx:74HC14")
-		(at 113.03 25.4 0)
+		(at 110.49 25.4 0)
 		(unit 2)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -1800,7 +1800,7 @@
 		(dnp no)
 		(uuid "0a11cc9e-64ef-5390-8e4b-0f64eb62f88e")
 		(property "Reference" "U1801"
-			(at 109.22 18.39 0)
+			(at 106.68 18.39 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1809,7 +1809,7 @@
 			)
 		)
 		(property "Value" "SN74LVC14ADR"
-			(at 109.22 20.39 0)
+			(at 106.68 20.39 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1818,7 +1818,7 @@
 			)
 		)
 		(property "Footprint" "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm"
-			(at 113.03 25.4 0)
+			(at 110.49 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -1826,8 +1826,8 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74HC14"
-			(at 113.03 25.4 0)
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C133541.pdf"
+			(at 110.49 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -1836,7 +1836,7 @@
 			)
 		)
 		(property "Description" "Hex inverter schmitt trigger"
-			(at 113.03 25.4 0)
+			(at 110.49 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -1845,7 +1845,7 @@
 			)
 		)
 		(property "MPN" "SN74LVC14ADR"
-			(at 113.03 25.4 0)
+			(at 110.49 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -1854,7 +1854,7 @@
 			)
 		)
 		(property "Manufacturer" "TI"
-			(at 113.03 25.4 0)
+			(at 110.49 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -1863,7 +1863,7 @@
 			)
 		)
 		(property "LCSC" "C133541"
-			(at 113.03 25.4 0)
+			(at 110.49 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -1924,8 +1924,8 @@
 	)
 	(wire
 		(pts
-			(xy 105.41 25.4)
-			(xy 100.33 25.4)
+			(xy 102.87 25.4)
+			(xy 97.79 25.4)
 		)
 		(stroke
 			(width 0)
@@ -1933,8 +1933,8 @@
 		)
 		(uuid "b5310047-c331-5e68-a770-608fb05038a6")
 	)
-	(label "RIGHT_ENC_B_F"
-		(at 100.33 25.4 180)
+	(label "RIGHT_ENC_A_F"
+		(at 97.79 25.4 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -1945,8 +1945,8 @@
 	)
 	(wire
 		(pts
-			(xy 120.65 25.4)
-			(xy 125.73 25.4)
+			(xy 118.11 25.4)
+			(xy 123.19 25.4)
 		)
 		(stroke
 			(width 0)
@@ -1954,9 +1954,9 @@
 		)
 		(uuid "03be72a0-9039-53af-8578-240dbdc02216")
 	)
-	(global_label "RIGHT_ENC_B"
+	(global_label "RIGHT_ENC_A"
 		(shape bidirectional)
-		(at 125.73 25.4 0)
+		(at 123.19 25.4 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -1966,7 +1966,7 @@
 		)
 		(uuid "4e7f397e-0b08-58a1-9838-38d363d5b5e6")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 125.73 25.4 0)
+			(at 123.19 25.4 0)
 			(hide yes)
 			(effects
 				(font
@@ -2011,7 +2011,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74HC14"
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C133541.pdf"
 			(at 34.29 39.37 0)
 			(hide yes)
 			(effects
@@ -2215,7 +2215,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74HC14"
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C133541.pdf"
 			(at 78.74 39.37 0)
 			(hide yes)
 			(effects
@@ -2322,7 +2322,7 @@
 		)
 		(uuid "12f14f6b-1938-5cd3-a818-873ef3441fcf")
 	)
-	(global_label "LEFT_ENC_A"
+	(global_label "RIGHT_ENC_B"
 		(shape bidirectional)
 		(at 91.44 39.37 0)
 		(fields_autoplaced yes)
@@ -2354,7 +2354,7 @@
 		)
 		(uuid "7aeb05df-b9e9-5a7c-9035-7250aec1bb36")
 	)
-	(label "LEFT_ENC_A_F"
+	(label "RIGHT_ENC_B_F"
 		(at 66.04 39.37 180)
 		(effects
 			(font
@@ -2366,7 +2366,7 @@
 	)
 	(symbol
 		(lib_id "74xx:74HC14")
-		(at 133.35 39.37 0)
+		(at 134.62 39.37 0)
 		(unit 5)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2374,7 +2374,7 @@
 		(dnp no)
 		(uuid "ea119082-5063-5f46-b6f5-c490aba56625")
 		(property "Reference" "U1801"
-			(at 129.54 32.36 0)
+			(at 130.81 32.36 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2383,7 +2383,7 @@
 			)
 		)
 		(property "Value" "SN74LVC14ADR"
-			(at 129.54 34.36 0)
+			(at 130.81 34.36 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2392,7 +2392,7 @@
 			)
 		)
 		(property "Footprint" "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm"
-			(at 133.35 39.37 0)
+			(at 134.62 39.37 0)
 			(hide yes)
 			(effects
 				(font
@@ -2400,8 +2400,8 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74HC14"
-			(at 133.35 39.37 0)
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C133541.pdf"
+			(at 134.62 39.37 0)
 			(hide yes)
 			(effects
 				(font
@@ -2410,7 +2410,7 @@
 			)
 		)
 		(property "Description" "Hex inverter schmitt trigger"
-			(at 133.35 39.37 0)
+			(at 134.62 39.37 0)
 			(hide yes)
 			(effects
 				(font
@@ -2419,7 +2419,7 @@
 			)
 		)
 		(property "MPN" "SN74LVC14ADR"
-			(at 133.35 39.37 0)
+			(at 134.62 39.37 0)
 			(hide yes)
 			(effects
 				(font
@@ -2428,7 +2428,7 @@
 			)
 		)
 		(property "Manufacturer" "TI"
-			(at 133.35 39.37 0)
+			(at 134.62 39.37 0)
 			(hide yes)
 			(effects
 				(font
@@ -2437,7 +2437,7 @@
 			)
 		)
 		(property "LCSC" "C133541"
-			(at 133.35 39.37 0)
+			(at 134.62 39.37 0)
 			(hide yes)
 			(effects
 				(font
@@ -2497,13 +2497,13 @@
 		)
 	)
 	(no_connect
-		(at 140.97 39.37)
+		(at 142.24 39.37)
 		(uuid "eb37b76e-37ef-59f5-9dfd-e6cf203d0bb6")
 	)
 	(wire
 		(pts
-			(xy 125.73 39.37)
-			(xy 123.19 39.37)
+			(xy 127 39.37)
+			(xy 124.46 39.37)
 		)
 		(stroke
 			(width 0)
@@ -2513,7 +2513,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 123.19 39.37 270)
+		(at 124.46 39.37 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2521,7 +2521,7 @@
 		(dnp no)
 		(uuid "fbd7457a-e2f2-524d-88d5-e3c1a9402eed")
 		(property "Reference" "#PWR8020"
-			(at 123.19 39.37 0)
+			(at 124.46 39.37 0)
 			(hide yes)
 			(effects
 				(font
@@ -2530,7 +2530,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 119.79 39.37 90)
+			(at 121.06 39.37 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2539,7 +2539,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 123.19 39.37 0)
+			(at 124.46 39.37 0)
 			(hide yes)
 			(effects
 				(font
@@ -2548,7 +2548,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 123.19 39.37 0)
+			(at 124.46 39.37 0)
 			(hide yes)
 			(effects
 				(font
@@ -2604,7 +2604,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74HC14"
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C133541.pdf"
 			(at 44.45 53.34 0)
 			(hide yes)
 			(effects
@@ -2711,7 +2711,7 @@
 		)
 		(uuid "b067e870-e344-5ebc-a6b8-a148b060528f")
 	)
-	(global_label "LEFT_ENC_B"
+	(global_label "LEFT_ENC_A"
 		(shape bidirectional)
 		(at 57.15 53.34 0)
 		(fields_autoplaced yes)
@@ -2743,7 +2743,7 @@
 		)
 		(uuid "aeffdc15-ba33-511c-bf35-9d914f5ef309")
 	)
-	(label "LEFT_ENC_B_F"
+	(label "LEFT_ENC_A_F"
 		(at 31.75 53.34 180)
 		(effects
 			(font
@@ -2789,7 +2789,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74HC14"
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C133541.pdf"
 			(at 86.36 71.12 0)
 			(hide yes)
 			(effects
@@ -3321,7 +3321,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C144395.pdf"
 			(at 43.18 119.38 0)
 			(hide yes)
 			(effects
@@ -4584,7 +4584,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C144395.pdf"
 			(at 208.28 25.4 0)
 			(hide yes)
 			(effects

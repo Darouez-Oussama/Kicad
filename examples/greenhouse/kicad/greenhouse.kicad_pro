@@ -1,0 +1,389 @@
+{
+  "board": {
+    "design_settings": {
+      "defaults": {},
+      "diff_pair_dimensions": [],
+      "drc_exclusions": [],
+      "rules": {
+        "min_clearance": 0.127,
+        "min_track_width": 0.127,
+        "min_via_diameter": 0.599,
+        "min_through_hole_diameter": 0.2,
+        "min_via_annular_width": 0.149,
+        "min_hole_to_hole": 0.25,
+        "min_hole_clearance": 0.2,
+        "min_copper_edge_clearance": 0.3,
+        "min_text_height": 0.59,
+        "min_text_thickness": 0.08,
+        "min_silk_clearance": 0.0,
+        "min_resolved_spokes": 1,
+        "min_connection": 0.0,
+        "solder_mask_to_copper_clearance": 0.0
+      },
+      "track_widths": [],
+      "via_dimensions": [],
+      "rule_severities": {},
+      "meta": {
+        "version": 2
+      }
+    }
+  },
+  "boards": [],
+  "libraries": {
+    "pinned_footprint_libs": [],
+    "pinned_symbol_libs": []
+  },
+  "meta": {
+    "filename": "greenhouse.kicad_pro",
+    "version": 3
+  },
+  "net_settings": {
+    "classes": [
+      {
+        "name": "Default",
+        "priority": 2147483647,
+        "clearance": 0.132,
+        "track_width": 0.15,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "diff_pair_width": 0.2,
+        "diff_pair_gap": 0.2,
+        "diff_pair_via_gap": 0.25,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "bus_width": 12,
+        "wire_width": 6,
+        "line_style": 0,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)"
+      },
+      {
+        "name": "GND",
+        "priority": 0,
+        "clearance": 0.132,
+        "track_width": 0.3,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "diff_pair_width": 0.2,
+        "diff_pair_gap": 0.2,
+        "diff_pair_via_gap": 0.25,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "bus_width": 12,
+        "wire_width": 6,
+        "line_style": 0,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)"
+      },
+      {
+        "name": "Power_1.2mm",
+        "priority": 1,
+        "clearance": 0.132,
+        "track_width": 1.2,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "diff_pair_width": 0.2,
+        "diff_pair_gap": 0.2,
+        "diff_pair_via_gap": 0.25,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "bus_width": 12,
+        "wire_width": 6,
+        "line_style": 0,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)"
+      },
+      {
+        "name": "Power_0.6mm",
+        "priority": 2,
+        "clearance": 0.132,
+        "track_width": 0.6,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "diff_pair_width": 0.2,
+        "diff_pair_gap": 0.2,
+        "diff_pair_via_gap": 0.25,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "bus_width": 12,
+        "wire_width": 6,
+        "line_style": 0,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)"
+      },
+      {
+        "name": "Signal",
+        "priority": 3,
+        "clearance": 0.132,
+        "track_width": 0.15,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "diff_pair_width": 0.2,
+        "diff_pair_gap": 0.2,
+        "diff_pair_via_gap": 0.25,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "bus_width": 12,
+        "wire_width": 6,
+        "line_style": 0,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)"
+      },
+      {
+        "name": "Power_0.3mm",
+        "priority": 4,
+        "clearance": 0.132,
+        "track_width": 0.3,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "diff_pair_width": 0.2,
+        "diff_pair_gap": 0.2,
+        "diff_pair_via_gap": 0.25,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "bus_width": 12,
+        "wire_width": 6,
+        "line_style": 0,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)"
+      },
+      {
+        "name": "Power_1mm",
+        "priority": 5,
+        "clearance": 0.132,
+        "track_width": 1.0,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "diff_pair_width": 0.2,
+        "diff_pair_gap": 0.2,
+        "diff_pair_via_gap": 0.25,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "bus_width": 12,
+        "wire_width": 6,
+        "line_style": 0,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)"
+      },
+      {
+        "name": "Analog",
+        "priority": 6,
+        "clearance": 0.132,
+        "track_width": 0.2,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "diff_pair_width": 0.2,
+        "diff_pair_gap": 0.2,
+        "diff_pair_via_gap": 0.25,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "bus_width": 12,
+        "wire_width": 6,
+        "line_style": 0,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)"
+      },
+      {
+        "name": "Pair_short",
+        "priority": 7,
+        "clearance": 0.127,
+        "track_width": 0.2,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "diff_pair_width": 0.2,
+        "diff_pair_gap": 0.2,
+        "diff_pair_via_gap": 0.25,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "bus_width": 12,
+        "wire_width": 6,
+        "line_style": 0,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)"
+      }
+    ],
+    "meta": {
+      "version": 5
+    },
+    "net_colors": null,
+    "netclass_assignments": null,
+    "netclass_patterns": [
+      {
+        "netclass": "GND",
+        "pattern": "GND"
+      },
+      {
+        "netclass": "Power_1.2mm",
+        "pattern": "/Power/+12V_IN"
+      },
+      {
+        "netclass": "Power_1.2mm",
+        "pattern": "+12V_F"
+      },
+      {
+        "netclass": "Power_1.2mm",
+        "pattern": "+12V"
+      },
+      {
+        "netclass": "Power_0.6mm",
+        "pattern": "+12V_M"
+      },
+      {
+        "netclass": "Power_0.6mm",
+        "pattern": "/Loads/PUMP_SW"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/Power/+12V_CUT"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/Power/+12V_CUT_B"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/Power/+12V_CUT_Z"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/Power/+12V_GATE"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/MCU/BOOT"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/Interfaces/CC1"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/Interfaces/CC2"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/Interfaces/USB_CLAMP"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/Loads/PUMP_EN"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/Loads/PUMP_LIM"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "PUMP_ON"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/Loads/FAN_EN"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/Loads/FAN_LIM"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "FAN_ON"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "I2C_SDA"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "I2C_SCL"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/MCU/LED_RUN_K"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/MCU/LED_RUN"
+      },
+      {
+        "netclass": "Power_0.3mm",
+        "pattern": "VBUS"
+      },
+      {
+        "netclass": "Power_0.3mm",
+        "pattern": "VSYS"
+      },
+      {
+        "netclass": "Power_0.3mm",
+        "pattern": "/Power/SW_3V3"
+      },
+      {
+        "netclass": "Power_0.3mm",
+        "pattern": "/Power/BST_3V3"
+      },
+      {
+        "netclass": "Power_0.3mm",
+        "pattern": "/Loads/FAN_SW"
+      },
+      {
+        "netclass": "Power_1mm",
+        "pattern": "+3V3"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/MCU/EN"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Loads/PUMP_MON"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "PUMP_AMPS"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Loads/FAN_MON"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "FAN_AMPS"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "V12_SENSE"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Sensors/SOIL1_OUT"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "SOIL1"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Sensors/SOIL2_OUT"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "SOIL2"
+      },
+      {
+        "netclass": "Pair_short",
+        "pattern": "USB_DP"
+      },
+      {
+        "netclass": "Pair_short",
+        "pattern": "USB_DM"
+      }
+    ]
+  },
+  "pcbnew": {
+    "page_layout_descr_file": ""
+  },
+  "sheets": [],
+  "text_variables": {},
+  "erc": {
+    "rule_severities": {}
+  }
+}

@@ -32,6 +32,20 @@ freq = 1.1e6
 ipeak = 2.5
 theta = 89.0
 
+[LDL1117S33R]
+symbol = "Regulator_Linear:LD1117S33TR_SOT223"
+lcsc = "C435835"
+maker = "STMicroelectronics"
+seen = "jlc"
+about = "LDO 3.3 V, 1.2 A, 600 mV dropout at 1.2 A, inputs up to 20 V, SOT-223"
+vin = [2.6, 18.0]
+vout = 3.3
+amps = 1.2
+dropout = 0.6
+theta = 120.0          # K/W, p. 8
+cin = "1u"                                      # what the datasheet recommends. Behind a USB plug more is too much
+cout = "4.7u"
+
 ["AP7361C-33E-13"]
 symbol = "Regulator_Linear:AP7361C-33E"
 lcsc = "C500795"
@@ -88,6 +102,16 @@ about = "TVS for two bus lines, -7 V and +12 V standoff, 75 pF"
 hold = 12.0
 lets = 26.0            # volts at 17 A, 8/20 us
 
+[SMBJ17A]
+symbol = "Device:D_Zener"
+footprint = "Diode_SMD:D_SMB"
+lcsc = "C157523"
+maker = "Littelfuse"
+seen = "jlc"
+about = "TVS 17 V standoff, 27.6 V clamp at 21.8 A, 600 W"
+standoff = 17.0
+clamp = 27.6
+
 [SMBJ33A]
 symbol = "Device:D_Zener"
 footprint = "Diode_SMD:D_SMB"
@@ -133,6 +157,26 @@ lcsc = "C81598"
 maker = "Semtech"
 seen = "jlc"
 about = "Signal diode 100 V"
+
+[BZT52C15]
+symbol = "Device:D_Zener"
+footprint = "Diode_SMD:D_SOD-123"
+lcsc = "C173427"
+maker = "MDD"
+seen = "jlc"
+about = "Zener 15 V, 14.25 to 15.75 V at 5 mA, 500 mW"
+vz = [14.25, 15.75]
+ohm = 40.0
+
+[BZT52C13]
+symbol = "Device:D_Zener"
+footprint = "Diode_SMD:D_SOD-123"
+lcsc = "C173428"
+maker = "MDD"
+seen = "jlc"
+about = "Zener 13 V, 12.35 to 13.65 V at 5 mA, 500 mW"
+vz = [12.35, 13.65]
+ohm = 35.0
 
 [MMBT3906LT1G]
 symbol = "Transistor_BJT:MMBT3906"
@@ -471,6 +515,70 @@ face = "S"
 assemble = "hand"
 amps = 13.5
 
+[TPS27S100BPWPR]
+symbol = "boardc:TPS27S100BPWP"
+footprint = "Package_SO:Texas_HTSSOP-14-1EP_4.4x5mm_P0.65mm_EP3.4x5mm_Mask3.155x3.255mm"
+lcsc = "C2680365"
+maker = "Texas Instruments"
+seen = "jlc"
+about = "High-side switch that protects itself: 5 to 40 V, 4 A, 100 mohm, current limit set by a resistor, and it tells the current. HTSSOP-14"
+
+[LM2903DR2G]
+symbol = "Comparator:LM2903"
+footprint = "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
+lcsc = "C57474"
+maker = "onsemi"
+seen = "jlc"
+about = "Two comparators with open collectors, -40 to 105 C, 15 mV offset at most"
+
+[INA301A1IDGKR]
+symbol = "boardc:INA301"
+footprint = "Package_SO:VSSOP-8_3x3mm_P0.65mm"
+lcsc = "C471062"
+maker = "Texas Instruments"
+seen = "jlc"
+about = "Overcurrent switch with a shunt in the supply: gain 20, 0 to 36 V, answers within 1.5 us"
+
+["FMF25FPJR020-LH"]
+symbol = "Device:R"
+footprint = "Resistor_SMD:R_2512_6332Metric"
+lcsc = "C105360"
+maker = "PSA"
+seen = "jlc"
+about = "20 mohm 1 % 2 W 2512 current sense"
+watts = 2.0
+
+[ZXMS6005DGTA]
+symbol = "Transistor_FET:Q_NMOS_GDSD"
+footprint = "Package_TO_SOT_SMD:SOT-223"
+lcsc = "C174045"
+maker = "Diodes Incorporated"
+seen = "jlc"
+about = "Low-side switch that protects itself: 60 V, 250 mohm at 3 V, limits a short to a few amperes, switches off when hot and starts again. SOT-223"
+
+[PJ-102AH]
+symbol = "Connector:Barrel_Jack_Switch"
+footprint = "Connector_BarrelJack:BarrelJack_CUI_PJ-102AH_Horizontal"
+lcsc = "C3096093"
+maker = "CUI Devices"
+seen = "jlc"
+about = "Jack for the round plug of an adapter, 5.5 mm with a 2.1 mm hole, 24 V 5 A. 1 is the pin in the middle"
+more = { 3 = "GND" }            # a contact that rests on the sleeve until a plug opens it
+assemble = "hand"
+amps = 5.0
+others = [5.0, 19.0, 25.2]      # V: common adapters with the same plug. The bench tries them
+
+["B3B-XH-A"]
+symbol = "Connector_Generic:Conn_01x03"
+footprint = "Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical"
+lcsc = "C144394"
+mpn = "B3B-XH-A(LF)(SN)"
+maker = "JST"
+seen = "jlc"
+about = "JST XH, 3 way, 2.5 mm, upright, 3 A"
+assemble = "hand"
+amps = 3.0
+
 ["MKDS 1,5/3-5,08"]
 symbol = "Connector:Screw_Terminal_01x03"
 footprint = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal"
@@ -509,6 +617,152 @@ maker = "XFCN"
 seen = "jlc"
 about = "Pin header 1x3, 2.54 mm"
 assemble = "hand"
+
+[BQ24074RGTR]
+symbol = "Battery_Management:BQ24074RGT"
+lcsc = "C54313"
+maker = "Texas Instruments"
+seen = "jlc"
+about = "Li-ion charger with power path, 1.5 A, input survives 28 V, QFN-16"
+theta = 44.5
+kiset = [797, 890, 975]          # A ohm, p. 9
+vout = 4.4
+
+[TPS63001DRCR]
+symbol = "Regulator_Switching:TPS63001"
+footprint = "Package_SON:Texas_DRC0010J"
+lcsc = "C28060"
+maker = "Texas Instruments"
+seen = "jlc"
+about = "Buck-boost 1.8-5.5 V in, 3.3 V out, 1.6 A switch limit, VSON-10"
+vin = [1.8, 5.5]
+vout = 3.3
+iswitch = 1.6
+freq = 1.25e6
+theta = 48.7
+
+[DRV8833PWPR]
+symbol = "Driver_Motor:DRV8833PWP"
+footprint = "Package_SO:HTSSOP-16-1EP_4.4x5mm_P0.65mm_EP3.4x5mm_Mask2.46x2.31mm"
+lcsc = "C50506"
+maker = "Texas Instruments"
+seen = "jlc"
+about = "Dual H-bridge, 2.7-10.8 V, 1.5 A, limits current with a sense resistor, protects itself against shorts"
+vm = [2.7, 10.8]
+rds = 0.65                       # high plus low side at 2.7 V and 85 C
+theta = 40.5
+
+["LSM6DS3TR-C"]
+symbol = "Sensor_Motion:LSM6DS3"
+lcsc = "C967633"
+maker = "STMicroelectronics"
+seen = "jlc"
+about = "Accelerometer and gyroscope, I2C or SPI, 1.71-3.6 V, LGA-14"
+amps = 0.001
+
+[BSS138]
+symbol = "Transistor_FET:BSS138"
+lcsc = "C52895"
+maker = "onsemi"
+seen = "jlc"
+about = "N-channel MOSFET 50 V 0.22 A, opens below 1.5 V, leaks at most 100 nA at 30 V, SOT-23"
+
+[AON7421]
+symbol = "Transistor_FET:DMP3013SFV"
+footprint = "Package_SON:VSON-8_3.3x3.3mm_P0.65mm_NexFET"
+lcsc = "C115842"
+maker = "AOS"
+seen = "jlc"
+about = "P-channel MOSFET 20 V, 9 mohm at -2.5 V, 200 A pulsed, avalanche tested at 50 A, DFN 3.3x3.3. The symbol is of another maker with the same pins"
+rds = 0.009
+theta = 55.0
+idm = 200.0
+ias = 50.0
+
+[AO3401A]
+symbol = "Transistor_FET:AO3401A"
+lcsc = "C15127"
+maker = "AOS"
+seen = "jlc"
+about = "P-channel MOSFET 30 V 4 A, 85 mohm at -2.5 V, SOT-23"
+rds = 0.085
+theta = 125.0
+
+[AO3400A]
+symbol = "Transistor_FET:AO3400A"
+lcsc = "C20917"
+maker = "AOS"
+seen = "jlc"
+about = "N-channel MOSFET 30 V 5.7 A, 48 mohm at 2.5 V, SOT-23"
+
+["0466003.NRHF"]
+symbol = "Device:Fuse"
+footprint = "Fuse:Fuse_1206_3216Metric"
+lcsc = "C14165"
+maker = "Littelfuse"
+seen = "jlc"
+about = "3 A very fast 1206 fuse, melting I2t 0.576 A2s"
+amps = 3.0
+
+[PCM12SMTR]
+symbol = "Switch:SW_SPDT"
+footprint = "Button_Switch_SMD:SW_SPDT_PCM12"
+lcsc = "C221841"
+maker = "C&K"
+seen = "jlc"
+about = "Slide switch, terminal 2 common, lever towards terminal 1 connects 1-2"
+face = "S"
+amps = 0.3
+
+["A2001WR-S-2P"]
+symbol = "Connector_Generic_MountingPin:Conn_01x02_MountingPin"
+footprint = "Connector_JST:JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal"
+lcsc = "C225233"
+maker = "CJT"
+seen = "jlc"
+about = "JST PH compatible, 2 pins, 2 A, side entry"
+face = "S"
+amps = 2.0
+
+["S3B-ZR-SM4A-TF(LF)(SN)"]
+symbol = "Connector_Generic_MountingPin:Conn_01x03_MountingPin"
+footprint = "Connector_JST:JST_ZH_S3B-ZR-SM4A-TF_1x03-1MP_P1.50mm_Horizontal"
+lcsc = "C72591"
+maker = "JST"
+seen = "jlc"
+about = "JST ZH, 1.5 mm, 3 pins, 1 A with AWG 26, side entry"
+face = "S"
+amps = 1.0
+
+["S4B-ZR-SM4A-TF(LF)(SN)"]
+symbol = "Connector_Generic_MountingPin:Conn_01x04_MountingPin"
+footprint = "Connector_JST:JST_ZH_S4B-ZR-SM4A-TF_1x04-1MP_P1.50mm_Horizontal"
+lcsc = "C485354"
+maker = "JST"
+seen = "jlc"
+about = "JST ZH, 1.5 mm, 4 pins, 1 A with AWG 26, side entry"
+face = "S"
+amps = 1.0
+
+[RL1206FR-070R56L]
+symbol = "Device:R"
+footprint = "Resistor_SMD:R_1206_3216Metric"
+lcsc = "C327082"
+maker = "YAGEO"
+seen = "jlc"
+about = "0.56 ohm 1 % 250 mW 1206"
+watts = 0.25
+
+[FNR5040S2R2MT]
+symbol = "Device:L"
+footprint = "Inductor_SMD:L_Changjiang_FNR5040S"
+lcsc = "C167957"
+maker = "cjiang"
+seen = "jlc"
+about = "2.2 uH 25 mohm shielded inductor, 5 x 5 x 4 mm"
+henry = 2.2e-6
+isat = 4.2
+dcr = 0.025
 
 ["FNR5040S4R7MT"]
 symbol = "Device:L"
@@ -562,6 +816,7 @@ farad = 100e-6
 "220" = "C22962"
 "270" = "C22966"
 "330" = "C23138"
+"665" = "C23096"
 "390" = "C23151"
 "470" = "C23179"
 "499" = "C23065"
@@ -571,25 +826,31 @@ farad = 100e-6
 "2.2k" = "C4190"
 "2.4k" = "C22940"
 "3.3k" = "C22978"
+"2k" = "C22975"
 "4.7k" = "C23162"
+"6.8k" = "C23212"
 "5.1k" = "C23186"
 "10k" = "C25804"
+"18k" = "C25810"
 "12k" = "C22790"
 "12.1k" = "C22864"
 "15k" = "C22809"
 "20k" = "C4184"
 "22k" = "C31850"
+"220k" = "C22961"
 "27" = "C25190"
 "33k" = "C4216"
 "39k" = "C23153"
 "47k" = "C25819"
+"68k" = "C23231"
 "56k" = "C23206"
 "100k" = "C25803"
 "510k" = "C23192"
 "1M" = "C22935"
+"470k" = "C23178"
 
 [R0603.seen]
-jlc = ["10", "33", "49.9", "120", "220", "270", "390", "499", "680", "1k", "1.5k", "2.2k", "4.7k", "5.1k", "10k", "12.1k", "22k", "27", "1M"]
+jlc = ["10", "33", "49.9", "120", "220", "270", "390", "499", "680", "1k", "1.5k", "2.2k", "4.7k", "5.1k", "10k", "12.1k", "22k", "27", "1M", "470k"]
 
 [C0603]
 "12p" = "C38523"

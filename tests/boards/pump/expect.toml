@@ -1,0 +1,96 @@
+# What was asked for, as end-to-end tests. Written before board.py.
+# "A small board for a greenhouse: it measures soil moisture on two capacitive probes, air temperature and humidity, switches a 12 V water pump and a fan,
+#  reports over Wi-Fi, and runs from a 12 V adapter."
+
+[[path]]
+name = "Soil probe 1 reaches a converter that works beside Wi-Fi"
+from = "SOIL 1:OUT"
+to = "ESP32-S3-WROOM-1-N8R2:ADC1_IN?"
+
+[[path]]
+name = "Soil probe 2 reaches a converter that works beside Wi-Fi"
+from = "SOIL 2:OUT"
+to = "ESP32-S3-WROOM-1-N8R2:ADC1_IN?"
+
+[[path]]
+name = "Air sensor data"
+from = "AIR:SDA"
+to = "ESP32-S3-WROOM-1-N8R2:I2C?_SDA"
+
+[[path]]
+name = "Air sensor clock"
+from = "AIR:SCL"
+to = "ESP32-S3-WROOM-1-N8R2:I2C?_SCL"
+
+[[path]]
+name = "The processor switches the pump"
+from = "PUMP:-"
+to = "ESP32-S3-WROOM-1-N8R2:GPIO"
+
+[[path]]
+name = "The processor switches the fan"
+from = "FAN:-"
+to = "ESP32-S3-WROOM-1-N8R2:GPIO"
+
+[[volts]]
+name = "The probes run from 3.3 V, so their output cannot exceed what the converter stands"
+pin = "SOIL 1:3V3"
+net = "+3V3"
+
+[[path]]
+name = "It is programmed over USB"
+from = "USB-C:D+"
+to = "ESP32-S3-WROOM-1-N8R2:USB_D+"
+
+# What will be connected, in numbers, and who said so.
+
+[[outside]]
+at = "+12V 11.4-12.6V"
+what = "12 V adapter with a round 5.5 x 2.1 mm plug, plus in the middle"
+volts = [11.4, 12.6]
+amps = 5.0
+said = "assumed"
+why = "a smaller one collapses when pump and fan start together. Above 13.4 V the board stays dark, so no battery on a charger"
+
+[[outside]]
+at = "PUMP"
+what = "brushed 12 V pump"
+between = ["+", "-"]
+amps = 1.0
+start = 3.0
+seconds = 0.2
+coil = true
+said = "assumed"
+why = "a bigger pump needs another adapter and another limit"
+
+[[outside]]
+at = "FAN"
+what = "12 V fan with two wires"
+between = ["+", "-"]
+amps = 0.3
+start = 0.6
+seconds = 0.5
+coil = true
+said = "assumed"
+
+[[outside]]
+at = ["SOIL 1", "SOIL 2"]
+what = "capacitive soil probe for 3.3 V, on up to 2 m of cable"
+between = ["OUT", "GND"]
+signal = [0, 3.0]
+said = "assumed"
+why = "some versions need 5 V, and most come with another plug: put an XH plug on the cable, in the printed order"
+
+[[outside]]
+at = "AIR"
+what = "SHT4x sensor board on a Qwiic cable, away from this board, which warms itself"
+between = ["3V3", "GND"]
+amps = 0.1
+said = "assumed"
+
+[[outside]]
+at = "USB-C"
+what = "any USB port or charger, for programming"
+volts = [4.4, 5.5]
+amps = 0.5
+said = "standard"

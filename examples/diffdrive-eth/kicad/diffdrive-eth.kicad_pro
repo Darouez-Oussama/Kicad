@@ -130,26 +130,8 @@
         "schematic_color": "rgba(0, 0, 0, 0.000)"
       },
       {
-        "name": "Power_0.4mm",
-        "priority": 4,
-        "clearance": 0.132,
-        "track_width": 0.4,
-        "via_diameter": 0.5,
-        "via_drill": 0.3,
-        "diff_pair_width": 0.2,
-        "diff_pair_gap": 0.2,
-        "diff_pair_via_gap": 0.25,
-        "microvia_diameter": 0.3,
-        "microvia_drill": 0.1,
-        "bus_width": 12,
-        "wire_width": 6,
-        "line_style": 0,
-        "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "schematic_color": "rgba(0, 0, 0, 0.000)"
-      },
-      {
         "name": "Analog",
-        "priority": 5,
+        "priority": 4,
         "clearance": 0.132,
         "track_width": 0.2,
         "via_diameter": 0.5,
@@ -167,7 +149,7 @@
       },
       {
         "name": "Pair_90R",
-        "priority": 6,
+        "priority": 5,
         "clearance": 0.127,
         "track_width": 0.239,
         "via_diameter": 0.5,
@@ -185,7 +167,7 @@
       },
       {
         "name": "Pair_100R",
-        "priority": 7,
+        "priority": 6,
         "clearance": 0.127,
         "track_width": 0.178,
         "via_diameter": 0.5,
@@ -202,10 +184,10 @@
         "schematic_color": "rgba(0, 0, 0, 0.000)"
       },
       {
-        "name": "Power_0.6mm",
-        "priority": 8,
+        "name": "Power_0.8mm",
+        "priority": 7,
         "clearance": 0.132,
-        "track_width": 0.6,
+        "track_width": 0.8,
         "via_diameter": 0.5,
         "via_drill": 0.3,
         "diff_pair_width": 0.2,
@@ -220,10 +202,10 @@
         "schematic_color": "rgba(0, 0, 0, 0.000)"
       },
       {
-        "name": "Power_0.8mm",
-        "priority": 9,
+        "name": "Power_0.6mm",
+        "priority": 8,
         "clearance": 0.132,
-        "track_width": 0.8,
+        "track_width": 0.6,
         "via_diameter": 0.5,
         "via_drill": 0.3,
         "diff_pair_width": 0.2,
@@ -259,6 +241,22 @@
       {
         "netclass": "Power_1.5mm",
         "pattern": "VMOT"
+      },
+      {
+        "netclass": "Power_1.5mm",
+        "pattern": "VMOT_M"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/Power/VMOT_CUT"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/Power/VMOT_CUT_B"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/Power/VMOT_CUT_Z"
       },
       {
         "netclass": "Signal",
@@ -430,14 +428,6 @@
       },
       {
         "netclass": "Signal",
-        "pattern": "/Motors/MOTOR_TRIP_B"
-      },
-      {
-        "netclass": "Signal",
-        "pattern": "/Motors/MOTOR_TRIP_C"
-      },
-      {
-        "netclass": "Signal",
         "pattern": "MOTOR_TRIP"
       },
       {
@@ -522,6 +512,10 @@
       },
       {
         "netclass": "Power_0.3mm",
+        "pattern": "VBUS"
+      },
+      {
+        "netclass": "Power_0.3mm",
         "pattern": "VSYS"
       },
       {
@@ -589,12 +583,40 @@
         "pattern": "/Motors/RIGHT_M-"
       },
       {
-        "netclass": "Power_0.4mm",
-        "pattern": "VBUS"
+        "netclass": "Analog",
+        "pattern": "/MCU/NRST"
       },
       {
         "netclass": "Analog",
-        "pattern": "/MCU/NRST"
+        "pattern": "/Motors/MOTOR_TRIP_P"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Motors/MOTOR_TRIP_N"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Motors/MOTOR_TRIP_LIM"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Motors/MOTOR_OUT"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "MOTOR_AMPS"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Motors/MOTOR_TRIP_REF"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Motors/LEFT_SENSE_F"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Motors/RIGHT_SENSE_F"
       },
       {
         "netclass": "Analog",
@@ -633,16 +655,16 @@
         "pattern": "/Ethernet/ETH_RXN"
       },
       {
-        "netclass": "Power_0.6mm",
-        "pattern": "/Motors/LEFT_SENSE"
+        "netclass": "Power_0.8mm",
+        "pattern": "LEFT_SENSE"
+      },
+      {
+        "netclass": "Power_0.8mm",
+        "pattern": "RIGHT_SENSE"
       },
       {
         "netclass": "Power_0.6mm",
         "pattern": "VMOT_BRIDGE"
-      },
-      {
-        "netclass": "Power_0.8mm",
-        "pattern": "/Motors/RIGHT_SENSE"
       }
     ]
   },

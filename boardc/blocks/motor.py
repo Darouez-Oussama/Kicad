@@ -3,35 +3,68 @@ from .. import calc, catalogue
 from .base import C, R, add, at
 
 
-def _trip(b, mcu, u, vmotor, vs, amps, name, sheet):
-    """Overcurrent switch-off for a bridge that has none: a shunt in its supply, a transistor that sees 0.6 V across it, and the break input of the PWM timer.
+def _trip(b, mcu, u, vmotor, vs, amps, name, senses, sheet):
+    """Overcurrent switch-off for a bridge that has none. Two watchers pull the break input of the PWM timer low, without firmware:
 
-    The bulk capacitor and the flyback diodes sit in front of the shunt, so that nothing can feed a short past it."""
+    - an INA301 at a shunt in the supply sees what both bridges take, also when a motor lead touches ground. It knows its limit within 4 %
+    - one comparator at the sense resistor of each bridge sees what comes back through it, also when a motor lead touches the plus of the battery
+
+    Both motors start at the same moment, so the limit lies above two starting motors and below what the two bridges stand. A transistor that sees 0.6 V was here before, and its
+    spread from 2.5 to 3.8 A left no room for that. The bulk capacitor and the flyback diodes sit in front of the shunt, so that nothing can feed a short past it."""
     b.group("Motor overcurrent trip", sheet)
-    ohm, big = 0.2, b.nets[vmotor]
+    ohm, big, vdd = 0.02, b.nets[vmotor], str(mcu.vdd)
     b.net(vs, kind="power", v=(0, big.v[1]), amps=amps, dT=20, drop=0.05, weight=1.5, area=True)
-    rs = add(b, "R", "HoJLR2512-3W-200mR-1%", {"1": vmotor, "2": vs}, value="0.2 1% 3W", near=at(u, "4", 9, 5, mine="2", why="shunt at the bridge"), draws={vmotor: amps})
+    rs = add(b, "R", "FMF25FPJR020-LH", {"1": vmotor, "2": vs}, value="0.02 1% 2W", near=at(u, "4", 9, 5, mine="2", why="shunt at the bridge"), draws={vmotor: amps})
     rs.watts, rs.tol = amps ** 2 * ohm, 0.01
     b.nets[vs].source = (rs.ref, "2")
-    base, out, net = f"{name}_TRIP_B", f"{name}_TRIP_C", f"{name}_TRIP"
-    for n in (base, out):
-        b.net(n, v=(0, big.v[1]), weight=0.8)
-    q = add(b, "Q", "MMBT3906LT1G", {"E": vmotor, "B": base, "C": out}, near=[at(rs, "1", 5, 4, mine="2", why="sees the voltage of the shunt")])
-    R(b, "1k", vs, base, near=at(q, "1", 4, 4, mine="2"))
-    C(b, "4.7n", base, vmotor, near=at(q, "1", 4, 4))
-    R(b, "22k", out, net)
-    R(b, "10k", net, "GND")
-    b.net(net, v=(0, 3.5), weight=0.8)
-    add(b, "D", "BAT54S,215", {"1": "GND", "2": str(mcu.vdd), "3": net}, near=at(mcu.part, "@" + net, 9, 3, mine="3", why="clamp before the pin"), value="BAT54S")
-    # A silicon transistor needs 0.65 V +- 0.05 V at 25 C for the 0.2 mA of its load, 2 mV less for each kelvin.
-    hot, cold = b.ambient[1] + b.board_rise + 10, b.ambient[0]
-    lo, hi = (0.60 - 0.002 * (hot - 25)) / (ohm * 1.01), (0.70 + 0.002 * (25 - cold)) / (ohm * 0.99)
-    b.calc("Trip current, lowest", lo, "A", amps * 1.05, None, f"(0.60 V - 2 mV/K x {hot - 25:g} K) / 0.2 ohm", "above both motors at full load, so that it never trips in normal use")
-    b.calc("Trip current, highest", hi, "A", None, 4.0, f"(0.70 V + 2 mV/K x {25 - cold:g} K) / 0.2 ohm", "both bridges together at their 2 A limit")
-    b.calc("Time to switch off", 3 * 1e3 * 4.7e-9 * 1e6 + 3, "us", None, 100, "3 R C of the base filter + 3 us turn-off of the L298", "ST L298: 3 A for 100 us, not repetitive")
-    b.calc("Trip level at the pin at the lowest supply", (big.work or big.v)[0] * 10 / 32, "V", 0.7 * 3.366, None, "V x 10k / (10k + 22k)", "STM32 V_IH = 0.7 V_DD")
-    b.calc("Shunt heat", amps ** 2 * ohm, "W", None, 1.5, "I^2 R", "half of the 3 W rating")
-    b.note("Above about 3 A the transistor raises the break input of the PWM timer, which switches both enables off without firmware. Set BKE, BKP = 1, AOE = 0, and re-arm by hand.")
+    high, low, limit, net = f"{name}_TRIP_P", f"{name}_TRIP_N", f"{name}_TRIP_LIM", f"{name}_TRIP"
+    for n in (high, low):
+        b.net(n, kind="analog", v=(0, big.v[1]), weight=0.8)
+    b.net(limit, kind="analog", v=(0, 1.5), weight=0.8)
+    q = add(b, "U", "INA301A1IDGKR", {"IN+": high, "IN-": low, "LIMIT": limit, "RESET": "GND", "VS": vdd, "~{ALERT}": net, "GND": "GND", "OUT": f"{name}_OUT"}, value="INA301A1", draws={vdd: 0.001},
+            near=[at(rs, "1", 6, 4, mine="IN+", why="sees the voltage of the shunt")])
+    R(b, "10", vmotor, high, near=at(rs, "1", 4, 4, why="taken at the pad of the shunt"))
+    R(b, "10", vs, low, near=at(rs, "2", 4, 4, why="taken at the pad of the shunt"))
+    C(b, "100n", high, low, near=at(q, "IN+", 3, 4, why="keeps the spikes of the capacitors in the motors out"))
+    C(b, "100n", vdd, near=at(q, "VS", 3, 5))
+    R(b, "18k", limit, "GND", near=at(q, "LIMIT", 4, 4))
+    R(b, "10k", vdd, net)
+    b.net(net, v=(0, b.nets[vdd].v[1]), weight=0.8)
+    # 80 uA +- 1 % through 18k +- 1 %, less or more 3.5 mV of the comparator, through a gain of 20 and a shunt of 20 mohm +- 1 %. The filter resistors take up to 1 % of the gain.
+    lo, hi = (79.2e-6 * 18e3 * 0.99 - 3.5e-3) / 20.02 / (ohm * 1.01) - 6e-3, (80.8e-6 * 18e3 * 1.01 + 3.5e-3) / (20 * 0.99) / (ohm * 0.99) + 6e-3
+    b.calc("Trip current, lowest", lo, "A", amps * 1.05, None, "(79.2 uA x 17.8k - 3.5 mV) / 20 / 0.0202 ohm", "above both motors at full load, so that it never trips in normal use")
+    b.calc("Trip current, highest", hi, "A", None, 4.0, "(80.8 uA x 18.2k + 3.5 mV) / 19.8 / 0.0198 ohm", "both bridges together at their 2 A limit")
+    b.calc("Time to switch off", 3 * 20 * 100e-9 * 1e6 + 1.5 + 3, "us", None, 100, "3 R C of the filter + 1.5 us of the INA301 + 3 us turn-off of the L298", "ST L298: 3 A for 100 us, not repetitive")
+    amps_, raw = f"{name}_AMPS", f"{name}_OUT"
+    b.net(raw, kind="analog", v=(0, 3.4), weight=0.8)
+    b.net(amps_, kind="analog", weight=0.8)
+    R(b, "1k", raw, amps_, near=at(q, "OUT", 4, 3))
+    C(b, "10n", amps_, near=at(mcu.part, "@" + amps_, 6, 3, why="filter at the converter pin"))
+    mcu.adc([amps_])
+    # each bridge by itself
+    ref = f"{name}_TRIP_REF"
+    b.net(ref, kind="analog", v=(0, 0.5), weight=0.8)
+    wires = {}
+    for (sense, _), pads in zip(senses, (("1", "2", "3"), ("7", "6", "5"))):
+        b.net(f"{sense}_F", kind="analog", v=(0, 1), weight=0.8)
+        wires.update({pads[0]: net, pads[1]: f"{sense}_F", pads[2]: ref})
+    k = add(b, "U", "LM2903DR2G", {**wires, "8": vdd, "4": "GND"}, value="LM2903", draws={vdd: 0.003}, near=[at(u, next(p for p, n in u.pins.items() if n == senses[0][0]), 16, 2, mine="2")])
+    for (sense, _), pad in zip(senses, ("2", "6")):
+        R(b, "2.2k", sense, f"{sense}_F")
+        C(b, "4.7n", f"{sense}_F", near=at(k, pad, 4, 4))
+    C(b, "100n", vdd, near=at(k, "8", 3, 5))
+    R(b, "10k", vdd, ref, near=at(k, "3", 6, 3, mine="2"))
+    R(b, "665", ref, "GND", near=at(k, "3", 6, 3))
+    C(b, "100n", ref, near=at(k, "3", 5, 3))
+    z, a = 0.665, 0.1
+    one, other = ((3.234 * z * 0.99 / (z * 0.99 + 10 * 1.01) - 16.1e-3) / (a * 1.01), (3.366 * z * 1.01 / (z * 1.01 + 10 * 0.99) + 16.1e-3) / (a * 0.99))
+    b.calc("Trip current of one bridge, lowest", one, "A", (amps - 0.05) / 2 * 1.5, None, "(3.234 V x 665 / 10.67k - 16 mV) / 0.101 ohm", "half as much again as the motor takes while it runs. 15 mV offset: onsemi LM393/D p. 3")
+    b.calc("Trip current of one bridge, highest", other, "A", None, 2.5, "(3.366 V x 665 / 10.67k + 16 mV) / 0.099 ohm", "ST L298 p. 3: 2 A DC, 2.5 A repetitive")
+    b.calc("Time to switch off one bridge", 3 * 2.2e3 * 4.7e-9 * 1e6 + 1.5 + 3, "us", None, 100, "3 R C of the filter + 1.5 us of the comparator + 3 us turn-off of the L298", "ST L298: 3 A for 100 us, not repetitive")
+    b.guard(net, 0.3 * 3.234, 36e-6, falls=True)
+    b.calc("Shunt heat", amps ** 2 * ohm, "W", None, 1.0, "I^2 R", "half of the 2 W rating")
+    b.note("Above 1.8 to 2.3 A in one bridge, or 3.4 to 3.8 A in both, the break input of the PWM timer goes low and switches both enables off without firmware. Set BKE = 1, BKP = 0, AOE = 0, and re-arm by hand. "
+           f"{amps_} tells the current of both bridges, 0.4 V for each ampere. If it is much more than the two sense resistors say, a motor lead touches ground. Let the firmware ramp the speed: a motor that is reversed at full speed takes much more than at the start, and one trip stops both.")
     # the battery, which the chip cannot see while it runs from USB
     sense = f"{vmotor}_SENSE"
     b.net(sense, kind="analog", v=(0, 3.5), weight=0.7)
@@ -86,7 +119,7 @@ def l298(b, mcu, vmotor, v5, amps, names=("LEFT", "RIGHT"), edge="N", slide=(), 
     cap = catalogue.part("EEHZA1V101P")
     add(b, "C", "EEHZA1V101P", {"1": vmotor, "2": "GND"}, value="100u 35V", near=at(u, "4", 18, 3, why="takes the PWM ripple"))
     b.calc("Ripple current of the bridge's capacitor", 2 * amps * 0.5, "A", None, 0.6 * cap["ripple"], "2 x I / 2: both motors in phase at half duty, all of it from the capacitor", f"{cap['about']}, about 60 % of that at {pwm_khz} kHz")
-    trip = _trip(b, mcu, u, vmotor, vs, 2 * amps + 0.05, names[0].rpartition("_")[0] + "MOTOR", sheet)
+    trip = _trip(b, mcu, u, vmotor, vs, 2 * amps + 0.05, names[0].rpartition("_")[0] + "MOTOR", [(sig[n]["sense"], n) for n in names], sheet)
     outs, enables = [], []
     for i, n in enumerate(names):
         q = sig[n]
@@ -116,8 +149,7 @@ def l298(b, mcu, vmotor, v5, amps, names=("LEFT", "RIGHT"), edge="N", slide=(), 
         mcu.io(q["fwd"], q["rev"])
     k2 = catalogue.part("0466002.NRHF")
     b.calc("Motor fuse loading", amps / k2["amps"], "", None, 0.75, "I / I_rated", "Littelfuse: run at 75 % or less at 25 C")
-    b.note("A fast 2 A fuse in every motor lead keeps a shorted lead from burning. The bridge itself is saved by the trip at its supply, because a lead that touches ground takes "
-           "a path the sense resistors do not see. Stall is for the firmware: let the converter's watchdog switch the enables off above 2 A.")
+    b.note("A fast 2 A fuse in every motor lead keeps a shorted lead from burning. The bridge itself is saved by the trip.")
     pwr = amps ** 2 * 0.1
     b.calc("Sense resistor heat", pwr, "W", None, 1.0, "I^2 R", "half of the 2 W rating")
     b.calc("Sense voltage", amps * 0.1, "V", None, 2.0, "I R", "ST L298: V_sens up to 2.3 V")
@@ -128,6 +160,75 @@ def l298(b, mcu, vmotor, v5, amps, names=("LEFT", "RIGHT"), edge="N", slide=(), 
     mcu.pwm("motor PWM", enables, trip=trip)
     mcu.adc([sig[n]["adc"] for n in names])
     return u, outs
+
+
+def drv8833(b, mcu, vm, vdd, names=("LEFT", "RIGHT"), khz=20, edge="S", slides=(((), ()), ((), ())), sheet="Motors"):
+    """Two small gear motors and their encoders. A 3-pin plug for each motor and a 4-pin plug for each encoder: ready-made 6-way cables for such motors come in several pin
+    orders, and one that fits would put a motor output on the encoder. They are JST ZH with 1.5 mm pitch, because a 2-pin battery
+    plug (JST PH, 2 mm) can be pushed into a wider PH socket, and there it puts -4 V on the motor driver. MOSFETs lose a tenth of what an L298N loses, and the chip ends every short by itself.
+
+    The current limit is 0.2 V across the sense resistor: 0.36 A for each motor, 0.43 A at most, whatever the firmware does."""
+    k, rs = catalogue.part("DRV8833PWPR"), catalogue.part("RL1206FR-070R56L")
+    b.group("DRV8833 dual H-bridge", sheet)
+    ohm, top = 0.56, 0.24 / 0.56
+    pins = {"VM": vm, "GND": "GND", "VINT": "DRV_VINT", "VCP": "DRV_VCP", "~{SLEEP}": "MOTOR_EN", "~{FAULT}": "MOTOR_FAULT_N"}
+    sig = []
+    for n, h in zip(names, "AB"):
+        q = dict(a=f"{n}_M+", b=f"{n}_M-", s=f"{n}_ISEN", i1=f"{n}_IN1", i2=f"{n}_IN2")
+        pins.update({f"{h}OUT1": q["a"], f"{h}OUT2": q["b"], f"{h}ISEN": q["s"], f"{h}IN1": q["i1"], f"{h}IN2": q["i2"]})
+        for m in (q["a"], q["b"]):
+            b.net(m, kind="switch", v=(-0.5, 5.0), amps=top, dT=20, edge_ns=180, weight=1.0)
+        b.net(q["s"], kind="power", v=(0, 0.3), amps=top, dT=20, drop=0.02, weight=1.5)
+        for m in (q["i1"], q["i2"]):
+            b.net(m, edge_ns=5)
+        sig.append(q)
+    b.net("DRV_VCP", kind="analog", v=(0, 10), weight=1.0)
+    b.net("DRV_VINT", kind="analog", v=(0, 5), weight=1.0)
+    u = add(b, "U", "DRV8833PWPR", pins, draws={vm: 2 * top}, gap=0.4)
+    C(b, "10u", vm, near=at(u, "VM", 3, 10, why="switching loop"))
+    C(b, "10u", vm, near=at(u, "VM", 8, 4, why="takes the PWM ripple"))
+    C(b, "10n", "DRV_VCP", vm, near=at(u, "VCP", 3, 8))
+    C(b, "2.2u", "DRV_VINT", near=at(u, "VINT", 3, 8))
+    R(b, "100k", "MOTOR_EN", "GND")
+    R(b, "10k", vdd, "MOTOR_FAULT_N")
+    for h, q in zip("AB", sig):
+        r = add(b, "R", "RL1206FR-070R56L", {"1": q["s"], "2": "GND"}, value="0.56 1%", near=at(u, f"{h}ISEN", 4, 6), draws={q["s"]: top})
+        r.watts, r.tol = top ** 2 * ohm, 0.01
+        for net, pin in ((q["a"], f"{h}OUT1"), (q["b"], f"{h}OUT2"), (q["s"], f"{h}ISEN")):
+            b.nets[net].source = (u.ref, pin)
+    heat = 2 * top ** 2 * k["rds"] + 0.02
+    u.watts = heat
+    for q in sig:
+        for m in (q["a"], q["b"]):
+            b.gives(m, 0.16 / ohm, "0.16 V across 0.56 ohm, the lowest corner of its current limit")
+    b.calc("Motor current limit, lowest", 0.16 / ohm, "A", 0.25, None, "0.16 V / 0.56 ohm", "TI SLVSAR1E p. 7", why="what a small gear motor needs to start")
+    b.calc("Motor current limit, highest", top, "A", None, 1.0, "0.24 V / 0.56 ohm", "TI SLVSAR1E p. 7. The bridge stands 1.5 A")
+    b.calc("Motor plug current", top, "A", None, catalogue.part("S3B-ZR-SM4A-TF(LF)(SN)")["amps"] * 0.6, "the highest current limit", "JST ZH: 1 A with AWG 26, takes AWG 32 to 26, so 60 % used")
+    b.calc("Sense resistor heat", top ** 2 * ohm, "W", None, rs["watts"] * 0.6, "I^2 R", "60 % of the 250 mW rating")
+    b.calc("DRV8833PWPR junction", calc.junction(b.ambient[1] + b.board_rise, heat, k["theta"]), "C", None, 125, "T_ambient + board rise + 2 I^2 R_DS(on) theta_JA", "TI SLVSAR1E p. 5 and 6")
+    b.calc("Motor supply at the lowest cell voltage", b.nets[vm].v[0], "V", k["vm"][0], None, "cell minus all drops", "TI SLVSAR1E p. 5")
+    b.note(f"Speed: PWM of {khz} kHz on IN1 or IN2, the other one low. Both motors stop when MOTOR_EN is low, which it is until firmware raises it. MOTOR_FAULT_N low: short, overload or heat.")
+    b.note("Solder 100 nF across each motor, at the motor, against the noise of its brushes. The third pin of its plug is for the motor case or a shield.")
+    mcu.pwm("motor PWM", [m for q in sig for m in (q["i1"], q["i2"])])
+    mcu.io("MOTOR_EN", quiet=True)
+    mcu.io("MOTOR_FAULT_N")
+    for n, q, slide in zip(names, sig, slides):
+        b.group(f"{n.title()} motor and encoder", sheet)
+        raw = [f"{n}_ENC_A_IN", f"{n}_ENC_B_IN"]
+        add(b, "J", "S3B-ZR-SM4A-TF(LF)(SN)", {"1": q["a"], "2": q["b"], "3": "GND", "MP": "GND"}, edge=edge, slide=slide[0], labels={"1": "M+", "2": "M-", "3": "GND"},
+            value=f"{n} MOTOR", draws={q["a"]: top, q["b"]: top})
+        j = add(b, "J", "S4B-ZR-SM4A-TF(LF)(SN)", {"1": vdd, "2": raw[0], "3": raw[1], "4": "GND", "MP": "GND"}, edge=edge, slide=slide[1],
+                labels={"1": "3V3", "2": "A", "3": "B", "4": "GND"}, value=f"{n} ENC", draws={vdd: 0.02})
+        for net, pin in zip(raw, "23"):
+            out = net[:-3]
+            b.net(net, v=(0, 3.4), weight=0.8)
+            R(b, "10k", vdd, net, near=at(j, pin, 12, 1.5, mine="2"))
+            R(b, "1k", net, out, near=at(j, pin, 14, 1.5))
+            C(b, "1n", out, near=at(mcu.part, "@" + out, 8, 2, why="filter at the processor"))
+            mcu.io(out)
+    corner = calc.rc_corner(11e3, 1e-9)
+    b.calc("Encoder filter corner", corner / 1000, "kHz", 7.5, 200, "1 / (2 pi (R_pullup + R) C)", "2.5 x 3 kHz: 12 pulses at 15 000 turns a minute", why="slowest case: open-collector encoder on the pull-up")
+    return u
 
 
 class Schmitt:

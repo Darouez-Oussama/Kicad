@@ -1,0 +1,455 @@
+(kicad_sch
+	(version 20250114)
+	(generator "boardc")
+	(generator_version "10.0")
+	(uuid "919c2292-c20c-5471-8ef5-7f8aeabaf3af")
+	(paper "A4")
+	(title_block
+		(title "Pocket robot controller")
+		(rev "A")
+		(company "")
+		(comment 1 "Generated from board.py by boardc. Edit board.py, not this drawing.")
+	)
+	(lib_symbols)
+	(text "Pocket robot controller"
+		(exclude_from_sim no)
+		(at 25.4 25.4 0)
+		(effects
+			(font
+				(size 4 4)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "b7c0cb94-1716-5b52-8b3a-0c977e5d1aeb")
+	)
+	(sheet
+		(at 25.4 38.1)
+		(size 76.2 13.97)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 241 245 249 1)
+		)
+		(uuid "014586ac-9ad5-5886-a940-967198adb63b")
+		(property "Sheetname" "Mechanical"
+			(at 25.4 37.4 0)
+			(effects
+				(font
+					(size 1.8 1.8)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "pocket-robot-mechanical.kicad_sch"
+			(at 25.4 52.67 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "pocket-robot"
+				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af"
+					(page "2")
+				)
+			)
+		)
+	)
+	(text "Mechanical"
+		(exclude_from_sim no)
+		(at 27.94 43.1 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "31d9c2a5-fdf3-5c67-9681-9edcf9839c27")
+	)
+	(sheet
+		(at 25.4 64.77)
+		(size 76.2 24.13)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 241 245 249 1)
+		)
+		(uuid "1f4065f1-08ec-580d-b431-776fc0bd33e4")
+		(property "Sheetname" "Power"
+			(at 25.4 64.07 0)
+			(effects
+				(font
+					(size 1.8 1.8)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "pocket-robot-power.kicad_sch"
+			(at 25.4 89.5 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "pocket-robot"
+				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af"
+					(page "3")
+				)
+			)
+		)
+	)
+	(text "Battery connector"
+		(exclude_from_sim no)
+		(at 27.94 69.77 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "75a52fd9-5b95-598c-8d04-6afe720db89c")
+	)
+	(text "Charger, 0.4 A"
+		(exclude_from_sim no)
+		(at 27.94 72.77 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "ba8f6eba-7363-50d2-9204-103c27008c50")
+	)
+	(text "Power switch"
+		(exclude_from_sim no)
+		(at 27.94 75.77 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "0d2d45ee-4174-52c1-a65d-ebd7eb9341f9")
+	)
+	(text "3.3 V buck-boost, 0.65 A"
+		(exclude_from_sim no)
+		(at 27.94 78.77 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "294effc4-a2b9-5078-a1dd-dc103f1b9450")
+	)
+	(text "Battery measurement"
+		(exclude_from_sim no)
+		(at 27.94 81.77 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "fc5e4392-519b-5565-a6d6-3f52bba6f588")
+	)
+	(text "Test points"
+		(exclude_from_sim no)
+		(at 27.94 84.77 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "8811dbc2-02bc-50ee-8889-c62c3f6a2749")
+	)
+	(sheet
+		(at 25.4 101.6)
+		(size 76.2 13.97)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 241 245 249 1)
+		)
+		(uuid "ce812afd-9a12-5732-9482-84afe42d056d")
+		(property "Sheetname" "Interfaces"
+			(at 25.4 100.9 0)
+			(effects
+				(font
+					(size 1.8 1.8)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "pocket-robot-interfaces.kicad_sch"
+			(at 25.4 116.17 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "pocket-robot"
+				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af"
+					(page "4")
+				)
+			)
+		)
+	)
+	(text "USB-C device"
+		(exclude_from_sim no)
+		(at 27.94 106.6 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "40ff8c9c-4eca-548b-96d5-f85aa2d35e27")
+	)
+	(text "I2C connector (Qwiic)"
+		(exclude_from_sim no)
+		(at 27.94 109.6 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "510323bb-ad07-56b7-abdd-e989e58e6a50")
+	)
+	(sheet
+		(at 25.4 128.27)
+		(size 76.2 13.97)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 241 245 249 1)
+		)
+		(uuid "156f0dfd-d22d-5e50-a890-bc8986f72d50")
+		(property "Sheetname" "MCU"
+			(at 25.4 127.57 0)
+			(effects
+				(font
+					(size 1.8 1.8)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "pocket-robot-mcu.kicad_sch"
+			(at 25.4 142.84 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "pocket-robot"
+				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af"
+					(page "5")
+				)
+			)
+		)
+	)
+	(text "ESP32-S3 module"
+		(exclude_from_sim no)
+		(at 27.94 133.27 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "6bcd30f7-12cc-59f2-b19a-e2342b595b92")
+	)
+	(text "Status LED"
+		(exclude_from_sim no)
+		(at 27.94 136.27 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "e31a0767-8c8c-5703-967b-6219d42d7c82")
+	)
+	(sheet
+		(at 127 38.1)
+		(size 76.2 15.24)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 241 245 249 1)
+		)
+		(uuid "fbd3ef9d-1afc-5172-9ed4-7c28e8446b26")
+		(property "Sheetname" "Motors"
+			(at 127 37.4 0)
+			(effects
+				(font
+					(size 1.8 1.8)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "pocket-robot-motors.kicad_sch"
+			(at 127 53.94 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "pocket-robot"
+				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af"
+					(page "6")
+				)
+			)
+		)
+	)
+	(text "DRV8833 dual H-bridge"
+		(exclude_from_sim no)
+		(at 129.54 43.1 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "f38dc471-069d-548f-b97a-90b7dc5459dd")
+	)
+	(text "Left motor and encoder"
+		(exclude_from_sim no)
+		(at 129.54 46.1 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "3b15c99c-0db3-5f34-a131-cf45928a8ce6")
+	)
+	(text "Right motor and encoder"
+		(exclude_from_sim no)
+		(at 129.54 49.1 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "6b66c207-0900-565f-8748-702e5ab9d9ad")
+	)
+	(sheet
+		(at 127 66.04)
+		(size 76.2 13.97)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 241 245 249 1)
+		)
+		(uuid "7dfccba1-22a6-5447-8061-771a3852d51b")
+		(property "Sheetname" "Sensors"
+			(at 127 65.34 0)
+			(effects
+				(font
+					(size 1.8 1.8)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "pocket-robot-sensors.kicad_sch"
+			(at 127 80.61 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "pocket-robot"
+				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af"
+					(page "7")
+				)
+			)
+		)
+	)
+	(text "Motion sensor"
+		(exclude_from_sim no)
+		(at 129.54 71.04 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "972f208c-b8d9-50ea-963f-d916681c8bcd")
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)

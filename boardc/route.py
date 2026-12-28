@@ -307,6 +307,26 @@ def _conflicts(occ, path, kv, hist, bump):
 
 # --- the router --------------------------------------------------------------------------------------
 
+def cooling_pad(p, q):
+    """The pad under the middle of a chip. Any other pad would lose its solder down a via."""
+    return p.ref[0] == "U" and abs(q.x) < 0.4 and abs(q.y) < 0.4 and min(q.w, q.h) >= 1.4 and len(p.fp.pads) > 4
+
+
+def piercing(p, q, lim):
+    """Where the vias stand in an exposed pad, board coordinates. Empty for an ordinary pad."""
+    small = min(q.w, q.h) < 2.0
+    if q.kind != "smd" or small and not cooling_pad(p, q):
+        return []
+    pitch = 0.8 if small else 1.1
+    nx, ny = (min(4, max(1, int((s - 0.7) / pitch + 1e-6) + 1)) for s in (q.w, q.h))
+    out = []
+    for i in range(nx):
+        for j in range(ny):
+            x, y = turn(q.x + (i - (nx - 1) / 2) * pitch, q.y + (j - (ny - 1) / 2) * pitch, p.rot)
+            out.append((x + p.x, y + p.y))
+    return out
+
+
 class Router:
     def __init__(self, board, classes, planes, clearance=0.15, seed=1):
         """planes: {net: boolean raster of where its plane is, or True for everywhere}."""
@@ -335,6 +355,8 @@ class Router:
         self.code = {n: i + 1 for i, n in enumerate(board.nets)}
         self.fixed_vias, self.extra = [], []
         self.planes = {n: np.ones((self.ny, self.nx), np.bool_) if r is True else r for n, r in planes.items()}
+        self.necks, self.taboo = {}, None
+        self.areas = {}                                      # as KiCad will pour them, if somebody knows
         self.none = np.zeros((1, 1), np.bool_)
         self.buf = np.zeros((size // 4, 4), np.int32)
         self._obstacles()
@@ -365,9 +387,12 @@ class Router:
                 x0, y0, x1, y1 = p.metal
                 x, y = turn((x0 + x1) / 2, (y0 + y1) / 2, p.rot)
                 _stamp_pad(self.blk, self.hs, 0, x + p.x, y + p.y, x1 - x0, y1 - y0, 0.0, math.radians(p.rot), 0.05, self.code.get("GND", -1), self.ny, self.nx)
-            for poly in p.fp.keepouts:
+            for poly, sides, bans in p.fp.keepouts:
                 pts = [(p.x + turn(*c, p.rot)[0], p.y + turn(*c, p.rot)[1]) for c in poly]
-                self._polygon(pts, 0.1)
+                if len(sides) == 2 and "tracks" in bans:
+                    self._polygon(pts, 0.1)
+                else:                                  # often drawn close round the pads, which then have to be reached through its notches: exact, not by cells
+                    self._forbid(pts, sides if "tracks" in bans else (), "vias" in bans)
         for poly in b.keepouts:
             self._polygon(poly, 0.0)
         yy, xx = np.mgrid[0:self.ny, 0:self.nx] * G
@@ -397,6 +422,26 @@ class Router:
             for _ in range(r):
                 z[1:] |= z[:-1].copy(); z[:-1] |= z[1:].copy(); z[:, 1:] |= z[:, :-1].copy(); z[:, :-1] |= z[:, 1:].copy()
             self.blk[k][:, z] = -1
+
+    def _forbid(self, pts, sides, vias):
+        """No track edge, or no via edge, inside this polygon."""
+        far = max([*self.hs, self.b.stack.limits["via"] / 2]) + G
+        x0, x1, y0, y1 = min(q[0] for q in pts) - far, max(q[0] for q in pts) + far, min(q[1] for q in pts) - far, max(q[1] for q in pts) + far
+        win = np.s_[max(0, int(y0 / G)):min(self.ny, int(y1 / G) + 2), max(0, int(x0 / G)):min(self.nx, int(x1 / G) + 2)]
+        yy, xx = np.mgrid[win] * G
+        d, inside = np.full(xx.shape, 1e9), np.zeros(xx.shape, bool)
+        for (ax, ay), (bx, by) in zip(pts, pts[1:] + pts[:1]):
+            dx, dy = bx - ax, by - ay
+            t = np.clip(((xx - ax) * dx + (yy - ay) * dy) / max(dx * dx + dy * dy, 1e-12), 0, 1)
+            d = np.minimum(d, np.hypot(xx - ax - t * dx, yy - ay - t * dy))
+            if dy:
+                inside ^= ((ay > yy) != (by > yy)) & (xx < (yy - ay) * dx / dy + ax)
+        d[inside] = 0
+        for k, h in enumerate(self.hs):
+            for side in sides:
+                self.blk[k][side][win][d < h] = -1
+        if vias:
+            self.novia[win][d < self.b.stack.limits["via"] / 2] = True
 
     # --- cells -----------------------------------------------------------------------------------
     def cell(self, x, y):
@@ -711,12 +756,30 @@ class Router:
         self.novia[box] = True
 
     def _route(self, w, pres, hard):
+        own = self.necks.get(w["net"])                       # its own vias do not cut an area
+        if own is not None:
+            self.novia[own] = self.taboo[own]
         self._route_inner(w, pres, hard)
         for box, old in reversed(w.pop("_nv", [])):
             self.novia[box] = old
+        if own is not None:
+            self.novia[own] = True
+
+    def narrow(self, areas, half=1.1):
+        """Take the areas as they will be poured. Where one is narrower than two vias of others side by side, only its own may stand."""
+        from scipy.ndimage import distance_transform_edt, maximum_filter
+        self.areas, self.taboo = areas, self.novia.copy()
+        for net, a in areas.items():
+            if a.any():
+                inside = distance_transform_edt(a) * G                       # distance to the rim; the ridge of a corridor holds its half width
+                r = int(half / G)
+                wide = maximum_filter(np.where(inside >= half, 1, 0).astype(np.uint8), size=2 * r + 1) > 0
+                self.necks[net] = a & ~wide
+        for neck in self.necks.values():
+            self.novia |= neck
 
     def _route_inner(self, w, pres, hard):
-        w["paths"], w["segs"], w["vias"], w["open"] = [], [], [], 0
+        w["paths"], w["segs"], w["vias"], w["open"], w["ashore"] = [], [], [], 0, []
         if w["kind"] == "trunk":
             return self._route_trunk(w, pres, hard)
         if w["kind"] == "plane":
@@ -827,6 +890,7 @@ class Router:
                     w["vias"] += v
                 w["paths"].append(path)
                 w["vias"].append((x, y))
+                w["ashore"].append((x, y))                   # the other vias are layer changes of a track
                 cells[r] += [tuple(q[:3]) for q in path]
                 self._no_more_vias(w, x, y)
                 hit += 1
@@ -867,7 +931,7 @@ class Router:
         # last pass: hard obstacles only, shortest path, and anything that cannot be legal stays open
         for w in self.wires:
             self._lift(w)
-            keep = {k: w.get(k) for k in ("paths", "segs", "vias", "open", "line", "sense", "twisted", "joints")}
+            keep = {k: w.get(k) for k in ("paths", "segs", "vias", "open", "ashore", "line", "sense", "twisted", "joints")}
             clean = not any(_conflicts(self.occ, p, w["kv"], self.flat, 0) for p in w["paths"])
             w.pop("lost", None)
             if w["kind"] != "trunk" or not clean:
@@ -877,11 +941,88 @@ class Router:
             self._drop(w)
         self.history = history
         self._last_mile(log, time.time(), extra)
+        self._mainland(log, extra)
         left = sum(w["open"] for w in self.wires)
-        log(f"routing: {len(self.wires)} nets, {left} connections open, {time.time() - t0:.0f} s, overlaps per round {history}")
+        names = sorted({w["net"] for w in self.wires if w["open"]})
+        log(f"routing: {len(self.wires)} nets, {left} connections open{' (' + ', '.join(names[:8]) + ')' if names else ''}, {time.time() - t0:.0f} s, overlaps per round {history}")
         return left
 
-    STATE = ("paths", "segs", "vias", "open", "line", "sense", "twisted", "joints", "lost")
+    def _filled(self, net, more=()):
+        """The area of a supply on its inner layer as it will be filled: its share, less a ring round everything that passes through. Returns (pieces, numbered from 1; 0 is no copper)."""
+        from PIL import Image, ImageDraw
+        from scipy import ndimage
+        lim, keep = self.b.stack.limits, 0.2                 # the clearance that pcb.zone() asks for, and as thin as it may get
+        img = Image.new("L", (self.nx, self.ny), 0)
+        d = ImageDraw.Draw(img)
+
+        def ring(x, y, r):
+            r = (r + keep) / G
+            d.ellipse([x / G - r, y / G - r, x / G + r, y / G + r], fill=1)
+        for w in self.wires:
+            if w["net"] != net:
+                for x, y in w["vias"]:
+                    ring(x, y, w["cls"].via / 2)
+        for n, x, y in [*self.pierced, *(("GND", x, y) for x, y, _ in more)]:
+            if n != net:
+                ring(x, y, lim["via"] / 2)
+        for p in self.b.parts.values():
+            for q in p.fp.pads:
+                if q.kind != "smd" and p.pins.get(q.number) != net:
+                    x, y = turn(q.x, q.y, p.rot)
+                    ring(p.x + x, p.y + y, max(q.w, q.h) / 2)
+        free = self.areas.get(net, self.planes[net]) & (np.array(img) == 0)
+        thick = ndimage.binary_opening(free, structure=np.ones((3, 3), bool), iterations=max(1, int(round(0.1 / G))))
+        return ndimage.label(thick)[0]
+
+    def _mainland(self, log, extra, laps=5):
+        """Vias of other nets can cut a supply area in pieces, although each of its own vias stands inside it. What is not on the main piece gets another way to it."""
+        whole = {n: m for n, m in self.planes.items() if n != "GND"}
+        for lap in range(laps + 1):
+            lost = []
+            for w in (w for w in self.wires if w["kind"] == "plane" and w["net"] in whole and w.get("ashore")):
+                self.planes[w["net"]] = whole[w["net"]]
+                part = self._filled(w["net"])
+                spots = [part[self.cell(x, y)] for x, y in w["ashore"]]
+                on = [k for k in spots if k]
+                main = max(set(on), key=on.count) if on else 0
+                if any(k != main for k in spots) or not main:
+                    lost.append((w, whole[w["net"]] & (part == main) if main else whole[w["net"]], sum(k != main for k in spots)))
+            if not lost:
+                return
+            if lap == laps:
+                for w, _, n in lost:                         # honest: KiCad would find it too
+                    w["open"] += n
+                    w.setdefault("lost", []).append(f"{n} vias beside the main area of {w['net']}")
+                return
+            log("  supply areas: " + ", ".join(f"{n} vias of {w['net']} beside its main piece" for w, _, n in lost))
+            for w, land, _ in lost:
+                self.planes[w["net"]] = land
+                self._redo(w)
+            if any(w["open"] for w in self.wires):
+                self._last_mile(log, time.time(), extra)
+
+    def _harmless(self, spots):
+        """Ground vias that leave every supply area in one piece."""
+        rails = [w for w in self.wires if w["kind"] == "plane" and w["net"] != "GND" and w.get("ashore")]
+
+        def whole(vias):
+            for w in rails:
+                part = self._filled(w["net"], vias)
+                if len({part[self.cell(x, y)] for x, y in w["ashore"]} | {-1}) != 2:
+                    return False
+            return True
+        if not rails or not whole([]) or whole(spots):       # nothing to lose, already lost, or no harm
+            return spots
+        keep, todo = [], [spots]
+        while todo:                                          # halves, until the ones that cut are alone
+            some = todo.pop()
+            if whole(keep + some):
+                keep += some
+            elif len(some) > 1:
+                todo += [some[len(some) // 2:], some[:len(some) // 2]]
+        return keep
+
+    STATE = ("paths", "segs", "vias", "open", "ashore", "line", "sense", "twisted", "joints", "lost")
 
     def _save(self, wires):
         return [(w, {k: w.get(k) for k in self.STATE}) for w in wires]
@@ -1005,24 +1146,17 @@ class Router:
                 if any(q.number == num and q.kind == "thru_hole" for q in p.fp.pads):
                     continue                           # the footprint brings its own thermal holes
                 for q in p.fp.pads:
-                    if q.number != num or q.kind != "smd" or min(q.w, q.h) < 2.0:
+                    if q.number != num:
                         continue
-                    pitch = 1.1
-                    nx, ny = max(1, int((q.w - 0.7) / pitch) + 1), max(1, int((q.h - 0.7) / pitch) + 1)
-                    nx, ny = min(nx, 4), min(ny, 4)
-                    for i in range(nx):
-                        for j in range(ny):
-                            u, v = q.x + (i - (nx - 1) / 2) * pitch, q.y + (j - (ny - 1) / 2) * pitch
-                            x, y = turn(u, v, p.rot)
-                            x, y = x + p.x, y + p.y
-                            cy, cx = self.cell(x, y)
-                            near = any(math.dist((x, y), (a, c)) < lim["drill"] + lim["hole_hole"] + 0.05 for _, a, c in self.pierced)
-                            if self.planes[net][cy, cx] and not near:
-                                self.pierced.append((net, x, y))
-                                m = int((lim["drill"] + lim["hole_hole"]) / G) + 1
-                                self.novia[max(0, cy - m):cy + m + 1, max(0, cx - m):cx + m + 1] = True
-                                for l in (0, 1):
-                                    _stamp_pad(self.blk, self.hs, l, x, y, lim["via"], lim["via"], lim["via"] / 2, 0.0, self.clr, self.code[net], self.ny, self.nx)
+                    for x, y in piercing(p, q, lim):
+                        cy, cx = self.cell(x, y)
+                        near = any(math.dist((x, y), (a, c)) < lim["drill"] + lim["hole_hole"] + 0.05 for _, a, c in self.pierced)
+                        if self.planes[net][cy, cx] and not near:
+                            self.pierced.append((net, x, y))
+                            m = int((lim["drill"] + lim["hole_hole"]) / G) + 1
+                            self.novia[max(0, cy - m):cy + m + 1, max(0, cx - m):cx + m + 1] = True
+                            for l in (0, 1):
+                                _stamp_pad(self.blk, self.hs, l, x, y, lim["via"], lim["via"], lim["via"] / 2, 0.0, self.clr, self.code[net], self.ny, self.nx)
         spots = {}
         for net, x, y in self.pierced:
             spots.setdefault(net, []).append((x, y))
@@ -1051,7 +1185,7 @@ class Router:
                 best = min(((math.hypot(dy, dx), y + dy, x + dx) for dy in range(-12, 13, 3) for dx in range(-12, 13, 3) if free(y + dy, x + dx)), default=None)
                 if best:
                     put(best[1], best[2], "stitching")
-        return out
+        return self._harmless(out)
 
     def result(self):
         """(tracks, vias) as real copper."""

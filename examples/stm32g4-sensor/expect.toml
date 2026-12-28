@@ -47,3 +47,35 @@ to = "STM32G431CBT6:I2C?_SDA"
 name = "I2C clock"
 from = "QWIIC:SCL"
 to = "STM32G431CBT6:I2C?_SCL"
+
+# What will be connected, in numbers, and who said so.
+
+[[outside]]
+at = "VIN 9-14.5V"
+what = "12 V adapter or a lead battery that is not being charged"
+volts = [9.0, 14.5]
+amps = 1.0
+said = "assumed"
+
+[[outside]]
+at = ["AIN1/AIN2", "AIN3/AIN4"]
+what = "sensors with a 0 to 10 V output"
+said = "assumed"
+
+[[outside]]
+at = "CAN"
+what = "a CAN or CAN FD bus with other nodes on it"
+said = "standard"
+
+[[outside]]
+at = "QWIIC"
+what = "sensor boards on one short Qwiic cable"
+between = ["3V3", "GND"]
+amps = 0.1
+said = "assumed"
+why = "each brings its own pull-ups: one or two boards, not five"
+
+[[outside]]
+at = "SWD"
+what = "a debug probe with 3.3 V levels"
+said = "standard"

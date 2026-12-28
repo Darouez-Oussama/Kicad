@@ -45,18 +45,18 @@ def pin_pitch(p):
 
 
 def printable(p):
-    """1 mm letters need at least this much room per pin. Finer connectors get their name only."""
-    return bool(p.labels) and pin_pitch(p) >= 1.6
+    """1 mm letters, turned if they are long, and 0.4 mm between two of them. Finer connectors get their name only."""
+    return bool(p.labels) and pin_pitch(p) >= 1.4
 
 
-def _rects(p):
+def _rects(p, names=True):
     """Courtyard rectangles of a part, plus room for the legend of a connector."""
     out = list(_court(p.fp))
-    if printable(p):
+    if printable(p) and (names or len(p.labels) > 1):
         at = [(q.x, q.y) for q in p.fp.pads if q.number in p.labels]
         x0, y0, x1, y1 = p.fp.court
         wide = max(len(t) for t in p.labels.values()) * 0.95
-        deep = 1.8 if wide < pin_pitch(p) - 0.2 else wide + 0.6
+        deep = 1.8 if len(at) > 1 and wide < pin_pitch(p) - 0.2 else wide + 0.6          # a test point has its whole name beside it
         u0, u1, v0, v1 = min(a[0] for a in at) - 1, max(a[0] for a in at) + 1, min(a[1] for a in at) - 1, max(a[1] for a in at) + 1
         out.append({"N": (u0, y0 - deep, u1, y0), "S": (u0, y1, u1, y1 + deep), "E": (x1, v0, x1 + deep, v1), "W": (x0 - deep, v0, x0, v1)}[label_side(p)])
     return out + _ink(p.fp)
@@ -135,7 +135,7 @@ def _cross(a, b, c, d, e, f, g, h):
 
 # Constant data and mutable state, as flat arrays so that numba can compile everything.
 Data = namedtuple("Data", "W H lockx locky rmask margin reach rects nrect gap pox poy nrm ppart net_off net_w net_mate quiet "
-                          "near apart ch_net ch_slot ch_first ch_n ch_k opt_pads opt_res edge span touch lane heads kids slot_net ray w_cross w_face w_over snap")
+                          "near apart ch_net ch_slot ch_first ch_n ch_k opt_pads opt_res edge span home touch lane heads kids slot_net ray w_cross w_face w_over snap")
 State = namedtuple("State", "X Y R net_pad pick pad_used res_used E nlen nface tx ty")
 
 
@@ -335,6 +335,13 @@ def _near(D, S, i):
 
 
 @njit(cache=True, nogil=True)
+def _home(D, S, i):
+    """Millimetres outside the area that the floor plan gives this part."""
+    h = D.home[i]
+    return 6.0 * (max(0.0, h[0] - S.X[i], S.X[i] - h[2]) + max(0.0, h[1] - S.Y[i], S.Y[i] - h[3]))
+
+
+@njit(cache=True, nogil=True)
 def _near_choice(D, S, c):
     """The part of the near cost that depends on which pins choice c uses."""
     s = 0.0
@@ -422,7 +429,7 @@ def _score(D, S):
         near += 2 * _lane_of_net(D, S, n)
     for i in range(len(S.X)):
         over += _overlap(D, S, i)
-        near += _near(D, S, i) + _rays_of_part(D, S, i)
+        near += _near(D, S, i) + _rays_of_part(D, S, i) + 2 * _home(D, S, i)
     return np.array([wire + D.w_face * face + D.w_cross * cr / 2 + D.w_over * over / 2 + near / 2, length, cr / 2, face, over / 2, near / 2])
 
 
@@ -434,7 +441,7 @@ def _refresh(D, S):
 
 @njit(cache=True, nogil=True)
 def _own(D, S, i, wo):
-    return wo * _overlap(D, S, i) + _near(D, S, i) + _lanes_of_part(D, S, i) + _rays_of_part(D, S, i)
+    return wo * _overlap(D, S, i) + _near(D, S, i) + _home(D, S, i) + _lanes_of_part(D, S, i) + _rays_of_part(D, S, i)
 
 
 @njit(cache=True, nogil=True)
@@ -679,6 +686,18 @@ def edge_rotation(p):
     raise DesignError(p.ref)
 
 
+def _stick_out(p, rot, body):
+    """How far the part may reach over its edge: what it wants, but its pads stay on the board. The tabs of many plugs reach the front of their body."""
+    sx, sy = EDGE[p.edge]
+    front = max(sx * x + sy * y for x in (body[0], body[2]) for y in (body[1], body[3]))
+    copper = -1e9
+    for q in p.fp.pads:
+        x, y = turn(q.x, q.y, rot)
+        w, h = (q.w, q.h) if rot % 180 == 0 else (q.h, q.w)
+        copper = max(copper, sx * x + sy * y + (abs(sx) * w + abs(sy) * h) / 2)
+    return min(p.overhang, front - copper - 0.35)
+
+
 def solve(board, seconds=30, seeds=None, moves=None, log=print, weights=None, lap=0):
     """Place every part that is not fixed and decide every open pin choice. Returns good solutions, best first, with the best applied."""
     W, H = board.size
@@ -690,6 +709,7 @@ def solve(board, seconds=30, seeds=None, moves=None, log=print, weights=None, la
     X, Y, R = np.zeros(P), np.zeros(P), np.zeros(P, np.int64)
     lockx, locky, edge = np.zeros(P, np.bool_), np.zeros(P, np.bool_), np.full(P, 9, np.int64)
     span = np.zeros((P, 2))
+    home = np.array([board.homes.get(p.ref, (0.0, 0.0, W, H)) for p in parts], float)
     rmask, margin, gap, reach = np.zeros(P, np.int64), np.full(P, 0.6), np.zeros(P), np.zeros(P)
     rl = [_rects(p) for p in parts]
     rects = np.zeros((P, max(map(len, rl)), 4, 4))
@@ -728,15 +748,16 @@ def solve(board, seconds=30, seeds=None, moves=None, log=print, weights=None, la
             x0, x1 = sorted((bx[0][0], bx[1][0]))
             y0, y1 = sorted((bx[0][1], bx[1][1]))
             edge[i] = "NESW".index(p.edge)
+            over = _stick_out(p, rot, (x0, y0, x1, y1))
             if p.edge in "NS":
                 locky[i] = True
-                Y[i] = -p.overhang - y0 if p.edge == "N" else H + p.overhang - y1
+                Y[i] = -over - y0 if p.edge == "N" else H + over - y1
                 lo, hi = span[i] = p.slide or (0, W)
                 X[i] = (lo + hi) / 2
                 lockx[i] = hi - lo < 0.01
             else:
                 lockx[i] = True
-                X[i] = -p.overhang - x0 if p.edge == "W" else W + p.overhang - x1
+                X[i] = -over - x0 if p.edge == "W" else W + over - x1
                 lo, hi = span[i] = p.slide or (0, H)
                 Y[i] = (lo + hi) / 2
                 locky[i] = hi - lo < 0.01
@@ -857,7 +878,7 @@ def solve(board, seconds=30, seeds=None, moves=None, log=print, weights=None, la
     D = Data(W, H, lockx, locky, rmask, margin, reach, rects, np.array([len(q) for q in rl], np.int64), gap, np.array(pox), np.array(poy),
              np.array(nrm, float), ppart, np.array(off, np.int64), np.array(weight), mate, np.array(quiet, np.bool_), near, apart,
              ch_net, ch_slot, np.array(first, np.int64), np.array([len(c.options) for c in cs], np.int64),
-             np.array([len(c.nets) for c in cs], np.int64), opt_pads, opt_res, edge, span, touch, np.array(lane), heads, kids, slot_net, ray, float(w["cross"]), float(w["face"]), float(w["over"]), 0.1)
+             np.array([len(c.nets) for c in cs], np.int64), opt_pads, opt_res, edge, span, home, touch, np.array(lane), heads, kids, slot_net, ray, float(w["cross"]), float(w["face"]), float(w["over"]), 0.1)
     kmaxn = max(np.diff(D.net_off)) if N else 1
 
     def fresh():
@@ -895,6 +916,7 @@ def solve(board, seconds=30, seeds=None, moves=None, log=print, weights=None, la
                    picks=[[list(c.options[int(k)][0]), list(c.options[int(k)][2])] for c, k in zip(cs, S.pick)],
                    info={**info, **dict(zip(("cost", "length", "crossings", "facing", "overlap", "near"), (round(float(v), 2) for v in score)))})
         apply(board, sol)
+        settle(board, sol)
         clash = overlaps(board)
         if clash:
             worst = clash
@@ -925,6 +947,51 @@ def apply(board, sol):
         done()
 
 
+def kind_of(p):
+    return f"{p.mpn or p.value}|{p.footprint}"
+
+
+def mend(board, data, most=8):
+    """The placement of the last build for a design that has changed a little: everything stays, and the few new parts get the best free spot. None if that is not possible."""
+    was = data.get("kinds", {})
+    old = {r: v for r, v in data["parts"].items() if r in board.parts and was.get(r, kind_of(board.parts[r])).split("|")[1] == board.parts[r].footprint}
+    new = [p for p in board.parts.values() if p.ref not in old]
+    fits = len(data["picks"]) == len(board.choices) and all(any(list(o[0]) == a and list(o[2]) == z for o in c.options) for c, (a, z) in zip(board.choices, data["picks"]))
+    if not fits or len(new) > most or any(p.edge or p.fixed or len(p.pins) > 8 for p in new):
+        return None
+    apply(board, dict(data, parts=old))
+    W, H = board.size
+    taken = [r for ref in old for r in world_rects(board.parts[ref])]
+    spots = {}
+    for ref in old:
+        for num, net in board.parts[ref].pins.items():
+            spots.setdefault(net, []).extend(pad_xy(board.parts[ref], num))
+    for p in sorted(new, key=lambda p: -abs((p.fp.court[2] - p.fp.court[0]) * (p.fp.court[3] - p.fp.court[1]))):
+        best = None
+        for p.rot in p.rots:
+            for i in range(2, int(2 * W) - 1):
+                for j in range(2, int(2 * H) - 1):
+                    p.x, p.y = i / 2, j / 2
+                    mine = world_rects(p)
+                    if any(r[0] < .5 or r[1] < .5 or r[2] > W - .5 or r[3] > H - .5 for r in mine):
+                        continue
+                    pads = {num: pad_xy(p, num) for num in p.pins}
+                    far = sum(n.weight * min(math.dist(a, b) for a in pads[board.pin(p, n.pin)] for b in pad_xy(board.parts[n.ref], _pin_of(board, n))) for n in p.near if n.ref in old)
+                    far += sum((0.2 if board.nets[net].kind == "ground" else 1.0) * min((math.dist(a, b) for a in pads[num] for b in spots.get(net, [])), default=0.0) for num, net in p.pins.items())
+                    if (best is None or far < best[0]) and not any(r[0] < s[2] + .15 and s[0] < r[2] + .15 and r[1] < s[3] + .15 and s[1] < r[3] + .15 for r in mine for s in taken):
+                        best = (far, p.x, p.y, p.rot)
+        if best is None:
+            return None
+        _, p.x, p.y, p.rot = best
+        old[p.ref] = [p.x, p.y, p.rot]
+        taken += world_rects(p)
+        for num, net in p.pins.items():
+            spots.setdefault(net, []).extend(pad_xy(p, num))
+    if overlaps(board):
+        return None
+    return dict(parts=old, picks=data["picks"], info=dict(data.get("info", {}), mended=[p.ref for p in new]))
+
+
 def _pin_of(board, n):
     q = board.parts[n.ref]
     if n.other.startswith("@"):
@@ -935,17 +1002,45 @@ def _pin_of(board, n):
     return board.pin(q, n.other)
 
 
-def world_rects(p):
+def world_rects(p, names=True):
     out = []
-    for x0, y0, x1, y1 in _rects(p):
+    for x0, y0, x1, y1 in _rects(p, names):
         (ax, ay), (bx, by) = turn(x0, y0, p.rot), turn(x1, y1, p.rot)
         out.append((p.x + min(ax, bx), p.y + min(ay, by), p.x + max(ax, bx), p.y + max(ay, by)))
     return out
 
 
+def settle(board, sol, most=0.03):
+    """Parts that lie on each other by a hundredth of a millimetre: nothing to the optimiser, a fault to KiCad. They move apart by just that."""
+    ps = list(board.parts.values())
+    for _ in range(4):
+        moved = False
+        rects = {p.ref: world_rects(p, names=False) for p in ps}
+        for i, p in enumerate(ps):
+            for q in ps[i + 1:]:
+                for r in rects[p.ref]:
+                    for s in rects[q.ref]:
+                        ox, oy = min(r[2], s[2]) - max(r[0], s[0]), min(r[3], s[3]) - max(r[1], s[1])
+                        free = next((z for z in (q, p) if not z.edge and not z.fixed), None)
+                        if ox > 0 and oy > 0 and min(ox, oy) <= most and free:
+                            way = 1 if free is q else -1
+                            if ox <= oy:
+                                free.x = round(free.x + way * (ox + 0.002) * (1 if s[0] + s[2] >= r[0] + r[2] else -1), 4)
+                            else:
+                                free.y = round(free.y + way * (oy + 0.002) * (1 if s[1] + s[3] >= r[1] + r[3] else -1), 4)
+                            sol["parts"][free.ref] = [free.x, free.y, free.rot]
+                            rects[free.ref], moved = world_rects(free, names=False), True
+                            break
+                    else:
+                        continue
+                    break
+        if not moved:
+            return
+
+
 def overlaps(board):
     """Courtyard conflicts of the finished placement, computed apart from the optimiser."""
-    ps = [(p, world_rects(p)) for p in board.parts.values()]
+    ps = [(p, world_rects(p, names=False)) for p in board.parts.values()]          # room for the name of a test point is a wish, not a part
     out = []
     W, H = board.size
     for i, (p, a) in enumerate(ps):
@@ -953,7 +1048,7 @@ def overlaps(board):
             for r in a:
                 for s in b:
                     ox, oy = min(r[2], s[2]) - max(r[0], s[0]), min(r[3], s[3]) - max(r[1], s[1])
-                    if ox > 0.01 and oy > 0.01:
+                    if ox > 0.001 and oy > 0.001:
                         out.append(f"{p.ref} and {q.ref} overlap by {min(ox, oy):.2f} mm")
         at = p.x if p.edge in ("N", "S") else p.y
         if p.edge and p.slide and not p.slide[0] - 0.06 <= at <= p.slide[1] + 0.06:

@@ -10,7 +10,7 @@ from collections import OrderedDict
 
 from pcbgate import kicad
 
-from . import __version__, jlcpart
+from . import __version__, bench, jlcpart, needs
 from .place import turn
 
 # Turn of JLCPCB's part against KiCad's footprint, by package family. A guess for parts that were never measured.
@@ -48,19 +48,25 @@ def replay(board, pos, lock):
         pads, names, _ = jlcpart.read(jlcpart.fetch(p.lcsc))
         ours = []
         for q in p.fp.pads:
-            if q.number:
+            if q.kind != "np_thru_hole" and jlcpart.is_copper(q):
                 a, b_ = turn(q.x, q.y, p.rot)
                 w, h = (q.w, q.h) if round((p.rot + q.angle) / 90) % 2 == 0 else (q.h, q.w)
                 ours.append((q.number, p.x + a, p.y + b_, w / 2, h / 2))
         off = lambda at, o: math.hypot(max(0, abs(at[0] - o[1]) - o[3]), max(0, abs(at[1] - o[2]) - o[4]))      # 0 on the pad
         n += 1
-        same_numbers = {a[0] for a in pads} == {o[0] for o in ours}
+        mine, theirs = {o[0] for o in ours if o[0]}, {a[0] for a in pads}
+        loose = [o for o in ours if not o[0]] if mine < theirs and len(mine) >= 3 else []        # a shell without a number in KiCad
+        ours = [o for o in ours if o[0]] + loose
+        same_numbers = mine == theirs or bool(loose)
+        one = jlcpart._merged(mine, theirs, {q.number: q.name for q in p.sym.pins}, names)            # several of their pads are one of ours
+        same_numbers = same_numbers or bool(one)
         for num, px, py in pads:
+            num = one.get(num, num)
             u, v = jlcpart.spin(px, py, rot)
             at = (x + u, H - y + v)
-            hit = min(ours, key=lambda o: (off(at, o), math.dist(at, o[1:3])))
+            hit = min(loose if loose and num not in mine else ours, key=lambda o: (off(at, o), math.dist(at, o[1:3])))
             # two-pin parts with a polarity may be numbered the other way round on purpose: measure() mapped them by pin name
-            if off(at, hit) > 0.15 or (same_numbers and hit[0] != num and not jlcpart.is_polar(p) and len(ours) > 2):
+            if off(at, hit) > 0.15 or (same_numbers and num in mine and hit[0] != num and not jlcpart.is_polar(p) and len(ours) > 2):
                 bad.append(f"{ref} pad {num} lands on pad {hit[0]}, {off(at, hit):.2f} mm outside it")
                 break
     return n, bad
@@ -128,10 +134,38 @@ def export(board, pro, checks, lock, commit="", extra=None, log=print):
     return bad, guessed
 
 
+def needs_page(board):
+    """What the board was designed for, who said so, and what the reviewers would have asked."""
+    from . import review
+    if not board.outside:
+        return []
+    t = ["## What it was designed for", "", "Read this before the money goes out. Whatever is assumed, nobody has confirmed: compare it with what you will really connect, and say so if it differs.", "",
+         "| Connector | What | In numbers | Who said so |", "|---|---|---|---|",
+         *[f"| {at} | {what}{'. ' + why[0].upper() + why[1:] if why else ''} | {nums} | {'**assumed**' if said == 'assumed' else said} |" for at, what, nums, said, why in needs.table(board)], ""]
+    if asked := review.asked(board):
+        t += ["The last reviewer would have asked you:", "", *[f"- [ ] {q}" for q in asked], ""]
+    return t
+
+
+def _unconfirmed(board):
+    """What is only assumed and has no margin: see needs.tight()."""
+    from .build import load
+    if not board.folder or not (board.folder / "board.py").exists() or not board.outside:
+        return []
+    b = load(board.folder)
+    return needs.tight(b, bench.run(b).rows)
+
+
 def _reviewed(board):
     from . import review
     good, line = review.status(board)
     gone, _ = review.unchecked(board)
+    danger = [w for w, released in board.hazards if len(released.split()) < 3]
+    ask = _unconfirmed(board)
+    first = (["A qualified person has to release this: " + " ".join(danger)] if danger else []) + (
+        ["The user has to confirm what this board stands or falls with: " + " ".join(f"{at}: {what}. {text}." for at, what, text in ask)] if ask else [])
+    if first:
+        return "> **Do not order yet.** " + " ".join(first) + " " + line + "."
     return ("> " if good else "> **Do not order yet.** ") + line + "." + (f" No reviewer could check {', '.join(gone)}: compare these with a datasheet or the part itself." if gone else "")
 
 
@@ -140,7 +174,7 @@ def stamp(board):
     path = board.folder / "fab" / "ORDER.md"
     if path.exists():
         t = path.read_text(encoding="utf-8").split("\n")
-        at = next((i for i, l in enumerate(t) if l.startswith("> ") and ("Reviewed " in l or "Do not order yet" in l)), None)
+        at = next((i for i, l in enumerate(t) if i < 6 and l.startswith("> ")), None)
         if at is not None:
             t[at] = _reviewed(board)
             path.write_text("\n".join(t), encoding="utf-8")
@@ -160,6 +194,7 @@ def order_page(board, out, rows, lock, n, bad, guessed, checks, commit):
     W, H = board.size
     hole, ring = min([(lim["drill"], lim["via"])] + [(q.drill, min(q.w, q.h)) for p in board.parts.values() for q in p.fp.pads if q.drill and q.kind == "thru_hole"])
     t = [f"# Ordering {board.title}, rev {board.rev}", "", _reviewed(board), ""]
+    t += needs_page(board)
     if fails:
         t += ["> **Do not order.** These checks failed:", *[f"> - {c.area}: {c.name}: {c.detail}" for c in fails], ""]
     t += [f"Upload `{board.name}-rev{board.rev}-gerbers.zip` at jlcpcb.com, then set:", "", "| Field | Value | Why |", "|---|---|---|",

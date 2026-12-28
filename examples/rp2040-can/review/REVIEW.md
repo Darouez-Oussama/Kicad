@@ -1,13 +1,9 @@
 # Reviews of RP2040 USB-CAN adapter, revision A
 
-**Reviewed by 2 independent reviewers on exactly this design, after 12 reviews in all. Each found the planted fault and nothing else that matters.**
+**Circuit checked before the layout: 7 blocks and their connections, each passed by an independent reviewer who found a planted fault (1 check for this board, the rest on boards before it).**
 
 Made by `boardc review`. Every review was done by an agent that had not seen the design conversation or the other reviews. One fault was planted in each
 pack: a reviewer who misses it is replaced.
-
-No reviewer could check these:
-
-- 1715734: no datasheet. Pitch 5.08 mm, wire side faces the board edge, printing H, L, GND agrees with pads 1, 2, 3
 
 ## Review 1, 2026-12-26
 
@@ -277,3 +273,13 @@ Asked about faults of other boards:
 Parts accounted for: 13 of 14.
 
 Not checked: 1715734 body, drill and pin position: no datasheet in the pack and the maker's site is blocked; Real gain of the RP2040 oscillator: the datasheet gives no transconductance, so whether a given board starts with 120 pF can only be measured. The hardware design guide could not be fetched; Firmware: can2040 timing and pin choice were only considered in principle; Order codes given only by value (capacitors, 0603 resistors).
+
+## Review 13, 2026-12-27
+
+Planted: R601 is 51k instead of 5.1k. Found: "R601, the pull-down on CC1, is 51k instead of 5.1k (R602 on CC2 is the correct 5.1k), so a USB-C source does not recognise the adapter when the plug connects CC1 and never switches VBUS on."
+
+No other findings.
+
+Parts accounted for: 1 of 1.
+
+Not checked: RP2040, W25Q16JV, ABM8-272-T3, NUP2105L and connector datasheets are not in the folder; the RP2040 hardware guide could not be downloaded (network rule). Their pins were compared from memory only; The USB Type-C specification itself was not opened; the CC limits are taken from the TI TUSB320 datasheet; Stability of the LDO at 3.3 V output: the datasheet shows the stability plan only for 5 V and 1.2 V (p. 14); 4.7 uF is inside both; Layout: copper area at the LDO tab, distance of C201 and C202, and the GPIO choice for CAN_TX, CAN_RX and LED_BUS do not exist yet.

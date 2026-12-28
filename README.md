@@ -30,7 +30,7 @@ In Claude Code:
 /plugin install pcb@kicad-process
 ```
 
-Then say what you need, in your own words. Claude asks about the few things that change the board (supply range, currents, connectors, size), writes two short
+Then say what you need, in your own words. Claude asks in one message what will be plugged into each connector, in numbers, with an assumption beside each question. It writes two short
 files, and runs `boardc`. Without Claude: `boardc new boards/mine`, edit, `boardc build boards/mine`.
 
 ## The examples
@@ -38,23 +38,34 @@ files, and runs `boardc`. Without Claude: `boardc new boards/mine`, edit, `board
 <!-- TABLE -->
 | Board | | Parts | Layers | Description | Checks passed | Reviews |
 |---|---|---|---|---|---|---|
-| [diffdrive-eth](examples/diffdrive-eth) | STM32F407, L298N, two encoders, Ethernet, USB-C | 162 | 4 | 30 lines | 198 of 199 | 9 |
-| [esp32s3-rs485](examples/esp32s3-rs485) | ESP32-S3, RS-485, Qwiic, USB-C, 9-14.5 V or USB | 52 | 2 | 20 lines | 78 of 78 | 12 |
-| [rp2040-can](examples/rp2040-can) | RP2040, CAN, USB-C | 53 | 4 | 15 lines | 65 of 66 | 12 |
-| [stm32g4-sensor](examples/stm32g4-sensor) | STM32G431, four 0-10 V inputs, CAN, Qwiic | 69 | 2 | 16 lines | 82 of 82 | 11 |
+| [diffdrive-eth](examples/diffdrive-eth) | STM32F407, L298N, two encoders, Ethernet, USB-C | 184 | 4 | 30 lines | 258 of 258 | 15 |
+| [esp32s3-rs485](examples/esp32s3-rs485) | ESP32-S3, RS-485, Qwiic, USB-C, 9-14.5 V or USB | 61 | 2 | 20 lines | 111 of 111 | 15 |
+| [rp2040-can](examples/rp2040-can) | RP2040, CAN, USB-C | 53 | 4 | 15 lines | 85 of 85 | 13 |
+| [stm32g4-sensor](examples/stm32g4-sensor) | STM32G431, four 0-10 V inputs, CAN, Qwiic | 78 | 2 | 16 lines | 113 of 113 | 13 |
+| [pocket-robot](examples/pocket-robot) | ESP32-S3, one Li-ion cell with USB-C charging, two motors with encoders, motion sensor | 89 | 4 | 44 lines | 170 of 170 | 8 |
+| [greenhouse](examples/greenhouse) | ESP32-S3, two soil probes, air sensor, 12 V pump and fan, adapter | 92 | 2 | 28 lines | 135 of 135 | 4 |
 <!-- /TABLE -->
 
-Two checks warn, and both stay visible: **diffdrive-eth** charges 51 uC when USB is plugged in where a port allows 50, by an estimate no better than 10 %, so the first board gets
-measured. **rp2040-can** has the surge clamp of one CAN wire 9 mm beside the way of the surge. Its transceiver stands 10 kV by itself.
+No check warns on any of them.
 
-| ![ESP32-S3 gateway](docs/img/esp32s3-rs485.png) | ![RP2040 USB to CAN](docs/img/rp2040-can.png) | ![STM32G4 sensor node](docs/img/stm32g4-sensor.png) |
+| ![Greenhouse controller](docs/img/greenhouse.png) | ![Pocket robot controller](docs/img/pocket-robot.png) | ![ESP32-S3 gateway](docs/img/esp32s3-rs485.png) |
 |---|---|---|
-| esp32s3-rs485 | rp2040-can | stm32g4-sensor |
+| greenhouse | pocket-robot | esp32s3-rs485 |
+| ![RP2040 USB to CAN](docs/img/rp2040-can.png) | ![STM32G4 sensor node](docs/img/stm32g4-sensor.png) | |
+| rp2040-can | stm32g4-sensor | |
 
 A build takes one to five minutes on four cores, checks included. **None of these boards has been manufactured yet.** They pass everything described
 below, which is a great deal more than "DRC is clean", and still less than a measurement on the bench.
 
 ## What is different here
+
+**The circuit is finished before it is drawn.** Reviewers looked at finished boards of this tool 44 times and found 23 serious faults. Every one was in the circuit and none
+in the copper. So the circuit now goes on a virtual bench first. A simulator starts every motor and pump that you said you would connect, at the lowest supply, and switches it off again. Then it tries every combination of supplies, turns the battery round, connects each wire to
+the wrong thing, shorts the motors and plugs in a live cable. Every pin is compared with limits that were read from its datasheet, with the page. That takes seconds. Then one new agent
+checks the whole circuit, also the blocks that have passed on another board. It is told where they passed, what they had to stand there and how such blocks have failed. Later changes to the board bring back
+only what has changed and what is connected to it.
+
+**What no layout can change is settled before the layout.** Heat, the wiring that the request asks for, order codes, JLCPCB's pads, how far a plug sits back from the edge.
 
 **Pins are chosen by the placement.** You ask for "an encoder" or "two PWM channels of one timer". The placer moves parts, turns them, and tries other
 timers, ADC inputs and buffer gates against one cost, until each interface leaves the chip on the side that faces its connector.
@@ -68,18 +79,18 @@ Here is the motor supply of the board above, and its temperature:
 
 | ![Voltage lost along the motor supply](docs/img/drop.png) | ![Board temperature](docs/img/heat.png) |
 |---|---|
-| <!-- DROP -->Voltage lost along VMOT: 4.6 mV at R1501.1 with 2.5 A. Dark is none, yellow is most<!-- /DROP --> | <!-- HEAT -->30 K above ambient at the warmest spot, with the L298N's own heat going into its heatsink<!-- /HEAT --> |
+| <!-- DROP -->Voltage lost along VMOT: 6.3 mV at R1501.1 with 2.4 A. Dark is none, yellow is most<!-- /DROP --> | <!-- HEAT -->18 K above ambient at the warmest spot, with the L298N's own heat going into its heatsink<!-- /HEAT --> |
 
 **The request is a test.** [`expect.toml`](examples/diffdrive-eth/expect.toml) is written before the design and says what must reach what: "pin A of the left
-encoder connector reaches a timer channel". The check walks KiCad's own netlist through every resistor and buffer on the way.
+encoder connector reaches a timer channel". The check walks KiCad's own netlist through every resistor and buffer on the way. It also says in numbers what you will connect, and who said so.
+What was only assumed and leaves no margin keeps the order sheet closed until you confirm it.
 
 **JLCPCB is a witness.** For every order code, their pads are laid over ours and their part name is read. That gives the right rotation for the CPL, and it catches
 the wrong part: while making these examples, an order code the AI remembered as a 12 V zener turned out to be a 3.3 V one with the same package.
 
-**Strangers criticise it before you pay.** After the build passes, two new agents that have never seen the design conversation attack the board, and two more after every
-fix, until both find nothing that matters. A fault is planted in each pack. A reviewer who misses it does not count, so "looks good" cannot pass a board. The designer cannot
-wave a serious finding away: a neutral agent rules on it, or you accept it. What they
-found in the examples is in each board's `review/REVIEW.md`, and `ORDER.md` says "do not order yet" until they are through.
+**Strangers criticise it before you pay.** The agent that checks the circuit has never seen the design conversation. A fault is planted in what it gets. A reviewer who misses
+it does not count, so "looks good" cannot pass a board. The designer cannot wave a serious finding away: a neutral agent rules on it, or you accept it. For a board that must not
+fail, two more agents attack the finished one. What they found in the examples is in each board's `review/REVIEW.md`, and `ORDER.md` says "do not order yet" until they are through.
 
 **A limit is never moved to make a board pass.** The first version of the example above failed three calculations. The 3.3 V regulator would have run at 143 °C, so it
 became a switching one. The encoder filters were too slow, so their capacitors changed.
@@ -90,7 +101,7 @@ became a switching one. The encoder filters were too slow, so their capacitors c
 - [How it works](docs/how-it-works.md): placement, routing, checks, and what it cannot do
 - [Keep and drop](docs/keep-and-drop.md): what a month of designing boards with an AI taught, with the evidence
 - [The arithmetic](docs/calculations.md) and its sources
-- [Lessons](LESSONS.md), each tied to the check that now stops it
+- [Lessons](LESSONS.md), each tied to the check that now stops it, and [the wrong boards](tests/test_mistakes.py) that every version of this tool has to stop
 - [Prior art](docs/prior-art.md), and when to use it instead
 
 ## Already have a board in KiCad?
@@ -104,8 +115,10 @@ stops it. See [silent failures](docs/silent-failures.md), [the contract](docs/co
 It cannot promise that no board will ever fail. It removes many of the ways, and says which ones are left:
 
 - It does not simulate switching noise, EMC, crosstalk or loop stability. It follows layout rules for them.
-- Two and four layers, parts on the top side, no mains, no lithium charging, no antennas other than certified modules.
+- Two and four layers, parts on the top side, no mains, no antennas other than certified modules. Lithium charging only for one protected cell, and the order sheet stays
+  closed until a qualified person has released it.
 - A block is as good as its datasheet reading. Figures not yet confirmed are marked `seen = "memory"` in [`parts.toml`](boardc/parts.toml).
+- A passed check answers one question. Nine wrong versions of a board once passed them all, because nobody had asked whether its pump would run. They are [tests](tests/test_mistakes.py) now, and there will be a tenth.
 - The first batch is a test. Order five, assemble two, and follow the bring-up sheet in the order folder: it says what each supply should read, where to
   measure it, and which current limit to start with.
 

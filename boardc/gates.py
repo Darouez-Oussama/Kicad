@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 from pcbgate import kicad
 
-from . import calc, expect, physics, place
+from . import bench, calc, expect, jlcpart, physics, place, route
 
 
 @dataclass
@@ -36,6 +36,8 @@ def _paper(board, netlist, add, out):
     else:
         for name, good, detail in expect.check(board, netlist, data):
             add("Request", name, good, detail)
+    for row in bench.run(board).checks():                  # again, now that every signal has its pin
+        add(*row)
     # --- the paper calculations
     for c in board.calcs:
         if c.verdict != "info":
@@ -68,6 +70,10 @@ def run(board, pro, log=print, rules=True, layout_only=False):
     rows = place.near_report(board)
     bad = [r for r in rows if r[2] > r[3] * 1.35]
     add("Layout", "Parts beside the pins they serve", not bad, "; ".join(f"{a} is {d:.1f} mm from {z}, wanted {m:g}" for a, z, d, m, _ in bad[:6]) or f"{len(rows)} distances, worst {max((d / m for _, _, d, m, _ in rows), default=0):.0%} of its limit", "limit + 35 %")
+    if board.homes:
+        out_ = {r: max(x0 - p.x, p.x - x1, y0 - p.y, p.y - y1) for r, (x0, y0, x1, y1) in board.homes.items() for p in [board.parts[r]]}
+        far = sorted((r for r, d in out_.items() if d > 3), key=lambda r: -out_[r])
+        add("Layout", "The floor plan is followed", not far, "; ".join(f"{r} is {out_[r]:.0f} mm outside" for r in far[:6]) or f"{len(out_)} parts in their areas", "3 mm", soft=True)
     if hasattr(board, "unprinted"):
         add("Layout", "Every connector is named and labelled on the board", not board.unprinted, "no room for: " + "; ".join(board.unprinted) if board.unprinted else "names and pins printed", soft=True)
     # --- the copper
@@ -108,11 +114,47 @@ def run(board, pro, log=print, rules=True, layout_only=False):
             f"{far:.0f} mm, which is too short to matter at {p['edge'] or 4:g} ns")
     for c in physics.clamps(board, cu, board.net_names):
         add("Signals", f"{c['ref']} in the way of a surge on {c['net']}", c["stub"] <= 6, f"hangs {c['stub']:.1f} mm beside the way from the connector to the chip", "6 mm, about 6 nH. Beyond that the chip needs an ESD rating of its own", soft=True)
-    T, g = physics.heat(board, cu)
-    hot = max(((physics.local_rise(T, g, p), p) for p in board.parts.values()), key=lambda q: q[0])
-    add("Heat", "Board temperature above ambient", T.max() <= board.rise_limit, f"{T.max():.0f} K at the hottest spot, {hot[1].ref} sits on {hot[0]:.0f} K, average {T.mean():.0f} K", f"{board.rise_limit:g} K")
-    add("Heat", "The board rise assumed in the junction estimates", T.mean() <= board.board_rise, f"average {T.mean():.1f} K; set board_rise= in board.py if this is higher", f"{board.board_rise:g} K")
-    return out, dict(cu=cu, supply=supply, fast=fast, pairs=pairs, heat=(T, g), netlist=netlist)
+    for p in board.parts.values():
+        for q in (q for q in p.fp.pads if p.watts > 0.2 and q.number and q.kind == "smd" and route.cooling_pad(p, q)):
+            if not any(o.number == q.number and o.kind == "thru_hole" for o in p.fp.pads):       # else the footprint brings its own holes
+                n = physics.vias_in(cu, p, q)
+                add("Heat", f"Vias in the cooling pad of {p.ref}", n >= 4, f"{n} vias lead the heat of {p.value} to the planes", "4. Without them the thermal resistance of the datasheet does not hold")
+    maps = {s: physics.heat(board, cu, state=s) for s in board.warm or [None]}
+    for s, (T, g) in maps.items():
+        hot = max(((physics.local_rise(T, g, p), p) for p in board.parts.values()), key=lambda q: q[0])
+        ends = s and board.warm[s][1]
+        most = hottest_allowed(board, s)
+        add("Heat", "Board temperature above ambient" + (f", {s}" if s else ""), T.max() <= most, f"{T.max():.0f} K at the hottest spot, {hot[1].ref} sits on {hot[0]:.0f} K, average {T.mean():.0f} K" + (f". {ends}" if ends else ""), f"{most:g} K")
+    usual = {s: m for s, m in maps.items() if not (s and board.warm[s][1])} or maps
+    state = max(usual, key=lambda s: usual[s][0].max())
+    T, g = usual[state]
+    mean = max(m.mean() for m, _ in usual.values())
+    add("Heat", "The board rise assumed in the junction estimates", mean <= board.board_rise, f"average {mean:.1f} K; set board_rise= in board.py if this is higher", f"{board.board_rise:g} K")
+    return out, dict(cu=cu, supply=supply, fast=fast, pairs=pairs, heat=(T, g), state=state, netlist=netlist)
+
+
+def hottest_allowed(board, state=None):
+    """K above ambient. Nobody stays in an accident, so there the question is what the board itself stands: FR-4 130 C, and most parts lose their rating above 105 C."""
+    return 105.0 - board.ambient[1] if state and board.warm[state][1] else board.rise_limit
+
+
+def too_hot(board, sure=2.5):
+    """How far a board that is only placed misses its heat limit, K, and in which state. The estimate came out 0.4 to 2.5 K too high on five routed boards, so what misses by more is lost."""
+    over = [(float(physics.heat(board, state=s)[0].max()) - hottest_allowed(board, s), s or "") for s in board.warm or [None]]
+    return max((x, s) for x, s in over if x > sure) if any(x > sure for x, _ in over) else None
+
+
+def known(b, lock, checks):
+    """Order codes: exist, fit the footprint, and are what we think they are."""
+    miss = sorted({f"{p.value} ({p.ref})" for p in b.parts.values() if p.assemble == "jlc" and not p.lcsc})
+    unread = sorted({f"{p.lcsc} {p.value}" for p in b.parts.values() if p.assemble == "jlc" and p.lcsc and jlcpart.key(p) not in lock})
+    wrong = sorted({f"{p.lcsc} {p.value}: {lock[jlcpart.key(p)]['note'] or 'pads do not fit'}" for p in b.parts.values() if p.lcsc and jlcpart.key(p) in lock and not lock[jlcpart.key(p)]["ok"] and p.assemble == "jlc"})
+    alien = sorted({f"{p.ref} {p.lcsc}: {why}" for p in b.parts.values() if p.lcsc and jlcpart.key(p) in lock for why in [jlcpart.same_part(p, lock[jlcpart.key(p)]["mpn"])] if why})
+    c = Check
+    checks.append(c("Parts", "Each order code is the part it should be", "fail" if alien else "pass", "; ".join(alien[:10]) or "maker's name or coded value read from every record"))
+    checks.append(c("Parts", "Every machine-placed part has an order code", "fail" if miss else "pass", "; ".join(miss[:12]) or "yes"))
+    checks.append(c("Parts", "JLCPCB's own record was read for every order code", "warn" if unread else "pass", f"{len(unread)} not read: " + "; ".join(unread[:14]) if unread else "package, pin names and pads compared"))
+    checks.append(c("Parts", "JLCPCB's footprint lands on ours", "fail" if wrong else "pass", "; ".join(wrong[:8]) or "for every record read"))
 
 
 def summary(checks):

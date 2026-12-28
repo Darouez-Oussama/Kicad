@@ -1,0 +1,784 @@
+{
+ "blocks": {
+  "2ce613933d17b664": {
+   "title": "+12V measurement",
+   "boards": [
+    "greenhouse"
+   ],
+   "loads": {
+    "greenhouse": "3.234 to 12.6 V, air 0 to 50 C"
+   }
+  },
+  "65d0c1a71092f054": {
+   "title": "10/100 Ethernet PHY",
+   "boards": [
+    "diffdrive-eth"
+   ],
+   "loads": {
+    "diffdrive-eth": "up to 0.12 A, 1.1 to 3.366 V, air 0 to 40 C"
+   }
+  },
+  "2edfbd982b9623e8": {
+   "title": "12 MHz crystal HSE",
+   "boards": [
+    "diffdrive-eth",
+    "stm32g4-sensor"
+   ],
+   "loads": {
+    "diffdrive-eth": "air 0 to 40 C",
+    "stm32g4-sensor": "air -10 to 50 C"
+   }
+  },
+  "99a834c301d2b9d4": {
+   "title": "12 MHz crystal XTAL",
+   "boards": [
+    "rp2040-can"
+   ],
+   "loads": {
+    "rp2040-can": "air 0 to 45 C"
+   }
+  },
+  "4a3b64142bb7f608": {
+   "title": "25 MHz crystal ETHX",
+   "boards": [
+    "diffdrive-eth"
+   ],
+   "loads": {
+    "diffdrive-eth": "air 0 to 40 C"
+   }
+  },
+  "43d741b6def6f29d": {
+   "title": "3.3 V LDO, 220 mA",
+   "boards": [
+    "rp2040-can"
+   ],
+   "loads": {
+    "rp2040-can": "up to 0.22 A, 3.234 to 5.5 V, air 0 to 45 C"
+   }
+  },
+  "bfcb3ccd3c36c565": {
+   "title": "3.3 V buck, 0.35 A",
+   "boards": [
+    "stm32g4-sensor"
+   ],
+   "loads": {
+    "stm32g4-sensor": "up to 0.35 A, 3.234 to 14.5 V, air -10 to 50 C"
+   }
+  },
+  "b7e70e657f74aa88": {
+   "title": "3.3 V buck, 0.45 A",
+   "boards": [
+    "diffdrive-eth",
+    "greenhouse"
+   ],
+   "loads": {
+    "diffdrive-eth": "up to 0.45 A, 3.234 to 24.2 V, air 0 to 40 C",
+    "greenhouse": "up to 0.7 A, 3.234 to 24.2 V, air 0 to 50 C"
+   }
+  },
+  "dd5e40820b404d1f": {
+   "title": "3.3 V buck, 0.7 A",
+   "boards": [
+    "esp32s3-rs485"
+   ],
+   "loads": {
+    "esp32s3-rs485": "up to 0.7 A, 3.234 to 27.4 V, air 0 to 50 C"
+   }
+  },
+  "6f88989a2787a3d5": {
+   "title": "3.3 V buck-boost, 0.65 A",
+   "boards": [
+    "pocket-robot"
+   ],
+   "loads": {
+    "pocket-robot": "up to 0.8864 A, 2.75 to 4.5 V, air 0 to 40 C"
+   }
+  },
+  "f3b3fbe4c1cadc2a": {
+   "title": "5 V buck, 0.3 A",
+   "boards": [
+    "diffdrive-eth"
+   ],
+   "loads": {
+    "diffdrive-eth": "up to 0.3 A, 4.9 to 12.6 V, air 0 to 40 C"
+   }
+  },
+  "5a97564296dd9e6b": {
+   "title": "Analog inputs AIN1 AIN2",
+   "boards": [
+    "stm32g4-sensor"
+   ],
+   "loads": {
+    "stm32g4-sensor": "3.234 to 3.366 V, air -10 to 50 C"
+   }
+  },
+  "aa988214b7a2298a": {
+   "title": "Battery connector",
+   "boards": [
+    "pocket-robot"
+   ],
+   "loads": {
+    "pocket-robot": "up to 1.75 A, 3 to 4.25 V, air 0 to 40 C"
+   }
+  },
+  "59a96c697712bb82": {
+   "title": "Battery measurement",
+   "boards": [
+    "pocket-robot"
+   ],
+   "loads": {
+    "pocket-robot": "3.2 to 3.4 V, air 0 to 40 C"
+   }
+  },
+  "4fb5d5ad803530d9": {
+   "title": "CAN bus",
+   "boards": [
+    "rp2040-can",
+    "stm32g4-sensor"
+   ],
+   "loads": {
+    "rp2040-can": "up to 0.07 A, 3.234 to 3.366 V, air 0 to 45 C",
+    "stm32g4-sensor": "up to 0.07 A, 3.234 to 3.366 V, air -10 to 50 C"
+   }
+  },
+  "5732d9f415734c6a": {
+   "title": "Charger, 0.4 A",
+   "boards": [
+    "pocket-robot"
+   ],
+   "loads": {
+    "pocket-robot": "up to 1.75 A, 2.75 to 5.5 V, air 0 to 40 C"
+   }
+  },
+  "2a4ace99b9e068dc": {
+   "title": "Connections between the blocks",
+   "boards": [
+    "diffdrive-eth"
+   ],
+   "loads": {
+    "diffdrive-eth": ""
+   }
+  },
+  "fdf3ef917629503c": {
+   "title": "Connections between the blocks",
+   "boards": [
+    "esp32s3-rs485"
+   ],
+   "loads": {
+    "esp32s3-rs485": ""
+   }
+  },
+  "c236cda59aaa5a59": {
+   "title": "Connections between the blocks",
+   "boards": [
+    "greenhouse"
+   ],
+   "loads": {
+    "greenhouse": ""
+   }
+  },
+  "4a2654df55f8d5b1": {
+   "title": "Connections between the blocks",
+   "boards": [
+    "pocket-robot"
+   ],
+   "loads": {
+    "pocket-robot": ""
+   }
+  },
+  "ca70adcd911f43f1": {
+   "title": "Connections between the blocks",
+   "boards": [
+    "rp2040-can"
+   ],
+   "loads": {
+    "rp2040-can": ""
+   }
+  },
+  "8379dfab9ea3bed4": {
+   "title": "Connections between the blocks",
+   "boards": [
+    "stm32g4-sensor"
+   ],
+   "loads": {
+    "stm32g4-sensor": ""
+   }
+  },
+  "db6482e1bfe69bed": {
+   "title": "DRV8833 dual H-bridge",
+   "boards": [
+    "pocket-robot"
+   ],
+   "loads": {
+    "pocket-robot": "up to 0.8571 A, 0 to 4.5 V, air 0 to 40 C"
+   }
+  },
+  "9d5549a03b4e7180": {
+   "title": "ESP32-S3 module",
+   "boards": [
+    "esp32s3-rs485",
+    "greenhouse",
+    "pocket-robot"
+   ],
+   "loads": {
+    "esp32s3-rs485": "up to 0.5 A, 3.234 to 3.366 V, air 0 to 50 C",
+    "greenhouse": "up to 0.5 A, 3.234 to 3.366 V, air 0 to 50 C",
+    "pocket-robot": "up to 0.5 A, 3.2 to 3.4 V, air 0 to 40 C"
+   }
+  },
+  "11a1c38a43bd110c": {
+   "title": "Fan switch",
+   "boards": [
+    "greenhouse"
+   ],
+   "loads": {
+    "greenhouse": "up to 0.3 A, 3.234 to 12.6 V, air 0 to 50 C"
+   }
+  },
+  "771a1725f0063f3a": {
+   "title": "I2C connector (Qwiic)",
+   "boards": [
+    "greenhouse"
+   ],
+   "loads": {
+    "greenhouse": "up to 0.1 A, 3.234 to 3.366 V, air 0 to 50 C"
+   }
+  },
+  "2a4d0c4748c54cef": {
+   "title": "I2C connector (Qwiic)",
+   "boards": [
+    "esp32s3-rs485",
+    "pocket-robot",
+    "stm32g4-sensor"
+   ],
+   "loads": {
+    "esp32s3-rs485": "up to 0.1 A, 3.234 to 3.366 V, air 0 to 50 C",
+    "pocket-robot": "up to 0.1 A, 3.2 to 3.4 V, air 0 to 40 C",
+    "stm32g4-sensor": "up to 0.1 A, 3.234 to 3.366 V, air -10 to 50 C"
+   }
+  },
+  "93740b36d1651d04": {
+   "title": "L298N dual H-bridge",
+   "boards": [
+    "diffdrive-eth"
+   ],
+   "loads": {
+    "diffdrive-eth": "up to 2.05 A, 0 to 24.4 V, air 0 to 40 C"
+   }
+  },
+  "0d2ee97d66ada7ab": {
+   "title": "Left encoder",
+   "boards": [
+    "diffdrive-eth"
+   ],
+   "loads": {
+    "diffdrive-eth": "up to 0.05 A, 4.9 to 5.1 V, air 0 to 40 C"
+   }
+  },
+  "2d56ae4f0dfde32e": {
+   "title": "Left motor",
+   "boards": [
+    "diffdrive-eth"
+   ],
+   "loads": {
+    "diffdrive-eth": "up to 1 A, 0 to 12.6 V, air 0 to 40 C"
+   }
+  },
+  "87b5390f6b7e57fa": {
+   "title": "Motion sensor",
+   "boards": [
+    "pocket-robot"
+   ],
+   "loads": {
+    "pocket-robot": "up to 0.001 A, 3.2 to 3.4 V, air 0 to 40 C"
+   }
+  },
+  "568f81438b1a92bf": {
+   "title": "Motor overcurrent trip",
+   "boards": [
+    "diffdrive-eth"
+   ],
+   "loads": {
+    "diffdrive-eth": "up to 2.05 A, 0 to 24.4 V, air 0 to 40 C"
+   }
+  },
+  "5b4aeec4664fe7e1": {
+   "title": "Power entry 11.4-12.6 V",
+   "boards": [
+    "greenhouse"
+   ],
+   "loads": {
+    "greenhouse": "up to 1.6 A, 11.4 to 12.6 V, air 0 to 50 C"
+   }
+  },
+  "c8d16301dbb9bf67": {
+   "title": "Power entry 9-12.6 V",
+   "boards": [
+    "diffdrive-eth"
+   ],
+   "loads": {
+    "diffdrive-eth": "up to 2.8 A, 9 to 12.6 V, air 0 to 40 C"
+   }
+  },
+  "c0ca43b538f9107f": {
+   "title": "Power entry 9-14.5 V",
+   "boards": [
+    "esp32s3-rs485",
+    "stm32g4-sensor"
+   ],
+   "loads": {
+    "esp32s3-rs485": "up to 0.5 A, 9 to 14.5 V, air 0 to 50 C",
+    "stm32g4-sensor": "up to 0.3 A, 9 to 14.5 V, air -10 to 50 C"
+   }
+  },
+  "6eaf250c17b2909b": {
+   "title": "Power switch",
+   "boards": [
+    "pocket-robot"
+   ],
+   "loads": {
+    "pocket-robot": "2.75 to 4.5 V, air 0 to 40 C"
+   }
+  },
+  "9d6a73cb5d138fe3": {
+   "title": "Pump switch",
+   "boards": [
+    "greenhouse"
+   ],
+   "loads": {
+    "greenhouse": "up to 1 A, 3.234 to 12.6 V, air 0 to 50 C"
+   }
+  },
+  "b4b75694697873a6": {
+   "title": "QSPI flash and BOOTSEL",
+   "boards": [
+    "rp2040-can"
+   ],
+   "loads": {
+    "rp2040-can": "up to 0.025 A, 3.234 to 3.366 V, air 0 to 45 C"
+   }
+  },
+  "13ad90e4595c9779": {
+   "title": "RJ45 and line termination",
+   "boards": [
+    "diffdrive-eth"
+   ],
+   "loads": {
+    "diffdrive-eth": "3.234 to 3.366 V, air 0 to 40 C"
+   }
+  },
+  "bfd9765f3a9a8b29": {
+   "title": "RP2040",
+   "boards": [
+    "rp2040-can"
+   ],
+   "loads": {
+    "rp2040-can": "up to 0.1 A, 1.05 to 3.366 V, air 0 to 45 C"
+   }
+  },
+  "c21e2b562e4a865d": {
+   "title": "RS-485",
+   "boards": [
+    "esp32s3-rs485"
+   ],
+   "loads": {
+    "esp32s3-rs485": "up to 0.06 A, 3.234 to 3.366 V, air 0 to 50 C"
+   }
+  },
+  "e1d306b30a8dfc8b": {
+   "title": "Reset and boot",
+   "boards": [
+    "diffdrive-eth"
+   ],
+   "loads": {
+    "diffdrive-eth": "3.234 to 3.366 V, air 0 to 40 C"
+   }
+  },
+  "751497cfb53b8b6b": {
+   "title": "Reset and boot",
+   "boards": [
+    "stm32g4-sensor"
+   ],
+   "loads": {
+    "stm32g4-sensor": "air -10 to 50 C"
+   }
+  },
+  "fb116a9d33d813b4": {
+   "title": "Right motor and encoder",
+   "boards": [
+    "pocket-robot"
+   ],
+   "loads": {
+    "pocket-robot": "up to 0.02 A, 3.2 to 3.4 V, air 0 to 40 C"
+   }
+  },
+  "68638c27d9d8152f": {
+   "title": "STM32F407VGT6",
+   "boards": [
+    "diffdrive-eth"
+   ],
+   "loads": {
+    "diffdrive-eth": "up to 0.17 A, 1.2 to 3.366 V, air 0 to 40 C"
+   }
+  },
+  "5383102d33a49750": {
+   "title": "STM32G431CBT6",
+   "boards": [
+    "stm32g4-sensor"
+   ],
+   "loads": {
+    "stm32g4-sensor": "up to 0.1 A, 3.234 to 3.366 V, air -10 to 50 C"
+   }
+  },
+  "b95f7908fcc25f3e": {
+   "title": "SWD debug header",
+   "boards": [
+    "diffdrive-eth",
+    "stm32g4-sensor"
+   ],
+   "loads": {
+    "diffdrive-eth": "3.234 to 3.366 V, air 0 to 40 C",
+    "stm32g4-sensor": "3.234 to 3.366 V, air -10 to 50 C"
+   }
+  },
+  "300404b6bcadd61e": {
+   "title": "Schmitt-trigger inputs",
+   "boards": [
+    "diffdrive-eth"
+   ],
+   "loads": {
+    "diffdrive-eth": "up to 0.01 A, 3.234 to 3.366 V, air 0 to 40 C"
+   }
+  },
+  "d730f62eeba1bcbc": {
+   "title": "Soil 2 input",
+   "boards": [
+    "greenhouse"
+   ],
+   "loads": {
+    "greenhouse": "up to 0.01 A, 3.234 to 3.366 V, air 0 to 50 C"
+   }
+  },
+  "c10f655f4972c60a": {
+   "title": "Status LED",
+   "boards": [
+    "greenhouse",
+    "pocket-robot"
+   ],
+   "loads": {
+    "greenhouse": "air 0 to 50 C",
+    "pocket-robot": "air 0 to 40 C"
+   }
+  },
+  "fef2e5f3bfce7fff": {
+   "title": "Status LEDs",
+   "boards": [
+    "diffdrive-eth"
+   ],
+   "loads": {
+    "diffdrive-eth": "3.234 to 3.366 V, air 0 to 40 C"
+   }
+  },
+  "69c6ed129e2e0b93": {
+   "title": "Status LEDs",
+   "boards": [
+    "esp32s3-rs485",
+    "rp2040-can",
+    "stm32g4-sensor"
+   ],
+   "loads": {
+    "esp32s3-rs485": "3.234 to 3.366 V, air 0 to 50 C",
+    "rp2040-can": "3.234 to 3.366 V, air 0 to 45 C",
+    "stm32g4-sensor": "3.234 to 3.366 V, air -10 to 50 C"
+   }
+  },
+  "59f7293d1757408b": {
+   "title": "USB-C device",
+   "boards": [
+    "diffdrive-eth"
+   ],
+   "loads": {
+    "diffdrive-eth": "up to 0.5 A, 4.4 to 5.5 V, air 0 to 40 C"
+   }
+  },
+  "854fabd56521f54a": {
+   "title": "USB-C device",
+   "boards": [
+    "esp32s3-rs485",
+    "greenhouse",
+    "pocket-robot"
+   ],
+   "loads": {
+    "esp32s3-rs485": "up to 0.5 A, 4.4 to 5.5 V, air 0 to 50 C",
+    "greenhouse": "up to 0.5 A, 4.4 to 5.5 V, air 0 to 50 C",
+    "pocket-robot": "up to 0.5 A, 4.4 to 5.5 V, air 0 to 40 C"
+   }
+  },
+  "b70816e7e2e2bcac": {
+   "title": "USB-C device",
+   "boards": [
+    "rp2040-can"
+   ],
+   "loads": {
+    "rp2040-can": "up to 0.5 A, 4.4 to 5.5 V, air 0 to 45 C"
+   }
+  },
+  "aec7b67bee32ac6b": {
+   "title": "VSYS from +12V or VBUS",
+   "boards": [
+    "greenhouse"
+   ],
+   "loads": {
+    "greenhouse": "up to 0.8 A, 3.85 to 24.2 V, air 0 to 50 C"
+   }
+  },
+  "72dddd0674c7fe37": {
+   "title": "VSYS from VIN or VBUS",
+   "boards": [
+    "esp32s3-rs485"
+   ],
+   "loads": {
+    "esp32s3-rs485": "up to 0.8 A, 3.85 to 27.4 V, air 0 to 50 C"
+   }
+  },
+  "b0c32207c48d6292": {
+   "title": "VSYS from VMOT or VBUS",
+   "boards": [
+    "diffdrive-eth"
+   ],
+   "loads": {
+    "diffdrive-eth": "up to 0.45 A, 3.85 to 24.2 V, air 0 to 40 C"
+   }
+  }
+ },
+ "found": {
+  "analog_in": [
+   [
+    "stm32g4-sensor",
+    "The four inputs do not survive 30 V within the ratings of the MCU: there is only a 22k/10k divider and no clamp, so 30 V tries to put 9.4 V on ADC pins rated 4.0 V (PA2, PA3, PB0) and 7.3 V (PB11)."
+   ]
+  ],
+  "buckboost": [
+   [
+    "pocket-robot",
+    "A cell plugged in the wrong way round within about 2 s of unplugging a good one, without USB, meets not only C402 but also the 40 uF of VSYS, because the charger's battery FET is on when there is no input; this situation was not simulated."
+   ]
+  ],
+  "can": [
+   [
+    "rp2040-can",
+    "CAN_TX has no pull-up, so while the RP2040 is in reset, in BOOTSEL, blank or not yet configured, its default GPIO pull-down holds the transceiver's D input at or near a dominant level."
+   ],
+   [
+    "rp2040-can",
+    "The 120 ohm bus termination is soldered permanently across CANH/CANL with no jumper or switch."
+   ],
+   [
+    "rp2040-can",
+    "The TVS is an RS-485 type with 12 V stand-off, so a CAN wire that touches a 12 V vehicle supply (up to about 14.4 V) or a 24 V supply burns D701, although the transceiver behind it would survive."
+   ],
+   [
+    "rp2040-can",
+    "The bus TVS is an RS-485 part with 12 V stand-off, so a CAN wire that touches a 12 V vehicle battery or a 24 V supply burns the TVS, although the transceiver behind it is made to survive exactly that."
+   ],
+   [
+    "stm32g4-sensor",
+    "The 120 ohm termination is always connected: there is no jumper, switch or solder bridge, so the node is only correct at one of the two ends of a bus."
+   ],
+   [
+    "stm32g4-sensor",
+    "The CAN TVS is an RS-485 type with 12 V stand-off, below this board's own 14.5 V supply, so a bus wire that touches the supply burns the TVS although the transceiver would survive it."
+   ],
+   [
+    "stm32g4-sensor",
+    "The CAN TVS is an RS-485 part with a 12 V stand-off on a node that runs from up to 14.5 V, so a CAN wire that touches the supply wire can burn the TVS although the transceiver would survive it."
+   ]
+  ],
+  "cell": [
+   [
+    "pocket-robot",
+    "A cell plugged in the wrong way round within about 2 s of unplugging a good one, without USB, meets not only C402 but also the 40 uF of VSYS, because the charger's battery FET is on when there is no input; this situation was not simulated."
+   ]
+  ],
+  "charger": [
+   [
+    "pocket-robot",
+    "A cell plugged in the wrong way round within about 2 s of unplugging a good one, without USB, meets not only C402 but also the 40 uF of VSYS, because the charger's battery FET is on when there is no input; this situation was not simulated."
+   ]
+  ],
+  "diode_or": [
+   [
+    "esp32s3-rs485",
+    "While the board runs from VIN, the reverse leakage of Schottky D302 charges the open VBUS pin and nothing discharges it, so a USB-C host that checks for an empty VBUS may refuse to connect."
+   ],
+   [
+    "esp32s3-rs485",
+    "When the board runs from VIN, the ESP32-S3's D+ pull-up feeds VBUS through the steering diode inside U601 and holds VBUS near 1.9 V, above the 0.8 V below which a USB-C source is allowed to switch its 5 V on."
+   ]
+  ],
+  "drv8833": [
+   [
+    "pocket-robot",
+    "The 6-way motor sockets use one fixed pin order (M+, M-, GND, 3V3, A, B), while N20 motors with encoders are sold with ready-made 6-way cables in other orders, so a bought cable that fits can put a motor output on the encoder's supply or ground."
+   ],
+   [
+    "pocket-robot",
+    "A cell plugged in the wrong way round within about 2 s of unplugging a good one, without USB, meets not only C402 but also the 40 uF of VSYS, because the charger's battery FET is on when there is no input; this situation was not simulated."
+   ]
+  ],
+  "entry": [
+   [
+    "diffdrive-eth",
+    "Nothing in hardware limits the motor current: the only fuse (5 A) is above what one L298N bridge survives (2 A DC, 3 A for 100 ms), and a motor lead shorted to GND does not flow through the sense resistor, so firmware cannot see it either."
+   ],
+   [
+    "diffdrive-eth",
+    "The two small 100 uF electrolytics carry the PWM ripple of both motors, probably two to four times their ripple rating, and the calculations check only their voltage."
+   ],
+   [
+    "diffdrive-eth",
+    "Same mechanism, different parts. Not present here: a Li-ion cell, a charger with a battery FET, and any path from VSYS (D401 SS14 blocks VSYS -> VMOT). BAT54S (D1501, D1502) only clamps MOTOR_TRIP and VMOT_SENSE and plays no part. (the same kind of fault was first found on pocket-robot)"
+   ],
+   [
+    "diffdrive-eth",
+    "Same input circuit: J201.1 - F201 (5 A) - Q201 (AO4407A) - VMOT, with D201 (SMBJ15A) from VMOT to GND and no overvoltage disconnect. Q201's gate goes to GND through R201 with only the 12 V zener D202, so Q201 conducts for any correct polarity. (the same kind of fault was first found on greenhouse)"
+   ],
+   [
+    "esp32s3-rs485",
+    "Same block: J201.1 - F201 - Q201 (D to S) - VIN, with D201 SMBJ15A from VIN (pad 1) to GND (pad 2). J201 is a screw terminal that takes the wires of any adapter; only the print 'VIN 9-14.5V' warns, and '12 V, never 24 V' is an assumption in BRIEF.md. (the same kind of fault was first found on greenhouse)"
+   ],
+   [
+    "greenhouse",
+    "A short between the two pump (or fan) terminals while the switch is on is limited by nothing on the board: with a stiff adapter the AO3400A gets more than its 30 A pulse rating and possibly more than 150 C, and the 5 A fuse does not open."
+   ],
+   [
+    "greenhouse",
+    "A 24 V (or 19 V) adapter with the same 5.5 x 2.1 mm plug fits J201, and then D201 has to carry the adapter's whole current continuously, because nothing on the board disconnects it."
+   ],
+   [
+    "greenhouse",
+    "With the 12 V input connected the wrong way round, the base-emitter junction of Q202 gets more reverse voltage than its 5 V limit, because D201 conducts forwards and R204 and R202 pull the base towards GND while the emitter sits at -12 V."
+   ],
+   [
+    "greenhouse",
+    "A short from +12V to GND (a loose PUMP + or FAN + wire touching GND) does not open the 5 A fuse with a 5 A adapter, and the collapsing input takes the gate drive away from Q201, which then stays half on and takes most of the heat."
+   ],
+   [
+    "stm32g4-sensor",
+    "There is no charger, battery FET or VSYS here, but the same situation exists at the supply input, and it was not checked beyond a voltage. Q201 (AO4407A, D=VIN_F, S=VIN, G=VIN_GATE) is the reverse-polarity switch. Behind it sit C301 10 uF (8.8 uF at bias) + C302 on VIN, with only R201 10k to GND and D202 on the gate. (the same kind of fault was first found on pocket-robot)"
+   ],
+   [
+    "stm32g4-sensor",
+    "Same chain: J201.1 - F201 (0451001, 1 A) - Q201 (AO4407A, conducts with correct polarity) - VIN - D201 (SMBJ15A) to GND, with nothing that disconnects on overvoltage. (the same kind of fault was first found on greenhouse)"
+   ]
+  ],
+  "esp32s3": [
+   [
+    "esp32s3-rs485",
+    "When the board runs from VIN, the ESP32-S3's D+ pull-up feeds VBUS through the steering diode inside U601 and holds VBUS near 1.9 V, above the 0.8 V below which a USB-C source is allowed to switch its 5 V on."
+   ],
+   [
+    "esp32s3-rs485",
+    "The two buttons are the standard silver-contact KMR2, specified for at least 1 mA, but the 10 k pull-ups give them only about 0.33 to 0.4 mA."
+   ]
+  ],
+  "ethernet": [
+   [
+    "diffdrive-eth",
+    "The PHY reset hangs on the MCU's NRST net, which rises a few milliseconds after the supply, although the LAN8742A must be held in reset for at least 25 ms after its supplies are good."
+   ],
+   [
+    "diffdrive-eth",
+    "The 25 MHz crystal is a small 10 pF part wired straight to XTAL2, but the LAN8742A requires a 500 ohm series resistor there for a 100 uW crystal."
+   ]
+  ],
+  "l298": [
+   [
+    "diffdrive-eth",
+    "Nothing in hardware limits the motor current: the only fuse (5 A) is above what one L298N bridge survives (2 A DC, 3 A for 100 ms), and a motor lead shorted to GND does not flow through the sense resistor, so firmware cannot see it either."
+   ],
+   [
+    "diffdrive-eth",
+    "The two small 100 uF electrolytics carry the PWM ripple of both motors, probably two to four times their ripple rating, and the calculations check only their voltage."
+   ],
+   [
+    "diffdrive-eth",
+    "The 2 A motor fuses are far too slow to save the L298N when a motor lead touches ground, and the low-side sense resistors cannot see that fault, so nothing on the board limits it within the bridge's ratings."
+   ],
+   [
+    "diffdrive-eth",
+    "The overcurrent trip can act when both motors start together: 2 x 1.5 A = 3.0 A flows through R1501, and the trip level lies between 2.5 and 3.8 A."
+   ],
+   [
+    "diffdrive-eth",
+    "One trip measures the sum of both bridges and acts only at 3.47 to 3.76 A, so a single L298N bridge can carry far more than its 2 A DC without the trip acting, and the board note that the trip saves the bridge is true only for a hard short."
+   ],
+   [
+    "diffdrive-eth",
+    "A motor lead that touches battery plus is not seen by the trip, because that current enters at the output and leaves through the lower transistor and never passes R1501."
+   ]
+  ],
+  "load_switch": [
+   [
+    "greenhouse",
+    "A short between the two pump (or fan) terminals while the switch is on is limited by nothing on the board: with a stiff adapter the AO3400A gets more than its 30 A pulse rating and possibly more than 150 C, and the 5 A fuse does not open."
+   ],
+   [
+    "greenhouse",
+    "A short from +12V to GND (a loose PUMP + or FAN + wire touching GND) does not open the 5 A fuse with a 5 A adapter, and the collapsing input takes the gate drive away from Q201, which then stays half on and takes most of the heat."
+   ]
+  ],
+  "rp2040": [
+   [
+    "rp2040-can",
+    "CAN_TX has no pull-up, so while the RP2040 is in reset, in BOOTSEL, blank or not yet configured, its default GPIO pull-down holds the transceiver's D input at or near a dominant level."
+   ],
+   [
+    "rp2040-can",
+    "The crystal is outside what the cited Raspberry Pi guide allows for: 80 ohm ESR and 20 pF load, where the guide's 1 k series resistor goes with 50 ohm maximum ESR and 10 pF load."
+   ]
+  ],
+  "rs485": [
+   [
+    "esp32s3-rs485",
+    "The 680 ohm bias resistors do not hold a normally terminated idle bus above the receiver's guaranteed 200 mV threshold."
+   ],
+   [
+    "esp32s3-rs485",
+    "The RS-485 field cable goes straight from the screw terminal to the transceiver with no surge or ESD protection, and the plain SP3485 is only a 2 kV part."
+   ],
+   [
+    "esp32s3-rs485",
+    "The RS-485 TVS clamps above what the transceiver's bus pins survive and nothing limits the current that is left, although the design notes say that the TVS takes the surges on the cable."
+   ],
+   [
+    "esp32s3-rs485",
+    "The 120 ohm termination R703 is a plain 0603 resistor and is the only part of the RS-485 port that does not survive the 14.5 V that is available on the neighbouring screw terminal: with the jumper fitted, 14.5 V across A and B, or on one wire while a driver holds the other one low, puts about 1.5-1.75 W into it."
+   ]
+  ],
+  "stm32": [
+   [
+    "diffdrive-eth",
+    "The PHY reset hangs on the MCU's NRST net, which rises a few milliseconds after the supply, although the LAN8742A must be held in reset for at least 25 ms after its supplies are good."
+   ],
+   [
+    "diffdrive-eth",
+    "PA10, a receive pin that the ROM bootloader listens on, is left floating, and PB11, another one, sits at an undefined level, so 'hold BOOT, tap RESET' for USB DFU can lock onto the wrong interface."
+   ],
+   [
+    "stm32g4-sensor",
+    "The four inputs do not survive 30 V within the ratings of the MCU: there is only a 22k/10k divider and no clamp, so 30 V tries to put 9.4 V on ADC pins rated 4.0 V (PA2, PA3, PB0) and 7.3 V (PB11)."
+   ]
+  ],
+  "usb_c": [
+   [
+    "esp32s3-rs485",
+    "While the board runs from VIN, the reverse leakage of Schottky D302 charges the open VBUS pin and nothing discharges it, so a USB-C host that checks for an empty VBUS may refuse to connect."
+   ],
+   [
+    "esp32s3-rs485",
+    "When the board runs from VIN, the ESP32-S3's D+ pull-up feeds VBUS through the steering diode inside U601 and holds VBUS near 1.9 V, above the 0.8 V below which a USB-C source is allowed to switch its 5 V on."
+   ]
+  ]
+ }
+}

@@ -1,5 +1,6 @@
 """Command line. Exit codes: 0 good, 1 the design failed, 2 the tool could not run."""
 import argparse
+import json
 import re
 import shutil
 import subprocess
@@ -8,7 +9,7 @@ from pathlib import Path
 
 from pcbgate.kicad import GateError
 
-from . import __version__, build, fab, gates, jlcpart, library
+from . import __version__, bench, build, circuit, fab, gates, jlcpart, library, sheets
 from .model import DesignError
 
 
@@ -24,13 +25,13 @@ def git_state(folder):
 
 
 def cmd_build(a):
-    b, pro = build.build(a.board, seconds=a.seconds, again=a.replace, log=quiet, easyeda=a.easyeda_models)
+    b, pro = build.build(a.board, seconds=a.seconds, again=a.replace, log=quiet, easyeda=a.easyeda_models, offline=a.offline)
     if not a.offline:
         lock = jlcpart.survey(b, log=lambda s: None)
     else:
         lock = jlcpart.lock(b.folder)
     checks, extra = gates.run(b, pro, rules=not a.fast)
-    known(b, lock, checks)
+    gates.known(b, lock, checks)
     drawn(b, pro, checks, a.offline)
     good = gates.show(checks)
     from . import report
@@ -56,20 +57,7 @@ def drawn(b, pro, checks, offline):
     names = {Path(x).stem for x in lost}
     bare = [p.ref for p in b.parts.values() if p.footprint.split(":")[1] in names or p.assemble != "none" and p.footprint not in shapes.DRAWN and "model" not in [n[0] for n in p.fp.raw if isinstance(n, list)]]
     checks.append(gates.Check("Layout", "Every part can be seen in the pictures", "warn" if bare else "pass",
-                              f"no 3D body for {', '.join(bare)}. Go online once, use --easyeda-models, or put <footprint name>.step in the board's 3d/ folder" if bare else "a body for every part"))
-
-
-def known(b, lock, checks):
-    """Order codes: exist, fit the footprint, and are what we think they are."""
-    miss = sorted({f"{p.value} ({p.ref})" for p in b.parts.values() if p.assemble == "jlc" and not p.lcsc})
-    unread = sorted({f"{p.lcsc} {p.value}" for p in b.parts.values() if p.assemble == "jlc" and p.lcsc and jlcpart.key(p) not in lock})
-    wrong = sorted({f"{p.lcsc} {p.value}: {lock[jlcpart.key(p)]['note'] or 'pads do not fit'}" for p in b.parts.values() if p.lcsc and jlcpart.key(p) in lock and not lock[jlcpart.key(p)]["ok"] and p.assemble == "jlc"})
-    alien = sorted({f"{p.ref} {p.lcsc}: {why}" for p in b.parts.values() if p.lcsc and jlcpart.key(p) in lock for why in [jlcpart.same_part(p, lock[jlcpart.key(p)]["mpn"])] if why})
-    c = gates.Check
-    checks.append(c("Parts", "Each order code is the part it should be", "fail" if alien else "pass", "; ".join(alien[:10]) or "maker's name or coded value read from every record"))
-    checks.append(c("Parts", "Every machine-placed part has an order code", "fail" if miss else "pass", "; ".join(miss[:12]) or "yes"))
-    checks.append(c("Parts", "JLCPCB's own record was read for every order code", "warn" if unread else "pass", f"{len(unread)} not read: " + "; ".join(unread[:14]) if unread else "package, pin names and pads compared"))
-    checks.append(c("Parts", "JLCPCB's footprint lands on ours", "fail" if wrong else "pass", "; ".join(wrong[:8]) or "for every record read"))
+                              f"no 3D body for {', '.join(bare)}. Go online once, use --easyeda-models, or put <footprint name>.step in the board's 3d/ folder" if bare else "a body for every part" + (f", a plain one from the footprint's outline for {', '.join(p.ref for p in b.parts.values() if p.footprint in b.plain)}" if b.plain else "")))
 
 
 def cmd_check(a):
@@ -87,7 +75,7 @@ def cmd_check(a):
     b.routing = dict(classes=rules.compile_rules(b, masks), masks=masks)
     b.net_names, _ = sch.verify(b, kicad.read_netlist(pro))
     checks, _ = gates.run(b, pro, rules=not a.fast)
-    known(b, jlcpart.lock(b.folder), checks)
+    gates.known(b, jlcpart.lock(b.folder), checks)
     return 0 if gates.show(checks) else 1
 
 
@@ -97,9 +85,17 @@ def cmd_review(a):
 
     from . import physics, review, sch
     b = build.load(a.board)
-    build.from_kicad(b)
+    if (b.folder / "placement.json").exists() and json.loads((b.folder / "placement.json").read_text())["design"] == b.key:
+        build.from_kicad(b)
+    elif not (a.circuit or a.findings or a.answer or a.answers or a.verdict or a.status):
+        raise build.Stop("there is no layout of this design yet. The circuit comes first: `boardc review --circuit`")
+    if a.circuit:
+        path, n, whole, new = circuit.pack(build.load(a.board), again=a.again)
+        print(f"To be checked: {'the whole circuit' if whole else ', '.join(new) + ', and what is connected to it'}\n\nStart one new agent, without this conversation, with only this:\n\n  Check the circuit in {path}. Start with BRIEF.md and do what it says. Do not open files outside this folder, except datasheets.\n\n"
+              f"then: boardc review {a.board} --findings {path / 'findings.json'}")
+        return 0
     if a.answer:
-        f = review.answer(b, *a.answer, user=a.user_said or "")
+        f = review.answer(b, *a.answer, user=a.user_said or "", rule=a.rule or "")
         print(f"{f['id']} {f['answer']}: {f['why']}")
         told = review.carry(b, f)
         if told:
@@ -109,6 +105,8 @@ def cmd_review(a):
         print(f"review {r['n']}: planted fault ({r['planted']}) " + (f"found, as \"{r['caught_by']}\"" if r["caught"] else "MISSED: this review proves nothing, use another reviewer"))
         for f in r["findings"]:
             print(f"  {f['id']}  {f['grade']:8} {', '.join(f['where'])}: {f['what']}\n        {f['evidence']}")
+        for q in r.get("questions", []):
+            print(f"  ask the user: {q}")
     elif a.verdict:
         for f in review.rule(b, a.verdict):
             print(f"{f['id']}: the claim is {f['judge']['verdict']}. {f['judge']['evidence']}" + ("\n  It needs a real answer now" if f["judge"]["verdict"] == "right" else ""))
@@ -132,7 +130,7 @@ def cmd_review(a):
             path = review.pack_questions(b, pro, supply)
             print("Start one new agent, without this conversation, with only this:\n\n  " + ask.format("Answer the questions about", path) + f"\n\nthen: boardc review {a.board} --answers {path / 'answers.json'}")
             return 0
-        packs = review.pack(b, pro, supply, 1 if a.again and good else None)
+        packs = review.pack(b, pro, supply, 1 if a.again and good and review.twice(b) else None)             # a board with a checked circuit only gets both full reviews
         print(f"{len(packs)} review{'s' if len(packs) > 1 else ''}. Start a new agent for each, at the same time, without this conversation, with only its own line:\n")
         for path, n in packs:
             print("  " + ask.format("Review", path))
@@ -158,6 +156,17 @@ def cmd_calc(a):
     bad = b.problems()
     print("\n" + ("Problems:\n  - " + "\n  - ".join(bad) if bad else f"{len(b.parts)} parts, {len(b.nets)} nets, no contradictions"))
     return 1 if bad else 0
+
+
+def cmd_bench(a):
+    """The circuit alone, plugged in and mistreated in a simulator. Seconds, no placement."""
+    b = build.load(a.board)
+    r = bench.run(b)
+    for area, name, ok, how, _ in r.checks():
+        if a.all or not ok or area == "Bench":
+            print(f"  {'PASS' if ok else 'FAIL'} {name}: {how}")
+    print(f"\n{len(r.cases)} situations, {len(r.asks)} demands. " + ("All met." if r.ok else "Not finished:\n  - " + "\n  - ".join(r.lines())))
+    return 0 if r.ok else 1
 
 
 def cmd_new(a):
@@ -198,6 +207,17 @@ def cmd_parts(a):
     return 1 if left or any(not lock[k]["ok"] for k in n & set(lock)) else 0
 
 
+def cmd_cards(a):
+    """Compare the cards with the datasheets: seconds, and no opinion."""
+    rows = sheets.board(build.load(a.board))
+    for name, verdict, what in rows:
+        if verdict != "ok" or a.all:
+            print(f"  {'LOOK' if verdict == 'look' else verdict:5} {name}: {what}")
+    n = [v for _, v, _ in rows]
+    print(f"{n.count('ok')} of {len(n)} cards stand on the pages they name" + (f", {n.count('look')} to look at" if "look" in n else "") + (f", {n.count('none')} that a machine cannot compare" if "none" in n else ""))
+    return 1 if "look" in n else 0
+
+
 def cmd_adopt(a):
     """Take part positions from the KiCad board after moving things by hand, so that the next build keeps them."""
     b = build.load(a.board)
@@ -234,6 +254,8 @@ def main(argv=None):
         p.set_defaults(fn=fn)
     flag = dict(action="store_true")
     add("new", cmd_new, "start a board from the template")
+    add("bench", cmd_bench, "try the circuit in a simulator before it is placed: every supply, every wrong wire", (["--all"], dict(action="store_true", help="show the demands that are met, too")))
+    add("cards", cmd_cards, "compare the figures of the cards with the datasheets, and find typical values taken for limits", (["--all"], dict(action="store_true", help="show the good ones, too")))
     add("calc", cmd_calc, "run the calculations only, in seconds")
     add("build", cmd_build, "calculate, place, route, check, solve the copper, write report and fab/",
         (["--seconds"], dict(type=float, default=60, help="time for the placement search, roughly")), (["--replace"], dict(**flag, help="search a new placement even if the design is unchanged")),
@@ -243,10 +265,11 @@ def main(argv=None):
     add("check", cmd_check, "judge the KiCad files as they are, for example after hand routing", (["--fast"], flag))
     add("review", cmd_review, "independent review: packs for two new reviewers, their findings, your answers",
         (["--findings"], dict(metavar="FILE", help="read a reviewer's findings.json")), (["--answer"], dict(nargs=3, metavar=("ID", "fixed|wrong|accepted", "WHY"), help="answer one finding")),
+        (["--rule"], dict(metavar="WORDS", help="with fixed: words from the demand or situation with which the bench finds this fault now. Boards that meet it need no agent")),
         (["--user-said"], dict(metavar="WORDS", help="with accepted: the user's own words. Only the user may accept a serious fault")), (["--judge"], dict(**flag, help="pack what the designer calls wrong for a neutral agent")),
         (["--ask"], dict(**flag, help="pack only the questions that faults of other boards raise, for one new agent")), (["--answers"], dict(metavar="FILE", help="read its answers.json")),
         (["--verdict"], dict(metavar="FILE", help="read the judge's verdict.json")),
-        (["--status"], dict(**flag, help="may this board be ordered?")), (["--again"], dict(**flag, help="one more review although the board is through")))
+        (["--circuit"], dict(**flag, help="before the layout: pack the whole circuit for one independent reviewer, or, once somebody has seen all of it, what has changed")), (["--status"], dict(**flag, help="may this board be ordered?")), (["--again"], dict(**flag, help="one more review although the board is through")))
     add("parts", cmd_parts, "compare every order code with JLCPCB's record", (["--shared"], dict(**flag, help=argparse.SUPPRESS)))
     add("pins", cmd_pins, "C header of the pin plan")
     add("adopt", cmd_adopt, "keep part positions you changed in KiCad")

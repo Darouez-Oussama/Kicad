@@ -88,8 +88,11 @@ class Symbol:
         return (min(xs), min(ys), max(xs), max(ys)) if xs else (0, 0, 0, 0)
 
 
+OWN = Path(__file__).with_name("symbols")                  # drawn for this tool from the pin tables of the datasheets
+
+
 def _symbol_text(lib, name, extra):
-    for root in [*extra, share() / "symbols"]:
+    for root in [*extra, OWN, share() / "symbols"]:          # own ones, for chips that KiCad has not drawn
         packed, unpacked = Path(root) / f"{lib}.kicad_sym", Path(root) / f"{lib}.kicad_symdir" / f"{name}.kicad_sym"
         if unpacked.exists():
             return parse(unpacked.read_text(encoding="utf-8"))
@@ -175,7 +178,7 @@ class Footprint:
     body: tuple
     smd: bool
     court_poly: list  # segments of the courtyard outline
-    keepouts: list = field(default_factory=list)   # polygons where the footprint forbids copper
+    keepouts: list = field(default_factory=list)   # (polygon, outer sides it holds on, {"tracks", "vias"} it forbids)
     ink: list = field(default_factory=list)        # boxes of the printed outlines
 
 
@@ -202,6 +205,14 @@ def _extent(raw, *layers):
     return min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)
 
 
+def free_form(p, x, y, a, w, h):
+    """The rectangle round a pad of free form: (x, y, w, h). Its outline need not lie evenly about its anchor."""
+    pts = [tuple(map(float, q[1:3])) for g in (kid(p, "primitives") or []) if isinstance(g, list) for q in kids(kid(g, "pts") or [], "xy")]
+    xs, ys = [-w / 2, w / 2, *(q[0] for q in pts)], [-h / 2, h / 2, *(q[1] for q in pts)]
+    u, v = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+    return x + u * math.cos(a) + v * math.sin(a), y - u * math.sin(a) + v * math.cos(a), max(xs) - min(xs), max(ys) - min(ys)
+
+
 @functools.lru_cache(None)
 def footprint(lib_id, extra=()):
     lib, name = lib_id.split(":", 1)
@@ -224,12 +235,8 @@ def footprint(lib_id, extra=()):
             ox, oy = float(off[1]), float(off[2])
             x, y = x + ox * c + oy * s, y - ox * s + oy * c
         w, h = float(size[1]), float(size[2])
-        if p[3] == "custom":        # take the extent of the primitives as a rectangle
-            pts = [tuple(map(float, q[1:3])) for g in (kid(p, "primitives") or []) if isinstance(g, list)
-                   for q in kids(kid(g, "pts") or [], "xy")]
-            if pts:
-                w = max(w, 2 * max(abs(q[0]) for q in pts))
-                h = max(h, 2 * max(abs(q[1]) for q in pts))
+        if p[3] == "custom":
+            x, y, w, h = free_form(p, x, y, math.radians(a), w, h)
         pads.append(Pad(p[1], p[2], p[3], x, y, a, w, h, min(holes) if holes else 0.0, tuple(kid(p, "layers")[1:]),
                         float(val(p, "roundrect_rratio", 0)), max(holes) if holes else 0.0))
     court = _extent(raw, "F.CrtYd", "B.CrtYd")
@@ -240,7 +247,13 @@ def footprint(lib_id, extra=()):
         court = (min(xs) - .25, min(ys) - .25, max(xs) + .25, max(ys) + .25)
     outline = [_points(n) for n in raw if isinstance(n, list) and n[0] in ("fp_line", "fp_rect", "fp_poly", "fp_circle", "fp_arc")
                and val(n, "layer") == "F.CrtYd"]
-    keepouts = [[tuple(map(float, q[1:3])) for q in kids(kid(kid(z, "polygon"), "pts"), "xy")] for z in kids(raw, "zone") if kid(z, "keepout")]
+    keepouts = []
+    for z in kids(raw, "zone"):
+        on = (kid(z, "layers") or kid(z, "layer") or [""])[1:]
+        sides = tuple(i for i, l in enumerate(("F.Cu", "B.Cu")) if l in on or "*.Cu" in on)
+        bans = {q[0] for q in (kid(z, "keepout") or [])[1:] if q[1] == "not_allowed"} & {"tracks", "vias"}
+        if sides and bans:
+            keepouts.append(([tuple(map(float, q[1:3])) for q in kids(kid(kid(z, "polygon"), "pts"), "xy")], sides, bans))
     ink = []
     for n in raw:
         if isinstance(n, list) and n[0] in ("fp_line", "fp_rect", "fp_poly", "fp_circle", "fp_arc") and val(n, "layer") == "F.SilkS":

@@ -42,3 +42,33 @@ to = "ESP32-S3-WROOM-1-N8R2:I2C?_SCL"
 name = "Qwiic is a 3.3 V system"
 pin = "QWIIC:3V3"
 net = "+3V3"
+
+# What will be connected, in numbers, and who said so.
+
+[[outside]]
+at = "VIN 9-14.5V"
+what = "12 V adapter, never 24 V"
+volts = [9.0, 14.5]
+amps = 1.0
+said = "assumed"
+why = "24 V is usual beside RS-485, and it would blow the fuse and the surge clamp"
+
+[[outside]]
+at = "RS-485"
+what = "a half-duplex RS-485 bus with other devices, on the same ground"
+said = "standard"
+
+[[outside]]
+at = "USB-C"
+what = "any USB port or charger"
+volts = [4.4, 5.5]
+amps = 0.5
+said = "standard"
+
+[[outside]]
+at = "QWIIC"
+what = "sensor boards on one short Qwiic cable"
+between = ["3V3", "GND"]
+amps = 0.1
+said = "assumed"
+why = "each brings its own pull-ups: one or two boards, not five"

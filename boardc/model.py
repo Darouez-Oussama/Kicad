@@ -84,6 +84,7 @@ class Part:
     rot: float = 0.0
     seen: str = "memory"             # evidence for the order code, see parts.toml
     volts: float = 0.0               # capacitor rating
+    spare: tuple = ()                # pads of JLCPCB's footprint that ours leaves out, because the maker allows it
 
     @property
     def sym(self):
@@ -164,6 +165,9 @@ def _block():
     return name
 
 
+STILL_AIR = 11.0                 # W/m2K, convection and radiation of a level board
+
+
 class Board:
     def __init__(self, name, size, stackup="JLC04161H-7628", title="", rev="A", ambient=(0, 40), corner=2.0,
                  holes="M3", company="", rise_limit=45.0, board_rise=15.0):
@@ -176,6 +180,17 @@ class Board:
         self.pours = []                  # extra copper areas: dict(net, layer, points)
         self.after_placement = []        # called once the pins are known
         self.accepted = []               # KiCad findings that are right to ignore, each with a reason
+        self.plain = []                  # footprints whose body in the pictures is only a box
+        self.homes = {}                  # part -> area of the floor plan
+        self.guards = []                 # nets that end a short in time: dict(net, level, seconds)
+        self.hazards = []                # (what can hurt somebody, who released it, in their own words)
+        self.warm = OrderedDict()        # state -> (watts per part where it differs from the part's worst case, why nobody stays in it)
+        self.outside = []                # what the user will connect, from expect.toml: see needs.py
+        self.bare = {}                   # net -> why it leaves the board without protection
+        self.shares = []                 # (output nets, amps that they get together, why)
+        self.sure = {}                   # output net -> (amps that it is sure to give, why)
+        self.excused = []                # situations that this board does not have to master, each with a reason for the user
+        self.answers = {}                # (part, demand) -> how it is met, where only words can say it
         self._group, self._count = "", {}
         self.net("GND", kind="ground", v=(0, 0))
         self.accept("drc", "silk_over_copper", "", "ink on a pad: the Gerber export removes ink over every solder mask opening", optional=True)
@@ -219,6 +234,21 @@ class Board:
         a, b = self.net(p, zdiff=zdiff, mate=str(n), **kw), self.net(n, zdiff=zdiff, mate=str(p), **kw)
         return a, b
 
+    # --- the floor plan ---
+    def floor(self, plan):
+        """Where each part of the circuit lives: {"Power entry": (x0, y0, x1, y1)}, in mm from the top left corner. The name is the beginning of a block's title, or a reference.
+
+        The designer decides the flow of the board: power in here, motors there, the processor between them. The placer works out the details inside."""
+        for name, box in plan.items():
+            hit = [p.ref for p in self.parts.values() if p.ref == name] or [p.ref for p in self.parts.values() if p.group.startswith(name) or name in p.group]
+            if not hit:
+                raise DesignError(f"floor plan: no block or part {name!r}. Blocks: " + ", ".join(self.groups))
+            x0, y0, x1, y1 = box
+            if not (0 <= x0 < x1 <= self.size[0] and 0 <= y0 < y1 <= self.size[1]):
+                raise DesignError(f"floor plan: {name} {box} is not on the board")
+            for ref in hit:
+                self.homes[ref] = tuple(map(float, box))
+
     # --- parts -------------------------------------------------------------
     def _ref(self, prefix):
         if re.search(r"\d", prefix):
@@ -237,7 +267,9 @@ class Board:
         if not fp:
             raise DesignError(f"{ref}: {symbol} names no footprint, so give one")
         p = Part(ref, symbol, str(value), fp, {}, self._group, **kw)
-        p.datasheet = p.datasheet or sym.props.get("Datasheet", "")
+        # a symbol that is borrowed from another part with the same pins brings that part's datasheet: worse than none
+        own = not p.mpn or p.mpn.upper().startswith(symbol.split(":")[1].upper().rstrip("X"))
+        p.datasheet = p.datasheet or (sym.props.get("Datasheet", "") if own else f"https://www.lcsc.com/datasheet/{p.lcsc}.pdf" if p.lcsc else "")
         for key, net in (pins or {}).items():
             self.connect(p, key, net)
         for key in nc:
@@ -311,6 +343,54 @@ class Board:
         self.calcs.append(Calc(self._group, title, float(value), unit, lo, hi, formula, source, why, level))
         return value
 
+    def guard(self, net, level, seconds, falls=False):
+        """This net rises above level (or falls below it) when something is shorted, and switches it off within so many seconds. The bench watches it."""
+        self.guards.append(dict(net=str(net), level=level, seconds=seconds, falls=falls))
+
+    def together(self, nets, amps, why):
+        """These outputs share a limit: whatever hangs on them may start at the same moment."""
+        self.shares.append(([str(n) for n in nets], amps, why))
+
+    def hazard(self, what, released=""):
+        """A part of the board that can hurt somebody. The order sheet stays closed until a qualified person has released it. released: their name and words, given by the user."""
+        self.hazards.append((what, released))
+
+    def heat(self, state, watts, ends=""):
+        """A state in which the board stays long enough to get warm. watts: {part number or reference: W} where a part does not burn its worst case in it, because the worst
+        cases of two parts may exclude each other. ends: why nobody stays in it. Then nothing may break, but the board may get warmer than in use."""
+        known = {p.ref for p in self.parts.values()} | {p.mpn for p in self.parts.values()}
+        strange = [k for k in watts if k not in known]
+        if strange:
+            raise DesignError(f"heat({state!r}): no part {', '.join(strange)}")
+        self.warm[state] = (watts, ends)
+
+    def burning(self, state=None):
+        """{reference: watts into the board}, in this state, or every part at its worst."""
+        w = self.warm[state][0] if state else {}
+        return {p.ref: w.get(p.ref, w.get(p.mpn, p.watts)) * (0.05 if p.heatsink else 1.0) for p in self.parts.values()}
+
+    def gives(self, net, amps, why):
+        """The current that a limited output is sure to give, at the lowest corner of its datasheet. What starts there must not need more."""
+        self.sure[str(net)] = (amps, why)
+
+    def stands(self, net, how):
+        """Why a wire that leaves the board may go straight to a processor pin, without a resistor or a clamp."""
+        if len(how.split()) < 5:
+            raise DesignError(f"say why {net} needs no protection, so that someone else can check it")
+        self.bare[str(net)] = how
+
+    def limit(self, case, why, what=""):
+        """Say openly what the board cannot do: the situation (part of its name on the bench) and why. It is printed for the reviewer and for the user."""
+        if len(why.split()) < 6:
+            raise DesignError("a known limit needs a sentence that a user understands")
+        self.excused.append(dict(case=case, what=what, why=why))
+
+    def answer(self, part, demand, how):
+        """Meet a demand of a part's card (cards.toml) that no check can see."""
+        if len(how.split()) < 4:
+            raise DesignError("say how the demand is met, so that someone else can check it")
+        self.answers[part, demand] = how
+
     # --- consistency -----------------------------------------------------------
     def problems(self):
         out = []
@@ -342,6 +422,12 @@ class Board:
             n = self.nets.get(net)
             if n and n.kind == "power" and n.amps and a > n.amps * 1.0001:
                 out.append(f"rail {net}: parts draw {a:.3g} A but it is sized for {n.amps:.3g} A")
+        for s in self.warm or [None]:                            # what the copper cannot change: watts over area
+            watts = sum(self.burning(s).values())
+            rise = watts / (2 * STILL_AIR * self.size[0] * self.size[1] * 1e-6)
+            if rise > self.board_rise and not (s and self.warm[s][1]):
+                out.append(f"heat{', ' + s if s else ''}: {watts:.2f} W on {self.size[0]:g} x {self.size[1]:g} mm warm the board by {rise:.0f} K on average, and the calculations assume {self.board_rise:g} K. "
+                           "Less loss, a larger board, or a higher board_rise= if every junction stands it. b.heat() says which worst cases exclude each other")
         out += [f"calculation failed: {c.title} = {c.value:.4g} {c.unit}, allowed {c.lo} to {c.hi}. {c.why}"
                 for c in self.calcs if c.verdict == "fail"]
         return out

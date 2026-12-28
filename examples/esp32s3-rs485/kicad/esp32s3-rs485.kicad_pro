@@ -112,10 +112,10 @@
         "schematic_color": "rgba(0, 0, 0, 0.000)"
       },
       {
-        "name": "Power_0.8mm",
+        "name": "Power_0.6mm",
         "priority": 3,
         "clearance": 0.132,
-        "track_width": 0.8,
+        "track_width": 0.6,
         "via_diameter": 0.6,
         "via_drill": 0.3,
         "diff_pair_width": 0.2,
@@ -190,6 +190,10 @@
       },
       {
         "netclass": "Power_0.3mm",
+        "pattern": "VIN_M"
+      },
+      {
+        "netclass": "Power_0.3mm",
         "pattern": "VBUS"
       },
       {
@@ -203,6 +207,18 @@
       {
         "netclass": "Power_0.3mm",
         "pattern": "/Power/BST_3V3"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/Power/VIN_CUT"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/Power/VIN_CUT_B"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "/Power/VIN_CUT_Z"
       },
       {
         "netclass": "Signal",
@@ -261,7 +277,7 @@
         "pattern": "/MCU/LED_NET"
       },
       {
-        "netclass": "Power_0.8mm",
+        "netclass": "Power_0.6mm",
         "pattern": "+3V3"
       },
       {

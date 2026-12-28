@@ -1,4 +1,36 @@
 {
+ "C105360|R_2512_6332Metric": {
+  "dx": 0.0,
+  "dy": 0.0,
+  "footprint": "Resistor_SMD:R_2512_6332Metric",
+  "kind": "Extended Part",
+  "maker": "PSA(\u4fe1\u660c\u7535\u9676)",
+  "mpn": "FMF25FPJR020-LH",
+  "names_differ": [],
+  "note": "",
+  "ok": true,
+  "on": "2026-12-28",
+  "package": "R2512",
+  "pads": 2,
+  "rot": 0,
+  "worst": 0.104
+ },
+ "C115842|VSON-8_3.3x3.3mm_P0.65mm_NexFET": {
+  "dx": 0.06,
+  "dy": 0.0,
+  "footprint": "Package_SON:VSON-8_3.3x3.3mm_P0.65mm_NexFET",
+  "kind": "Extended Part",
+  "maker": "AOS",
+  "mpn": "AON7421",
+  "names_differ": [],
+  "note": "their pads 6, 7, 8 are part of one pad here",
+  "ok": true,
+  "on": "2026-12-27",
+  "package": "PQFN-8_L3.1-W3.1-P0.65-LS3.3-BL",
+  "pads": 8,
+  "rot": 270,
+  "worst": 0.005
+ },
  "C12074|RJ45_Hanrun_HR911105A_Horizontal": {
   "dx": 4.443,
   "dy": 4.359,
@@ -95,6 +127,38 @@
   "rot": 0,
   "worst": 0.118
  },
+ "C14165|Fuse_1206_3216Metric": {
+  "dx": 0.0,
+  "dy": 0.0,
+  "footprint": "Fuse:Fuse_1206_3216Metric",
+  "kind": "Extended Part",
+  "maker": "Littelfuse(\u7f8e\u56fd\u529b\u7279)",
+  "mpn": "0466003.NRHF",
+  "names_differ": [],
+  "note": "",
+  "ok": true,
+  "on": "2026-12-27",
+  "package": "F1206",
+  "pads": 2,
+  "rot": 0,
+  "worst": 0.045
+ },
+ "C144394|JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical": {
+  "dx": 2.5,
+  "dy": 0.0,
+  "footprint": "Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical",
+  "kind": "Extended Part",
+  "maker": "JST",
+  "mpn": "B3B-XH-A(LF)(SN)",
+  "names_differ": [],
+  "note": "",
+  "ok": true,
+  "on": "2026-12-28",
+  "package": "CONN-TH_3P-P2.50_A2501WV2-3P",
+  "pads": 3,
+  "rot": 0,
+  "worst": 0.0
+ },
  "C144395|JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical": {
   "dx": 3.75,
   "dy": -0.0,
@@ -159,6 +223,38 @@
   "rot": 0,
   "worst": 0.075
  },
+ "C15127|SOT-23": {
+  "dx": 0.071,
+  "dy": -0.0,
+  "footprint": "Package_TO_SOT_SMD:SOT-23",
+  "kind": "Basic Part",
+  "maker": "AOS",
+  "mpn": "AO3401A",
+  "names_differ": [],
+  "note": "",
+  "ok": true,
+  "on": "2026-12-27",
+  "package": "SOT-23_L2.9-W1.3-P1.90-LS2.4-BR",
+  "pads": 3,
+  "rot": 180,
+  "worst": 0.283
+ },
+ "C157523|D_SMB": {
+  "dx": 0.0,
+  "dy": 0.0,
+  "footprint": "Diode_SMD:D_SMB",
+  "kind": "Extended Part",
+  "maker": "Littelfuse(\u7f8e\u56fd\u529b\u7279)",
+  "mpn": "SMBJ17A",
+  "names_differ": [],
+  "note": "",
+  "ok": true,
+  "on": "2026-12-28",
+  "package": "SMB_L4.6-W3.6-LS5.3-RD",
+  "pads": 2,
+  "rot": 0,
+  "worst": 0.211
+ },
  "C15849|C_0603_1608Metric": {
   "dx": 0.0,
   "dy": 0.0,
@@ -190,6 +286,22 @@
   "pads": 2,
   "rot": 0,
   "worst": 0.05
+ },
+ "C1588|C_0603_1608Metric": {
+  "dx": 0.0,
+  "dy": 0.0,
+  "footprint": "Capacitor_SMD:C_0603_1608Metric",
+  "kind": "Basic Part",
+  "maker": "SAMSUNG(\u4e09\u661f)",
+  "mpn": "CL10B102KB8NNNC",
+  "names_differ": [],
+  "note": "",
+  "ok": true,
+  "on": "2026-12-27",
+  "package": "C0603",
+  "pads": 2,
+  "rot": 0,
+  "worst": 0.075
  },
  "C16015|D_SMA": {
   "dx": 0.0,
@@ -319,6 +431,22 @@
   "rot": 0,
   "worst": 0.26
  },
+ "C167957|L_Changjiang_FNR5040S": {
+  "dx": 0.0,
+  "dy": 0.0,
+  "footprint": "Inductor_SMD:L_Changjiang_FNR5040S",
+  "kind": "Extended Part",
+  "maker": "cjiang(\u957f\u6c5f\u5fae\u7535)",
+  "mpn": "FNR5040S2R2MT",
+  "names_differ": [],
+  "note": "",
+  "ok": true,
+  "on": "2026-12-27",
+  "package": "IND-SMD_L5.0-W5.0_FNR50XXS",
+  "pads": 2,
+  "rot": 0,
+  "worst": 0.3
+ },
  "C167963|L_Changjiang_FNR5040S": {
   "dx": 0.0,
   "dy": 0.0,
@@ -334,6 +462,56 @@
   "pads": 2,
   "rot": 0,
   "worst": 0.3
+ },
+ "C173427|D_SOD-123": {
+  "dx": 0.0,
+  "dy": 0.0,
+  "footprint": "Diode_SMD:D_SOD-123",
+  "kind": "Extended Part",
+  "maker": "MDD(\u8fb0\u8fbe\u534a\u5bfc\u4f53)",
+  "mpn": "BZT52C15",
+  "names_differ": [],
+  "note": "",
+  "ok": true,
+  "on": "2026-12-28",
+  "package": "SOD-123_L2.7-W1.6-LS3.7-RD",
+  "pads": 2,
+  "rot": 0,
+  "worst": 0.015
+ },
+ "C173428|D_SOD-123": {
+  "dx": 0.0,
+  "dy": 0.0,
+  "footprint": "Diode_SMD:D_SOD-123",
+  "kind": "Extended Part",
+  "maker": "MDD",
+  "mpn": "BZT52C13",
+  "names_differ": [],
+  "note": "",
+  "ok": true,
+  "on": "2026-12-28",
+  "package": "SOD-123_L2.7-W1.6-LS3.7-RD",
+  "pads": 2,
+  "rot": 0,
+  "worst": 0.015
+ },
+ "C174045|SOT-223": {
+  "dx": -0.158,
+  "dy": 0.0,
+  "footprint": "Package_TO_SOT_SMD:SOT-223",
+  "kind": "Extended Part",
+  "maker": "DIODES(\u7f8e\u53f0)",
+  "mpn": "ZXMS6005DGTA",
+  "names_differ": [
+   "1: G / IN"
+  ],
+  "note": "",
+  "ok": true,
+  "on": "2026-12-28",
+  "package": "SOT-223-4_L6.5-W3.5-P2.30-LS7.0-BR",
+  "pads": 4,
+  "rot": 180,
+  "worst": 0.473
  },
  "C1779|C_0805_2012Metric": {
   "dx": 0.0,
@@ -455,6 +633,22 @@
   "rot": 270,
   "worst": 0.062
  },
+ "C20917|SOT-23": {
+  "dx": 0.021,
+  "dy": 0.0,
+  "footprint": "Package_TO_SOT_SMD:SOT-23",
+  "kind": "Basic Part",
+  "maker": "AOS",
+  "mpn": "AO3400A",
+  "names_differ": [],
+  "note": "",
+  "ok": true,
+  "on": "2026-12-27",
+  "package": "SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR",
+  "pads": 3,
+  "rot": 180,
+  "worst": 0.083
+ },
  "C21190|R_0603_1608Metric": {
   "dx": 0.0,
   "dy": 0.0,
@@ -487,6 +681,22 @@
   "rot": 0,
   "worst": 0.0
  },
+ "C221841|SW_SPDT_PCM12": {
+  "dx": -0.0,
+  "dy": -0.03,
+  "footprint": "Button_Switch_SMD:SW_SPDT_PCM12",
+  "kind": "Extended Part",
+  "maker": "C&K",
+  "mpn": "PCM12SMTR",
+  "names_differ": [],
+  "note": "the shell has no number in KiCad, matched by position",
+  "ok": true,
+  "on": "2026-12-27",
+  "package": "SW-SMD_PCM12SMTR",
+  "pads": 4,
+  "rot": 0,
+  "worst": 0.15
+ },
  "C22396693|SOIC-8_3.9x4.9mm_P1.27mm": {
   "dx": 0.0,
   "dy": 0.0,
@@ -502,6 +712,38 @@
   "pads": 8,
   "rot": 270,
   "worst": 0.125
+ },
+ "C225233|JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal": {
+  "dx": 0.0,
+  "dy": 0.025,
+  "footprint": "Connector_JST:JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal",
+  "kind": "Extended Part",
+  "maker": "CJT(\u957f\u6c5f\u8fde\u63a5\u5668)",
+  "mpn": "A2001WR-S-2P",
+  "names_differ": [],
+  "note": "pads are numbered differently, matched by position",
+  "ok": true,
+  "on": "2026-12-27",
+  "package": "CONN-SMD_2P-P2.00_A2001WR-S-2P",
+  "pads": 4,
+  "rot": 0,
+  "worst": 0.039
+ },
+ "C22775|R_0603_1608Metric": {
+  "dx": 0.0,
+  "dy": 0.0,
+  "footprint": "Resistor_SMD:R_0603_1608Metric",
+  "kind": "Basic Part",
+  "maker": "UNI-ROYAL(\u539a\u58f0)",
+  "mpn": "0603WAF1000T5E",
+  "names_differ": [],
+  "note": "",
+  "ok": true,
+  "on": "2026-12-27",
+  "package": "R0603",
+  "pads": 2,
+  "rot": 0,
+  "worst": 0.072
  },
  "C22787|R_0603_1608Metric": {
   "dx": 0.0,
@@ -615,6 +857,22 @@
   "rot": 0,
   "worst": 0.072
  },
+ "C22961|R_0603_1608Metric": {
+  "dx": 0.0,
+  "dy": 0.0,
+  "footprint": "Resistor_SMD:R_0603_1608Metric",
+  "kind": "Basic Part",
+  "maker": "UNI-ROYAL(\u539a\u58f0)",
+  "mpn": "0603WAF2203T5E",
+  "names_differ": [],
+  "note": "",
+  "ok": true,
+  "on": "2026-12-28",
+  "package": "R0603",
+  "pads": 2,
+  "rot": 0,
+  "worst": 0.072
+ },
  "C22962|R_0603_1608Metric": {
   "dx": 0.0,
   "dy": 0.0,
@@ -647,6 +905,22 @@
   "rot": 0,
   "worst": 0.072
  },
+ "C22975|R_0603_1608Metric": {
+  "dx": 0.0,
+  "dy": 0.0,
+  "footprint": "Resistor_SMD:R_0603_1608Metric",
+  "kind": "Basic Part",
+  "maker": "UNI-ROYAL(\u539a\u58f0)",
+  "mpn": "0603WAF2001T5E",
+  "names_differ": [],
+  "note": "",
+  "ok": true,
+  "on": "2026-12-28",
+  "package": "R0603",
+  "pads": 2,
+  "rot": 0,
+  "worst": 0.072
+ },
  "C22978|R_0603_1608Metric": {
   "dx": 0.0,
   "dy": 0.0,
@@ -674,6 +948,38 @@
   "note": "",
   "ok": true,
   "on": "2026-12-26",
+  "package": "R0603",
+  "pads": 2,
+  "rot": 0,
+  "worst": 0.072
+ },
+ "C23096|R_0603_1608Metric": {
+  "dx": 0.0,
+  "dy": 0.0,
+  "footprint": "Resistor_SMD:R_0603_1608Metric",
+  "kind": "Extended Part",
+  "maker": "UNI-ROYAL(\u539a\u58f0)",
+  "mpn": "0603WAF6650T5E",
+  "names_differ": [],
+  "note": "",
+  "ok": true,
+  "on": "2026-12-28",
+  "package": "R0603",
+  "pads": 2,
+  "rot": 0,
+  "worst": 0.072
+ },
+ "C23138|R_0603_1608Metric": {
+  "dx": 0.0,
+  "dy": 0.0,
+  "footprint": "Resistor_SMD:R_0603_1608Metric",
+  "kind": "Basic Part",
+  "maker": "UNI-ROYAL(\u539a\u58f0)",
+  "mpn": "0603WAF3300T5E",
+  "names_differ": [],
+  "note": "",
+  "ok": true,
+  "on": "2026-12-28",
   "package": "R0603",
   "pads": 2,
   "rot": 0,
@@ -727,6 +1033,22 @@
   "rot": 0,
   "worst": 0.072
  },
+ "C23178|R_0603_1608Metric": {
+  "dx": 0.0,
+  "dy": 0.0,
+  "footprint": "Resistor_SMD:R_0603_1608Metric",
+  "kind": "Basic Part",
+  "maker": "UNI-ROYAL(\u539a\u58f0)",
+  "mpn": "0603WAF4703T5E",
+  "names_differ": [],
+  "note": "",
+  "ok": true,
+  "on": "2026-12-27",
+  "package": "R0603",
+  "pads": 2,
+  "rot": 0,
+  "worst": 0.072
+ },
  "C23185|R_0603_1608Metric": {
   "dx": 0.0,
   "dy": 0.0,
@@ -775,6 +1097,22 @@
   "rot": 0,
   "worst": 0.072
  },
+ "C23212|R_0603_1608Metric": {
+  "dx": 0.0,
+  "dy": 0.0,
+  "footprint": "Resistor_SMD:R_0603_1608Metric",
+  "kind": "Basic Part",
+  "maker": "UNI-ROYAL(\u539a\u58f0)",
+  "mpn": "0603WAF6801T5E",
+  "names_differ": [],
+  "note": "",
+  "ok": true,
+  "on": "2026-12-28",
+  "package": "R0603",
+  "pads": 2,
+  "rot": 0,
+  "worst": 0.072
+ },
  "C23228|R_0603_1608Metric": {
   "dx": 0.0,
   "dy": 0.0,
@@ -786,6 +1124,22 @@
   "note": "",
   "ok": true,
   "on": "2026-12-26",
+  "package": "R0603",
+  "pads": 2,
+  "rot": 0,
+  "worst": 0.072
+ },
+ "C23231|R_0603_1608Metric": {
+  "dx": 0.0,
+  "dy": 0.0,
+  "footprint": "Resistor_SMD:R_0603_1608Metric",
+  "kind": "Basic Part",
+  "maker": "UNI-ROYAL(\u539a\u58f0)",
+  "mpn": "0603WAF6802T5E",
+  "names_differ": [],
+  "note": "",
+  "ok": true,
+  "on": "2026-12-27",
   "package": "R0603",
   "pads": 2,
   "rot": 0,
@@ -839,6 +1193,22 @@
   "rot": 0,
   "worst": 0.072
  },
+ "C25803|R_0603_1608Metric": {
+  "dx": 0.0,
+  "dy": 0.0,
+  "footprint": "Resistor_SMD:R_0603_1608Metric",
+  "kind": "Basic Part",
+  "maker": "UNI-ROYAL(\u539a\u58f0)",
+  "mpn": "0603WAF1003T5E",
+  "names_differ": [],
+  "note": "",
+  "ok": true,
+  "on": "2026-12-27",
+  "package": "R0603",
+  "pads": 2,
+  "rot": 0,
+  "worst": 0.072
+ },
  "C25804|R_0603_1608Metric": {
   "dx": 0.0,
   "dy": 0.0,
@@ -850,6 +1220,22 @@
   "note": "",
   "ok": true,
   "on": "2026-12-26",
+  "package": "R0603",
+  "pads": 2,
+  "rot": 0,
+  "worst": 0.072
+ },
+ "C25810|R_0603_1608Metric": {
+  "dx": 0.0,
+  "dy": 0.0,
+  "footprint": "Resistor_SMD:R_0603_1608Metric",
+  "kind": "Basic Part",
+  "maker": "UNI-ROYAL(\u539a\u58f0)",
+  "mpn": "0603WAF1802T5E",
+  "names_differ": [],
+  "note": "",
+  "ok": true,
+  "on": "2026-12-28",
   "package": "R0603",
   "pads": 2,
   "rot": 0,
@@ -886,6 +1272,40 @@
   "pads": 8,
   "rot": 270,
   "worst": 0.125
+ },
+ "C2680365|Texas_HTSSOP-14-1EP_4.4x5mm_P0.65mm_EP3.4x5mm_Mask3.155x3.255mm": {
+  "dx": -0.0,
+  "dy": -0.0,
+  "footprint": "Package_SO:Texas_HTSSOP-14-1EP_4.4x5mm_P0.65mm_EP3.4x5mm_Mask3.155x3.255mm",
+  "kind": "Extended Part",
+  "maker": "TI(\u5fb7\u5dde\u4eea\u5668)",
+  "mpn": "TPS27S100BPWPR",
+  "names_differ": [],
+  "note": "",
+  "ok": true,
+  "on": "2026-12-28",
+  "package": "HTSSOP-14_L5.0-W4.4-P0.65-LS6.4-BL-EP",
+  "pads": 15,
+  "rot": 270,
+  "worst": 0.003
+ },
+ "C28060|Texas_DRC0010J": {
+  "dx": 0.0,
+  "dy": -0.0,
+  "footprint": "Package_SON:Texas_DRC0010J",
+  "kind": "Extended Part",
+  "maker": "TI(\u5fb7\u5dde\u4eea\u5668)",
+  "mpn": "TPS63001DRCR",
+  "names_differ": [
+   "11: PGND / PAD"
+  ],
+  "note": "",
+  "ok": true,
+  "on": "2026-12-27",
+  "package": "VSON-10_L3.0-W3.0-P0.50-TL-EP_TPS62410DRCR",
+  "pads": 11,
+  "rot": 0,
+  "worst": 0.1
  },
  "C2827654|SOT-23-6": {
   "dx": 0.0,
@@ -968,6 +1388,22 @@
   "package": "HDR-TH_3P-P2.54-V-M_PZ254V-11-03P",
   "pads": 3,
   "rot": 270,
+  "worst": 0.0
+ },
+ "C3096093|BarrelJack_CUI_PJ-102AH_Horizontal": {
+  "dx": 2.35,
+  "dy": 3.0,
+  "footprint": "Connector_BarrelJack:BarrelJack_CUI_PJ-102AH_Horizontal",
+  "kind": "Extended Part",
+  "maker": "Same Sky/CUI",
+  "mpn": "PJ-102AH",
+  "names_differ": [],
+  "note": "",
+  "ok": true,
+  "on": "2026-12-28",
+  "package": "DC-IN-TH_PJ-102AH",
+  "pads": 3,
+  "rot": 180,
   "worst": 0.0
  },
  "C3099|Fuse_Littelfuse-NANO2-451_453": {
@@ -1053,6 +1489,22 @@
   "rot": 180,
   "worst": 0.218
  },
+ "C327082|R_1206_3216Metric": {
+  "dx": 0.0,
+  "dy": 0.0,
+  "footprint": "Resistor_SMD:R_1206_3216Metric",
+  "kind": "Extended Part",
+  "maker": "YAGEO(\u56fd\u5de8)",
+  "mpn": "RL1206FR-070R56L",
+  "names_differ": [],
+  "note": "",
+  "ok": true,
+  "on": "2026-12-27",
+  "package": "R1206",
+  "pads": 2,
+  "rot": 0,
+  "worst": 0.016
+ },
  "C3339|CP_Elec_6.3x7.7": {
   "dx": 0.0,
   "dy": 0.0,
@@ -1133,6 +1585,22 @@
   "rot": 0,
   "worst": 0.072
  },
+ "C435835|SOT-223-3_TabPin2": {
+  "dx": -0.158,
+  "dy": 0.0,
+  "footprint": "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
+  "kind": "Extended Part",
+  "maker": "ST(\u610f\u6cd5\u534a\u5bfc\u4f53)",
+  "mpn": "LDL1117S33R",
+  "names_differ": [],
+  "note": "pads are numbered differently, matched by position",
+  "ok": true,
+  "on": "2026-12-27",
+  "package": "SOT-223-4_L6.5-W3.5-P2.30-LS7.0-BR",
+  "pads": 4,
+  "rot": 180,
+  "worst": 0.473
+ },
  "C454289|CP_Elec_8x10.5": {
   "dx": 0.0,
   "dy": 0.0,
@@ -1164,6 +1632,22 @@
   "pads": 2,
   "rot": 0,
   "worst": 0.05
+ },
+ "C471062|VSSOP-8_3x3mm_P0.65mm": {
+  "dx": 0.0,
+  "dy": -0.0,
+  "footprint": "Package_SO:VSSOP-8_3x3mm_P0.65mm",
+  "kind": "Extended Part",
+  "maker": "TI(\u5fb7\u5dde\u4eea\u5668)",
+  "mpn": "INA301A1IDGKR",
+  "names_differ": [],
+  "note": "",
+  "ok": true,
+  "on": "2026-12-28",
+  "package": "VSSOP-8_L3.0-W3.0-P0.65-LS4.9-BL",
+  "pads": 8,
+  "rot": 270,
+  "worst": 0.087
  },
  "C47546|SOT-23": {
   "dx": 0.055,
@@ -1198,6 +1682,22 @@
   "pads": 2,
   "rot": 0,
   "worst": 0.125
+ },
+ "C485354|JST_ZH_S4B-ZR-SM4A-TF_1x04-1MP_P1.50mm_Horizontal": {
+  "dx": -0.0,
+  "dy": 0.175,
+  "footprint": "Connector_JST:JST_ZH_S4B-ZR-SM4A-TF_1x04-1MP_P1.50mm_Horizontal",
+  "kind": "Extended Part",
+  "maker": "JST",
+  "mpn": "S4B-ZR-SM4A-TF(LF)(SN)",
+  "names_differ": [],
+  "note": "pads are numbered differently, matched by position",
+  "ok": true,
+  "on": "2026-12-27",
+  "package": "CONN-SMD_4P-P1.50_S4B-ZR-SM4A-TF-LF-SN",
+  "pads": 6,
+  "rot": 180,
+  "worst": 0.1
  },
  "C492401|PinHeader_1x02_P2.54mm_Vertical": {
   "dx": 0.0,
@@ -1247,6 +1747,38 @@
   "rot": 180,
   "worst": 0.439
  },
+ "C50506|HTSSOP-16-1EP_4.4x5mm_P0.65mm_EP3.4x5mm_Mask2.46x2.31mm": {
+  "dx": 0.0,
+  "dy": -0.0,
+  "footprint": "Package_SO:HTSSOP-16-1EP_4.4x5mm_P0.65mm_EP3.4x5mm_Mask2.46x2.31mm",
+  "kind": "Extended Part",
+  "maker": "TI(\u5fb7\u5dde\u4eea\u5668)",
+  "mpn": "DRV8833PWPR",
+  "names_differ": [],
+  "note": "",
+  "ok": true,
+  "on": "2026-12-27",
+  "package": "TSSOP-16_L5.0-W4.4-P0.65-LS6.4-BL-EP",
+  "pads": 17,
+  "rot": 270,
+  "worst": 0.012
+ },
+ "C52895|SOT-23": {
+  "dx": 0.099,
+  "dy": 0.0,
+  "footprint": "Package_TO_SOT_SMD:SOT-23",
+  "kind": "Extended Part",
+  "maker": "onsemi(\u5b89\u68ee\u7f8e)",
+  "mpn": "BSS138",
+  "names_differ": [],
+  "note": "",
+  "ok": true,
+  "on": "2026-12-27",
+  "package": "SOT-23-3_L2.9-W1.6-P1.90-LS2.8-BR",
+  "pads": 3,
+  "rot": 180,
+  "worst": 0.397
+ },
  "C529355|LQFP-48_7x7mm_P0.5mm": {
   "dx": 0.0,
   "dy": 0.0,
@@ -1295,6 +1827,22 @@
   "rot": 0,
   "worst": 0.075
  },
+ "C54313|VQFN-16-1EP_3x3mm_P0.5mm_EP1.6x1.6mm": {
+  "dx": -0.0,
+  "dy": 0.0,
+  "footprint": "Package_DFN_QFN:VQFN-16-1EP_3x3mm_P0.5mm_EP1.6x1.6mm",
+  "kind": "Extended Part",
+  "maker": "TI(\u5fb7\u5dde\u4eea\u5668)",
+  "mpn": "BQ24074RGTR",
+  "names_differ": [],
+  "note": "",
+  "ok": true,
+  "on": "2026-12-27",
+  "package": "QFN-16_L3.0-W3.0-P0.50-TL-EP1.7",
+  "pads": 17,
+  "rot": 0,
+  "worst": 0.063
+ },
  "C57112|C_0603_1608Metric": {
   "dx": 0.0,
   "dy": 0.0,
@@ -1310,6 +1858,24 @@
   "pads": 2,
   "rot": 0,
   "worst": 0.075
+ },
+ "C57474|SOIC-8_3.9x4.9mm_P1.27mm": {
+  "dx": 0.0,
+  "dy": 0.0,
+  "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+  "kind": "Extended Part",
+  "maker": "onsemi(\u5b89\u68ee\u7f8e)",
+  "mpn": "LM2903DR2G",
+  "names_differ": [
+   "4: V- / GND"
+  ],
+  "note": "",
+  "ok": true,
+  "on": "2026-12-28",
+  "package": "SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL",
+  "pads": 8,
+  "rot": 270,
+  "worst": 0.125
  },
  "C61643|SOIC-8_3.9x4.9mm_P1.27mm": {
   "dx": 0.0,
@@ -1362,6 +1928,22 @@
   "rot": 0,
   "worst": 0.0
  },
+ "C72591|JST_ZH_S3B-ZR-SM4A-TF_1x03-1MP_P1.50mm_Horizontal": {
+  "dx": -0.0,
+  "dy": 0.206,
+  "footprint": "Connector_JST:JST_ZH_S3B-ZR-SM4A-TF_1x03-1MP_P1.50mm_Horizontal",
+  "kind": "Extended Part",
+  "maker": "JST",
+  "mpn": "S3B-ZR-SM4A-TF(LF)(SN)",
+  "names_differ": [],
+  "note": "pads are numbered differently, matched by position",
+  "ok": true,
+  "on": "2026-12-27",
+  "package": "CONN-TH_S3B-ZR-SM4A-TF-LF-SN",
+  "pads": 5,
+  "rot": 0,
+  "worst": 0.032
+ },
  "C7276687|R_2512_6332Metric": {
   "dx": 0.0,
   "dy": 0.0,
@@ -1393,6 +1975,22 @@
   "pads": 6,
   "rot": 270,
   "worst": 0.062
+ },
+ "C81598|D_SOD-123": {
+  "dx": 0.0,
+  "dy": 0.0,
+  "footprint": "Diode_SMD:D_SOD-123",
+  "kind": "Basic Part",
+  "maker": "ST(\u5148\u79d1)",
+  "mpn": "1N4148W",
+  "names_differ": [],
+  "note": "",
+  "ok": true,
+  "on": "2026-12-28",
+  "package": "SOD-123F_L2.7-W1.6-LS3.8-RD",
+  "pads": 2,
+  "rot": 0,
+  "worst": 0.085
  },
  "C82317|SOIC-8_5.3x5.3mm_P1.27mm": {
   "dx": 0.0,
@@ -1441,6 +2039,22 @@
   "pads": 4,
   "rot": 0,
   "worst": 0.0
+ },
+ "C967633|LGA-14_3x2.5mm_P0.5mm_LayoutBorder3x4y": {
+  "dx": 0.0,
+  "dy": 0.0,
+  "footprint": "Package_LGA:LGA-14_3x2.5mm_P0.5mm_LayoutBorder3x4y",
+  "kind": "Extended Part",
+  "maker": "ST(\u610f\u6cd5\u534a\u5bfc\u4f53)",
+  "mpn": "LSM6DS3TR-C",
+  "names_differ": [],
+  "note": "",
+  "ok": true,
+  "on": "2026-12-27",
+  "package": "LGA-14_L3.0-W2.5-P0.50-TL",
+  "pads": 14,
+  "rot": 0,
+  "worst": 0.1
  },
  "C99547|Fuse_Littelfuse-NANO2-451_453": {
   "dx": 0.0,

@@ -103,7 +103,12 @@ class Writer:
                 for q in kids(pts, "xy"):
                     x, y = turn(float(q[1]), float(q[2]), rot)
                     q[1:] = [x + p.x + OX, y + p.y + OY]
-                kid(n, "layers")[1:] = [Q(l) for l in self.b.layers]
+                on = kid(n, "layers") or kid(n, "layer")
+                here = [l for l in self.b.layers if l in on or "*.Cu" in on] + [l for l in on[1:] if not l.endswith(".Cu")]
+                if not here:                                             # it speaks of inner layers that this board does not have
+                    continue
+                if on[0] == "layers":
+                    on[1:] = [Q(l) for l in here]
             if n[0] == "pad" and n[1]:
                 net = self.pin_net.get(f"{p.ref}.{n[1]}")
                 if net and net.startswith("unconnected-("):              # the netlist export shows the slash that the board file must escape
@@ -180,7 +185,9 @@ class Writer:
         for p in single:
             text = next(iter(p.labels.values()))
             got = beside(text, p, own=True) or beside(text, p, own=True, over_vias=True, **wide) or beside(text, p, 0.8, own=True, over_vias=True, **wide)
-            got = got or beside(text, p, 0.8, over_vias=True, **wide)          # crowded all round: read as a neighbour's at worst, which bring-up notices
+            got = got or beside(text, p, 0.8, over_vias=True, **wide)
+            if got and any(math.dist(got[:2], (o.x, o.y)) < math.dist(got[:2], (p.x, p.y)) + 1.0 for o in single if o is not p):
+                got = None                                         # a supply clamped to "VBAT" that is the ground point is a short. No name is better than a wrong one
             if got:
                 legends.append((text, *got))
             else:

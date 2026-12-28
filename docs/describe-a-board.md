@@ -41,6 +41,11 @@ encoder(b, mcu, buf, "LEFT", v5, edge="S")
 | `usb_c`, `ethernet`, `can`, `rs485`, `qwiic` | from the chip to the connector | impedances, terminations with a jumper, surge protection, pull-ups, straps |
 | `l298`, `encoder`, `Schmitt` | motor bridge, quadrature input, buffer | heatsink, a fuse in each motor lead, ripple current, filter, which gate and which timer |
 | `analog_in` | two 0-10 V inputs that survive 30 V | divider corners, filter, clamp |
+| `probe` | a sensor with an analog output on a cable | range of the converter, load on the sensor, clamp |
+| `load_switch`, `supply_sense` | pumps, fans, valves, lamps, and whether their supply is there | a current limit above the start and below what the source gives, a blocked motor, the current of the coil, and it tells the current |
+| `cell`, `charger`, `switch`, `buckboost`, `cell_sense` | one Li-ion cell: a plug that may be wired backwards, charging from USB while the board runs, on/off, 3.3 V from 3.0 to 4.2 V, its voltage | charge current, safety timer, heat, what the motors may take |
+| `drv8833` | two small gear motors with encoders | current limit, plugs that the battery does not fit into |
+| `imu` | motion sensor on I2C | |
 | `led`, `test_points` | | LED resistor |
 
 `usb_c(..., sense=mcu)` adds the divider that lets the chip see whether a cable is plugged in. A board that does not run from USB needs it.
@@ -77,6 +82,7 @@ Put `<footprint name>.step` or `.wrl` into a folder `3d/` beside `board.py`. It 
 | exactly here | `fixed=(x, y, rotation)` |
 | leave room round this chip | `gap=1.0` |
 | keep these apart | `b.apart.append(("U1", "U7", 25, 1.0))` |
+| this block goes there | `b.floor({"USB-C": (0, 8, 14, 25), ...})`, areas in mm by the first words of a block's title. For reasons that wire length does not show |
 | what a net carries | `b.net(name, kind=, v=, amps=, dT=, edge_ns=, z0=, max_mm=, layers=)`, `b.rail(...)`, `b.pair(p, n, 90)` |
 
 `kind` is `signal`, `power`, `ground`, `switch`, `clock` or `analog`. `amps` sets the width. `edge_ns` decides whether length, impedance and return path matter.
@@ -89,6 +95,20 @@ b.calc("LED current", 2.1, "mA", lo=0.3, hi=8, formula="(V - Vf) / R", source="d
 
 Outside its limits the build stops, unless you pass `level="warn"`. The formula, limit and source appear in the report and must be enough for someone else to check.
 
+## What the bench cannot know
+
+`boardc bench` tries the circuit by itself. Tell it what only you know:
+
+| Say | With |
+|---|---|
+| this net ends a short, in time | `b.guard("SENSE_L", 0.5, 20e-6)`: above 0.5 V it switches off within 20 us |
+| this wire may go from a plug to a chip without protection | `b.stands("I2C_SDA", "a keyed plug on a short cable inside the box")` |
+| this output is limited, and gives at least so much | `b.gives("LEFT_M+", 0.286, "0.16 V across 0.56 ohm")` |
+| this demand of a datasheet is met, but no check can see how | `b.answer("U7", "reset", "R73 and C75 hold it for 30 ms")` |
+| the board cannot do this, and may not have to | `b.limit("no BATT, VBUS", "On USB without a cell a Wi-Fi burst may restart it.")`. It is printed for the reviewer and for the user |
+| two worst cases exclude each other | `b.heat("driving on the cell", {"BQ24074RGTR": 0.31})`: a state, and what a part burns in it when that is not its worst case. `ends="..."` for an accident that nobody stays in |
+| this can hurt somebody | `b.hazard("Lithium charging can start a fire.")`. The order sheet stays closed until the user quotes who released it |
+
 ## expect.toml
 
 End-to-end tests, written from the request and before `board.py`:
@@ -100,6 +120,23 @@ from = "LEFT ENC:A"
 to = "STM32F407VGT6:TIM?_CH[12]"
 ```
 
+and what will be connected, in numbers:
+
+```toml
+[[outside]]
+at = "PUMP"                  # one connector, or a list of equal ones
+what = "brushed 12 V pump"
+between = ["+", "-"]
+amps = 1.0                   # running
+start = 3.0                  # at the start, for 0.2 s
+seconds = 0.2
+coil = true
+said = "assumed"             # user, datasheet, standard or assumed
+```
+
+A supply says `volts = [11.4, 12.6]` and how many `amps` it delivers. A sensor says `signal = [0, 3.0]`. `least = 9.0` is the lowest voltage at which a load still works, 85 % if it is not given.
+The bench runs these loads, and the order sheet repeats them.
+
 The check walks KiCad's own netlist from pin to pin through resistors, fuses, buffers and ESD arrays. `[[same]]`, `[[never]]` and `[[volts]]` are in
 [the flagship's file](../examples/diffdrive-eth/expect.toml).
 
@@ -109,6 +146,9 @@ The check walks KiCad's own netlist from pin to pin through resistors, fuses, bu
 |---|---|
 | `boardc new DIR` | template |
 | `boardc calc DIR` | arithmetic and consistency, in seconds |
+| `boardc cards DIR` | every figure of the cards against its page in the datasheet, and typical values taken for limits |
+| `boardc bench DIR` | the circuit alone, plugged in and mistreated in a simulator, in seconds. `--all` lists every demand of the datasheets and how it is met |
+| `boardc review DIR --circuit` | before the layout: the whole circuit, packed for one independent reviewer. Later: what has changed, and what is connected to it. `--again` for one more look at all of it |
 | `boardc build DIR` | everything, and `fab/` when it passes: Gerbers, BOM, CPL, `ORDER.md`, `BRINGUP.md`. `--seconds 150` searches longer, `--replace` looks for a new placement |
 | `boardc build DIR --easyeda-models` | the same, with JLCPCB's detailed 3D models where KiCad has none. Needs `pip install easyeda2kicad`. EasyEDA owns the models, so they go into a folder that git ignores: use them for yourself, do not publish them |
 | `boardc review DIR` | packs for two new reviewers. `--findings FILE` reads what one found, `--answer ID fixed "why"` answers it, `--judge` and `--verdict FILE` settle what the designer calls wrong, `--ask` and `--answers FILE` settle faults of other boards with one short question, `--status` says whether the board may be ordered |

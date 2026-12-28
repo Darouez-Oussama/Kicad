@@ -14,6 +14,33 @@ def size(p):
 def check(b):
     plug_in(b)
     stray_wire(b)
+    turned_round(b)
+    trips(b)
+
+
+def turned_round(b):
+    """How long the reverse-polarity MOSFET of a supply input stays on after the plug is pulled: until everything behind it has discharged below its threshold."""
+    import math
+    for q in [p for p in b.parts.values() if p.mpn == "AO4407A"]:
+        net = q.pins["1"]
+        on = [p for p in b.parts.values() if set(p.pins.values()) == {net, "GND"}]
+        farad = 1.2 * sum(number(p.value.split()[0]) for p in on if p.ref[0] == "C") + 5e-9
+        siemens = sum(1 / number(p.value.split()[0]) for p in on if p.ref[0] == "R")
+        volts = b.nets[net].work[1]
+        b.group(q.group)
+        b.calc("Time until a supply may be turned round", farad / siemens * math.log(volts / 1.3) if siemens else math.inf, "s", None, 1.5, f"R C ln({volts:g} V / 1.3 V), {farad * 1e6:.0f} uF through {1 / siemens / 1e3 if siemens else math.inf:.3g} k alone",
+               "AOS AO4407A p. 2: threshold 1.7 V, 1.3 V when hot; experiments/reversed_supply.py", why="nobody pulls a plug, turns it and puts it back in less")
+
+
+def trips(b):
+    """What the motors may take when they start, at the same moment: the overcurrent trip of an L298N sees both."""
+    trip = next((c.value for c in b.calcs if c.title == "Trip current, lowest"), None)
+    for u in [p for p in b.parts.values() if p.mpn == "L298N" and trip]:
+        outs = [u.pins[q.number] for q in u.sym.pins if q.name.startswith("OUT") and q.number in u.pins]
+        one = next((c.value for c in b.calcs if c.title == "Trip current of one bridge, lowest"), 2.0)
+        for net in outs:
+            b.gives(net, one, f"the trip of its bridge acts from {one:.3g} A")
+        b.together(outs, trip, f"the overcurrent trip sees both and acts from {trip:.3g} A")
 
 
 def stray_wire(b):
@@ -62,7 +89,7 @@ def plug_in(b):
                     todo.append((p.pins["1"], v - 0.3))
                 elif p.ref.startswith("FB") and p.pins.get("1") == net:
                     todo.append((p.pins["2"], v))
-                elif p.ref[0] == "U" and net in p.draws:               # the output of a switching regulator belongs to its inductor, so this follows linear ones only
+                elif p.ref[0] == "U" and net in p.draws and not p.mpn.startswith("BQ24"):               # a charger limits its own input current. The output of a switching regulator belongs to its inductor, so this follows linear ones only
                     todo += [(n.name, min(v, sum(n.v) / 2)) for n in b.nets.values() if n.kind == "power" and n.source and n.source[0] == p.ref]
         b.group(j.group)
         charge *= 1e6

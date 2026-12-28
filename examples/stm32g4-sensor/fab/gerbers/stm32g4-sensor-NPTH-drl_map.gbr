@@ -1,12 +1,12 @@
 %TF.GenerationSoftware,KiCad,Pcbnew,10.0.8*%
-%TF.CreationDate,2026-12-27T13:04:41+00:00*%
+%TF.CreationDate,2026-12-28T09:51:38+00:00*%
 %TF.ProjectId,stm32g4-sensor,73746d33-3267-4342-9d73-656e736f722e,A*%
 %TF.SameCoordinates,Original*%
 %TF.FileFunction,Drillmap*%
 %TF.FilePolarity,Positive*%
 %FSLAX45Y45*%
 G04 Gerber Fmt 4.5, Leading zero omitted, Abs format (unit mm)*
-G04 Created by KiCad (PCBNEW 10.0.8) date 2026-12-27 13:04:41*
+G04 Created by KiCad (PCBNEW 10.0.8) date 2026-12-28 09:51:38*
 %MOMM*%
 %LPD*%
 G01*

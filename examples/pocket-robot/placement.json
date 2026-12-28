@@ -1,0 +1,690 @@
+{
+ "design": "bf3414ac8c0ff76a",
+ "kinds": {
+  "H101": "M2.5|MountingHole:MountingHole_2.7mm_M2.5_Pad_Via",
+  "H102": "M2.5|MountingHole:MountingHole_2.7mm_M2.5_Pad_Via",
+  "H103": "M2.5|MountingHole:MountingHole_2.7mm_M2.5_Pad_Via",
+  "H104": "M2.5|MountingHole:MountingHole_2.7mm_M2.5_Pad_Via",
+  "J201": "A2001WR-S-2P|Connector_JST:JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal",
+  "F201": "0466003.NRHF|Fuse:Fuse_1206_3216Metric",
+  "Q201": "AON7421|Package_SON:VSON-8_3.3x3.3mm_P0.65mm_NexFET",
+  "Q202": "BSS138|Package_TO_SOT_SMD:SOT-23",
+  "R201": "470k 1% 0603|Resistor_SMD:R_0603_1608Metric",
+  "R202": "10k 1% 0603|Resistor_SMD:R_0603_1608Metric",
+  "R203": "22k 1% 0603|Resistor_SMD:R_0603_1608Metric",
+  "D201": "BAT54S,215|Package_TO_SOT_SMD:SOT-23",
+  "J301": "TYPE-C-31-M-12|Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12",
+  "U301": "USBLC6-2SC6|Package_TO_SOT_SMD:SOT-23-6",
+  "C301": "100n 50V 0603|Capacitor_SMD:C_0603_1608Metric",
+  "R301": "5.1k 1% 0603|Resistor_SMD:R_0603_1608Metric",
+  "R302": "5.1k 1% 0603|Resistor_SMD:R_0603_1608Metric",
+  "C302": "470n 25V 0603|Capacitor_SMD:C_0603_1608Metric",
+  "U401": "BQ24074RGTR|Package_DFN_QFN:VQFN-16-1EP_3x3mm_P0.5mm_EP1.6x1.6mm",
+  "R401": "10k 1% 0603|Resistor_SMD:R_0603_1608Metric",
+  "R402": "2.2k 1% 0603|Resistor_SMD:R_0603_1608Metric",
+  "R403": "3.3k 1% 0603|Resistor_SMD:R_0603_1608Metric",
+  "R404": "68k 1% 0603|Resistor_SMD:R_0603_1608Metric",
+  "C401": "1u 50V 0603|Capacitor_SMD:C_0603_1608Metric",
+  "C402": "4.7u 25V 0805|Capacitor_SMD:C_0805_2012Metric",
+  "C403": "10u 25V 0805|Capacitor_SMD:C_0805_2012Metric",
+  "R405": "10k 1% 0603|Resistor_SMD:R_0603_1608Metric",
+  "D401": "KT-0603R|LED_SMD:LED_0603_1608Metric",
+  "R406": "1.5k 1% 0603|Resistor_SMD:R_0603_1608Metric",
+  "SW501": "PCM12SMTR|Button_Switch_SMD:SW_SPDT_PCM12",
+  "R501": "1M 1% 0603|Resistor_SMD:R_0603_1608Metric",
+  "R502": "1k 1% 0603|Resistor_SMD:R_0603_1608Metric",
+  "C501": "100n 50V 0603|Capacitor_SMD:C_0603_1608Metric",
+  "U601": "TPS63001DRCR|Package_SON:Texas_DRC0010J",
+  "L601": "FNR5040S2R2MT|Inductor_SMD:L_Changjiang_FNR5040S",
+  "C601": "10u 25V 0805|Capacitor_SMD:C_0805_2012Metric",
+  "C602": "22u 25V 0805|Capacitor_SMD:C_0805_2012Metric",
+  "C603": "22u 25V 0805|Capacitor_SMD:C_0805_2012Metric",
+  "R601": "100 1% 0603|Resistor_SMD:R_0603_1608Metric",
+  "C604": "100n 50V 0603|Capacitor_SMD:C_0603_1608Metric",
+  "U701": "ESP32-S3-WROOM-1-N8R2|RF_Module:ESP32-S3-WROOM-1",
+  "C701": "22u 25V 0805|Capacitor_SMD:C_0805_2012Metric",
+  "C702": "100n 50V 0603|Capacitor_SMD:C_0603_1608Metric",
+  "R701": "10k 1% 0603|Resistor_SMD:R_0603_1608Metric",
+  "C703": "1u 50V 0603|Capacitor_SMD:C_0603_1608Metric",
+  "SW701": "KMR232NGULCLFS|Button_Switch_SMD:SW_Push_1P1T_NO_CK_KMR2",
+  "R702": "10k 1% 0603|Resistor_SMD:R_0603_1608Metric",
+  "SW702": "KMR232NGULCLFS|Button_Switch_SMD:SW_Push_1P1T_NO_CK_KMR2",
+  "R801": "100k 1% 0603|Resistor_SMD:R_0603_1608Metric",
+  "R802": "100k 1% 0603|Resistor_SMD:R_0603_1608Metric",
+  "C801": "100n 50V 0603|Capacitor_SMD:C_0603_1608Metric",
+  "D801": "BAT54S,215|Package_TO_SOT_SMD:SOT-23",
+  "U901": "DRV8833PWPR|Package_SO:HTSSOP-16-1EP_4.4x5mm_P0.65mm_EP3.4x5mm_Mask2.46x2.31mm",
+  "C901": "10u 25V 0805|Capacitor_SMD:C_0805_2012Metric",
+  "C902": "10u 25V 0805|Capacitor_SMD:C_0805_2012Metric",
+  "C903": "10n 50V 0603|Capacitor_SMD:C_0603_1608Metric",
+  "C904": "2.2u 16V 0603|Capacitor_SMD:C_0603_1608Metric",
+  "R901": "100k 1% 0603|Resistor_SMD:R_0603_1608Metric",
+  "R902": "10k 1% 0603|Resistor_SMD:R_0603_1608Metric",
+  "R903": "RL1206FR-070R56L|Resistor_SMD:R_1206_3216Metric",
+  "R904": "RL1206FR-070R56L|Resistor_SMD:R_1206_3216Metric",
+  "J1001": "S3B-ZR-SM4A-TF(LF)(SN)|Connector_JST:JST_ZH_S3B-ZR-SM4A-TF_1x03-1MP_P1.50mm_Horizontal",
+  "J1002": "S4B-ZR-SM4A-TF(LF)(SN)|Connector_JST:JST_ZH_S4B-ZR-SM4A-TF_1x04-1MP_P1.50mm_Horizontal",
+  "R1001": "10k 1% 0603|Resistor_SMD:R_0603_1608Metric",
+  "R1002": "1k 1% 0603|Resistor_SMD:R_0603_1608Metric",
+  "C1001": "1n 50V 0603|Capacitor_SMD:C_0603_1608Metric",
+  "R1003": "10k 1% 0603|Resistor_SMD:R_0603_1608Metric",
+  "R1004": "1k 1% 0603|Resistor_SMD:R_0603_1608Metric",
+  "C1002": "1n 50V 0603|Capacitor_SMD:C_0603_1608Metric",
+  "J1101": "S3B-ZR-SM4A-TF(LF)(SN)|Connector_JST:JST_ZH_S3B-ZR-SM4A-TF_1x03-1MP_P1.50mm_Horizontal",
+  "J1102": "S4B-ZR-SM4A-TF(LF)(SN)|Connector_JST:JST_ZH_S4B-ZR-SM4A-TF_1x04-1MP_P1.50mm_Horizontal",
+  "R1101": "10k 1% 0603|Resistor_SMD:R_0603_1608Metric",
+  "R1102": "1k 1% 0603|Resistor_SMD:R_0603_1608Metric",
+  "C1101": "1n 50V 0603|Capacitor_SMD:C_0603_1608Metric",
+  "R1103": "10k 1% 0603|Resistor_SMD:R_0603_1608Metric",
+  "R1104": "1k 1% 0603|Resistor_SMD:R_0603_1608Metric",
+  "C1102": "1n 50V 0603|Capacitor_SMD:C_0603_1608Metric",
+  "J1201": "SM04B-SRSS-TB(LF)(SN)|Connector_JST:JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal",
+  "R1201": "2.2k 1% 0603|Resistor_SMD:R_0603_1608Metric",
+  "R1202": "2.2k 1% 0603|Resistor_SMD:R_0603_1608Metric",
+  "U1301": "LSM6DS3TR-C|Package_LGA:LGA-14_3x2.5mm_P0.5mm_LayoutBorder3x4y",
+  "C1301": "100n 50V 0603|Capacitor_SMD:C_0603_1608Metric",
+  "C1302": "100n 50V 0603|Capacitor_SMD:C_0603_1608Metric",
+  "D1401": "KT-0603G|LED_SMD:LED_0603_1608Metric",
+  "R1401": "220 1% 0603|Resistor_SMD:R_0603_1608Metric",
+  "TP1501": "GND|TestPoint:TestPoint_Pad_D1.5mm",
+  "TP1502": "VBAT|TestPoint:TestPoint_Pad_D1.5mm",
+  "TP1503": "VSYS|TestPoint:TestPoint_Pad_D1.5mm",
+  "TP1504": "+3V3|TestPoint:TestPoint_Pad_D1.5mm"
+ },
+ "parts": {
+  "H101": [
+   3.6,
+   3.6,
+   0
+  ],
+  "H102": [
+   72.4,
+   3.6,
+   0
+  ],
+  "H103": [
+   3.6,
+   50.4,
+   0
+  ],
+  "H104": [
+   72.4,
+   50.4,
+   0
+  ],
+  "J201": [
+   4.95,
+   41.7,
+   270
+  ],
+  "F201": [
+   10.0,
+   37.2,
+   90
+  ],
+  "Q201": [
+   12.0,
+   32.8,
+   180
+  ],
+  "Q202": [
+   16.2,
+   34.5,
+   90
+  ],
+  "R201": [
+   15.8,
+   31.6,
+   0
+  ],
+  "R202": [
+   12.8,
+   35.8,
+   0
+  ],
+  "R203": [
+   9.1,
+   33.2,
+   270
+  ],
+  "D201": [
+   15.3,
+   38.4,
+   180
+  ],
+  "J301": [
+   3.25,
+   22.0,
+   270
+  ],
+  "U301": [
+   10.8,
+   22.6,
+   0
+  ],
+  "C301": [
+   13.8,
+   21.6,
+   90
+  ],
+  "R301": [
+   10.2,
+   19.8,
+   0
+  ],
+  "R302": [
+   10.2,
+   25.2,
+   0
+  ],
+  "C302": [
+   10.4,
+   18.1,
+   0
+  ],
+  "U401": [
+   26.8,
+   30.6,
+   180
+  ],
+  "R401": [
+   29.7,
+   33.7,
+   270
+  ],
+  "R402": [
+   27.9,
+   34.5,
+   270
+  ],
+  "R403": [
+   22.8,
+   31.3,
+   180
+  ],
+  "R404": [
+   26.2,
+   34.6,
+   270
+  ],
+  "C401": [
+   23.8,
+   33.4,
+   180
+  ],
+  "C402": [
+   31.0,
+   30.3,
+   0
+  ],
+  "C403": [
+   23.4,
+   28.1,
+   90
+  ],
+  "R405": [
+   29.1,
+   27.4,
+   180
+  ],
+  "D401": [
+   19.7,
+   34.1,
+   180
+  ],
+  "R406": [
+   20.2,
+   31.6,
+   90
+  ],
+  "SW501": [
+   72.85,
+   21.7,
+   90
+  ],
+  "R501": [
+   61.6,
+   21.8,
+   0
+  ],
+  "R502": [
+   66.5,
+   20.6,
+   180
+  ],
+  "C501": [
+   59.1,
+   18.0,
+   270
+  ],
+  "U601": [
+   43.4,
+   34.5,
+   90
+  ],
+  "L601": [
+   43.7,
+   39.5,
+   180
+  ],
+  "C601": [
+   47.4,
+   35.6,
+   0
+  ],
+  "C602": [
+   39.7,
+   38.1,
+   270
+  ],
+  "C603": [
+   39.4,
+   35.2,
+   180
+  ],
+  "R601": [
+   41.1,
+   31.3,
+   0
+  ],
+  "C604": [
+   43.5,
+   30.7,
+   90
+  ],
+  "U701": [
+   37.0,
+   12.75,
+   0
+  ],
+  "C701": [
+   23.5,
+   8.2,
+   180
+  ],
+  "C702": [
+   26.1,
+   7.9,
+   90
+  ],
+  "R701": [
+   25.3,
+   12.3,
+   0
+  ],
+  "C703": [
+   25.3,
+   10.4,
+   180
+  ],
+  "SW701": [
+   50.0,
+   16.1,
+   0
+  ],
+  "R702": [
+   47.3,
+   28.6,
+   90
+  ],
+  "SW702": [
+   49.0,
+   24.0,
+   90
+  ],
+  "R801": [
+   55.4,
+   13.9,
+   180
+  ],
+  "R802": [
+   50.6,
+   8.9,
+   0
+  ],
+  "C801": [
+   47.9,
+   8.0,
+   90
+  ],
+  "D801": [
+   51.3,
+   11.5,
+   180
+  ],
+  "U901": [
+   35.4,
+   42.0,
+   90
+  ],
+  "C901": [
+   33.6,
+   36.7,
+   180
+  ],
+  "C902": [
+   30.0,
+   37.3,
+   180
+  ],
+  "C903": [
+   36.2,
+   36.2,
+   90
+  ],
+  "C904": [
+   30.7,
+   39.4,
+   180
+  ],
+  "R901": [
+   31.1,
+   45.3,
+   270
+  ],
+  "R902": [
+   40.1,
+   43.4,
+   180
+  ],
+  "R903": [
+   34.3,
+   49.9,
+   270
+  ],
+  "R904": [
+   39.7,
+   47.6,
+   270
+  ],
+  "J1001": [
+   15.0,
+   50.0,
+   0
+  ],
+  "J1002": [
+   26.4,
+   50.0,
+   0
+  ],
+  "R1001": [
+   25.0,
+   42.1,
+   0
+  ],
+  "R1002": [
+   26.5,
+   39.5,
+   90
+  ],
+  "C1001": [
+   31.6,
+   34.0,
+   270
+  ],
+  "R1003": [
+   28.3,
+   41.3,
+   270
+  ],
+  "R1004": [
+   30.8,
+   41.9,
+   90
+  ],
+  "C1002": [
+   33.3,
+   34.0,
+   270
+  ],
+  "J1101": [
+   46.0,
+   50.0,
+   0
+  ],
+  "J1102": [
+   59.0,
+   50.0,
+   0
+  ],
+  "R1101": [
+   54.1,
+   46.3,
+   0
+  ],
+  "R1102": [
+   53.7,
+   43.8,
+   90
+  ],
+  "C1101": [
+   39.6,
+   33.3,
+   180
+  ],
+  "R1103": [
+   57.4,
+   41.4,
+   270
+  ],
+  "R1104": [
+   55.0,
+   41.4,
+   180
+  ],
+  "C1102": [
+   46.7,
+   33.0,
+   270
+  ],
+  "J1201": [
+   72.825,
+   30.3,
+   90
+  ],
+  "R1201": [
+   61.1,
+   27.4,
+   90
+  ],
+  "R1202": [
+   67.9,
+   26.5,
+   180
+  ],
+  "U1301": [
+   53.3,
+   27.0,
+   0
+  ],
+  "C1301": [
+   56.1,
+   27.1,
+   90
+  ],
+  "C1302": [
+   52.7,
+   30.3,
+   270
+  ],
+  "D1401": [
+   53.1,
+   19.1,
+   180
+  ],
+  "R1401": [
+   54.0,
+   20.9,
+   0
+  ],
+  "TP1501": [
+   65.8,
+   5.5,
+   90
+  ],
+  "TP1502": [
+   6.7,
+   31.6,
+   180
+  ],
+  "TP1503": [
+   50.5,
+   36.6,
+   0
+  ],
+  "TP1504": [
+   63.6,
+   30.5,
+   0
+  ]
+ },
+ "picks": [
+  [
+   [
+    "12"
+   ],
+   [
+    "GPIO"
+   ]
+  ],
+  [
+   [
+    "39"
+   ],
+   [
+    "ADC1_IN0"
+   ]
+  ],
+  [
+   [
+    "19"
+   ],
+   [
+    "TIM1_CH1"
+   ]
+  ],
+  [
+   [
+    "20"
+   ],
+   [
+    "TIM1_CH2"
+   ]
+  ],
+  [
+   [
+    "22"
+   ],
+   [
+    "TIM1_CH3"
+   ]
+  ],
+  [
+   [
+    "21"
+   ],
+   [
+    "TIM1_CH4"
+   ]
+  ],
+  [
+   [
+    "10"
+   ],
+   [
+    "GPIO"
+   ]
+  ],
+  [
+   [
+    "23"
+   ],
+   [
+    "GPIO"
+   ]
+  ],
+  [
+   [
+    "17"
+   ],
+   [
+    "GPIO"
+   ]
+  ],
+  [
+   [
+    "18"
+   ],
+   [
+    "GPIO"
+   ]
+  ],
+  [
+   [
+    "24"
+   ],
+   [
+    "GPIO"
+   ]
+  ],
+  [
+   [
+    "25"
+   ],
+   [
+    "GPIO"
+   ]
+  ],
+  [
+   [
+    "32",
+    "33"
+   ],
+   [
+    "I2C0_SDA",
+    "I2C0_SCL"
+   ]
+  ],
+  [
+   [
+    "31"
+   ],
+   [
+    "GPIO"
+   ]
+  ],
+  [
+   [
+    "34"
+   ],
+   [
+    "GPIO"
+   ]
+  ]
+ ],
+ "info": {
+  "moves": 5573224,
+  "seconds": 29.5,
+  "seeds": 8,
+  "spread": [
+   1102,
+   1107,
+   1111,
+   1126,
+   1147,
+   1161,
+   1169,
+   1182,
+   1205,
+   1207,
+   1294,
+   1305
+  ],
+  "cost": 1107.3,
+  "length": 550.98,
+  "crossings": 10.0,
+  "facing": 13.41,
+  "overlap": 0.17,
+  "near": 291.16
+ }
+}

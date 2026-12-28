@@ -1,0 +1,144 @@
+# What must reach what, written from the request before the board was drawn.
+
+[[path]]
+name = "USB D+ to the module"
+from = "USB-C:D+"
+to = "ESP32-S3-WROOM-1-N8R2:USB_D+"
+
+[[path]]
+name = "USB D- to the module"
+from = "USB-C:D-"
+to = "ESP32-S3-WROOM-1-N8R2:USB_D-"
+
+[[path]]
+name = "Left motor plus"
+from = "DRV8833PWPR:AOUT1"
+to = "LEFT MOTOR:M+"
+
+[[path]]
+name = "Left motor minus"
+from = "DRV8833PWPR:AOUT2"
+to = "LEFT MOTOR:M-"
+
+[[path]]
+name = "Right motor plus"
+from = "DRV8833PWPR:BOUT1"
+to = "RIGHT MOTOR:M+"
+
+[[path]]
+name = "Right motor minus"
+from = "DRV8833PWPR:BOUT2"
+to = "RIGHT MOTOR:M-"
+
+[[path]]
+name = "Left speed comes from a timer"
+from = "DRV8833PWPR:AIN1"
+to = "ESP32-S3-WROOM-1-N8R2:TIM1_CH?"
+
+[[path]]
+name = "Right speed comes from a timer"
+from = "DRV8833PWPR:BIN1"
+to = "ESP32-S3-WROOM-1-N8R2:TIM1_CH?"
+
+[[path]]
+name = "Left encoder A"
+from = "LEFT ENC:A"
+to = "ESP32-S3-WROOM-1-N8R2:GPIO"
+
+[[path]]
+name = "Left encoder B"
+from = "LEFT ENC:B"
+to = "ESP32-S3-WROOM-1-N8R2:GPIO"
+
+[[path]]
+name = "Right encoder A"
+from = "RIGHT ENC:A"
+to = "ESP32-S3-WROOM-1-N8R2:GPIO"
+
+[[path]]
+name = "Right encoder B"
+from = "RIGHT ENC:B"
+to = "ESP32-S3-WROOM-1-N8R2:GPIO"
+
+[[path]]
+name = "The distance sensor's data"
+from = "QWIIC:SDA"
+to = "ESP32-S3-WROOM-1-N8R2:I2C?_SDA"
+
+[[path]]
+name = "The distance sensor's clock"
+from = "QWIIC:SCL"
+to = "ESP32-S3-WROOM-1-N8R2:I2C?_SCL"
+
+[[path]]
+name = "The motion sensor's data"
+from = "LSM6DS3TR-C:SDA"
+to = "ESP32-S3-WROOM-1-N8R2:I2C?_SDA"
+
+[[path]]
+name = "The motion sensor's clock"
+from = "LSM6DS3TR-C:SCL"
+to = "ESP32-S3-WROOM-1-N8R2:I2C?_SCL"
+
+[[volts]]
+name = "The charger is fed from USB, before the switch"
+pin = "BQ24074RGTR:IN"
+net = "VBUS"
+
+[[volts]]
+name = "The switch decides over the 3.3 V, not over the charger"
+pin = "TPS63001DRCR:EN"
+net = "PWR_ON"
+
+[[volts]]
+name = "Encoders run from 3.3 V, like the processor that reads them"
+pin = "LEFT ENC:3V3"
+net = "+3V3"
+
+[[volts]]
+name = "Qwiic is a 3.3 V system"
+pin = "QWIIC:3V3"
+net = "+3V3"
+
+# What will be connected, in numbers, and who said so.
+
+[[outside]]
+at = ["LEFT MOTOR", "RIGHT MOTOR"]
+what = "small gear motor, N20 size, for 3 to 6 V"
+between = ["M+", "M-"]
+amps = 0.12
+start = 0.28
+seconds = 0.1
+least = 2.4
+said = "assumed"
+why = "many N20 windings start with 0.4 to 1.6 A. They turn on this board, but weakly"
+
+[[outside]]
+at = ["LEFT ENC", "RIGHT ENC"]
+what = "encoder of that motor, open collector or push-pull"
+between = ["3V3", "GND"]
+amps = 0.02
+said = "assumed"
+why = "it has to work from 3.3 V, and the wires have to be in the printed order"
+
+[[outside]]
+at = "LiPo 3.7V"
+what = "one Li-ion or LiPo cell, 1000 to 2400 mAh, with its own protection circuit, plus on the pad printed +"
+volts = [3.2, 4.2]
+amps = 2.0
+said = "assumed"
+
+[[outside]]
+at = "USB-C"
+what = "any USB port or charger"
+volts = [4.4, 5.5]
+amps = 0.5
+said = "standard"
+
+[[outside]]
+at = "QWIIC"
+what = "one distance sensor"
+between = ["3V3", "GND"]
+amps = 0.1
+said = "assumed"
+why = "a second board with its own 2.2k pull-ups is too much for the bus"

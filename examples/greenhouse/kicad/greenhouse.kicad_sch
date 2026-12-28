@@ -1,0 +1,444 @@
+(kicad_sch
+	(version 20250114)
+	(generator "boardc")
+	(generator_version "10.0")
+	(uuid "d9f7169c-2d6b-542d-ac66-dde81c6ce85f")
+	(paper "A4")
+	(title_block
+		(title "Greenhouse controller")
+		(rev "A")
+		(company "")
+		(comment 1 "Generated from board.py by boardc. Edit board.py, not this drawing.")
+	)
+	(lib_symbols)
+	(text "Greenhouse controller"
+		(exclude_from_sim no)
+		(at 25.4 25.4 0)
+		(effects
+			(font
+				(size 4 4)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "e030507b-0983-5925-97dc-ecc72fb91e64")
+	)
+	(sheet
+		(at 25.4 38.1)
+		(size 76.2 13.97)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 241 245 249 1)
+		)
+		(uuid "da6a46a6-417c-52a3-99c1-941beb0223c7")
+		(property "Sheetname" "Mechanical"
+			(at 25.4 37.4 0)
+			(effects
+				(font
+					(size 1.8 1.8)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "greenhouse-mechanical.kicad_sch"
+			(at 25.4 52.67 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "greenhouse"
+				(path "/d9f7169c-2d6b-542d-ac66-dde81c6ce85f"
+					(page "2")
+				)
+			)
+		)
+	)
+	(text "Mechanical"
+		(exclude_from_sim no)
+		(at 27.94 43.1 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "638e586d-049e-56bd-98a5-f829277875fa")
+	)
+	(sheet
+		(at 25.4 64.77)
+		(size 76.2 17.78)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 241 245 249 1)
+		)
+		(uuid "17f6084c-9476-51a5-8600-e163c2c54d70")
+		(property "Sheetname" "Power"
+			(at 25.4 64.07 0)
+			(effects
+				(font
+					(size 1.8 1.8)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "greenhouse-power.kicad_sch"
+			(at 25.4 83.15 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "greenhouse"
+				(path "/d9f7169c-2d6b-542d-ac66-dde81c6ce85f"
+					(page "3")
+				)
+			)
+		)
+	)
+	(text "Power entry 11.4-12.6 V"
+		(exclude_from_sim no)
+		(at 27.94 69.77 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "41f6d94c-aa94-536b-aebb-6a3fe6ad874c")
+	)
+	(text "VSYS from +12V or VBUS"
+		(exclude_from_sim no)
+		(at 27.94 72.77 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "410b5be2-d121-580d-867c-b87320761017")
+	)
+	(text "3.3 V buck, 0.7 A"
+		(exclude_from_sim no)
+		(at 27.94 75.77 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "9b11bf07-2567-5edf-9552-d589a26a7c3c")
+	)
+	(text "Test points"
+		(exclude_from_sim no)
+		(at 27.94 78.77 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "176ec139-c782-5bf7-b409-8cfa8be483f3")
+	)
+	(sheet
+		(at 25.4 95.25)
+		(size 76.2 13.97)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 241 245 249 1)
+		)
+		(uuid "27b497a2-6148-5cae-bb78-97602728005d")
+		(property "Sheetname" "MCU"
+			(at 25.4 94.55 0)
+			(effects
+				(font
+					(size 1.8 1.8)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "greenhouse-mcu.kicad_sch"
+			(at 25.4 109.82 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "greenhouse"
+				(path "/d9f7169c-2d6b-542d-ac66-dde81c6ce85f"
+					(page "4")
+				)
+			)
+		)
+	)
+	(text "ESP32-S3 module"
+		(exclude_from_sim no)
+		(at 27.94 100.25 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "e8ee7552-e3ee-5a54-9e3d-2dbb341aa3ed")
+	)
+	(text "Status LED"
+		(exclude_from_sim no)
+		(at 27.94 103.25 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "2e4e343a-b191-585b-9e67-bca3485e19eb")
+	)
+	(sheet
+		(at 25.4 121.92)
+		(size 76.2 13.97)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 241 245 249 1)
+		)
+		(uuid "957cdda2-511f-5744-b16d-8621ff98a135")
+		(property "Sheetname" "Interfaces"
+			(at 25.4 121.22 0)
+			(effects
+				(font
+					(size 1.8 1.8)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "greenhouse-interfaces.kicad_sch"
+			(at 25.4 136.49 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "greenhouse"
+				(path "/d9f7169c-2d6b-542d-ac66-dde81c6ce85f"
+					(page "5")
+				)
+			)
+		)
+	)
+	(text "USB-C device"
+		(exclude_from_sim no)
+		(at 27.94 126.92 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "4466e4e4-6a56-5a57-bb44-9c335845025a")
+	)
+	(text "I2C connector (Qwiic)"
+		(exclude_from_sim no)
+		(at 27.94 129.92 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "e69a50f0-8641-522a-a6c1-cc2f1dd5982f")
+	)
+	(sheet
+		(at 25.4 148.59)
+		(size 76.2 15.24)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 241 245 249 1)
+		)
+		(uuid "5e46e2d1-0339-5539-a27d-e3308376eeb0")
+		(property "Sheetname" "Loads"
+			(at 25.4 147.89 0)
+			(effects
+				(font
+					(size 1.8 1.8)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "greenhouse-loads.kicad_sch"
+			(at 25.4 164.43 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "greenhouse"
+				(path "/d9f7169c-2d6b-542d-ac66-dde81c6ce85f"
+					(page "6")
+				)
+			)
+		)
+	)
+	(text "Pump switch"
+		(exclude_from_sim no)
+		(at 27.94 153.59 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "d6a4835f-bb0d-542c-809f-1d5beb905b58")
+	)
+	(text "Fan switch"
+		(exclude_from_sim no)
+		(at 27.94 156.59 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "156bb928-5fd1-5edc-b2c3-c14d76f91741")
+	)
+	(text "+12V measurement"
+		(exclude_from_sim no)
+		(at 27.94 159.59 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "51c34d86-0fb5-5c74-9123-828b0ea23ef7")
+	)
+	(sheet
+		(at 127 38.1)
+		(size 76.2 13.97)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 241 245 249 1)
+		)
+		(uuid "d7e7e2bc-60f7-5518-8f05-6082c98ca3e8")
+		(property "Sheetname" "Sensors"
+			(at 127 37.4 0)
+			(effects
+				(font
+					(size 1.8 1.8)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "greenhouse-sensors.kicad_sch"
+			(at 127 52.67 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "greenhouse"
+				(path "/d9f7169c-2d6b-542d-ac66-dde81c6ce85f"
+					(page "7")
+				)
+			)
+		)
+	)
+	(text "Soil 1 input"
+		(exclude_from_sim no)
+		(at 129.54 43.1 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "95740533-e090-5085-8437-57938193491f")
+	)
+	(text "Soil 2 input"
+		(exclude_from_sim no)
+		(at 129.54 46.1 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "b09faaba-c613-5263-947b-e103974e408d")
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)
