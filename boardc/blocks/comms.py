@@ -63,7 +63,7 @@ def ethernet(b, mcu, vdd, edge="S", slide=(), sheet="Ethernet"):
     b.group("10/100 Ethernet PHY", sheet)
     va = "+3V3_ETH"
     b.rail(va, b.nets[vdd].v, 0.1, drop=0.08)
-    fast = dict(edge_ns=1.0, z0=50, max_mm=60)
+    fast = dict(edge_ns=1.0, z0=50, max_mm=60, timing="RMII timing was calculated for this length")
     phy = {"RXD0": "ETH_RXD0_P", "RXD1": "ETH_RXD1_P", "CRS": "ETH_CRS_DV_P", "CLK": "ETH_REFCLK_P"}
     for n in (*phy.values(), "ETH_RXD0", "ETH_RXD1", "ETH_CRS_DV", "ETH_TXD0", "ETH_TXD1", "ETH_TX_EN"):
         b.net(n, weight=1.2, **fast)

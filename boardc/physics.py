@@ -381,9 +381,10 @@ def signals(board, cu, names):
     """Return paths, layer changes, lengths and pair skew of everything with a fast edge."""
     g = 0.1
     two = len(cu.layers) == 2
-    ref = {"F.Cu": cu.layers[1], "B.Cu": cu.layers[-2]}
+    ref = {"F.Cu": cu.layers[1], "B.Cu": cu.layers[-2], **({} if two else {l: board.stack.beside(l) for l in board.stack.signal if l not in ("F.Cu", "B.Cu")})}
+    supply = board.stack.power                              # the layer where a track may find a supply below it instead of ground
     gnd = {l: cu.raster("GND", l, g) for l in set(ref.values())}
-    power = {} if two else {n: cu.raster(names.get(n, n), "In2.Cu", g) for n in (m.name for m in board.nets.values() if m.kind == "power") if any(l == "In2.Cu" for l, _ in cu.fills.get(names.get(n, n), []))}
+    power = {} if two else {n: cu.raster(names.get(n, n), supply, g) for n in (m.name for m in board.nets.values() if m.kind == "power") if any(l == supply for l, _ in cu.fills.get(names.get(n, n), []))}
     holes = np.array([(v[0], v[1]) for v in cu.vias.get("GND", [])] or [(1e9, 1e9)])
     rows = []
     for n in board.nets.values():
@@ -405,7 +406,7 @@ def signals(board, cu, names):
                 iy, ix = int(round(y / g)), int(round(x / g))
                 m = gnd[ref[l]]
                 ok = 0 <= iy < m.shape[0] and 0 <= ix < m.shape[1] and m[iy, ix]
-                under = "GND" if ok else next((r for r, q in power.items() if l == "B.Cu" and q[iy, ix]), None)
+                under = "GND" if ok else next((r for r, q in power.items() if ref[l] == supply and q[iy, ix]), None)
                 if under is None:
                     run += L / k if k else 0
                     bare += L / (k + 1)

@@ -81,15 +81,15 @@ def placement(board, path, scale=14, title=""):
     im.save(path)
 
 
-def copper(board, path, box=None, scale=14, names=True):
+def copper(board, path, box=None, scale=14, names=True, marks=()):
     """Both copper layers with pads, for looking at a corner of the board."""
     r = board.routing
     x0, y0, x1, y1 = box or (0, 0, *board.size)
     im = Image.new("RGB", (int((x1 - x0) * scale), int((y1 - y0) * scale)), (18, 22, 30))
     d = ImageDraw.Draw(im, "RGBA")
     t = lambda x, y: ((x - x0) * scale, (y - y0) * scale)
-    side = {"B.Cu": (70, 130, 240, 200), "F.Cu": (220, 70, 60, 215)}
-    for layer in ("B.Cu", "F.Cu"):
+    side = {"B.Cu": (70, 130, 240, 200), "In2.Cu": (240, 200, 60, 200), "F.Cu": (220, 70, 60, 215)}
+    for layer in ("B.Cu", "In2.Cu", "F.Cu"):
         for s in r["tracks"]:
             if s.layer == layer:
                 w = max(1, int(s.w * scale))
@@ -106,6 +106,9 @@ def copper(board, path, box=None, scale=14, names=True):
         a, b = v.d / 2 * scale, v.drill / 2 * scale
         d.ellipse([cx - a, cy - a, cx + a, cy + a], fill=(235, 235, 235, 255) if v.net == "GND" else (250, 200, 90, 255))
         d.ellipse([cx - b, cy - b, cx + b, cy + b], fill=(18, 22, 30, 255))
+    for x, y in marks:
+        cx, cy = t(x, y)
+        d.ellipse([cx - scale * .9, cy - scale * .9, cx + scale * .9, cy + scale * .9], outline=(255, 255, 0, 255), width=max(2, int(scale / 8)))
     if names:
         f = font(max(9, int(scale * .32)))
         for p in board.parts.values():

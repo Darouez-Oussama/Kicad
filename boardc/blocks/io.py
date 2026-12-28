@@ -20,7 +20,7 @@ def analog_in(b, mcu, names, vfull=10.0, vfault=30.0, edge="W", slide=(), bandwi
         add(b, "D", "BAT54S,215", {"1": "GND", "2": rail, "3": n}, near=at(mcu.part, "@" + n, 9, 3, mine="3", why="clamp before the converter pin"), value="BAT54S")
     lo, hi = calc.corners(lambda t, z: vfull * bottom * z / (bottom * z + top * t), (0.99, 1.01), (0.99, 1.01))
     b.calc("ADC voltage at full scale", hi, "V", None, 3.3 * 0.98, f"{vfull:g} V x 10k / (10k + 22k), 1 % parts, worst corner", "V_REF = 3.3 V - 2 %")
-    b.calc("ADC range used", lo / 3.3 * 100, "%", 80, None, "same divider, other corner", "at least 80 % of the converter")
+    b.calc("ADC range used", lo / 3.3 * 100, "%", 80, None, "same divider, other corner", "at least 80 % of the converter", rule=True)
     v33 = b.nets[rail].v[1]
     b.calc("Voltage at the pin with a wrong wire", v33 + k["vf"], "V", None, 4.0, f"{rail}(max) + V_F of the clamp", "STM32G4 table 14: 4.0 V on TT pins", why=f"Without the clamp the divider would put {vfault * bottom / (top + bottom):.1f} V there")
     b.calc("Current that wrong wires push into the supply", len(names) * (vfault - v33) / (top * 0.99) * 1000, "mA", None, 5.0, f"{len(names)} x ({vfault:g} V - {v33:.2f} V) / 22k",

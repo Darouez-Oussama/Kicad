@@ -32,7 +32,7 @@ def span(board, net):
     return max(math.dist(a, b) for a in pts for b in pts)
 
 
-def share(board, rails, layer="In2.Cu"):
+def share(board, rails, layer=None):
     """partition(), dropping the least deserving rail until every remaining one is in a single piece. Areas on one layer
     cannot cross, so a rail that would be cut in two is better off as a track."""
     rails, dropped = list(rails), []
@@ -45,8 +45,9 @@ def share(board, rails, layer="In2.Cu"):
     return {}, {}, dropped
 
 
-def partition(board, rails, layer="In2.Cu"):
+def partition(board, rails, layer=None):
     """({rail: boolean raster} on a 0.5 mm grid, corridor width of each, rails that ended up in pieces)."""
+    layer = layer or board.stack.power
     W, H = board.size
     ny, nx = int(H / G) + 1, int(W / G) + 1
     owner = np.zeros((ny, nx), np.int16)
