@@ -262,7 +262,9 @@ class Board:
         if not fp:
             raise DesignError(f"{ref}: {symbol} names no footprint, so give one")
         p = Part(ref, symbol, str(value), fp, {}, self._group, **kw)
-        p.datasheet = p.datasheet or sym.props.get("Datasheet", "")
+        # a symbol that is borrowed from another part with the same pins brings that part's datasheet: worse than none
+        own = not p.mpn or p.mpn.upper().startswith(symbol.split(":")[1].upper().rstrip("X"))
+        p.datasheet = p.datasheet or (sym.props.get("Datasheet", "") if own else f"https://www.lcsc.com/datasheet/{p.lcsc}.pdf" if p.lcsc else "")
         for key, net in (pins or {}).items():
             self.connect(p, key, net)
         for key in nc:

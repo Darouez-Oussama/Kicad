@@ -1,6 +1,6 @@
 # Reviews of ESP32-S3 RS-485 gateway, revision A
 
-**Reviewed by 2 independent reviewers on exactly this design, after 12 reviews in all. Each found the planted fault and nothing else that matters.**
+**The whole circuit, 8 blocks and their connections, was checked by an independent reviewer who found a planted fault (12 times over the versions of this board), and what has changed since by 2 more.**
 
 Made by `boardc review`. Every review was done by an agent that had not seen the design conversation or the other reviews. One fault was planted in each
 pack: a reviewer who misses it is replaced.
@@ -245,3 +245,27 @@ Asked about faults of other boards:
 Parts accounted for: 19 of 19.
 
 Not checked: Behaviour of the AP63203 close to drop-out (duty about 85 % from a 4.4 V USB port): the datasheet gives no minimum off time or maximum duty; Dimensions of 1715721 and 1715734: no datasheet in the pack; only type, pole count and pitch were confirmed on the web; Real Wi-Fi range and emissions: they need a measurement; ESP32-S3 power-up glitches on IO9, IO11 and IO17: they are in the chip datasheet, which is not in the pack; R701 holds DE low in any case.
+
+## Review 13, 2026-12-28
+
+Planted: D202 is a BZT52C2V4 instead of a BZT52C12. Found: "The gate zener D202 is a 2.4 V type (BZT52C2V4), so it holds Q201's gate only about 2 V below its source, which is below the FET's typical threshold: the reverse-polarity FET never turns on properly and the whole input current runs through its body diode."
+
+No other findings.
+
+Asked about faults of other boards:
+
+- stm32g4-sensor/11.1: does not apply: this board has no battery, no cell holder and no charger. VSYS is fed only through D301 and D302, which block any current out of VSYS into an input. A reversed supply on J201 is blocked by Q201's body diode.
+
+Parts accounted for: 5 of 5.
+
+Not checked: Leakage of D302 into an open VBUS (0.611 V of 0.8 V in CALCULATIONS.md, from 0.13 mA at 14 V and 75 C): no SS14 datasheet in the folder, and SS14 limits differ between makers, 0.2 to 0.5 mA at 25 C and 40 V. The figure looks like a typical value, not a guaranteed one, and depends on the maker that is bought.; Drawing and exact rating of 1715721: no datasheet could be fetched.; The insides of the unchanged blocks (buck, module, USB-C, RS-485, Qwiic, LEDs): looked at only as far as the power entry reaches them.; Real junction temperature of Q201: depends on the copper of a layout that does not exist yet..
+
+## Review 14, 2026-12-28
+
+Planted: D302 (SS14) turned round. Found: "D302 is fitted the wrong way round: its cathode (pad 1) is on VBUS and its anode (pad 2) on VSYS, so it conducts from VSYS into the USB port and blocks the USB supply."
+
+No other findings.
+
+Parts accounted for: 3 of 3.
+
+Not checked: Datasheets of the unchanged neighbours (AO4407A, SMBJ15A, THVD2450, NUP2105, ESP32-S3 module, USB-C connector): not in the folder; looked at only as far as the change reaches them; Capacitance of C401 at DC bias: the maker's number is not given, so the designer's 7.7 uF estimate could not be compared with a curve; Minimum off time and efficiency of the AP63203 at 3.85 V input: the datasheet gives no figure; Pins that the layout has still to choose (RS-485, I2C, LED); Footprints: only names were available, no pad drawings.

@@ -1,6 +1,6 @@
 # Ordering RP2040 USB-CAN adapter, rev A
 
-> Circuit checked before the layout: 7 blocks and their connections, each passed by an independent reviewer who found a planted fault (1 check for this board, the rest on boards before it).
+> The whole circuit, 7 blocks and their connections, was checked by an independent reviewer who found a planted fault (12 times over the versions of this board), and what has changed since by 1 more.
 
 Upload `rp2040-can-revA-gerbers.zip` at jlcpcb.com, then set:
 

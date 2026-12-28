@@ -2867,7 +2867,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/FDS9435A-D.PDF"
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C16072.pdf"
 			(at 63.5 35.56 0)
 			(hide yes)
 			(effects
@@ -3168,7 +3168,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C3099.pdf"
 			(at 87.63 31.75 0)
 			(hide yes)
 			(effects
@@ -3352,7 +3352,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C19077410.pdf"
 			(at 125.73 31.75 0)
 			(hide yes)
 			(effects
@@ -3740,7 +3740,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C2897625.pdf"
 			(at 143.51 34.29 0)
 			(hide yes)
 			(effects
@@ -4678,7 +4678,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "4.7k"
+		(property "Value" "1k"
 			(at 213.02 35.59 0)
 			(effects
 				(font
@@ -4714,7 +4714,7 @@
 				)
 			)
 		)
-		(property "MPN" "4.7k 1% 0603"
+		(property "MPN" "1k 1% 0603"
 			(at 210.82 34.29 0)
 			(hide yes)
 			(effects
@@ -4732,7 +4732,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C23162"
+		(property "LCSC" "C21190"
 			(at 210.82 34.29 0)
 			(hide yes)
 			(effects
@@ -5431,7 +5431,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C167963.pdf"
 			(at 88.9 132.08 0)
 			(hide yes)
 			(effects
@@ -6343,7 +6343,7 @@
 		(color 0 0 0 0)
 		(uuid "703d59f8-0a1f-52ed-8797-8f6cd7189c00")
 	)
-	(text "L = 4.7 uH: ripple 0.69 A, peak 1.04 A. Duty 83% at the lowest input."
+	(text "L = 4.7 uH: ripple 0.69 A, peak 1.04 A. Duty 86% at the lowest input."
 		(exclude_from_sim no)
 		(at 16.7264 152.05 0)
 		(effects

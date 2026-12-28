@@ -88,7 +88,8 @@ def candidates(b, tree=None):
         if (p.ref[0] == "D" and "LED" not in p.symbol or p.symbol == "Device:C_Polarized") and len(p.pins) == 2:
             out.append(Fault("turned", [p.ref], f"{p.ref} ({p.value}) turned round", [p.ref]))
         head = p.value.split()[0] if p.value else ""
-        if p.ref[0] in "RC" and head in VALUES and p.symbol != "Device:C_Polarized" and p.mpn.startswith(head):          # a part with its own order code would betray it
+        bleeds = p.ref[0] == "R" and sorted(b.nets[n].kind for n in p.pins.values()) == ["ground", "power"]        # it empties a supply at any value: a wrong one is not serious
+        if p.ref[0] in "RC" and not bleeds and head in VALUES and p.symbol != "Device:C_Polarized" and p.mpn.startswith(head):          # a part with its own order code would betray it
             new = VALUES[head]
             out.append(Fault("value", [p.ref], f"{p.ref} is {new} instead of {head}", [new], (p.value.replace(head, new, 1),)))
         if p.mpn in TWINS:

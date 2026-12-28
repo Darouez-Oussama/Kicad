@@ -13,10 +13,10 @@ One step at a time. A reading that surprises you is information: write it down b
 | 7 | Unpowered: resistance from +3V3 (TP1003) to ground | not a short: above 50 Ω, rising while the capacitors charge | |
 | 8 | Bench supply on J201 (VIN 9-14.5V): 11.8 V, current limit 100 mA, nothing else plugged in | limit not reached. If it is, switch off and look for what is warm | |
 | 9 | Voltage of VIN at TP1002 | 9.00 to 14.50 V | |
-| 10 | Voltage of VSYS at C401 pin 1 | 3.96 to 24.20 V | |
+| 10 | Voltage of VSYS at C401 pin 1 | 3.85 to 24.20 V | |
 | 11 | Voltage of +3V3 at TP1003 | 3.23 to 3.37 V | |
 | 12 | Switch off and unplug the first supply. Feed only J601 (USB-C): 5.0 V, current limit 100 mA | limit not reached, and the supplies that this input feeds read the same as before | |
-| 13 | Back to normal supply. Raise the current limit to the design value and connect the loads | VIN_IN: up to 0.5 A, 2 mV lost on the way to F201.1; VIN_F: up to 0.5 A, 3 mV lost on the way to Q201.8; VIN: up to 0.37 A, 3 mV lost on the way to D301.2; VSYS: up to 0.66 A, 5 mV lost on the way to U401.2; +3V3: up to 0.66 A, 13 mV lost on the way to U501.2 | |
+| 13 | Back to normal supply. Raise the current limit to the design value and connect the loads | VIN_IN: up to 0.5 A, 2 mV lost on the way to F201.1; VIN_F: up to 0.5 A, 3 mV lost on the way to Q201.8; VIN: up to 0.36 A, 3 mV lost on the way to D301.2; VSYS: up to 0.68 A, 5 mV lost on the way to U401.2; +3V3: up to 0.66 A, 13 mV lost on the way to U501.2 | |
 | 14 | After ten minutes at full load, temperature by camera or touch | board under U401 about 23 K above the room; board under D301 about 23 K above the room; board under U501 about 21 K above the room | |
 | 15 | Connect the debugger, or the bootloader over USB | the chip answers | |
 

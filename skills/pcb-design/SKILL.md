@@ -61,8 +61,8 @@ corners of the part before you choose the cure: a stronger transistor can make i
 
 ## 7. One stranger checks the circuit
 
-`boardc review <board> --circuit` packs only what is new. Start one new agent with the printed prompt, and follow the `pcb-review` skill for its findings. Pass its questions
-on to the user. Do not place anything before this is through.
+`boardc review <board> --circuit` packs the whole circuit, also blocks that passed on other boards. Start one new agent with the printed prompt, and follow the `pcb-review` skill for its
+findings. Pass its questions on to the user. Do not place anything before this is through. After a later change the same command packs only that change and its neighbours.
 
 ## 8. `boardc build`
 

@@ -1,5 +1,5 @@
 {
- "design": "b9f2309860b3d96b",
+ "design": "fc579f0b85c063e5",
  "kinds": {
   "H101": "M3|MountingHole:MountingHole_3.2mm_M3_Pad_Via",
   "H102": "M3|MountingHole:MountingHole_3.2mm_M3_Pad_Via",
@@ -23,7 +23,7 @@
   "C305": "22u 25V 0805|Capacitor_SMD:C_0805_2012Metric",
   "D401": "SS14|Diode_SMD:D_SMA",
   "D402": "SS14|Diode_SMD:D_SMA",
-  "R401": "4.7k 1% 0603|Resistor_SMD:R_0603_1608Metric",
+  "R401": "1k 1% 0603|Resistor_SMD:R_0603_1608Metric",
   "U501": "AP63203WU-7|Package_TO_SOT_SMD:TSOT-23-6",
   "L501": "FNR5040S4R7MT|Inductor_SMD:L_Changjiang_FNR5040S",
   "C501": "10u 50V 1206|Capacitor_SMD:C_1206_3216Metric",
@@ -61,7 +61,7 @@
   "C1001": "100n 50V 0603|Capacitor_SMD:C_0603_1608Metric",
   "R1001": "5.1k 1% 0603|Resistor_SMD:R_0603_1608Metric",
   "R1002": "5.1k 1% 0603|Resistor_SMD:R_0603_1608Metric",
-  "C1002": "1u 50V 0603|Capacitor_SMD:C_0603_1608Metric",
+  "C1002": "470n 25V 0603|Capacitor_SMD:C_0603_1608Metric",
   "R1003": "33k 1% 0603|Resistor_SMD:R_0603_1608Metric",
   "R1004": "56k 1% 0603|Resistor_SMD:R_0603_1608Metric",
   "U1101": "LAN8742AI-CZ-TR|Package_DFN_QFN:VQFN-24-1EP_4x4mm_P0.5mm_EP2.5x2.5mm",
@@ -1198,9 +1198,6 @@
   "facing": 195.64,
   "overlap": 11.06,
   "near": 920.06,
-  "mended": [
-   "R202",
-   "R203"
-  ]
+  "mended": []
  }
 }

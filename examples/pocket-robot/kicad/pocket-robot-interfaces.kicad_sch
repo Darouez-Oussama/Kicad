@@ -2251,7 +2251,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.usb.org/sites/default/files/documents/usb_type-c.zip"
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C165948.pdf"
 			(at 26.67 39.37 0)
 			(hide yes)
 			(effects
@@ -3925,7 +3925,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C160404.pdf"
 			(at 203.2 25.4 0)
 			(hide yes)
 			(effects

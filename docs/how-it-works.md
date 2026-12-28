@@ -72,7 +72,7 @@ Reviewers have looked at finished boards of this tool 44 times. They found 23 se
 now has to be finished before anything is placed, while a change costs a minute:
 
 ```
-request ─► datasheets read once, facts on cards ─► circuit ─► virtual bench ─► one independent check of what is new ─► layout, once
+request ─► datasheets read once, facts on cards ─► circuit ─► virtual bench ─► one independent check of all of it ─► layout, once
 ```
 
 **Cards.** [`cards.toml`](../boardc/cards.toml) holds what the datasheets say, with page numbers: the limits of every pin, what a pin does before firmware runs, and what the part demands around it. A
@@ -95,8 +95,15 @@ found one that six reviewers had left open: a live USB plug rings to 8.2 V, and 
 **What no layout can change.** Before the placement the build also compares the heat with the size of the board, walks the wiring that `expect.toml` asks for with all pins still open, and lays
 JLCPCB's pads over the footprints. A placement then gets a heat map before it is routed. On five routed boards that estimate was 0.4 to 2.5 K too high, never too low.
 
-**One check, and only of what is new.** Every block has a fingerprint of its parts, values and wiring. What an independent reviewer has passed once is not checked again, on this board or on the
-next. The reviewer gets the new blocks and how they are connected, and has to find a planted fault, so that "looks good" does not count.
+**One look at the whole circuit, then only at changes.** Every new board is checked once as a whole by a new agent, who has to find a planted fault, so that "looks good" does not count. That includes blocks
+which passed on other boards. They were left out at first, and it was the wrong idea: a power switch, a battery input and the supply input of three boards had passed, and each had a serious fault that somebody
+found later with a question nobody had asked. So the past of a block is information and not an exemption. The reviewer reads where it passed, under which current, voltage and temperature, what it has to stand
+here, and which faults such blocks have had. The planted fault can be in an old block as well as in a new one.
+
+After that, a change to the same board brings back the changed block and what is connected to it. Every block has a fingerprint of its parts, values and wiring. A block that has to carry more current, more voltage or
+more heat than when it was checked counts as changed, although not a single part is different.
+
+A serious fault that is found in a block goes as a question to every other board with such a block or part, and from there to the next, once.
 
 **What it is worth, seen on one board.** [`pocket-robot`](../examples/pocket-robot) was the first board made this way: a battery, a charger, a buck-boost converter and motors, all new to the tool.
 
@@ -106,10 +113,12 @@ next. The reviewer gets the new blocks and how they are connected, and has to fi
 - The check of that change missed its planted fault, so it did not count. But it asked what a reversed cell does on a board that is still charged. The answer was 29.6 A through a transistor that stands 27.
   The battery input has other transistors now, and a new reviewer passed them.
 - That question then went to the other boards by itself. Three of them, finished and reviewed twice before, had the same gap at their supply input. Two resistors closed it.
+- Then the rule changed: a new agent looked at the whole circuit, old blocks included. The planted fault was in a block that had passed twice, and was found. Nothing else was. It took six minutes. On two other
+  boards the same rule brought up two figures of a diode that were typical and not guaranteed.
 
 So the circuit was not right the first time, and the two reviewers of the finished board had not seen the last two faults either. What did change: each of these cost minutes and one block, not a new round for the
 whole board, and each is a rule now that every later board is held to. The layout took several rounds, because heat, the edge of the board and names in the request test were judged after the routing.
-They are judged before it now, and supply areas are computed as they will be poured, so the first or second placement usually passes. The finished board has not had a full review since the last changes. One board is little
+They are judged before it now, and supply areas are computed as they will be poured, so the first or second placement usually passes. The copper has not had a full review since the last changes, only the circuit has. One board is little
 evidence, and none of it is a measurement.
 
 ## Review by strangers

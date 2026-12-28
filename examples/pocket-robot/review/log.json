@@ -1300,6 +1300,426 @@
     "Must the firmware know the cell voltage or whether the cell is charging or full while USB is plugged in? It sees only USB_OK_N, and VCELL_SENSE then shows the charger's 4.4 V; the CHG signal goes only to the LED.",
     "Can the cell get colder than 0 C or warmer than 45 C while it charges? There is no thermistor, so nothing stops the charger then."
    ]
+  },
+  {
+   "n": 8,
+   "scope": "circuit",
+   "whole": true,
+   "pack": "e90b1d485e",
+   "design": "f5b712350eb7e527",
+   "copper": "",
+   "blocks": {
+    "Battery connector": "aa988214b7a2298a",
+    "USB-C device": "854fabd56521f54a",
+    "Charger, 0.4 A": "5732d9f415734c6a",
+    "Power switch": "6eaf250c17b2909b",
+    "3.3 V buck-boost, 0.65 A": "6f88989a2787a3d5",
+    "ESP32-S3 module": "9d5549a03b4e7180",
+    "Battery measurement": "59a96c697712bb82",
+    "DRV8833 dual H-bridge": "db6482e1bfe69bed",
+    "Left motor and encoder": "fb116a9d33d813b4",
+    "Right motor and encoder": "fb116a9d33d813b4",
+    "I2C connector (Qwiic)": "2a4d0c4748c54cef",
+    "Motion sensor": "87b5390f6b7e57fa",
+    "Status LED": "c10f655f4972c60a",
+    "Connections between the blocks": "4a2654df55f8d5b1"
+   },
+   "loads": {
+    "Battery connector": {
+     "nets": {
+      "BATT_F": [
+       3.2,
+       4.2,
+       1.75
+      ],
+      "BATT_IN": [
+       3.2,
+       4.2,
+       1.75
+      ],
+      "VBAT": [
+       3.0,
+       4.25,
+       1.75
+      ]
+     },
+     "air": [
+      0.0,
+      40.0
+     ],
+     "rise": 30.0
+    },
+    "USB-C device": {
+     "nets": {
+      "VBUS": [
+       4.4,
+       5.5,
+       0.5
+      ]
+     },
+     "air": [
+      0.0,
+      40.0
+     ],
+     "rise": 30.0
+    },
+    "Charger, 0.4 A": {
+     "nets": {
+      "+3V3": [
+       3.2,
+       3.4,
+       0.0
+      ],
+      "VBAT": [
+       3.0,
+       4.25,
+       0.0
+      ],
+      "VBUS": [
+       4.4,
+       5.5,
+       0.5
+      ],
+      "VSYS": [
+       2.75,
+       4.5,
+       1.75
+      ]
+     },
+     "air": [
+      0.0,
+      40.0
+     ],
+     "rise": 30.0
+    },
+    "Power switch": {
+     "nets": {
+      "VSYS": [
+       2.75,
+       4.5,
+       0.0
+      ]
+     },
+     "air": [
+      0.0,
+      40.0
+     ],
+     "rise": 30.0
+    },
+    "3.3 V buck-boost, 0.65 A": {
+     "nets": {
+      "+3V3": [
+       3.2,
+       3.4,
+       0.65
+      ],
+      "VSYS": [
+       2.75,
+       4.5,
+       0.8864
+      ]
+     },
+     "air": [
+      0.0,
+      40.0
+     ],
+     "rise": 30.0
+    },
+    "ESP32-S3 module": {
+     "nets": {
+      "+3V3": [
+       3.2,
+       3.4,
+       0.5
+      ]
+     },
+     "air": [
+      0.0,
+      40.0
+     ],
+     "rise": 30.0
+    },
+    "Battery measurement": {
+     "nets": {
+      "+3V3": [
+       3.2,
+       3.4,
+       0.0
+      ]
+     },
+     "air": [
+      0.0,
+      40.0
+     ],
+     "rise": 30.0
+    },
+    "DRV8833 dual H-bridge": {
+     "nets": {
+      "+3V3": [
+       3.2,
+       3.4,
+       0.0
+      ],
+      "LEFT_ISEN": [
+       0.0,
+       0.3,
+       0.4286
+      ],
+      "RIGHT_ISEN": [
+       0.0,
+       0.3,
+       0.4286
+      ],
+      "VSYS": [
+       2.75,
+       4.5,
+       0.8571
+      ]
+     },
+     "air": [
+      0.0,
+      40.0
+     ],
+     "rise": 30.0
+    },
+    "Left motor and encoder": {
+     "nets": {
+      "+3V3": [
+       3.2,
+       3.4,
+       0.02
+      ]
+     },
+     "air": [
+      0.0,
+      40.0
+     ],
+     "rise": 30.0
+    },
+    "Right motor and encoder": {
+     "nets": {
+      "+3V3": [
+       3.2,
+       3.4,
+       0.02
+      ]
+     },
+     "air": [
+      0.0,
+      40.0
+     ],
+     "rise": 30.0
+    },
+    "I2C connector (Qwiic)": {
+     "nets": {
+      "+3V3": [
+       3.2,
+       3.4,
+       0.1
+      ]
+     },
+     "air": [
+      0.0,
+      40.0
+     ],
+     "rise": 30.0
+    },
+    "Motion sensor": {
+     "nets": {
+      "+3V3": [
+       3.2,
+       3.4,
+       0.001
+      ]
+     },
+     "air": [
+      0.0,
+      40.0
+     ],
+     "rise": 30.0
+    },
+    "Status LED": {
+     "nets": {},
+     "air": [
+      0.0,
+      40.0
+     ],
+     "rise": 30.0
+    }
+   },
+   "home": {
+    "H101": "Mechanical",
+    "H102": "Mechanical",
+    "H103": "Mechanical",
+    "H104": "Mechanical",
+    "J201": "Battery connector",
+    "F201": "Battery connector",
+    "Q201": "Battery connector",
+    "Q202": "Battery connector",
+    "R201": "Battery connector",
+    "R202": "Battery connector",
+    "R203": "Battery connector",
+    "D201": "Battery connector",
+    "J301": "USB-C device",
+    "U301": "USB-C device",
+    "C301": "USB-C device",
+    "R301": "USB-C device",
+    "R302": "USB-C device",
+    "C302": "USB-C device",
+    "U401": "Charger, 0.4 A",
+    "R401": "Charger, 0.4 A",
+    "R402": "Charger, 0.4 A",
+    "R403": "Charger, 0.4 A",
+    "R404": "Charger, 0.4 A",
+    "C401": "Charger, 0.4 A",
+    "C402": "Charger, 0.4 A",
+    "C403": "Charger, 0.4 A",
+    "R405": "Charger, 0.4 A",
+    "D401": "Charger, 0.4 A",
+    "R406": "Charger, 0.4 A",
+    "SW501": "Power switch",
+    "R501": "Power switch",
+    "R502": "Power switch",
+    "C501": "Power switch",
+    "U601": "3.3 V buck-boost, 0.65 A",
+    "L601": "3.3 V buck-boost, 0.65 A",
+    "C601": "3.3 V buck-boost, 0.65 A",
+    "C602": "3.3 V buck-boost, 0.65 A",
+    "C603": "3.3 V buck-boost, 0.65 A",
+    "R601": "3.3 V buck-boost, 0.65 A",
+    "C604": "3.3 V buck-boost, 0.65 A",
+    "U701": "ESP32-S3 module",
+    "C701": "ESP32-S3 module",
+    "C702": "ESP32-S3 module",
+    "R701": "ESP32-S3 module",
+    "C703": "ESP32-S3 module",
+    "SW701": "ESP32-S3 module",
+    "R702": "ESP32-S3 module",
+    "SW702": "ESP32-S3 module",
+    "R801": "Battery measurement",
+    "R802": "Battery measurement",
+    "C801": "Battery measurement",
+    "D801": "Battery measurement",
+    "U901": "DRV8833 dual H-bridge",
+    "C901": "DRV8833 dual H-bridge",
+    "C902": "DRV8833 dual H-bridge",
+    "C903": "DRV8833 dual H-bridge",
+    "C904": "DRV8833 dual H-bridge",
+    "R901": "DRV8833 dual H-bridge",
+    "R902": "DRV8833 dual H-bridge",
+    "R903": "DRV8833 dual H-bridge",
+    "R904": "DRV8833 dual H-bridge",
+    "J1001": "Left motor and encoder",
+    "J1002": "Left motor and encoder",
+    "R1001": "Left motor and encoder",
+    "R1002": "Left motor and encoder",
+    "C1001": "Left motor and encoder",
+    "R1003": "Left motor and encoder",
+    "R1004": "Left motor and encoder",
+    "C1002": "Left motor and encoder",
+    "J1101": "Right motor and encoder",
+    "J1102": "Right motor and encoder",
+    "R1101": "Right motor and encoder",
+    "R1102": "Right motor and encoder",
+    "C1101": "Right motor and encoder",
+    "R1103": "Right motor and encoder",
+    "R1104": "Right motor and encoder",
+    "C1102": "Right motor and encoder",
+    "J1201": "I2C connector (Qwiic)",
+    "R1201": "I2C connector (Qwiic)",
+    "R1202": "I2C connector (Qwiic)",
+    "U1301": "Motion sensor",
+    "C1301": "Motion sensor",
+    "C1302": "Motion sensor",
+    "D1401": "Status LED",
+    "R1401": "Status LED",
+    "TP1501": "Test points",
+    "TP1502": "Test points",
+    "TP1503": "Test points",
+    "TP1504": "Test points"
+   },
+   "started": "2026-12-28",
+   "sheets": [
+    "A2001WR-S-2P",
+    "0466003.NRHF",
+    "AON7421",
+    "BSS138",
+    "BAT54S,215",
+    "TYPE-C-31-M-12",
+    "USBLC6-2SC6",
+    "BQ24074RGTR",
+    "KT-0603R",
+    "PCM12SMTR",
+    "TPS63001DRCR",
+    "FNR5040S2R2MT",
+    "ESP32-S3-WROOM-1-N8R2",
+    "KMR232NGULCLFS",
+    "DRV8833PWPR",
+    "S3B-ZR-SM4A-TF(LF)(SN)",
+    "S4B-ZR-SM4A-TF(LF)(SN)",
+    "SM04B-SRSS-TB(LF)(SN)",
+    "LSM6DS3TR-C",
+    "KT-0603G"
+   ],
+   "sha": "c719953a86b86ed0",
+   "reviewer": "a new agent (Claude) without the design conversation; worked only from this folder and from datasheets",
+   "planted": "R301 is 51k instead of 5.1k",
+   "caught": true,
+   "caught_by": "R301, the pull-down on CC1, is 51 k instead of 5.1 k (R302 on CC2 is right), so a USB-C source sees nothing connected whenever the plug puts its CC wire on A5: serious, to be corrected before ordering.",
+   "checked": [
+    "Every pad of every chip and connector in DESIGN.md against the pin table of its data sheet (pages under parts)",
+    "Reversed cell: Q202 off, gate of Q201 pulled to its source, body diode blocks 8.4 V of 20 V, VBAT held above -0.3 V by D201 (AON7421 p. 1, BAT54S p. 3)",
+    "Cell with tripped protection: VBAT reaches BATT_F through R203, turns Q202 and Q201 on, so the charger can wake it (BQ24074 p. 23)",
+    "Reversed cell on a board that is still charged: now calculated, 36.8 A for microseconds against 200 A pulsed and 50 A avalanche of the AON7421 (p. 1); the earlier fault is dealt with for Q201",
+    "Battery switch of the charger: 1.75 A x 100 mohm = 175 mV against the 200 mV at which it cuts off (SLUS810K p. 8); tight but inside",
+    "Charge current 0.362 / 0.405 / 0.443 A and timer 6.8 / 9.1 / 11.3 h (SLUS810K p. 9). Only a 2400 mAh cell with both tolerances at their worst (6.6 h plus the taper) could run into the timer; it would be nearly full by then",
+    "Charging while switched off: OUT, EN1, CE, TS and the CHARGE LED do not depend on the switch or on 3.3 V",
+    "Reset, bootloader and 3.3 V missing: R901 and the 500k inside hold the motor driver asleep, its inputs are pulled down inside (SLVSAR1D p. 6), EN and BOOT have pull-ups, PGOOD and nFAULT hang on 3.3 V only",
+    "Short across a motor lifts the ISEN pin above 0.5 V for up to 4 us (3.3 A x 0.56 ohm). I dropped this as a finding because TI's own example uses 1 ohm (SLVSAR1D p. 10)",
+    "Behind the plug 1.47 uF on VBUS, less than 10 uF; nothing on the board can feed VBUS from the cell or from D+",
+    "Battery measurement 2.27 V at most; divider hangs on the switched side, so it draws nothing when off",
+    "I2C addresses: 0x6A does not collide with the common Qwiic sensors named",
+    "Earlier faults: buttons corrected (ULC), motor and encoder plugs separated, VBUS leakage path absent here"
+   ],
+   "not_checked": [
+    "Footprints against the makers' drawings, except the battery plug: the KiCad files are not in the folder. Look at Q201 in particular (land pattern of a TI part under an AOS part)",
+    "Pins that the layout will choose, antenna clearance, thermal vias and copper under U401, U601, U901 and Q201: there is no layout yet",
+    "The microsecond current pulse through the charger's battery FET when a reversed cell meets a charged board: TI gives only 5 A continuous (SLUS810K p. 6). By my estimate the heat is about 0.2 mJ, so I do not expect damage",
+    "The simulation behind BENCH.md and experiments/reversed_cell.py: not in the folder, results taken as given",
+    "USB Type-C, USB 2.0 and I2C specifications: not in the folder, limits quoted from knowledge",
+    "Stock and exact order codes at the supplier"
+   ],
+   "parts": {
+    "A2001WR-S-2P": "ok: 2 A, 100 V (p. 1) against 1.75 A; the maker's board layout on p. 5 (2.00 mm pitch, 1.00 mm pads, 1.50 x 3.40 mm tabs, 5.70 and 9.20 mm) agrees with my knowledge of the JST S2B-PH-SM4-TB land pattern; the KiCad file itself was not in the folder",
+    "0466003.NRHF": "ok: 3 A, 32 V, 50 A breaking capacity, 20 mohm, I2t 0.576 A2s (p. 1). 1.75 A is 58 % of the rating",
+    "AON7421": "ok, but the file in the folder is the Diodes DMP3013SFV, another part. I fetched the AOS data sheet (rev. 2.1, aosmd.com) and compared p. 1 and 2: -20 V, +-12 V gate, threshold -0.5 to -1.2 V, 9 mohm at -2.5 V, 200 A pulsed, 50 A / 125 mJ avalanche, pins 1-3 S, 4 G, 5-8 D: as on the card and in DESIGN.md. The DMP3013SFV must not be accepted as a substitute: its threshold may be -3.0 V (its p. 2)",
+    "BSS138": "ok: threshold at most 1.5 V, gate +-20 V, 50 V (p. 2); pins 1 G, 2 S, 3 D (p. 1). It only has to sink about 9 uA and its gate stands the reversed cell",
+    "BAT54S,215": "ok: pin 1 anode, 2 cathode, 3 common (p. 1). D201 clamps VBAT with one diode, at most 0.32 V at 1 mA and 0.24 V at 0.1 mA (p. 3) against 0.19 mA through R203. D801 clamps to ground and +3V3",
+    "TYPE-C-31-M-12": "finding: the pull-down on CC1 (A5) is wrong. Otherwise the pin table on p. 1 agrees with DESIGN.md: A5 CC1, B5 CC2, A6/B6 D+, A7/B7 D-, A4/A9/B4/B9 VBUS, A1/A12/B1/B12 GND; 5 A, 20 V",
+    "USBLC6-2SC6": "ok: the file is the Tech Public version, not ST. Pins 1/6 I/O1, 2 GND, 5 VBUS, 3/4 I/O2 (p. 1), 5 V working, 6 V breakdown (p. 2). Pin 5 on its own 100 nF instead of VBUS is sound: the clamp diode between pins 5 and 2 still works and D+ cannot feed VBUS",
+    "BQ24074RGTR": "ok: all 17 pads against p. 5 and 6, EN2 low and EN1 high = USB500, ILIM 3.3k (1.1 to 8k), ISET 2.2k (0.59 to 8.9k), TMR 68k (18 to 72k), TS 10k, ITERM open, capacitors at IN, BAT and OUT inside 1-10, 4.7-47 and 4.7-47 uF; limits on p. 6, 8 and 9. EN1 hanging on OUT is allowed: the part starts with 100 mA until OUT is up (p. 15)",
+    "KT-0603R": "ok: 1.8 to 2.4 V at 20 mA, 25 mA (p. 3); about 1.6 mA through 1.5k. Polarity right",
+    "PCM12SMTR": "ok: terminal 2 is the common one, 1-2 and 2-3 (p. I-44); 0.3 A at 6 V. It carries only microamperes and the maker gives no lowest current, but the load is 167k, so a contact of even 100k would still switch the converter",
+    "TPS63001DRCR": "ok: pins against p. 3, FB on VOUT, 100 ohm and 100 nF at VINA, 10 uF in, 2 x 22 uF out (p. 10 and 12), EN needs 1.2 V, at most 7 V (p. 4 and 5), output cut off when disabled (p. 7), about 400 mA into a short (p. 9)",
+    "FNR5040S2R2MT": "ok: 2.2 uH, 25 mohm, 4.9 A saturation, 3.8 A heating (p. 13) against 0.99 A peak. The table on p. 13 lists it as FNR5040S2R2NT (30 %) and has no ...2R2MT: confirm the order code; 30 % does not matter here",
+    "ESP32-S3-WROOM-1-N8R2": "ok: all 41 pads against p. 10 to 12, D- on 13 and D+ on 14, strapping pins (p. 13), 3.0 to 3.6 V and 0.5 A (p. 16), 10k and 1 uF at EN, 22 uF and 100 nF at 3V3. 9 analog and 25 free pins agree with p. 11 and 12",
+    "KMR232NGULCLFS": "ok: the ULC version works from 1 uA at 1.8 V (p. 1), so the earlier fault of these buttons is gone",
+    "DRV8833PWPR": "ok: the file is rev. D, the card cites rev. E. All 17 pads against p. 3 and 4, 10 uF at VM, 2.2 uF at VINT, 10 nF from VCP to VM (p. 3), trip at 0.16 to 0.24 V (p. 7), overcurrent 2 to 3.3 A (p. 6), 2.7 V lowest supply (p. 5)",
+    "S3B-ZR-SM4A-TF(LF)(SN)": "ok: 1.0 A with AWG 26, AWG 32 to 26 (p. 1), the type is in the list on p. 3; the motor takes at most 0.43 A",
+    "S4B-ZR-SM4A-TF(LF)(SN)": "ok, same ZH series: the text and figures in this file do not display, so I used the S3B file, which lists S4B-ZR-SM4A-TF on p. 3; 20 mA or less per contact",
+    "SM04B-SRSS-TB(LF)(SN)": "ok: 1.0 A with AWG 28 (p. 1) against 0.1 A; order GND, 3V3, SDA, SCL is that of Qwiic",
+    "LSM6DS3TR-C": "ok: pins against table 2, p. 20; CS high, SDx and SCx on ground, 10 and 11 open and soldered, SA0 low = 0x6A, 100 nF at VDD and VDDIO (p. 45)",
+    "KT-0603G": "ok: 2.5 to 3.0 V at 5 mA, 20 mA (p. 3); about 2 to 3 mA through 220 ohm from 3.3 V. Polarity right"
+   },
+   "carried": {},
+   "findings": [],
+   "questions": [
+    "Which motors exactly, and what is their stall current? The current limit is 0.283 A at its lowest, only 1 % above the assumed 0.28 A, and 0.43 A at its highest. N20 motors of the same size are sold with stall currents from about 0.4 to 1.6 A, and the stronger ones would give only a fraction of their torque.",
+    "What plugs and which wire order do your motors and encoders have, and will you crimp JST ZH plugs (3-way motor, 4-way encoder)? A ready-made 6-way motor cable does not fit this board.",
+    "Which cell: capacity, own protection circuit, and which wire is plus in its plug? The board survives a reversed plug but does not work with it. Charging at up to 0.44 A suits 1000 mAh and more.",
+    "Should the robot also run on USB without a cell, or drive while it charges? The board gets at most 0.475 A then, and the firmware can see neither the cell's voltage nor whether it charges while USB is plugged in.",
+    "Which Qwiic sensors, and how many on one cable? Many carry their own 2.2k pull-ups; with this board's 2.2k that is 1.1k, just above the 0.97k allowed, so a second such board is too much."
+   ]
   }
  ]
 }

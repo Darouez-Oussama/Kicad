@@ -1,6 +1,6 @@
 # Ordering Pocket robot controller, rev A
 
-> **Do not order yet.** A qualified person has to release this first: Lithium charging: a wrong cell, a damaged one or a wrong charge current can start a fire. Circuit checked before the layout: 13 blocks and their connections, each passed by an independent reviewer who found a planted fault (5 checks for this board, the rest on boards before it).
+> **Do not order yet.** A qualified person has to release this first: Lithium charging: a wrong cell, a damaged one or a wrong charge current can start a fire. The whole circuit, 13 blocks and their connections, was checked by an independent reviewer who found a planted fault (3 times over the versions of this board).
 
 Upload `pocket-robot-revA-gerbers.zip` at jlcpcb.com, then set:
 

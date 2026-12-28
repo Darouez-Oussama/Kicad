@@ -2550,7 +2550,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/FDS9435A-D.PDF"
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C16072.pdf"
 			(at 63.5 35.56 0)
 			(hide yes)
 			(effects
@@ -2851,7 +2851,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C3099.pdf"
 			(at 87.63 31.75 0)
 			(hide yes)
 			(effects
@@ -3035,7 +3035,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C19077410.pdf"
 			(at 125.73 31.75 0)
 			(hide yes)
 			(effects
@@ -3423,7 +3423,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C2897625.pdf"
 			(at 143.51 34.29 0)
 			(hide yes)
 			(effects
@@ -4399,7 +4399,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C167963.pdf"
 			(at 87.63 132.08 0)
 			(hide yes)
 			(effects

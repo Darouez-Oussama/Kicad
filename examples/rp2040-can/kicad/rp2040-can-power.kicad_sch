@@ -1172,7 +1172,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.st.com/st-web-ui/static/active/en/resource/technical/document/datasheet/CD00000544.pdf"
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C435835.pdf"
 			(at 35.56 24.13 0)
 			(hide yes)
 			(effects

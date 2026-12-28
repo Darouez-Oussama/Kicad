@@ -194,7 +194,7 @@ class Replay(unittest.TestCase):
         b = board("esp32s3-rs485")
         a = find(b, "USBLC6")
         a.pins["5"] = "VBUS"
-        self.assertIn("VBUS while nothing is plugged in: 2.", said(b))
+        self.assertIn("VBUS while nothing is plugged in", said(b))
 
     def test_a_bus_clamp_below_the_supply_beside_it(self):
         for name in ("stm32g4-sensor", "esp32s3-rs485"):

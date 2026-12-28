@@ -88,6 +88,12 @@ def _unasked(log, r):
     return [c["id"] for c in log.get("carried", []) if c["id"] not in r.get("carried", {}) and (c.get("answer") or {}).get("design") != r["design"]]
 
 
+def unheard(log):
+    """Faults from other boards that no attentive reviewer of this board, whatever its version, has been asked about."""
+    asked = {k for r in log["rounds"] if r.get("caught") for k in r.get("carried", {})}
+    return [c for c in log.get("carried", []) if c["id"] not in asked and "answer" not in c]
+
+
 def unchecked(b, log=None):
     """({part: why} that no counting reviewer checked, [those whose datasheet lay in the pack])."""
     log = log or _log(b)
@@ -122,7 +128,7 @@ def status(b, log=None):
             ". Accepted by the user: " + "; ".join(f"{f['what']} (\"{f['user']}\")" for f in kept) if kept else "")
     if not twice(b, log):
         good, line = circuit.state(b)
-        if good or any(r.get("scope") == "circuit" for r in done):
+        if good or any(r.get("scope") == "circuit" for r in done) or (b.folder / "board.py").exists() and any(circuit._whole(r) for r in done):
             return good, line
     last = done[-1]
     failed = len({r["design"] for r in done if _real(r)})
@@ -142,6 +148,15 @@ def _round(log, f):
 
 
 # --- the pack ----------------------------------------------------------------------------------------------------------
+
+def _open(b, p, q):
+    """Why a pin has no net. Two reviewers took the gates that the layout still has to hand out for forgotten ones."""
+    if q.number in p.nc:
+        return "not connected: " + p.nc[q.number]
+    if any(c.ref == p.ref and c.picked < 0 for c in b.choices):
+        return "for the layout to give out" + ("; if it is left over, it goes to ground" if q.etype == "input" else "")
+    return "not connected"
+
 
 def _tables(bad, hide, placed=True):
     """The design as tables. bad carries the planted fault, hide names the blocks whose notes would betray it."""
@@ -169,7 +184,7 @@ def _tables(bad, hide, placed=True):
             n = p.pins.get(q.number)
             also = [r for r in where.get(n, []) if r != f"{p.ref}.{q.number}"]
             use = chosen.get((p.ref, q.number))
-            t.append(f"| {q.number} | {q.name}{f' as {use}' if use else ''} | {p.labels.get(q.number, '') if place.printable(p) else ''} | {n or 'not connected: ' + p.nc.get(q.number, '')} | {', '.join(also[:8])}{f' and {len(also) - 8} more' if len(also) > 8 else ''} |")
+            t.append(f"| {q.number} | {q.name}{f' as {use}' if use else ''} | {p.labels.get(q.number, '') if place.printable(p) else ''} | {n or _open(b, p, q)} | {', '.join(also[:8])}{f' and {len(also) - 8} more' if len(also) > 8 else ''} |")
     if waiting := [c for c in b.choices if c.picked < 0]:
         t += ["", "## Signals whose pin the layout will choose", "", "Every option is a legal function of the chip, from its maker's own table.", "", "| Chip | Signals | Functions | Ways |", "|---|---|---|---|"]
         for c in waiting:
@@ -355,7 +370,7 @@ def pack(b, pro, supply=None, count=None):
         subj = list(datasheets.subjects(bad))
         real = _names(b, bad, fault, subj)
         (keys / f"{n}.json").write_text(json.dumps(dict(fault.record(), ask=subj, names=real, carried=[x["id"] for x in carried])))
-        rounds.append(dict(n=n, pack=name, design=d, copper=c, blocks=sigs, home={p.ref: p.group for p in b.parts.values()}, started=time.strftime("%Y-%m-%d"), sheets=[real.get(k, k) for k in have]))
+        rounds.append(dict(n=n, pack=name, design=d, copper=c, blocks=sigs, loads=circuit.loads(load(b.folder)), home={p.ref: p.group for p in b.parts.values()}, started=time.strftime("%Y-%m-%d"), sheets=[real.get(k, k) for k in have]))
         out.append((folder, n))
     _save(b, log)
     return out
@@ -508,7 +523,8 @@ def rule(b, path):
 def questions(b, log):
     """Faults of other boards that a finished review of this design was not asked about."""
     rs = [r for r in log["rounds"] if "parts" in r and r["design"] == design(b)]
-    return [c for c in log.get("carried", []) if rs and any(c["id"] in _unasked(log, r) for r in rs)]
+    late = {c["id"] for c in unheard(log)}
+    return [c for c in log.get("carried", []) if c["id"] in late or rs and any(c["id"] in _unasked(log, r) for r in rs)]
 
 
 def pack_questions(b, pro, supply=None):
@@ -547,7 +563,7 @@ this folder and from datasheets. Do not look at the project this folder came fro
 `answers.json` in this folder:
 
 ```json
-{{"answers": [{{"id": "{asked[0]['id']}", "applies": false, "evidence": "the pins, values and datasheet page that settle it"}}]}}
+{{"answers": [{{"id": "{asked[0]['id']}", "applies": false, "where": ["Q1.3", "only if it applies: the parts of this board"], "evidence": "the pins, values and datasheet page that settle it"}}]}}
 ```
 
 When the documents do not settle it, the answer is `true`: an open question on a board is a fault.
@@ -572,7 +588,7 @@ def hear(b, path):
         a = by[c["id"]]
         c["answer"] = dict(design=last["design"], applies=a["applies"], evidence=a["evidence"])
         if a["applies"]:
-            last["findings"].append(dict(id=f"{last['n']}.{len(last['findings']) + 1}", where=c.get("where") or c["parts"] or ["board"], grade=c["grade"], sure="high", what=c["what"], evidence=a["evidence"], consequence="", fix=""))
+            last["findings"].append(dict(id=f"{last['n']}.{len(last['findings']) + 1}", where=[w for w in a.get("where", []) if str(w).partition(".")[0] in b.parts] or c["parts"] or ["board"], grade=c["grade"], sure="high", source=c.get("source", c["id"]), what=c["what"], evidence=a["evidence"], consequence="", fix=""))
     _save(b, log)
     return asked
 
@@ -601,8 +617,11 @@ def carry(b, f, folders=None):
             continue
         log = _log(o)
         name = f"{b.name}/{f['id']}"
+        first = f.get("source", name)                        # an inherited fault goes on under its first name: nobody is asked twice, and it does not come home
+        if first.partition("/")[0] == o.name or any(c.get("source", c["id"]) == first and c["id"] != name for c in log.get("carried", [])):
+            continue
         if all(c["id"] != name for c in log.setdefault("carried", [])):
-            log["carried"].append(dict(id=name, grade=f["grade"], what=f["what"], evidence=f["evidence"], parts=sorted(same)))
+            log["carried"].append(dict(id=name, source=first, grade=f["grade"], what=f["what"], evidence=f["evidence"], parts=sorted(same)))
             _save(o, log)
         told.append(o.name)
     return told

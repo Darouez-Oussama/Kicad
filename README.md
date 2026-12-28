@@ -38,15 +38,14 @@ files, and runs `boardc`. Without Claude: `boardc new boards/mine`, edit, `board
 <!-- TABLE -->
 | Board | | Parts | Layers | Description | Checks passed | Reviews |
 |---|---|---|---|---|---|---|
-| [diffdrive-eth](examples/diffdrive-eth) | STM32F407, L298N, two encoders, Ethernet, USB-C | 164 | 4 | 30 lines | 233 of 234 | 10 |
-| [esp32s3-rs485](examples/esp32s3-rs485) | ESP32-S3, RS-485, Qwiic, USB-C, 9-14.5 V or USB | 53 | 2 | 20 lines | 99 of 99 | 12 |
-| [rp2040-can](examples/rp2040-can) | RP2040, CAN, USB-C | 53 | 4 | 15 lines | 84 of 84 | 13 |
+| [diffdrive-eth](examples/diffdrive-eth) | STM32F407, L298N, two encoders, Ethernet, USB-C | 164 | 4 | 30 lines | 234 of 234 | 12 |
+| [esp32s3-rs485](examples/esp32s3-rs485) | ESP32-S3, RS-485, Qwiic, USB-C, 9-14.5 V or USB | 53 | 2 | 20 lines | 99 of 99 | 14 |
+| [rp2040-can](examples/rp2040-can) | RP2040, CAN, USB-C | 53 | 4 | 15 lines | 85 of 85 | 13 |
 | [stm32g4-sensor](examples/stm32g4-sensor) | STM32G431, four 0-10 V inputs, CAN, Qwiic | 70 | 2 | 16 lines | 101 of 101 | 12 |
-| [pocket-robot](examples/pocket-robot) | ESP32-S3, one Li-ion cell with USB-C charging, two motors with encoders, motion sensor | 89 | 4 | 44 lines | 163 of 163 | 7 |
+| [pocket-robot](examples/pocket-robot) | ESP32-S3, one Li-ion cell with USB-C charging, two motors with encoders, motion sensor | 89 | 4 | 44 lines | 163 of 163 | 8 |
 <!-- /TABLE -->
 
-One check warns, and it stays visible: **diffdrive-eth** charges 51 uC when USB is plugged in where a port allows 50, by an estimate no better than 10 %, so the first board gets
-measured.
+No check warns on any of them.
 
 | ![Pocket robot controller](docs/img/pocket-robot.png) | ![ESP32-S3 gateway](docs/img/esp32s3-rs485.png) |
 |---|---|
@@ -62,7 +61,8 @@ below, which is a great deal more than "DRC is clean", and still less than a mea
 **The circuit is finished before it is drawn.** Reviewers looked at finished boards of this tool 44 times and found 23 serious faults. Every one was in the circuit and none
 in the copper. So the circuit now goes on a virtual bench first. A simulator plugs it in with every combination of supplies, turns the battery round, connects each wire to
 the wrong thing, shorts the motors and plugs in a live cable. Every pin is compared with limits that were read from its datasheet, with the page. That takes seconds. Then one new agent
-checks what is new in the circuit. Blocks that somebody independent has passed before are not checked again, on this board or on the next one.
+checks the whole circuit, also the blocks that have passed on another board. It is told where they passed, what they had to stand there and how such blocks have failed. Later changes to the board bring back
+only what has changed and what is connected to it.
 
 **What no layout can change is settled before the layout.** Heat, the wiring that the request asks for, order codes, JLCPCB's pads, how far a plug sits back from the edge.
 
@@ -78,7 +78,7 @@ Here is the motor supply of the board above, and its temperature:
 
 | ![Voltage lost along the motor supply](docs/img/drop.png) | ![Board temperature](docs/img/heat.png) |
 |---|---|
-| <!-- DROP -->Voltage lost along VMOT: 4.9 mV at R1501.1 with 2.5 A. Dark is none, yellow is most<!-- /DROP --> | <!-- HEAT -->30 K above ambient at the warmest spot, with the L298N's own heat going into its heatsink<!-- /HEAT --> |
+| <!-- DROP -->Voltage lost along VMOT: 4.9 mV at R1501.1 with 2.4 A. Dark is none, yellow is most<!-- /DROP --> | <!-- HEAT -->30 K above ambient at the warmest spot, with the L298N's own heat going into its heatsink<!-- /HEAT --> |
 
 **The request is a test.** [`expect.toml`](examples/diffdrive-eth/expect.toml) is written before the design and says what must reach what: "pin A of the left
 encoder connector reaches a timer channel". The check walks KiCad's own netlist through every resistor and buffer on the way.

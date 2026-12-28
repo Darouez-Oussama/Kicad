@@ -3274,7 +3274,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C221681.pdf"
 			(at 120.65 45.72 0)
 			(hide yes)
 			(effects
@@ -3621,7 +3621,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C221681.pdf"
 			(at 144.78 45.72 0)
 			(hide yes)
 			(effects
@@ -4216,7 +4216,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C12624.pdf"
 			(at 184.15 26.67 0)
 			(hide yes)
 			(effects

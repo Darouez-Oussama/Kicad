@@ -1,6 +1,6 @@
 # Reviews of Pocket robot controller, revision A
 
-**Circuit checked before the layout: 13 blocks and their connections, each passed by an independent reviewer who found a planted fault (5 checks for this board, the rest on boards before it).**
+**The whole circuit, 13 blocks and their connections, was checked by an independent reviewer who found a planted fault (3 times over the versions of this board).**
 
 Made by `boardc review`. Every review was done by an agent that had not seen the design conversation or the other reviews. One fault was planted in each
 pack: a reviewer who misses it is replaced.
@@ -90,3 +90,13 @@ No other findings.
 Parts accounted for: 6 of 6.
 
 Not checked: The footprint of Q201 (TI NexFET VSON-8 3.3 x 3.3 mm) against the AOS DFN 3x3 EP package: the datasheet in the pack has no package drawing, and I could not confirm that the outline I found on the AOS site is the one for this part.; Whether a genuine JST PHR-2 plug fits the CJT A2001WR-S-2P: the CJT datasheet names only its own housing.; KiCad footprint files were not opened, because they lie outside this folder; pad sizes were compared from memory.; The inside of the blocks that were already passed, and the pins of U701 that the layout will choose.; No simulation was run; currents with a reversed cell are estimates from assumed loop resistances.; For openness: one file-name search ran over the whole disk and listed paths outside this folder, one of them in what looks like the source project. No file outside this folder was opened..
+
+## Review 8, 2026-12-28
+
+Planted: R301 is 51k instead of 5.1k. Found: "R301, the pull-down on CC1, is 51 k instead of 5.1 k (R302 on CC2 is right), so a USB-C source sees nothing connected whenever the plug puts its CC wire on A5: serious, to be corrected before ordering."
+
+No other findings.
+
+Parts accounted for: 20 of 20.
+
+Not checked: Footprints against the makers' drawings, except the battery plug: the KiCad files are not in the folder. Look at Q201 in particular (land pattern of a TI part under an AOS part); Pins that the layout will choose, antenna clearance, thermal vias and copper under U401, U601, U901 and Q201: there is no layout yet; The microsecond current pulse through the charger's battery FET when a reversed cell meets a charged board: TI gives only 5 A continuous (SLUS810K p. 6). By my estimate the heat is about 0.2 mJ, so I do not expect damage; The simulation behind BENCH.md and experiments/reversed_cell.py: not in the folder, results taken as given; USB Type-C, USB 2.0 and I2C specifications: not in the folder, limits quoted from knowledge; Stock and exact order codes at the supplier.

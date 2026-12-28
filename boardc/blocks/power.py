@@ -128,15 +128,16 @@ def diode_or(b, out, sources, amps):
     """Two supplies through Schottky diodes, for example a buck and USB. Neither can feed the other."""
     b.group(f"{out} from " + " or ".join(sources), "Power")
     k = catalogue.part("SS14")
-    lo = min(b.nets[s].v[0] for s in sources) - k["vf"] * 0.8
+    lo = min(b.nets[s].v[0] for s in sources) - k["vf"]                      # what the maker guarantees, not what is usual
     hi = max(b.nets[s].v[1] for s in sources) - 0.2
     b.rail(out, (lo, hi), amps, drop=0.1)
     for s in sources:
         d = add(b, "D", "SS14", {"A": s, "K": out})
         d.watts = 0
         if s != sources[0] and b.nets[s].v[1] <= 6:          # leakage through the diode would charge an open USB port, and a host waits for an empty one
-            R(b, "4.7k", s, "GND")
-            b.calc(f"{s} left by diode leakage when nothing is plugged in", 0.13 * 4.7, "V", None, 0.8, "0.13 mA (SS14 at 14 V and 75 C) x 4.7k", "USB-C: a source waits for less than 0.8 V")
+            R(b, "1k", s, "GND")
+            b.calc(f"{s} left by diode leakage when nothing is plugged in", 0.13 * 3.3 * 1.0, "V", None, 0.8, "0.13 mA x 3.3 x 1k: SS14 at 14 V and 75 C, typical, times what the maker guarantees over typical at 100 C",
+                   "USB-C: a source waits for less than 0.8 V; MDD SS12-SS1200 p. 1 and 2", why="with the typical figure alone 4.7k looked enough")
         if s == sources[0]:                                  # a converter behind the diodes draws constant power, so less at a higher voltage
             d.draws[s] = amps * lo / max(lo, (b.nets[s].work or b.nets[s].v)[0] - k["vf"])
             b.nets[out].source = (d.ref, "K")

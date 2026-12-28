@@ -90,8 +90,8 @@ def cmd_review(a):
     elif not (a.circuit or a.findings or a.answer or a.answers or a.verdict or a.status):
         raise build.Stop("there is no layout of this design yet. The circuit comes first: `boardc review --circuit`")
     if a.circuit:
-        path, n, new = circuit.pack(build.load(a.board))
-        print(f"To be checked: {', '.join(new)}\n\nStart one new agent, without this conversation, with only this:\n\n  Check the circuit in {path}. Start with BRIEF.md and do what it says. Do not open files outside this folder, except datasheets.\n\n"
+        path, n, whole, new = circuit.pack(build.load(a.board), again=a.again)
+        print(f"To be checked: {'the whole circuit' if whole else ', '.join(new) + ', and what is connected to it'}\n\nStart one new agent, without this conversation, with only this:\n\n  Check the circuit in {path}. Start with BRIEF.md and do what it says. Do not open files outside this folder, except datasheets.\n\n"
               f"then: boardc review {a.board} --findings {path / 'findings.json'}")
         return 0
     if a.answer:
@@ -256,7 +256,7 @@ def main(argv=None):
         (["--user-said"], dict(metavar="WORDS", help="with accepted: the user's own words. Only the user may accept a serious fault")), (["--judge"], dict(**flag, help="pack what the designer calls wrong for a neutral agent")),
         (["--ask"], dict(**flag, help="pack only the questions that faults of other boards raise, for one new agent")), (["--answers"], dict(metavar="FILE", help="read its answers.json")),
         (["--verdict"], dict(metavar="FILE", help="read the judge's verdict.json")),
-        (["--circuit"], dict(**flag, help="before the layout: pack what is new in the circuit for one independent reviewer")), (["--status"], dict(**flag, help="may this board be ordered?")), (["--again"], dict(**flag, help="one more review although the board is through")))
+        (["--circuit"], dict(**flag, help="before the layout: pack the whole circuit for one independent reviewer, or, once somebody has seen all of it, what has changed")), (["--status"], dict(**flag, help="may this board be ordered?")), (["--again"], dict(**flag, help="one more review although the board is through")))
     add("parts", cmd_parts, "compare every order code with JLCPCB's record", (["--shared"], dict(**flag, help=argparse.SUPPRESS)))
     add("pins", cmd_pins, "C header of the pin plan")
     add("adopt", cmd_adopt, "keep part positions you changed in KiCad")

@@ -971,7 +971,7 @@
     {
      "id": "11.1",
      "where": [
-      "BAT54S,215"
+      "Q201"
      ],
      "grade": "degraded",
      "sure": "high",
@@ -980,7 +980,8 @@
      "consequence": "",
      "fix": "",
      "answer": "fixed",
-     "why": "Resistors empty the capacitors behind the reverse-polarity MOSFET in 1.4 s at most, and it is off below 1.3 V. experiments/reversed_supply.py shows that nothing flows then. The same block on the ESP32 board has it too."
+     "why": "Resistors empty the capacitors behind the reverse-polarity MOSFET in 1.4 s at most, and it is off below 1.3 V. experiments/reversed_supply.py shows that nothing flows then. The same block on the ESP32 board has it too.",
+     "source": "pocket-robot/6.1"
     }
    ]
   },

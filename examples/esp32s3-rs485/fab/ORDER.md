@@ -1,6 +1,6 @@
 # Ordering ESP32-S3 RS-485 gateway, rev A
 
-> Circuit checked before the layout: 8 blocks and their connections, each passed by an independent reviewer who found a planted fault.
+> The whole circuit, 8 blocks and their connections, was checked by an independent reviewer who found a planted fault (12 times over the versions of this board), and what has changed since by 2 more.
 
 Upload `esp32s3-rs485-revA-gerbers.zip` at jlcpcb.com, then set:
 

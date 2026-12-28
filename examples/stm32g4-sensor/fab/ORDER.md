@@ -1,6 +1,6 @@
 # Ordering CAN sensor node, rev A
 
-> Circuit checked before the layout: 11 blocks and their connections, each passed by an independent reviewer who found a planted fault (1 check for this board, the rest on boards before it).
+> The whole circuit, 11 blocks and their connections, was checked by an independent reviewer who found a planted fault (11 times over the versions of this board), and what has changed since by 1 more.
 
 Upload `stm32g4-sensor-revA-gerbers.zip` at jlcpcb.com, then set:
 

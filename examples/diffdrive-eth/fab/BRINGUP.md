@@ -18,13 +18,13 @@ One step at a time. A reading that surprises you is information: write it down b
 | 12 | Bench supply on J201 (VMOT 9-12.6V): 10.8 V, current limit 100 mA, nothing else plugged in | limit not reached. If it is, switch off and look for what is warm | |
 | 13 | Voltage of VMOT at TP2202 | 9.00 to 12.60 V | |
 | 14 | Voltage of +5V at TP2203 | 4.90 to 5.10 V | |
-| 15 | Voltage of VSYS at TP2204 | 3.96 to 24.20 V | |
+| 15 | Voltage of VSYS at TP2204 | 3.85 to 24.20 V | |
 | 16 | Voltage of +3V3 at TP2205 | 3.23 to 3.37 V | |
 | 17 | Voltage of +3V3A at C609 pin 1 | 3.23 to 3.37 V | |
 | 18 | Voltage of +3V3_ETH at C1101 pin 1 | 3.23 to 3.37 V | |
 | 19 | Voltage of VMOT_BRIDGE at C1401 pin 1 | 0.00 to 24.40 V | |
 | 20 | Switch off and unplug the first supply. Feed only J1001 (USB-C): 5.0 V, current limit 100 mA | limit not reached, and the supplies that this input feeds read the same as before | |
-| 21 | Back to normal supply. Raise the current limit to the design value and connect the loads | VMOT_IN: up to 2.8 A, 6 mV lost on the way to F201.1; VMOT_F: up to 2.8 A, 2 mV lost on the way to Q201.8; VMOT: up to 2.5 A, 5 mV lost on the way to R1501.1; +5V: up to 0.14 A, 7 mV lost on the way to J1901.1; VSYS: up to 0.43 A, 10 mV lost on the way to U501.3; +3V3: up to 0.3 A, 4 mV lost on the way to FB1101.1; VMOT_BRIDGE: up to 2 A, 4 mV lost on the way to U1401.4 | |
+| 21 | Back to normal supply. Raise the current limit to the design value and connect the loads | VMOT_IN: up to 2.8 A, 6 mV lost on the way to F201.1; VMOT_F: up to 2.8 A, 2 mV lost on the way to Q201.8; VMOT: up to 2.4 A, 5 mV lost on the way to R1501.1; +5V: up to 0.14 A, 7 mV lost on the way to J1901.1; VSYS: up to 0.44 A, 10 mV lost on the way to U501.3; +3V3: up to 0.3 A, 4 mV lost on the way to FB1101.1; VMOT_BRIDGE: up to 2 A, 4 mV lost on the way to U1401.4 | |
 | 22 | After ten minutes at full load, temperature by camera or touch | board under R1501 about 29 K above the room; board under R1601 about 25 K above the room; board under R1701 about 24 K above the room; board under U301 about 21 K above the room | |
 | 23 | Connect the debugger, or the bootloader over USB | the chip answers | |
 

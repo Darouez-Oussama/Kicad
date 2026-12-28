@@ -189,6 +189,24 @@ class Reviewed(unittest.TestCase):
         self.assertNotEqual(guard.pins["5"], "VBUS")                              # D+ would feed the port through the array's inner diode
         self.assertEqual(sorted(p.ref[0] for p, _ in b.on("VBUS")), ["C", "D", "J", "J", "J", "J", "R"])
 
+    def test_a_borrowed_symbol_does_not_bring_its_datasheet(self):
+        """The battery MOSFET had the sheet of another maker's part, in the reviewer's folder and in the schematic."""
+        for name in ("pocket-robot", "diffdrive-eth", "rp2040-can"):
+            b = build.load(Path(__file__).parents[1] / "examples" / name)
+            for p in b.parts.values():
+                if p.mpn in ("AON7421", "AO4407A", "SN74LVC14ADR", "LDL1117S33R"):
+                    self.assertIn(p.lcsc, p.datasheet, p.mpn)
+
+    def test_an_open_usb_port_is_empty_with_the_worst_diode(self):
+        from boardc.blocks import diode_or
+        b = small()
+        b.rail("VIN", (9, 24), 1.0), b.net("VBUS", kind="power", v=(4.4, 5.5), amps=0.5)
+        diode_or(b, "VSYS", ["VIN", "VBUS"], 0.4)
+        c = next(c for c in b.calcs if "leakage" in c.title)
+        self.assertEqual(c.verdict, "pass")
+        r = next(p for p in b.parts.values() if p.ref[0] == "R" and "VBUS" in p.pins.values())
+        self.assertLess(0.43e-3 * {"k": 1e3}[r.value.split()[0][-1]] * float(r.value.split()[0][:-1]), 0.8)       # MDD SS14 p. 1: at most 10 mA at 100 C, 3.3 times the curve of p. 2
+
     def test_nothing_but_ground_under_a_metal_shell(self):
         """The router may not pass a supply under the USB-C shell, where only solder mask would keep them apart."""
         b = small()

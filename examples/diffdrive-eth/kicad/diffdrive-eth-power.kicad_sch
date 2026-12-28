@@ -3394,7 +3394,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/FDS9435A-D.PDF"
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C16072.pdf"
 			(at 66.04 35.56 0)
 			(hide yes)
 			(effects
@@ -3695,7 +3695,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C48467.pdf"
 			(at 91.44 31.75 0)
 			(hide yes)
 			(effects
@@ -3879,7 +3879,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C19077410.pdf"
 			(at 130.81 31.75 0)
 			(hide yes)
 			(effects
@@ -4267,7 +4267,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C2897625.pdf"
 			(at 148.59 34.29 0)
 			(hide yes)
 			(effects
@@ -4901,7 +4901,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C3339.pdf"
 			(at 54.61 73.66 0)
 			(hide yes)
 			(effects
@@ -5714,7 +5714,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C167963.pdf"
 			(at 247.65 31.75 0)
 			(hide yes)
 			(effects
@@ -7207,7 +7207,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "4.7k"
+		(property "Value" "1k"
 			(at 374.31 35.59 0)
 			(effects
 				(font
@@ -7243,7 +7243,7 @@
 				)
 			)
 		)
-		(property "MPN" "4.7k 1% 0603"
+		(property "MPN" "1k 1% 0603"
 			(at 372.11 34.29 0)
 			(hide yes)
 			(effects
@@ -7261,7 +7261,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C23162"
+		(property "LCSC" "C21190"
 			(at 372.11 34.29 0)
 			(hide yes)
 			(effects
@@ -7960,7 +7960,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C167963.pdf"
 			(at 250.19 87.63 0)
 			(hide yes)
 			(effects
@@ -8872,7 +8872,7 @@
 		(color 0 0 0 0)
 		(uuid "6f055f9e-e129-57b6-9954-9b0ffe6fb5a5")
 	)
-	(text "L = 4.7 uH: ripple 0.69 A, peak 0.79 A. Duty 83% at the lowest input."
+	(text "L = 4.7 uH: ripple 0.69 A, peak 0.79 A. Duty 86% at the lowest input."
 		(exclude_from_sim no)
 		(at 178.0164 107.6 0)
 		(effects

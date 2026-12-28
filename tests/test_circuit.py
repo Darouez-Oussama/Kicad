@@ -38,9 +38,78 @@ class Fingerprints(unittest.TestCase):
         u.pins[q["STB"]] = "+3V3"
         self.assertNotEqual(before["CAN bus"], circuit.blocks(b)["CAN bus"])
 
-    def test_reviewed_boards_need_no_new_check(self):
-        for name in ("diffdrive-eth", "stm32g4-sensor", "esp32s3-rs485"):
-            self.assertEqual(circuit.fresh(example(name)), [], name)
+    def test_the_examples_are_checked(self):
+        for name in ("diffdrive-eth", "stm32g4-sensor", "esp32s3-rs485", "rp2040-can", "pocket-robot"):
+            self.assertEqual(circuit.due(example(name)), (False, {}), name)
+
+
+class Due(unittest.TestCase):
+    """What an independent reviewer still has to look at. A block that passed on another board is no reason to skip it on this one."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.b = example("esp32s3-rs485")
+        self.b.name, self.b.folder = "somebody-elses-board", Path(self.tmp.name) / "board"
+        (self.b.folder / "review").mkdir(parents=True)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def log(self, *rounds):
+        review._save(self.b, dict(rounds=list(rounds)))
+
+    def round(self, whole=True, caught=True, findings=(), **kw):
+        b = self.b
+        return dict(dict(n=1, scope="circuit", whole=whole, design="d", copper="", caught=caught, caught_by="x", planted="x", reviewer="x", started="2026-01-01", checked=[], not_checked=[], parts={}, carried={},
+                         blocks=circuit.blocks(b), loads=circuit.loads(b), home={p.ref: p.group for p in b.parts.values()}, findings=list(findings)), **kw)
+
+    def test_a_new_board_of_old_blocks_is_looked_at_as_a_whole(self):
+        sigs = circuit.blocks(self.b)
+        self.assertGreater(sum(s in circuit.seen(self.b) for s in sigs.values()), 5)          # every one of them passed somewhere
+        whole, what = circuit.due(self.b)
+        self.assertTrue(whole)
+        self.assertEqual(set(what), set(sigs))
+
+    def test_one_attentive_look_at_everything_is_enough(self):
+        self.log(self.round())
+        self.assertEqual(circuit.due(self.b), (False, {}))
+
+    def test_a_look_that_missed_the_planted_fault_or_saw_only_a_part_is_not(self):
+        for r in (self.round(caught=False), self.round(whole=False)):
+            self.log(r)
+            self.assertTrue(circuit.due(self.b)[0])
+
+    def test_a_change_brings_back_its_block_with_its_neighbours(self):
+        self.log(self.round())
+        next(p for p in self.b.parts.values() if p.ref[0] == "R" and p.group == "RS-485").value = "777"
+        self.assertEqual(circuit.due(self.b), (False, {"RS-485": "new or changed"}))
+        near = circuit.neighbours(self.b, ["RS-485"])
+        self.assertIn("ESP32-S3 module", near)
+        self.assertNotIn("RS-485", near)
+        self.assertNotIn("Power entry 9-14.5 V", near)
+
+    def test_the_same_block_under_more_load_is_a_new_question(self):
+        self.log(self.round())
+        net = next(n for n in self.b.nets.values() if n.name == "+3V3")
+        net.amps *= 3
+        whole, what = circuit.due(self.b)
+        self.assertFalse(whole)
+        self.assertTrue(any("when it was checked" in why for why in what.values()), what)
+
+    def test_a_board_that_is_mostly_new_is_another_board(self):
+        self.log(self.round())
+        for p in self.b.parts.values():
+            if p.ref[0] in "RC":
+                p.value = "777"
+        self.assertTrue(circuit.due(self.b)[0])
+
+    def test_a_fault_from_another_board_keeps_it_open(self):
+        self.log(self.round())
+        log = review._log(self.b)
+        log["carried"] = [dict(id="other/1.1", what="x", evidence="y", grade="dead", parts=[])]
+        self.assertEqual([c["id"] for c in review.unheard(log)], ["other/1.1"])
+        log["rounds"][0]["carried"] = {"other/1.1": "does not apply"}
+        self.assertEqual(review.unheard(log), [])
 
 
 class Book(unittest.TestCase):
@@ -77,9 +146,27 @@ class Answers(unittest.TestCase):
             (b.folder / "review").mkdir()
             q = dict(id="other/1.1", what="x", evidence="y", grade="degraded", parts=["BAT54S,215"])
             review._save(b, dict(rounds=[dict(n=3, design="old", copper="c", caught=True, caught_by="x", planted="x", reviewer="x", started="2026-01-01", checked=[], not_checked=[], parts={}, carried={}, findings=[])], carried=[q]))
-            (b.folder / "answers.json").write_text(json.dumps(dict(answers=[dict(id="other/1.1", applies=True, evidence="page 1")])))
+            (b.folder / "answers.json").write_text(json.dumps(dict(answers=[dict(id="other/1.1", applies=True, where=["Q201.4", "nonsense"], evidence="page 1")])))
             self.assertEqual([c["id"] for c in review.hear(b, b.folder / "answers.json")], ["other/1.1"])
-            self.assertEqual([f["id"] for f in review._log(b)["rounds"][-1]["findings"]], ["3.1"])
+            f, = review._log(b)["rounds"][-1]["findings"]
+            self.assertEqual((f["id"], f["where"]), ("3.1", ["Q201.4"]))                       # so that it finds its block, and from there the next board
+
+
+class Travel(unittest.TestCase):
+    def test_an_inherited_fault_travels_on_and_does_not_come_home(self):
+        """The sensor board inherited a fault of the robot. The ESP32 board has the same input, and was never asked, because the fault had lost its place."""
+        import shutil
+        with tempfile.TemporaryDirectory() as tmp:
+            for n in ("stm32g4-sensor", "esp32s3-rs485", "pocket-robot"):
+                shutil.copytree(ROOT / "examples" / n, Path(tmp) / n, ignore=shutil.ignore_patterns("kicad", "fab", "review", "*.html"))
+                (Path(tmp) / n / "review").mkdir()
+            b = build.load(Path(tmp) / "stm32g4-sensor")
+            f = dict(id="3.1", where=["Q201"], grade="degraded", answer="fixed", source="pocket-robot/6.1", what="x", evidence="y")
+            self.assertEqual(review.carry(b, f), ["esp32s3-rs485"])
+            log = review._log(build.load(Path(tmp) / "esp32s3-rs485"))
+            self.assertEqual([(c["id"], c["source"]) for c in log["carried"]], [("stm32g4-sensor/3.1", "pocket-robot/6.1")])
+            f["id"] = "4.1"                                                            # the same fault by another way
+            self.assertEqual(review.carry(b, f), [])
 
 
 class Pack(unittest.TestCase):
@@ -89,19 +176,33 @@ class Pack(unittest.TestCase):
             b.folder = Path(tmp) / "board"
             (b.folder).mkdir()
             (b.folder / "board.py").write_text((ROOT / "examples/pocket-robot/board.py").read_text())
-            with mock.patch.object(circuit, "proven", lambda b: {}):
-                for _ in range(3):
-                    c = copy.deepcopy(b)
-                    folder, n, new = circuit.pack(c)
-                    fault = json.loads((b.folder / "review/keys" / f"{n}.json").read_text())
-                    text = "\n".join(p.read_text() for p in folder.glob("*.md"))
-                    self.assertNotIn(fault["what"], text)
-                    right = fault["what"].rpartition(" instead of ")[2].removeprefix("a ") if fault["kind"] == "part" else None
-                    if right and sum(p.mpn == right for p in b.parts.values()) == 1:
-                        self.assertNotIn(right, text)
-                    log = review._log(b)
-                    log["rounds"][-1].update(findings=[], planted=fault["what"], caught=True, caught_by="x", reviewer="x", checked=[], not_checked=[], parts={}, carried={})
-                    review._save(b, log)
+            hidden_in = set()
+            for _ in range(6):
+                c = copy.deepcopy(b)
+                folder, n, whole, new = circuit.pack(c, again=True)
+                self.assertTrue(whole)
+                fault = json.loads((b.folder / "review/keys" / f"{n}.json").read_text())
+                text = "\n".join(p.read_text() for p in folder.glob("*.md"))
+                self.assertNotIn(fault["what"], text)
+                hidden_in.add(b.parts[fault["where"][0]].group)
+                right = fault["what"].rpartition(" instead of ")[2].removeprefix("a ") if fault["kind"] == "part" else None
+                if right and sum(p.mpn == right for p in b.parts.values()) == 1:
+                    self.assertNotIn(right, text)
+                log = review._log(b)
+                log["rounds"][-1].update(findings=[], planted=fault["what"], caught=True, caught_by="x", reviewer="x", checked=[], not_checked=[], parts={}, carried={})
+                review._save(b, log)
+            self.assertGreater(len(hidden_in), 1)
+
+    def test_the_brief_tells_the_past_of_every_block(self):
+        """Where it passed, what it had to stand there and what it has to stand here, and how such blocks have failed."""
+        b = example("pocket-robot")
+        past = circuit._past(b, set())
+        self.assertEqual(set(past), set(circuit.blocks(b)) - {circuit.LINKS})
+        before, here, faults = past["Battery connector"]
+        self.assertIn("pocket-robot", before)
+        self.assertIn("1.75 A", here)
+        self.assertTrue(any("wrong way round" in f for f in faults), faults)
+        self.assertFalse(any("wrong way round" in f for f in circuit._past(b, {"wrong way round"})["Battery connector"][2]))
 
     def test_a_planted_part_does_not_shift_the_other_names(self):
         """One of two equal parts was exchanged, so the pack had one line more than the board, and every name after it slipped."""
@@ -110,6 +211,19 @@ class Pack(unittest.TestCase):
         bad, _ = circuit.plant.spoil(b, f)
         names = review._names(b, bad, f, list(circuit.datasheets.subjects(bad)))
         self.assertEqual({k: v for k, v in names.items() if k != v}, {"BAT54C": "BAT54S,215"})
+
+    def test_open_pins_say_why(self):
+        text = review._tables(example("diffdrive-eth"), (), placed=False)
+        gates = text.split("### U1801")[1].split("###")[0]
+        self.assertEqual(gates.count("if it is left over, it goes to ground"), 6)
+
+    def test_a_planted_fault_does_harm(self):
+        """A bleeder of 2.2k instead of 22k was called serious. The reviewer named it, doubted it for a quarter of an hour, and was right to."""
+        for name in ("esp32s3-rs485", "pocket-robot", "diffdrive-eth"):
+            b = example(name)
+            for f in circuit.plant.candidates(b):
+                if f.kind == "value" and f.where[0][0] == "R":
+                    self.assertNotEqual(sorted(b.nets[n].kind for n in b.parts[f.where[0]].pins.values()), ["ground", "power"], f.what)
 
     def test_nobody_reviews_a_circuit_that_fails_on_the_bench(self):
         b = example("pocket-robot")

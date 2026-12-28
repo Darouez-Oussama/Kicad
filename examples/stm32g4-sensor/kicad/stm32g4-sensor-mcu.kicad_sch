@@ -4516,7 +4516,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C19330.pdf"
 			(at 99.06 33.02 0)
 			(hide yes)
 			(effects
@@ -6310,7 +6310,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C221681.pdf"
 			(at 157.48 30.48 0)
 			(hide yes)
 			(effects
@@ -6883,7 +6883,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C20625731.pdf"
 			(at 250.19 26.67 0)
 			(hide yes)
 			(effects
@@ -7306,7 +7306,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C492405.pdf"
 			(at 245.11 72.39 0)
 			(hide yes)
 			(effects
@@ -7714,7 +7714,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C12624.pdf"
 			(at 151.13 78.74 0)
 			(hide yes)
 			(effects
@@ -8026,7 +8026,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C12624.pdf"
 			(at 190.5 83.82 0)
 			(hide yes)
 			(effects

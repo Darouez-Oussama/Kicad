@@ -1,6 +1,6 @@
 ---
 name: pcb-review
-description: Independent review by new agents that did not design the board. One checks the circuit before the layout, and only what is new in it. Two can review the finished board. Use before the layout, before ordering, or when asked to check, criticise or approve a PCB.
+description: Independent review by new agents that did not design the board. One checks the whole circuit before the layout, and later what has changed. Two can review the finished board. Use before the layout, before ordering, or when asked to check, criticise or approve a PCB.
 ---
 
 # Review before ordering
@@ -8,11 +8,13 @@ description: Independent review by new agents that did not design the board. One
 The designer, human or AI, reads what they meant instead of what is there. So a reviewer is always a **new agent**: not you, not a fork of this conversation, and
 never the same one twice.
 
-## Before the layout: one agent, only what is new
+## Before the layout: one agent, the whole circuit
 
-`boardc review <board> --circuit` packs the blocks that no independent reviewer has passed yet, on this board or another, and prints one prompt. Then steps 4 to 7 below.
-When it is clean, those blocks are proven, here and on every later board. A real fault takes its block off that list until somebody has passed the corrected one. This
-is enough for `ORDER.md`, together with the machine's checks of the copper.
+`boardc review <board> --circuit` packs the whole circuit of a new board and prints one prompt. Then steps 4 to 7 below. Blocks that passed on other boards are in it on purpose:
+serious faults have been found in such blocks later. Do not tell the reviewer to skip them, and do not argue that a block is proven.
+
+Once the board has had that look, the same command packs only what has changed since, with its neighbours. More load on an unchanged block counts as a change. Both together
+are enough for `ORDER.md`, with the machine's checks of the copper.
 
 ## The finished board: two agents
 
