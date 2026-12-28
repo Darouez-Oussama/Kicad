@@ -5,7 +5,7 @@ description: Prepare and check a JLCPCB order (Gerbers, BOM, CPL, part stock, pl
 
 # Order from JLCPCB
 
-`boardc build` writes `fab/` only for a board that passed. For a hand-drawn board use `pcbgate release`.
+`boardc build` and `boardc check` write `fab/` only for a board that passed, from exactly the copper they judged. If `ORDER.md` begins with "Do not order", the files belong to an older state. For a hand-drawn board use `pcbgate release`.
 
 0. `boardc review <board> --status` must say that the board was reviewed. If not, run the `pcb-review` skill first.
 1. Commit, build again without `--offline`, and read `fab/ORDER.md`. It lists the form fields and what to look at.
@@ -20,6 +20,6 @@ description: Prepare and check a JLCPCB order (Gerbers, BOM, CPL, part stock, pl
 | part beside its pads | origin of a through-hole part: same cure |
 | line "unconfirmed" with quantity 0 | the code appears on two BOM lines, or is out of stock |
 | no part drawn | JLCPCB has no footprint for that code. The board is unaffected |
-| surprising price | via size below 0.3 mm, epoxy-filled vias, many extended parts, or a hand-soldering fee |
+| surprising price | via size below 0.3 mm, filled vias on four layers (free from six up: `boardc quote`), many extended parts, or a hand-soldering fee |
 
 Recommend five boards, two assembled. Never say that a board will work. Say what was checked, and that the first power-up follows `fab/BRINGUP.md`.

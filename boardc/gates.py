@@ -93,6 +93,9 @@ def run(board, pro, log=print, rules=True, layout_only=False):
         if r["track"]:
             rise, i, s = r["track"]
             add("Copper", f"{r['net']} hottest track", rise <= max(20, r["dT"]) * 1.0, f"{rise:.1f} K in {s[6]:.2f} mm carrying {i:.2f} A near ({s[2]:.0f}, {s[3]:.0f})", f"{max(20, r['dT']):.0f} K", rule=True)
+        if r["area"]:
+            rise, i, w, l, x, y = r["area"]
+            add("Copper", f"{r['net']} hottest neck of an area", rise <= max(20, r["dT"]), f"{rise:.1f} K in {w:.2f} mm on {l} carrying {i:.2f} A near ({x:.0f}, {y:.0f})", f"{max(20, r['dT']):.0f} K", rule=True)
         if r["via"]:
             i, v = r["via"]
             top = calc.via_amps(v[3], 20)

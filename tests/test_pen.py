@@ -123,6 +123,29 @@ class Drawing(unittest.TestCase):
         self.assertGreater(len(p.tracks), len(mine))
         self.assertEqual(p.faults(), [])
 
+    def test_a_via_lands_on_copper_of_its_own_supply(self):
+        """Taps were set beside pads where the inner layer belonged to another supply."""
+        b = two()
+        b.nets["A"].kind = "power"
+        p = pen.Pen(b)
+        p.plane("A", (0, 0), (30, 11))
+        p.plane("MID", (0, 0), (7.6, 20))                               # the later one wins
+        p.place(R1=(8, 10), R2=(15, 10), R3=(8, 14))
+        p.track("MID", "R1.2", "R2.1")
+        lost = p.taps("A")
+        for v in p.vias:
+            self.assertTrue(7.6 < v.x and v.y < 11, (v.x, v.y))
+        self.assertEqual(lost, ["R3.1"])
+        p.via("A", (3, 3))
+        self.assertFalse(p.lands("A", 3, 3))
+
+    def test_a_wire_under_a_metal_case_is_found(self):
+        b = two()
+        b.parts["R3"].metal = (-0.3, -1.0, 0.3, 1.0)
+        p = self.good(b)
+        p.track("MID", "R1.2", (8.9, 11), (8.0, 11.9), (8.0, 14.0))
+        self.assertTrue(any("metal shell" in f[1] for f in p.faults()))
+
     def test_wires_side_by_side_keep_their_pitch(self):
         p = put(two())
         p.lines([("A", None, None), ("MID", None, None)], (3, 3), (10, 3), (14, 7), pitch=0.4)

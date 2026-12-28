@@ -1,14 +1,14 @@
 # A board compiler for KiCad and JLCPCB, driven by Claude
 
-You describe the situation. It does the arithmetic, picks the parts, chooses the MCU pins, places, routes, lets KiCad judge the result, solves
-the finished copper for voltage drop and heat, and writes the order folder.
+You describe the situation. Claude designs the board, from the first question to the last track. The tool does the arithmetic, tries to break the circuit in a simulator, draws what it is told, lets KiCad judge
+the result, solves the finished copper for voltage drop and heat, and writes the order folder.
 
 > *"A card for differential drive control: two quadrature encoder inputs on timers in encoder mode, a timer for controlling the L298N,
 > with Ethernet and USB on the board."*
 
 ![The board made from that sentence](docs/img/diffdrive-eth.png)
 
-That request became [30 lines](examples/diffdrive-eth/board.py), and the 30 lines became this board. Nobody placed a part, picked a pin or drew a track.
+That request became [30 lines](examples/diffdrive-eth/board.py) for the circuit and [a drawing](examples/diffdrive-eth/layout.py) in which every part has its place for a reason. Claude wrote both.
 [Its KiCad project](examples/diffdrive-eth/kicad), [order folder](examples/diffdrive-eth/fab) and [report](examples/diffdrive-eth/report.html) are in this repository.
 
 It was started by a firmware engineer, so it works like firmware: the source is text, the build is repeatable, the tests come first, and a failed
@@ -67,11 +67,17 @@ only what has changed and what is connected to it.
 
 **What no layout can change is settled before the layout.** Heat, the wiring that the request asks for, order codes, JLCPCB's pads, how far a plug sits back from the edge.
 
-**Pins are chosen by the placement.** You ask for "an encoder" or "two PWM channels of one timer". The placer moves parts, turns them, and tries other
+**The designer draws, the tool measures.** Claude decides where each part stands, turns chips until their wires leave in the right order, and draws the copper, with a reason for every step. It is a text file, so nothing is lost
+when the board is built again. `boardc draw` answers in seconds with the place of each fault, and the fault is cured where it is. On the board above, the worst motor path loses 3 mV. The automatic layout of the same circuit lost 48. See
+[drawing a board](docs/draw-a-board.md).
+
+**Limits are of two kinds.** What KiCad finds, what a datasheet limits and what you asked for stops the board, always. A rule of thumb may be set aside by the designer, and the order sheet tells you why.
+
+**There is an automatic layout too.** Without a drawing the tool places and routes by itself. You ask for "an encoder" or "two PWM channels of one timer". The placer moves parts, turns them, and tries other
 timers, ADC inputs and buffer gates against one cost, until each interface leaves the chip on the side that faces its connector.
 It works for any STM32 in KiCad's library, and for RP2040 and ESP32-S3.
 
-**A placement is accepted only when its finished copper passes.** It is routed, written, and judged by KiCad and by the checks below. If a connection stays open
+An automatic placement is accepted only when its finished copper passes. It is routed, written, and judged by KiCad and by the checks below. If a connection stays open
 or one limit is broken, the next placement is tried. The router takes seconds to a few minutes, so it can.
 
 **The copper is judged, not the plan.** The finished `.kicad_pcb` is read back and every supply is solved as a network of its real tracks, vias and pours.
@@ -98,6 +104,7 @@ became a switching one. The encoder filters were too slow, so their capacitors c
 ## Read
 
 - [Describing a board](docs/describe-a-board.md): `board.py`, blocks, commands
+- [Drawing a board](docs/draw-a-board.md): `layout.py`, the pen, six layers and two quotes
 - [How it works](docs/how-it-works.md): placement, routing, checks, and what it cannot do
 - [Keep and drop](docs/keep-and-drop.md): what a month of designing boards with an AI taught, with the evidence
 - [The arithmetic](docs/calculations.md) and its sources
@@ -115,7 +122,7 @@ stops it. See [silent failures](docs/silent-failures.md), [the contract](docs/co
 It cannot promise that no board will ever fail. It removes many of the ways, and says which ones are left:
 
 - It does not simulate switching noise, EMC, crosstalk or loop stability. It follows layout rules for them.
-- Two and four layers, parts on the top side, no mains, no antennas other than certified modules. Lithium charging only for one protected cell, and the order sheet stays
+- Two, four and six layers, parts on the top side, no mains, no antennas other than certified modules. Lithium charging only for one protected cell, and the order sheet stays
   closed until a qualified person has released it.
 - A block is as good as its datasheet reading. Figures not yet confirmed are marked `seen = "memory"` in [`parts.toml`](boardc/parts.toml).
 - A passed check answers one question. Nine wrong versions of a board once passed them all, because nobody had asked whether its pump would run. They are [tests](tests/test_mistakes.py) now, and there will be a tenth.

@@ -13,9 +13,10 @@ never the same one twice.
 `boardc review <board> --circuit` packs the whole circuit of a new board and prints one prompt. Then steps 4 to 7 below. Blocks that passed on other boards are in it on purpose:
 serious faults have been found in such blocks later. Afterwards the same command packs only what has changed since, with its neighbours. More load on an unchanged block is a change.
 
-## The finished board: two agents
+## The finished board
 
-For a board that must not fail, or a kind of layout that is new here.
+A layout that you drew yourself: `boardc review <board> --copper` makes one pack, and the order sheet stays closed until that reviewer is through.
+Two agents, without `--copper`, for a board that must not fail.
 
 1. `boardc build <board>` passes.
 2. `boardc review <board>` makes a pack for each review that is still missing, normally two, and prints one prompt per pack.
