@@ -107,8 +107,10 @@ def unchecked(b, log=None):
 def status(b, log=None):
     """(may be ordered, one line)."""
     good, line = _status(b, log)
-    if good and (b.folder / "layout.py").exists() and not _clean(b, log or _log(b)):
-        return False, line + ". The copper was drawn by hand, and nobody but the designer has looked at it as it is now: `boardc review --copper`"
+    if good and (b.folder / "layout.py").exists():
+        if not _clean(b, log or _log(b)):
+            return False, line + ". The copper was drawn by hand, and nobody but the designer has looked at it as it is now: `boardc review --copper`"
+        return True, line + ". The copper was drawn by hand, and a new reviewer has looked at exactly this copper"
     return good, line
 
 

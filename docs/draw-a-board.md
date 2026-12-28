@@ -74,4 +74,7 @@ because the router knows the outer two. Vias may stand in any pad there, since J
 | Lost in the worst motor path at 1 A | | | 48 mV | 3 mV |
 | Checks passed | all | all | all | all |
 
-The drawn boards are cleaner and can say why a part stands where it does. The automatic ones pack parts closer and use less wire. In the drawing of the large board the router found 25 slow nets of 110. Neither board has been built.
+The drawn boards are cleaner and can say why a part stands where it does. The automatic ones pack parts closer and use less wire. In the drawing of the large board the router found 25 slow nets of 110.
+
+A new agent then looked at each drawn board. Both found the fault that was planted, and neither found a fault in the copper. One asked whether the bootloader of the motor board can choose the wrong port, and a judge settled that with ST's
+own document. Drawing with areas also showed a hole in the judge: only tracks were checked for heat. That was closed, and it now applies to every board. Neither board has been built.

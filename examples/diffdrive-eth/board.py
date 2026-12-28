@@ -27,6 +27,7 @@ l298(b, mcu, vm, v5, MOTOR_A, edge="N", slide=(10, 84))
 buffers = Schmitt(b, v33)
 for side, slide in (("LEFT", (8, 44)), ("RIGHT", (54, 90))):         # each encoder on the side of its motor
     encoder(b, mcu, buffers, side, v5, edge="S", slide=slide)
+b.note("Keep the wheels still while you program over USB. The ROM bootloader also listens on PB5, PB6 and PB7, where the encoders arrive, and wants a steady level there (AN2606 p. 50, 171).")
 
 # people
 b.group("Status LEDs", "MCU")

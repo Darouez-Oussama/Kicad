@@ -1,6 +1,6 @@
 # Ordering RP2040 USB-CAN adapter, rev A
 
-> The whole circuit, 7 blocks and their connections, was checked by an independent reviewer who found a planted fault (13 times over the versions of this board).
+> The whole circuit, 7 blocks and their connections, was checked by an independent reviewer who found a planted fault (13 times over the versions of this board). The copper was drawn by hand, and a new reviewer has looked at exactly this copper.
 
 ## What it was designed for
 

@@ -8,7 +8,7 @@ the result, solves the finished copper for voltage drop and heat, and writes the
 
 ![The board made from that sentence](docs/img/diffdrive-eth.png)
 
-That request became [30 lines](examples/diffdrive-eth/board.py) for the circuit and [a drawing](examples/diffdrive-eth/layout.py) in which every part has its place for a reason. Claude wrote both.
+That request became [31 lines](examples/diffdrive-eth/board.py) for the circuit and [a drawing](examples/diffdrive-eth/layout.py) in which every part has its place for a reason. Claude wrote both.
 [Its KiCad project](examples/diffdrive-eth/kicad), [order folder](examples/diffdrive-eth/fab) and [report](examples/diffdrive-eth/report.html) are in this repository.
 
 It was started by a firmware engineer, so it works like firmware: the source is text, the build is repeatable, the tests come first, and a failed
@@ -38,9 +38,9 @@ files, and runs `boardc`. Without Claude: `boardc new boards/mine`, edit, `board
 <!-- TABLE -->
 | Board | | Parts | Layers | Description | Checks passed | Reviews |
 |---|---|---|---|---|---|---|
-| [diffdrive-eth](examples/diffdrive-eth) | STM32F407, L298N, two encoders, Ethernet, USB-C | 184 | 4 | 30 lines | 258 of 258 | 15 |
+| [diffdrive-eth](examples/diffdrive-eth) | STM32F407, L298N, two encoders, Ethernet, USB-C | 184 | 4 | 31 lines | 265 of 265 | 16 |
 | [esp32s3-rs485](examples/esp32s3-rs485) | ESP32-S3, RS-485, Qwiic, USB-C, 9-14.5 V or USB | 61 | 2 | 20 lines | 111 of 111 | 15 |
-| [rp2040-can](examples/rp2040-can) | RP2040, CAN, USB-C | 53 | 4 | 15 lines | 85 of 85 | 13 |
+| [rp2040-can](examples/rp2040-can) | RP2040, CAN, USB-C | 53 | 4 | 15 lines | 86 of 86 | 14 |
 | [stm32g4-sensor](examples/stm32g4-sensor) | STM32G431, four 0-10 V inputs, CAN, Qwiic | 78 | 2 | 16 lines | 113 of 113 | 13 |
 | [pocket-robot](examples/pocket-robot) | ESP32-S3, one Li-ion cell with USB-C charging, two motors with encoders, motion sensor | 89 | 4 | 44 lines | 170 of 170 | 8 |
 | [greenhouse](examples/greenhouse) | ESP32-S3, two soil probes, air sensor, 12 V pump and fan, adapter | 92 | 2 | 28 lines | 135 of 135 | 4 |
@@ -85,7 +85,7 @@ Here is the motor supply of the board above, and its temperature:
 
 | ![Voltage lost along the motor supply](docs/img/drop.png) | ![Board temperature](docs/img/heat.png) |
 |---|---|
-| <!-- DROP -->Voltage lost along VMOT: 6.3 mV at R1501.1 with 2.4 A. Dark is none, yellow is most<!-- /DROP --> | <!-- HEAT -->18 K above ambient at the warmest spot, with the L298N's own heat going into its heatsink<!-- /HEAT --> |
+| <!-- DROP -->Voltage lost along VMOT: 6.6 mV at D401.2 with 2.4 A. Dark is none, yellow is most<!-- /DROP --> | <!-- HEAT -->17 K above ambient at the warmest spot, with the L298N's own heat going into its heatsink<!-- /HEAT --> |
 
 **The request is a test.** [`expect.toml`](examples/diffdrive-eth/expect.toml) is written before the design and says what must reach what: "pin A of the left
 encoder connector reaches a timer channel". The check walks KiCad's own netlist through every resistor and buffer on the way. It also says in numbers what you will connect, and who said so.

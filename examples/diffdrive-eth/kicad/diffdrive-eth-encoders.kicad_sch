@@ -4537,7 +4537,7 @@
 	)
 	(rectangle
 		(start 175.26 11.43)
-		(end 274.32 97.79)
+		(end 274.32 109.22)
 		(stroke
 			(width 0.15)
 			(type dash)
@@ -5785,6 +5785,17 @@
 			(justify left bottom)
 		)
 		(uuid "f853cb39-0970-506b-ae00-f276d12ba7a1")
+	)
+	(text "Keep the wheels still while you program over USB. The ROM bootloader\nalso listens on PB5, PB6 and PB7, where the encoders arrive, and wants\na steady level there (AN2606 p. 50, 171)."
+		(exclude_from_sim no)
+		(at 180.7624 96.17 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "89ccfa42-7bb0-5690-9b5c-e8b1ae0cc35f")
 	)
 	(embedded_fonts no)
 )

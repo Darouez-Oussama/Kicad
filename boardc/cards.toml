@@ -423,6 +423,7 @@ supply = "VDD"
 abs = { VDD = [-0.3, 4.0], VDDA = [-0.3, 4.0], VBAT = [-0.3, 4.0], "VREF+" = [-0.3, 4.0], PA4 = [-0.3, 4.0], PA5 = [-0.3, 4.0], "P*" = [-0.3, "VDD+4"], BOOT0 = [-0.3, 9.0], NRST = [-0.3, 4.0] }
 run = { VDD = [1.8, 3.6] }
 reset = { PA13 = "up 50k", PA14 = "down 50k", PA15 = "up 50k", PB4 = "up 50k", NRST = "up 50k", "P*" = "open" }
+restless = ["PA6", "PA9", "PA10", "PB5", "PB10", "PB11", "PB13", "PC10", "PC11"]          # AN2606 Rev 71 p. 166 to 172: the bootloader pulls these up or drives them. On PA8, PB6, PB7 and PC9 it can only pull low
 asks = [
     { id = "vcap1", text = "2.2 uF on VCAP_1, table 16", cap = { pin = "VCAP_1", min = "2.2u" } },
     { id = "vcap2", text = "2.2 uF on VCAP_2, table 16", cap = { pin = "VCAP_2", min = "2.2u" } },

@@ -119,3 +119,5 @@ Lessons 15 to 36 come from about a month of generated boards. The details are in
 | 109 | A helper put supply vias where that supply had no copper on the inner layer. Whoever does the dull work has to ask the same questions as the designer. | test:test_a_via_lands_on_copper_of_its_own_supply |
 | 110 | The metal case of a crystal is a shell like that of a plug: only ground may pass under it. | test:test_a_wire_under_a_metal_case_is_found |
 | 111 | Filled vias made a four-layer board dearer than one with six. Ask for both prices. | test:test_both_outer_layers_run_over_ground_at_the_same_distance_as_on_four |
+| 112 | A drawn layout passed every check, and its author was the only one who had looked at it. Copper that a designer drew needs a new reader, like a circuit. | test:test_copper_that_was_drawn_by_hand_needs_a_second_pair_of_eyes |
+| 113 | Areas of copper had no temperature check, because only tracks were looked at. Twelve checks were missing and the board was green. Compare which questions were asked, not only the answers. | test:test_a_narrow_neck_of_an_area_gets_warm_like_a_track |
