@@ -95,6 +95,7 @@ class Case:
 
 class Circuit:
     def __init__(self, b):
+        self.guess = {}
         self.b = b
         self.node = {"GND": "0"}
         for i, n in enumerate(b.nets, 1):
@@ -123,6 +124,8 @@ class Circuit:
     def lines(self, case):
         b, n = self.b, self.node
         out = ["* " + re.sub(r"\W+", " ", case.name), ".options gmin=1e-11 rshunt=1e9 abstol=1e-9 reltol=1e-3 itl1=500"]
+        if self.guess:                                       # where the last round ended, as the start of this one
+            out.append(".nodeset " + " ".join(f"v({k})={x:.3f}" for k, x in self.guess.items()))
         for i, (net, v) in enumerate(case.feeds.items()):
             if case.kind == "plug":                          # closed within 50 ns
                 henry, ohm = LEAD if any("JST" in p.footprint and net in p.pins.values() for p in b.parts.values()) else CABLE
@@ -346,11 +349,12 @@ class Circuit:
         A regulator is on, at its current limit, or off. Which one is found by trying: solve, look, correct, until nothing changes."""
         regs = [q for p in self.b.parts.values() if (k := self.card[p.ref]) for q in (self.channels(p) or ([dict(key=p.ref, inner=self.net(p.ref, k["inner"]["from"]))] if "inner" in k else []))]
         regs += [dict(key=p.ref + "PATH", path=(self.net(p.ref, "BAT"), self.net(p.ref, "OUT"))) for p in self.b.parts.values() if (k := self.card[p.ref]) and k["model"] == "charger"]
-        states, open_, done = [{} for _ in circuits], list(range(len(circuits))), {}
+        states, open_, done, calm = [{} for _ in circuits], list(range(len(circuits))), {}, {}
         for turn in range(rounds):
             text = []
             for i in open_:
-                self.state = states[i]
+                calm[i] = _calm(done.get(i), circuits[i], self.node) or calm.get(i, {})
+                self.state, self.guess = states[i], calm[i]
                 text.append(self.lines(circuits[i]))
             left = []
             for i, r in zip(open_, spice.solve(text)):
@@ -438,6 +442,16 @@ class Circuit:
 
 
 # --- situations --------------------------------------------------------------------------------------------------------------------
+
+def _calm(last, case, node):
+    """Start values for the next round, if the last one pushed a limited current into a circuit that had just opened, and went sky-high. An ideal source would find its way back
+    to a state in which that circuit conducts, which the limited one cannot hold."""
+    if not last or "error" in last:
+        return {}
+    top = max([abs(v) for v in case.feeds.values()] + [5.0])
+    volts = {k: last[net] for net, k in node.items() if k != "0"}
+    return {k: max(-top, min(top, v)) for k, v in volts.items()} if max(volts.values(), default=0.0) > 4 * top else {}
+
 
 def supplies(b):
     """[(connector, net, lowest, highest)] of everything that power comes in through."""
@@ -797,12 +811,19 @@ def run(b):
                 rows.append(Row(case, f"{p.ref} ({p.value}) carries", amps, most, "A", amps <= most, amps / most))
             burst = [ref for ref, i in hot.items() if i > 2 * c.rating(b.parts[ref])] if case.kind != "normal" else []
             if case.kind == "short":
-                rows += bridge(b, c, case, v, hot)
+                ends = bridge(b, c, case, v, hot)
+                rows += ends
+                if any(r.ok and "limits a short by itself" in r.what for r in ends):
+                    burst = []                               # within microseconds, long before a fuse is warm
             if burst:
                 blown[case.name] = [*blown.get(case.name, []), *burst]
                 again.append(Case(**{**case.__dict__, "open": (*case.open, *burst)}))
             elif case.kind != "short":
                 rows += judge(b, c, case, v)
+                for i, (net, volts) in enumerate(case.feeds.items()):
+                    if volts < 0:                            # what the parts stand, a reversed cell may not
+                        amps = abs(v[""].get(f"vfeed{i}#branch", 0.0))
+                        rows.append(Row(case, f"Current through a reversed {net}", amps * 1000, 10.0, "mA", amps <= 0.01, amps / 0.01))
         todo = again
     bare = [f"{p.ref} ({p.mpn or p.value})" for p in b.parts.values() if needs_card(p) and not c.card[p.ref]]
     for r in rows:

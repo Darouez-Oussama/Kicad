@@ -163,7 +163,7 @@ ohm = 0.031
 [fuse451]                                # every rating of the 451 series that the entry block picks from
 doc = "Littelfuse 451, p. 2"
 model = "fuse"
-i2t = { "1" = 0.459, "2" = 0.53, "5" = 11.0 }
+i2t = { "1" = 0.6029, "2" = 0.53, "5" = 5.566 }
 
 ["LED red 0603"]
 doc = "KENTO KT-0603R, p. 3"
@@ -181,6 +181,24 @@ amps = 0.02
 doc = "C&K KMR 2, p. 1"
 model = "button"
 amps = 0.05
+
+[BSS138]
+doc = "onsemi BSS138/D, p. 1 and 2"
+model = "nmos"
+vds = 50.0
+vgs = 20.0
+vth = 1.5
+rds = 6.0
+watts = 0.36
+
+[AON7421]
+doc = "AOS AON7421, p. 1 and 2"
+model = "pmos"
+vds = 20.0
+vgs = 12.0
+vth = -1.2
+rds = 0.009
+watts = 2.7                              # 55 K/W steady state, p. 1
 
 [AO3401A]
 doc = "AOS AO3401A, p. 1 and 2"

@@ -8,7 +8,8 @@ import math
 import numpy as np
 
 from . import calc
-from .place import pad_xy
+from .place import pad_xy, turn
+from .route import piercing
 
 G = 0.5
 
@@ -52,6 +53,19 @@ def partition(board, rails, layer="In2.Cu"):
     edge = int(math.ceil(0.5 / G))
     blocked = np.zeros((ny, nx), bool)
     blocked[:edge] = blocked[-edge:] = blocked[:, :edge] = blocked[:, -edge:] = True
+    holes = np.zeros((ny, nx), bool)                         # vias in cooling pads and drilled pads: a corridor goes round them
+    for p in board.parts.values():
+        for q in p.fp.pads:
+            if q.kind != "smd":
+                x, y = turn(q.x, q.y, p.rot)
+                at, r = [(p.x + x, p.y + y)], max(q.w, q.h) / 2 + 0.2
+            else:
+                at, r = piercing(p, q, board.stack.limits) if p.pins.get(q.number) == "GND" else [], board.stack.limits["via"] / 2 + 0.2
+            for x, y in at:
+                a, b, m = y / G, x / G, r / G + 0.5
+                for v in range(max(0, int(a - m)), min(ny, int(a + m) + 2)):
+                    for u in range(max(0, int(b - m)), min(nx, int(b + m) + 2)):
+                        holes[v, u] |= math.dist((v, u), (a, b)) <= m
     t = board.stack.copper[board.layers.index(layer)].um / 1000
     width, spots, cut = {}, {}, []
     for r in rails:
@@ -64,6 +78,11 @@ def partition(board, rails, layer="In2.Cu"):
         want = max(1.0, calc.track_width(max(net.amps, 0.05), max(net.dT, 20), t, inner=True))
         half = max(1, int(round(min(want, 12) / 2 / G)))
         tree, left = {spots[r][0]}, set(spots[r][1:])
+        others = (owner != 0) & (owner != i)                 # a corridor needs a cell of room on both sides: vias and clearances eat thinner ones
+        near = others.copy()
+        near[1:] |= others[:-1]; near[:-1] |= others[1:]
+        side = near.copy()
+        near[:, 1:] |= side[:, :-1]; near[:, :-1] |= side[:, 1:]
         while left:
             dist, prev, heap = {}, {}, []
             for c in tree:
@@ -82,7 +101,7 @@ def partition(board, rails, layer="In2.Cu"):
                     if not (0 <= y < ny and 0 <= x < nx) or blocked[y, x]:
                         continue
                     o = owner[y, x]
-                    if o not in (0, i):
+                    if o not in (0, i) or o == 0 and (near[y, x] or holes[y, x]):
                         continue
                     n = d + s * (1.0 if o == 0 else 0.6)
                     if n < dist.get((y, x), 1e9):
@@ -152,6 +171,23 @@ def upsample(mask, ny, nx, g):
     y = np.minimum((np.arange(ny) * g / G + 0.5).astype(int), mask.shape[0] - 1)
     x = np.minimum((np.arange(nx) * g / G + 0.5).astype(int), mask.shape[1] - 1)
     return m[np.ix_(y, x)]
+
+
+def poured(masks, ny, nx, g):
+    """{rail: raster at the router's resolution} of the areas as KiCad will pour them: the drawn outlines, and 0.2 mm less where a smaller area takes precedence."""
+    from PIL import Image, ImageDraw
+    from scipy.ndimage import distance_transform_edt
+    drawn = []
+    for rail, mask in masks.items():
+        for ring in outlines(mask):
+            im = Image.new("1", (nx, ny))
+            ImageDraw.Draw(im).polygon([(x / g, y / g) for x, y in ring], fill=1)
+            drawn.append((area(ring), rail, np.array(im, bool)))
+    out, taken = {r: np.zeros((ny, nx), bool) for r in masks}, np.zeros((ny, nx), bool)
+    for _, rail, im in sorted(drawn, key=lambda q: q[0]):        # an area inside another is smaller, and wins
+        out[rail] |= im & (distance_transform_edt(~taken) * g > 0.2 if taken.any() else True)
+        taken |= im
+    return out
 
 
 def area(ring):

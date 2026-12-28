@@ -1,5 +1,6 @@
 """The compiler's own promises, on a small board and on synthetic copper with a known answer."""
 import json
+import math
 import tempfile
 import unittest
 from pathlib import Path
@@ -322,6 +323,37 @@ class Reviewed(unittest.TestCase):
         with mock.patch.object(jlcpart, "read", lambda rec: ([(n, x, y) for _, n, x, y in pads(*ours, ("4", 6.0, 0.0))], {}, {})):
             self.assertFalse(jlcpart.measure({}, "Button_Switch_SMD:SW_SPDT_PCM12", {}, False)["ok"])
 
+    def test_one_drain_pad_here_and_five_there(self):
+        """Power packages: KiCad draws the drain as one pad, JLCPCB numbers its leads. The names of the pins say what belongs together."""
+        leads = [(str(i + 1), -1.5, -.975 + .65 * i) for i in range(4)] + [(str(i + 5), 1.5, .975 - .65 * i) for i in range(4)] + [("8", .4, 0.0)]
+        names = {**{k: "S" for k in "123"}, "4": "G", **{k: "D" for k in "5678"}}
+        pins = {"1": "S", "2": "S", "3": "S", "4": "G", "5": "D"}
+        fit = lambda names: jlcpart.measure({}, "Package_SON:VSON-8_3.3x3.3mm_P0.65mm_NexFET", pins, False)
+        with mock.patch.object(jlcpart, "read", lambda rec: (leads, names, {})):
+            self.assertTrue(fit(names)["ok"])
+        with mock.patch.object(jlcpart, "read", lambda rec: (leads, {**names, "6": "S"}, {})):          # another pinout in the same package
+            self.assertFalse(fit(names)["ok"])
+
+    def test_a_test_point_is_not_read_as_its_neighbour(self):
+        """VBAT was printed 3.5 mm from the ground point and 5.6 mm from its own."""
+        for name in ("pocket-robot", "diffdrive-eth", "esp32s3-rs485", "stm32g4-sensor", "rp2040-can"):
+            b = build.load(Path(__file__).parents[1] / "examples" / name)
+            build.from_kicad(b)
+            points = [(next(iter(p.labels.values())), (p.x, p.y)) for p in b.parts.values() if p.ref.startswith("TP")]
+            tree = parse((b.folder / "kicad" / f"{name}.kicad_pcb").read_text(encoding="utf-8"))
+            texts = [(g[1], tuple(float(v) - 50 for v in next(k for k in g if k[0] == "at")[1:3])) for g in tree if isinstance(g, list) and g[0] == "gr_text"]
+            for text, here in points:
+                spot = min((q for s, q in texts if s == text), key=lambda q: math.dist(q, here))
+                self.assertEqual(min(points, key=lambda o: math.dist(o[1], spot))[0], text, f"{name}: {text} reads as another point")
+
+    def test_a_supply_input_is_empty_before_anybody_can_turn_it_round(self):
+        """Three finished boards kept their reverse-polarity MOSFET on for up to 8 s. The question came from another board."""
+        for name in ("diffdrive-eth", "stm32g4-sensor", "esp32s3-rs485"):
+            b = build.load(Path(__file__).parents[1] / "examples" / name)
+            c = next(c for c in b.calcs if "turned round" in c.title)
+            self.assertEqual(c.verdict, "pass", name)
+            self.assertGreater(c.value, 1e-4)
+
     def test_the_tabs_of_a_plug_stay_on_the_board(self):
         """KiCad found ten pads on the edge of the first layout, because nobody had written down how far these plugs have to be set back."""
         b = build.load(Path(__file__).parents[1] / "examples/pocket-robot")
@@ -558,6 +590,32 @@ class Areas(unittest.TestCase):
         rings = planes.outlines(m)
         self.assertEqual(len(rings), 1)
         self.assertAlmostEqual(planes.area(rings[0]), 5 * 10 * planes.G ** 2)
+
+
+    def test_a_supply_area_stays_in_one_piece(self):
+        """The router counted every via inside the area as connected. On the poured copper, vias of other nets had cut it in three."""
+        from scipy import ndimage
+        for name in ("pocket-robot", "diffdrive-eth", "rp2040-can"):
+            b = build.load(Path(__file__).parents[1] / "examples" / name)
+            cu = physics.Copper(b.folder / "kicad" / f"{name}.kicad_pcb", origin=(50, 50))
+            layer = next(l for l, role in b.stack.plane.items() if role == "power")
+            for net in {n for n, fills in cu.fills.items() if n != "GND" and any(l == layer for l, _ in fills)}:
+                pieces = ndimage.label(cu.raster(net, layer, 0.1))[0]
+                on = {int(pieces[int(y / 0.1), int(x / 0.1)]) for x, y, *_ in cu.vias[net]} - {0}
+                self.assertEqual(len(on), 1, f"{name} {net}")
+
+    def test_a_corridor_goes_round_what_is_drilled(self):
+        b = Board("t", size=(40, 30), holes=None)
+        for n in ("+3V3", "VIN"):
+            b.net(n, kind="power", v=(3, 3.4), amps=1, dT=20)
+        for i, (x, y, net) in enumerate([(4, 15, "+3V3"), (36, 15, "+3V3"), (20, 3, "VIN"), (20, 27, "VIN")]):
+            b.part(f"TP{i}", "Connector:TestPoint", "", "TestPoint:TestPoint_Pad_D1.5mm", {"1": net}, fixed=(x, y, 0))
+        for i in range(8):                                   # a row of drilled ground pins right across the straight way
+            b.part(f"J{i}", "Connector_Generic:Conn_01x01", "", "Connector_PinHeader_2.54mm:PinHeader_1x01_P2.54mm_Vertical", {"1": "GND"}, fixed=(20, 9 + 1.7 * i, 0))
+        b.nets["+3V3"].v = b.nets["VIN"].v = (3, 3.4)
+        masks, _, cut = planes.partition(b, ["+3V3"])
+        self.assertEqual(cut, [])
+        self.assertTrue(masks["+3V3"].any())
 
 
 class Copper:

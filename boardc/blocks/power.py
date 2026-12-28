@@ -59,6 +59,10 @@ def entry(b, out, v, amps, edge="W", slide=(), connector="MKDS 1,5/2-5,08", bulk
         k = catalogue.part(bulk)
         add(b, "C", bulk, {"1": out, "2": "GND"}, value="100u 35V", near=at(m, "1", 14, 2, why="bulk at the entry"))
         b.calc("Bulk capacitor voltage", top, "V", None, k["volts"], "TVS clamp", k["about"])
+    # The MOSFET stays on until the capacitors behind it are empty. A supply that is turned round before that drives up to 97 A through it and pulls this rail below ground.
+    for value in ("4.7k", "4.7k") if bulk else ("22k",):
+        R(b, value, out, "GND")
+    b.note("Wait two seconds before you turn a supply round. The capacitors have to be empty first, or the MOSFET cannot block.")
     b.note(f"Source {v[0]:g} to {v[1]:g} V, {amps:g} A. Surges are clamped at {top:g} V, so everything on {out} is rated above that.")
     return out
 

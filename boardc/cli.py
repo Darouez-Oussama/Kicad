@@ -87,7 +87,7 @@ def cmd_review(a):
     b = build.load(a.board)
     if (b.folder / "placement.json").exists() and json.loads((b.folder / "placement.json").read_text())["design"] == b.key:
         build.from_kicad(b)
-    elif not (a.circuit or a.findings or a.answer or a.status):
+    elif not (a.circuit or a.findings or a.answer or a.answers or a.verdict or a.status):
         raise build.Stop("there is no layout of this design yet. The circuit comes first: `boardc review --circuit`")
     if a.circuit:
         path, n, new = circuit.pack(build.load(a.board))

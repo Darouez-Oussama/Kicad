@@ -1,6 +1,6 @@
 # Reviews of Pocket robot controller, revision A
 
-**Nobody independent has checked Power switch. Run `boardc review --circuit`.**
+**Circuit checked before the layout: 13 blocks and their connections, each passed by an independent reviewer who found a planted fault (5 checks for this board, the rest on boards before it).**
 
 Made by `boardc review`. Every review was done by an agent that had not seen the design conversation or the other reviews. One fault was planted in each
 pack: a reviewer who misses it is replaced.
@@ -67,6 +67,26 @@ Parts accounted for: 20 of 20.
 
 Not checked: Turn of the parts in the pick-and-place file, above all D401 and D1401: that file is not in the pack; Stall current of the motors that will really be used: no motor datasheet in the pack; Order of the wires in the cell's, motors' and encoders' cables: not in the pack; Exact pad sizes against the land patterns: the brief says a machine checked them; Wi-Fi range and noise of the motors on the supply: needs a built board.
 
-## Review 6
+## Review 6, 2026-12-27
 
-Packed, waiting for a reviewer.
+Planted: D201 is a BAT54C instead of a BAT54S,215. **Missed, so this review proves nothing.**
+
+| | Where | Grade | Finding | Evidence | Answer |
+|---|---|---|---|---|---|
+| 6.1 | Q201, R201, D201, U401.2, C403, C601, C901, C902 | degraded | A cell plugged in the wrong way round within about 2 s of unplugging a good one, without USB, meets not only C402 but also the 40 uF of VSYS, because the charger's battery FET is on when there is no input; this situation was not simulated. | TI SLUS810N 9.3.1: without input, Q2 between BAT and OUT is ON. Own transient model of Q201/Q202/R201/R202/C402 gives 21.6 A for the USB case, the same as CALCULATIONS.md. With about 34 uF of effective VSYS capacitance behind 60 mohm and a start at 4.2 V it gives 27.7 A (AO3401A p. 1: 27 A pulsed; the designer's own limit is 22.95 A), and BAT goes to about -0.6 V for about 0.3 ms (SLUS810N 8.1: -0.3 V), because the gate of Q201 follows only through R201 = 1 Mohm. From 3.7 V it is 23.6 A. With the switch off the capacitors need about 0.7 s to fall to 3.7 V and 1.8 s to 3.0 V. The model is simple: the size of the undershoot is an estimate. | **fixed**: True, and at the corner of the datasheet the AO3401A even sees 29.6 A. It is an AON7421 now: 200 A pulsed, avalanche tested at 50 A against 36.8 A. experiments/reversed_cell.py computes the pulse. The driver is a BSS138 with 470k, because the leakage of an AO3400A could have opened the gate. |
+| 6.2 | U401.5, U401.6, BENCH.md known limit | untidy | BENCH.md counts on 0.475 A from a 4.4 V USB supply without a cell, but in the chosen USB500 mode the charger throttles its input current when IN falls to 4.35 to 4.63 V. | TI SLUS810N 8.5: VIN-DPM 4.35 / 4.5 / 4.63 V for EN2 = LO, EN1 = X; 9.3.4.1.1 describes the reduction. Here EN2 = GND and EN1 = VSYS. | **fixed**: The known limit now says that the charger backs off when USB sags below 4.6 V. |
+| 6.3 | SW501.2, R501, U601.6 | untidy | PWR_ON has no capacitor, so a contact of the slide switch that opens for some tens of microseconds on a shaking robot switches the 3.3 V converter off. | C&K PCM p. I-44 gives no bounce, vibration or minimum-current figure, and the contacts are silver with only about 25 uA through them. PWR_ON is held only by 1 Mohm in parallel with 200 kohm, so with some 20 pF it falls below the 0.4 V of EN (TI SLVS520C p. 5) in under 10 us. About 42 uF at 0.1 to 0.35 A then loses 0.3 V in 36 to 126 us. Not proven that the contact opens in use. | **fixed**: 100 nF at PWR_ON hold the converter on for 10 ms while a contact bounces. |
+
+Parts accounted for: 1 of 1.
+
+Not checked: THE PLANTED FAULT WAS NOT IDENTIFIED. Every pin and every value was compared as listed under 'checked' and no serious, clearly planted fault was found. None of the findings above is claimed to be it.; JST, C&K KMR2, Littelfuse 466, Changjiang inductor, Kento LED and Nexperia BAT54S datasheets: hosts blocked or no PDF served; Footprints against the real parts, including the four shell pads of SW501, which DESIGN.md does not list: no footprint files in the folder; Heat of the finished board: the board rise used in the calculations is not explained.
+
+## Review 7, 2026-12-27
+
+Planted: Q201 is a AON7410 instead of a AON7421. Found: "Q201 is an AON7410, an N-channel MOSFET, in a high-side battery switch that is wired for a P-channel one (source on VBAT, drain on BATT_F, gate pulled to ground by Q202 to switch on): it can never turn on, and its body diode points from the board to the cell, so a cell that is the right way round is blocked and a cell that is the wrong way round is let through."
+
+No other findings.
+
+Parts accounted for: 6 of 6.
+
+Not checked: The footprint of Q201 (TI NexFET VSON-8 3.3 x 3.3 mm) against the AOS DFN 3x3 EP package: the datasheet in the pack has no package drawing, and I could not confirm that the outline I found on the AOS site is the one for this part.; Whether a genuine JST PHR-2 plug fits the CJT A2001WR-S-2P: the CJT datasheet names only its own housing.; KiCad footprint files were not opened, because they lie outside this folder; pad sizes were compared from memory.; The inside of the blocks that were already passed, and the pins of U701 that the layout will choose.; No simulation was run; currents with a reversed cell are estimates from assumed loop resistances.; For openness: one file-name search ran over the whole disk and listed paths outside this folder, one of them in what looks like the source project. No file outside this folder was opened..

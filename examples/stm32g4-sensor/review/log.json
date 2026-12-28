@@ -967,7 +967,150 @@
     "rp2040-can/4.1": "does not apply: same as 3.1, 24 V stand-off. Only a steady voltage above that burns the TVS, more than the 14.5 V this node is supplied with, and the design notes say so",
     "esp32s3-rs485/7.1": "does not apply: the button is the ULC version, good from 1 uA (KMR2 p.B-17), and gets at least 59 uA from the internal pull-up"
    },
-   "findings": []
+   "findings": [
+    {
+     "id": "11.1",
+     "where": [
+      "BAT54S,215"
+     ],
+     "grade": "degraded",
+     "sure": "high",
+     "what": "A cell plugged in the wrong way round within about 2 s of unplugging a good one, without USB, meets not only C402 but also the 40 uF of VSYS, because the charger's battery FET is on when there is no input; this situation was not simulated.",
+     "evidence": "There is no charger, battery FET or VSYS here, but the same situation exists at the supply input, and it was not checked beyond a voltage. Q201 (AO4407A, D=VIN_F, S=VIN, G=VIN_GATE) is the reverse-polarity switch. Behind it sit C301 10 uF (8.8 uF at bias) + C302 on VIN, with only R201 10k to GND and D202 on the gate. After unplugging, the buck runs VIN down to its UVLO (about 3.1 V, AP63203 datasheet: 3.50 V rising, 440 mV hysteresis) in some tens of ms and then stops. From there only 1 to 22 uA (ISHDN / IQ) discharges C301, so VIN stays above the threshold of Q201 (-1.7 to -3 V, AO4407A p. 2) for roughly 0.5 s to several seconds, and Q201 is still on. A source reversed on J201 in that time pulls VIN down through F201 (0.153 ohm) and Q201. The gate follows only through 10k x about 2.1-2.6 nF = 21-26 us, and Crss turns the FET on harder. Own simple transient model, start at 3.06 V, 12 to 14.5 V source, 0.18 to 0.5 ohm: 10 to 41 A for 10 to 20 us, and VIN goes to about -0.9 to -2.7 V, held only by the forward drop of D201 (SMBJ15A: VF up to 3.5 V at 50 A). AP63203 absolute maximum on VIN and EN (U301.3, U301.2) is -0.3 V, so the negative undershoot part of the fault is present. The FET current part is milder: 41 A is below IDM 60 A (AO4407A p. 1). It reaches about 54 to 73 A only if the reversal comes within a few ms, with C301 still at 14.5 V. CALCULATIONS.md checks this situation only for drain-source voltage (29 V of 30 V), not for current or for the undershoot at U301. The model is an estimate and the size of the undershoot is uncertain, but from 3.06 V every variant passed -0.3 V; from 2 V with a high-threshold FET it just did not. BAT54S (D801, D802, D901, D902) plays no part in it.",
+     "consequence": "",
+     "fix": "",
+     "answer": "fixed",
+     "why": "Resistors empty the capacitors behind the reverse-polarity MOSFET in 1.4 s at most, and it is off below 1.3 V. experiments/reversed_supply.py shows that nothing flows then. The same block on the ESP32 board has it too."
+    }
+   ]
+  },
+  {
+   "n": 12,
+   "scope": "circuit",
+   "pack": "14b1a6a175",
+   "design": "f672d72e7ea3431d",
+   "copper": "",
+   "blocks": {
+    "Power entry 9-14.5 V": "e5c9118082254823"
+   },
+   "home": {
+    "H101": "Mechanical",
+    "H102": "Mechanical",
+    "H103": "Mechanical",
+    "H104": "Mechanical",
+    "J201": "Power entry 9-14.5 V",
+    "F201": "Power entry 9-14.5 V",
+    "Q201": "Power entry 9-14.5 V",
+    "D201": "Power entry 9-14.5 V",
+    "R201": "Power entry 9-14.5 V",
+    "D202": "Power entry 9-14.5 V",
+    "R202": "Power entry 9-14.5 V",
+    "U301": "3.3 V buck, 0.35 A",
+    "L301": "3.3 V buck, 0.35 A",
+    "C301": "3.3 V buck, 0.35 A",
+    "C302": "3.3 V buck, 0.35 A",
+    "C303": "3.3 V buck, 0.35 A",
+    "C304": "3.3 V buck, 0.35 A",
+    "C305": "3.3 V buck, 0.35 A",
+    "U401": "STM32G431CBT6",
+    "C401": "STM32G431CBT6",
+    "C402": "STM32G431CBT6",
+    "C403": "STM32G431CBT6",
+    "C404": "STM32G431CBT6",
+    "C405": "STM32G431CBT6",
+    "FB401": "STM32G431CBT6",
+    "C406": "STM32G431CBT6",
+    "C407": "STM32G431CBT6",
+    "C408": "STM32G431CBT6",
+    "C501": "Reset and boot",
+    "SW501": "Reset and boot",
+    "R501": "Reset and boot",
+    "Y601": "12 MHz crystal HSE",
+    "C601": "12 MHz crystal HSE",
+    "C602": "12 MHz crystal HSE",
+    "J701": "SWD debug header",
+    "J801": "Analog inputs AIN1 AIN2",
+    "R801": "Analog inputs AIN1 AIN2",
+    "R802": "Analog inputs AIN1 AIN2",
+    "C801": "Analog inputs AIN1 AIN2",
+    "D801": "Analog inputs AIN1 AIN2",
+    "R803": "Analog inputs AIN1 AIN2",
+    "R804": "Analog inputs AIN1 AIN2",
+    "C802": "Analog inputs AIN1 AIN2",
+    "D802": "Analog inputs AIN1 AIN2",
+    "J901": "Analog inputs AIN3 AIN4",
+    "R901": "Analog inputs AIN3 AIN4",
+    "R902": "Analog inputs AIN3 AIN4",
+    "C901": "Analog inputs AIN3 AIN4",
+    "D901": "Analog inputs AIN3 AIN4",
+    "R903": "Analog inputs AIN3 AIN4",
+    "R904": "Analog inputs AIN3 AIN4",
+    "C902": "Analog inputs AIN3 AIN4",
+    "D902": "Analog inputs AIN3 AIN4",
+    "U1001": "CAN bus",
+    "C1001": "CAN bus",
+    "R1001": "CAN bus",
+    "J1001": "CAN bus",
+    "D1001": "CAN bus",
+    "R1002": "CAN bus",
+    "JP1001": "CAN bus",
+    "J1101": "I2C connector (Qwiic)",
+    "R1101": "I2C connector (Qwiic)",
+    "R1102": "I2C connector (Qwiic)",
+    "D1201": "Status LEDs",
+    "R1201": "Status LEDs",
+    "D1202": "Status LEDs",
+    "R1202": "Status LEDs",
+    "TP1301": "Test points",
+    "TP1302": "Test points",
+    "TP1303": "Test points"
+   },
+   "started": "2026-12-27",
+   "sheets": [
+    "0451001.MRL",
+    "AO4407A",
+    "SMBJ15A",
+    "BZT52C12"
+   ],
+   "sha": "9ce88639f70e3f52",
+   "reviewer": "Claude, a new agent without the design conversation; worked only from this folder, with three web searches for datasheet facts",
+   "planted": "D202 is a BZT52C2V4 instead of a BZT52C12",
+   "caught": true,
+   "caught_by": "The gate clamp D202 is a 2.4 V zener, so the reverse-polarity MOSFET Q201 only ever gets about 1.9 to 2.1 V of gate drive, below its typical threshold of 2.3 V, and it never turns on properly.",
+   "checked": [
+    "Reverse polarity, steady: the drain of Q201 is at -14.5 V, the source is held near 0 V by R202 and the gate is at 0 V through R201, so the channel is off and the body diode blocks (DESIGN.md nets, AO4407A p. 1-2).",
+    "Supply range at U301: with the 0.7 V body-diode loss VIN is still about 8.3 V at 9 V input, above the 3.8 V minimum in CALCULATIONS.md, so the D202 fault does not stop the board.",
+    "Input current: 3.3 V x 0.35 A / 0.88 / 9 V = 0.146 A, inside the 0.3 A budget of VIN.",
+    "I2t in CARDS.md differs from the datasheet in the folder: 1 A is 0.459 on the card and 0.6029 on p. 2, 5 A is 11.0 on the card and 5.566 on p. 2; 2 A agrees. For the fitted 1 A part the card is on the safe side, so it is not a finding, but the 5 A figure is optimistic if the card is reused.",
+    "U301 connection: EN tied to IN (search result for the maker's datasheet: EN and VIN both 35 V absolute maximum), FB on the 3.3 V output for the fixed version, BST capacitor to SW, 10 uF plus 100 nF at the input.",
+    "U1001 connection: TCAN3414 pin 5 is SHDN, active high, and pin 8 is STB; both are on GND, so the transceiver is in normal mode (search result for TI SLLSFS8A). TXD has a pull-up for reset.",
+    "Supply, ground, NRST, BOOT0, SWD and HSE pins of U401 agree with the LQFP48 pinout as I know it. BOOT0 has a pull-down, NRST has 100 nF and the button.",
+    "J1101 is in Qwiic order: GND, 3.3 V, SDA, SCL. J701 carries 3V3, CLK, GND, DIO, RST and GND, all printed on the board.",
+    "Analog inputs: 30 V through 22k gives about 1.2 mA per channel into the BAT54S clamp; full scale at 10 V is 3.125 V."
+   ],
+   "not_checked": [
+    "J201 against a Phoenix datasheet or drawing: none in the folder and the maker's site is blocked.",
+    "Datasheet pages of the already passed parts (U301, U401, U1001, Y601, D801-D902, D1001, R1002): not in the folder; checked from the design tables, search results and general knowledge only.",
+    "The heat of D201 with a continuous 17 to 24 V supply that limits its current near 1 A: the copper area and the supply are not given.",
+    "The power entry block does not appear in CALCULATIONS.md, so there was no designer's arithmetic to check for it."
+   ],
+   "parts": {
+    "1715721": "not checked: no datasheet in the folder and phoenixcontact.com is blocked. Search results name it as a two-pole MKDS 1,5 block with 5.08 mm pitch, which agrees with the footprint name; the lowest current quoted there is 10 A against 0.3 A here. Pin 1 is VIN_IN and printed +, pin 2 is GND and printed -.",
+    "0451001.MRL": "ok: p. 2, 1 A, 125 V, 50 A at 125 V and 300 A at 32 V interrupting, 0.153 ohm cold. 0.3 A worst load is below 1 A x 0.75 x about 0.96 at 50 C (p. 3). Inrush into 10.1 uF at 14.5 V is about 0.004 A2s against 0.6029 A2s melting. It sits in the plus wire ahead of Q201 and D201. Land pattern p. 4. CARDS.md quotes other I2t figures, see checked.",
+    "AO4407A": "finding: the gate drive is too low because of D202. The rest is ok: pins 1-3 S, 4 G, 5-8 D (p. 1) match the design; drain to the input and source to the load is the right way round for reverse protection; VDS -30 V against 14.5 V reversed; VGS +-25 V.",
+    "SMBJ15A": "ok: p. 2, 15.0 V standoff against 14.5 V, VBR 16.7 to 18.5 V at 1 mA, 24.4 V at 24.6 A, below the 32 V operating and 35 V absolute limits of U301 and the 50 V of C301 and C302. Unidirectional, cathode on VIN, anode on GND. It sits behind Q201, so a reversed supply does not drive it forward.",
+    "BZT52C12": "finding: wrong voltage for this place. Orientation is right (cathode on the source, anode on the gate). Dissipation is about 3 mW."
+   },
+   "carried": {
+    "esp32s3-rs485/10.1": "does not apply: the termination R1002 is a 2512 part, RC2512FK-7W120RL, taken as 2 W in BENCH.md and CALCULATIONS.md, and the worst case of 14.5 V squared / 120 ohm = 1.75 W was simulated with the jumper fitted. The 2 W rating was not checked against a datasheet, because none is in the folder. The margin is 12 %.",
+    "pocket-robot/6.1": "does not apply: there is no battery or charger. The nearest case is a supply reversed right after a good one is unplugged, while C301 is still charged and Q201 may be on. R202 discharges 10.1 uF with a time constant of 0.22 s, so VIN falls from 14.5 V to the 1.7 V minimum threshold in about 0.5 s without any load and faster with the buck running. That is quicker than two screw terminals can be swapped. This situation was not simulated."
+   },
+   "findings": [],
+   "questions": [
+    "Can this node ever be wired to a 24 V supply? 0-10 V sensors and inputs that must survive 30 V are common in 24 V cabinets. At 24 V, D201 conducts continuously and the soldered fuse F201 has to blow; a supply that limits near 1 A may overheat D201 first.",
+    "Is the 9-14.5 V supply a vehicle or a charging lead-acid battery? If so, load dump, 24 V jump start and charging above 15 V need their own requirement, because D201 has only 0.5 V of margin over 14.5 V.",
+    "Is the ground of the CAN cable or of the sensors tied to the minus of the same supply elsewhere? Then a reversed supply at J201 shorts through the board's ground and that cable, a path that contains neither F201 nor Q201."
+   ]
   }
  ],
  "carried": [
@@ -1096,6 +1239,20 @@
     "design": "70e38b2772d2d659",
     "applies": false,
     "evidence": "Same circuit, but not the same resistor. DESIGN.md two-pin parts: R1002 120 ohm from CAN_H to CAN_TERM, maker's number RC2512FK-7W120RL, footprint R_2512_6332Metric; JP1001 (CAN_TERM to CAN_L) closes it across J1001.1/J1001.2. RC2512FK-7W120RL.pdf p.2: code '7W' = 7 inch reel and 2 x standard power, F = 1%; p.6 table 3: RC2512 2 W version, 200 V maximum working voltage, -55 to 155 C; p.7: rated power holds up to 70 C ambient (Fig. 10-1), board ambient is 50 C at most. Worst case with the jumper fitted, 14.5 V straight across H and L: 14.5^2/120 = 1.75 W, 1.77 W with R at -1% (118.8 ohm), below 2 W. One wire at 14.5 V with the other held near 1 V by the driver: 13.5^2/120 = 1.5 W (112 mA; TCAN3414DR.pdf p.7 gives up to 115 mA short-circuit current). Continuous rated voltage sqrt(2 W x 120 ohm) = 15.5 V, above 14.5 V. The other parts on the port also stand 14.5 V: U1001 +-58 V to ground and differential (TCAN3414DR.pdf p.4), D1001 24 V standoff (NUP2105LT1G.pdf p.2), JP1001 3 A (PZ254V-11-02P.pdf). Margin is only about 12%: above 15.5 V across the pair with the jumper fitted R1002 is overloaded, so the 24 V 'steady voltage that a bus wire may touch' in CALCULATIONS.md does not hold for the terminated port; the 14.5 V of this fault is covered."
+   }
+  },
+  {
+   "id": "pocket-robot/6.1",
+   "grade": "degraded",
+   "what": "A cell plugged in the wrong way round within about 2 s of unplugging a good one, without USB, meets not only C402 but also the 40 uF of VSYS, because the charger's battery FET is on when there is no input; this situation was not simulated.",
+   "evidence": "TI SLUS810N 9.3.1: without input, Q2 between BAT and OUT is ON. Own transient model of Q201/Q202/R201/R202/C402 gives 21.6 A for the USB case, the same as CALCULATIONS.md. With about 34 uF of effective VSYS capacitance behind 60 mohm and a start at 4.2 V it gives 27.7 A (AO3401A p. 1: 27 A pulsed; the designer's own limit is 22.95 A), and BAT goes to about -0.6 V for about 0.3 ms (SLUS810N 8.1: -0.3 V), because the gate of Q201 follows only through R201 = 1 Mohm. From 3.7 V it is 23.6 A. With the switch off the capacitors need about 0.7 s to fall to 3.7 V and 1.8 s to 3.0 V. The model is simple: the size of the undershoot is an estimate.",
+   "parts": [
+    "BAT54S,215"
+   ],
+   "answer": {
+    "design": "70e38b2772d2d659",
+    "applies": true,
+    "evidence": "There is no charger, battery FET or VSYS here, but the same situation exists at the supply input, and it was not checked beyond a voltage. Q201 (AO4407A, D=VIN_F, S=VIN, G=VIN_GATE) is the reverse-polarity switch. Behind it sit C301 10 uF (8.8 uF at bias) + C302 on VIN, with only R201 10k to GND and D202 on the gate. After unplugging, the buck runs VIN down to its UVLO (about 3.1 V, AP63203 datasheet: 3.50 V rising, 440 mV hysteresis) in some tens of ms and then stops. From there only 1 to 22 uA (ISHDN / IQ) discharges C301, so VIN stays above the threshold of Q201 (-1.7 to -3 V, AO4407A p. 2) for roughly 0.5 s to several seconds, and Q201 is still on. A source reversed on J201 in that time pulls VIN down through F201 (0.153 ohm) and Q201. The gate follows only through 10k x about 2.1-2.6 nF = 21-26 us, and Crss turns the FET on harder. Own simple transient model, start at 3.06 V, 12 to 14.5 V source, 0.18 to 0.5 ohm: 10 to 41 A for 10 to 20 us, and VIN goes to about -0.9 to -2.7 V, held only by the forward drop of D201 (SMBJ15A: VF up to 3.5 V at 50 A). AP63203 absolute maximum on VIN and EN (U301.3, U301.2) is -0.3 V, so the negative undershoot part of the fault is present. The FET current part is milder: 41 A is below IDM 60 A (AO4407A p. 1). It reaches about 54 to 73 A only if the reversal comes within a few ms, with C301 still at 14.5 V. CALCULATIONS.md checks this situation only for drain-source voltage (29 V of 30 V), not for current or for the undershoot at U301. The model is an estimate and the size of the undershoot is uncertain, but from 3.06 V every variant passed -0.3 V; from 2 V with a high-threshold FET it just did not. BAT54S (D801, D802, D901, D902) plays no part in it."
    }
   }
  ]

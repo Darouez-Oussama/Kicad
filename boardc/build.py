@@ -163,6 +163,7 @@ def do_route(b, log, rounds=40, budget=200, extra=60):
     where = {"GND": True, **{r: planes.upsample(m, ny, nx, route.G) for r, m in masks.items()}}
     classes = rules.compile_rules(b, where)
     r = route.Router(b, classes, where)
+    r.narrow(planes.poured(masks, ny, nx, route.G))
     left = r.run_all(rounds=rounds, log=log, budget=budget, extra=extra)
     # The same signals that the return path check looks at, the fastest first.
     fast = sorted((b.nets[w["net"]].edge_ns, x, y) for w in r.wires if w["kind"] in ("net", "leg") and b.nets[w["net"]].edge_ns and b.nets[w["net"]].kind != "switch" for x, y in w["vias"])

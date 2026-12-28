@@ -48,7 +48,7 @@ def replay(board, pos, lock):
         pads, names, _ = jlcpart.read(jlcpart.fetch(p.lcsc))
         ours = []
         for q in p.fp.pads:
-            if q.kind != "np_thru_hole":
+            if q.kind != "np_thru_hole" and jlcpart.is_copper(q):
                 a, b_ = turn(q.x, q.y, p.rot)
                 w, h = (q.w, q.h) if round((p.rot + q.angle) / 90) % 2 == 0 else (q.h, q.w)
                 ours.append((q.number, p.x + a, p.y + b_, w / 2, h / 2))
@@ -58,7 +58,10 @@ def replay(board, pos, lock):
         loose = [o for o in ours if not o[0]] if mine < theirs and len(mine) >= 3 else []        # a shell without a number in KiCad
         ours = [o for o in ours if o[0]] + loose
         same_numbers = mine == theirs or bool(loose)
+        one = jlcpart._merged(mine, theirs, {q.number: q.name for q in p.sym.pins}, names)            # several of their pads are one of ours
+        same_numbers = same_numbers or bool(one)
         for num, px, py in pads:
+            num = one.get(num, num)
             u, v = jlcpart.spin(px, py, rot)
             at = (x + u, H - y + v)
             hit = min(loose if loose and num not in mine else ours, key=lambda o: (off(at, o), math.dist(at, o[1:3])))

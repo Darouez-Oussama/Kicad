@@ -2318,7 +2318,7 @@
 	)
 	(rectangle
 		(start 11.43 11.43)
-		(end 160.02 68.58)
+		(end 160.02 104.14)
 		(stroke
 			(width 0.15)
 			(type dash)
@@ -3550,20 +3550,250 @@
 			)
 		)
 	)
-	(text "Zener on the gate: the TVS lets 24.4 V through and the gate survives 25 V.\nSource 9 to 14.5 V, 0.3 A. Surges are clamped at 24.4 V, so everything on VIN is rated above that."
+	(wire
+		(pts
+			(xy 19.05 66.04)
+			(xy 19.05 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9fdb595e-7ca7-597c-826d-6a76748c44ce")
+	)
+	(symbol
+		(lib_id "power:VCC")
+		(at 19.05 66.04 0)
+		(unit 1)
 		(exclude_from_sim no)
-		(at 16.1196 58.07 0)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "9135d4b9-5853-579e-b355-6dfab86152d8")
+		(property "Reference" "#PWR3036"
+			(at 19.05 66.04 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "VIN"
+			(at 19.05 62.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 19.05 66.04 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 19.05 66.04 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "5ccd891f-c472-550a-8218-dffecf6faef7")
+		)
+		(instances
+			(project "stm32g4-sensor"
+				(path "/1725b5d2-6b54-50f4-84e2-cbf4bc5875b0/8a77a3fa-27e1-5e92-8fed-6bae98ed9fdd"
+					(reference "#PWR3036")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 19.05 72.39 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "283bbf68-a56c-518e-a8f9-f77563cb4533")
+		(property "Reference" "R202"
+			(at 21.25 71.09 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "22k"
+			(at 21.25 73.69 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 19.05 72.39 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 19.05 72.39 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 19.05 72.39 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "22k 1% 0603"
+			(at 19.05 72.39 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" ""
+			(at 19.05 72.39 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C31850"
+			(at 19.05 72.39 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "c9a150ee-52d1-56d0-8b81-999c72008d46")
+		)
+		(pin "2"
+			(uuid "09c1271d-c876-5e3b-8a3e-e4fab8743aa2")
+		)
+		(instances
+			(project "stm32g4-sensor"
+				(path "/1725b5d2-6b54-50f4-84e2-cbf4bc5875b0/8a77a3fa-27e1-5e92-8fed-6bae98ed9fdd"
+					(reference "R202")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 19.05 76.2)
+			(xy 19.05 78.74)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7efc3b2a-44b5-522b-b95f-187cd53337c0")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 19.05 78.74 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "b7f9d31e-a321-5b1d-aae9-f80e6aa1326b")
+		(property "Reference" "#PWR3039"
+			(at 19.05 78.74 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 19.05 83.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 19.05 78.74 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 19.05 78.74 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "e4f7aba7-ded4-524b-bfaa-9aaa5150b450")
+		)
+		(instances
+			(project "stm32g4-sensor"
+				(path "/1725b5d2-6b54-50f4-84e2-cbf4bc5875b0/8a77a3fa-27e1-5e92-8fed-6bae98ed9fdd"
+					(reference "#PWR3039")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(text "Zener on the gate: the TVS lets 24.4 V through and the gate survives 25 V.\nWait two seconds before you turn a supply round. The capacitors have to be empty first, or the MOSFET cannot\nblock.\nSource 9 to 14.5 V, 0.3 A. Surges are clamped at 24.4 V, so everything on VIN is rated above that."
+		(exclude_from_sim no)
+		(at 16.1196 88.55 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left top)
 		)
-		(uuid "d823baeb-3721-5245-aee7-825d651e7460")
+		(uuid "c4d07e20-35a8-52d1-ab4a-7dfe2626d6b0")
 	)
 	(text "3.3 V buck, 0.35 A"
 		(exclude_from_sim no)
-		(at 13.97 80.01 0)
+		(at 13.97 115.57 0)
 		(effects
 			(font
 				(size 2 2)
@@ -3571,11 +3801,11 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "221c27fe-9d43-5d64-a723-011380ecbd7b")
+		(uuid "1c0960d7-8606-59bc-8a15-b820e08cd6ec")
 	)
 	(rectangle
-		(start 11.43 76.2)
-		(end 162.56 124.46)
+		(start 11.43 111.76)
+		(end 162.56 160.02)
 		(stroke
 			(width 0.15)
 			(type dash)
@@ -3584,11 +3814,11 @@
 		(fill
 			(type none)
 		)
-		(uuid "d2c5579f-7a2e-5786-8b91-f5259ac7c05c")
+		(uuid "0cac34a5-beba-59e5-aa9e-f506f7b992e8")
 	)
 	(symbol
 		(lib_id "Regulator_Switching:AP63203WU")
-		(at 36.83 91.44 0)
+		(at 36.83 127 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -3596,7 +3826,7 @@
 		(dnp no)
 		(uuid "46c4a251-dc02-5a09-8bfb-7d3654d441dc")
 		(property "Reference" "U301"
-			(at 29.21 83.16 0)
+			(at 29.21 118.72 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3605,7 +3835,7 @@
 			)
 		)
 		(property "Value" "AP63203WU-7"
-			(at 29.21 85.16 0)
+			(at 29.21 120.72 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3614,7 +3844,7 @@
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:TSOT-23-6"
-			(at 36.83 91.44 0)
+			(at 36.83 127 0)
 			(hide yes)
 			(effects
 				(font
@@ -3623,7 +3853,7 @@
 			)
 		)
 		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/AP63200-AP63201-AP63203-AP63205.pdf"
-			(at 36.83 91.44 0)
+			(at 36.83 127 0)
 			(hide yes)
 			(effects
 				(font
@@ -3632,7 +3862,7 @@
 			)
 		)
 		(property "Description" "2A, 1.1MHz Buck DC/DC Converter, fixed 3.3V output voltage, TSOT-23-6"
-			(at 36.83 91.44 0)
+			(at 36.83 127 0)
 			(hide yes)
 			(effects
 				(font
@@ -3641,7 +3871,7 @@
 			)
 		)
 		(property "MPN" "AP63203WU-7"
-			(at 36.83 91.44 0)
+			(at 36.83 127 0)
 			(hide yes)
 			(effects
 				(font
@@ -3650,7 +3880,7 @@
 			)
 		)
 		(property "Manufacturer" "Diodes Incorporated"
-			(at 36.83 91.44 0)
+			(at 36.83 127 0)
 			(hide yes)
 			(effects
 				(font
@@ -3659,7 +3889,7 @@
 			)
 		)
 		(property "LCSC" "C780769"
-			(at 36.83 91.44 0)
+			(at 36.83 127 0)
 			(hide yes)
 			(effects
 				(font
@@ -3696,144 +3926,8 @@
 	)
 	(wire
 		(pts
-			(xy 46.99 93.98)
-			(xy 49.53 93.98)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "7efc3b2a-44b5-522b-b95f-187cd53337c0")
-	)
-	(symbol
-		(lib_id "power:+3V3")
-		(at 49.53 93.98 270)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "b7f9d31e-a321-5b1d-aae9-f80e6aa1326b")
-		(property "Reference" "#PWR3039"
-			(at 49.53 93.98 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "+3V3"
-			(at 52.93 93.98 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 49.53 93.98 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 49.53 93.98 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "e4f7aba7-ded4-524b-bfaa-9aaa5150b450")
-		)
-		(instances
-			(project "stm32g4-sensor"
-				(path "/1725b5d2-6b54-50f4-84e2-cbf4bc5875b0/8a77a3fa-27e1-5e92-8fed-6bae98ed9fdd"
-					(reference "#PWR3039")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 26.67 93.98)
-			(xy 24.13 93.98)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ccece9c7-c819-544a-a67f-448e70263096")
-	)
-	(symbol
-		(lib_id "power:VCC")
-		(at 24.13 93.98 90)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "c0e40a5b-3756-5882-bfbb-68edd4264d48")
-		(property "Reference" "#PWR3042"
-			(at 24.13 93.98 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "VIN"
-			(at 20.73 93.98 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 24.13 93.98 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 24.13 93.98 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "dda43ec3-c3c8-5ba8-899d-618a42275d95")
-		)
-		(instances
-			(project "stm32g4-sensor"
-				(path "/1725b5d2-6b54-50f4-84e2-cbf4bc5875b0/8a77a3fa-27e1-5e92-8fed-6bae98ed9fdd"
-					(reference "#PWR3042")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 26.67 88.9)
-			(xy 24.13 88.9)
+			(xy 46.99 129.54)
+			(xy 49.53 129.54)
 		)
 		(stroke
 			(width 0)
@@ -3842,8 +3936,8 @@
 		(uuid "01dd052f-4074-5a69-8e95-0522d29eb195")
 	)
 	(symbol
-		(lib_id "power:VCC")
-		(at 24.13 88.9 90)
+		(lib_id "power:+3V3")
+		(at 49.53 129.54 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -3851,7 +3945,7 @@
 		(dnp no)
 		(uuid "e72d0e7b-7808-5724-9ff9-a6bf55ae3fca")
 		(property "Reference" "#PWR3045"
-			(at 24.13 88.9 0)
+			(at 49.53 129.54 0)
 			(hide yes)
 			(effects
 				(font
@@ -3859,8 +3953,8 @@
 				)
 			)
 		)
-		(property "Value" "VIN"
-			(at 20.73 88.9 90)
+		(property "Value" "+3V3"
+			(at 52.93 129.54 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3869,7 +3963,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 24.13 88.9 0)
+			(at 49.53 129.54 0)
 			(hide yes)
 			(effects
 				(font
@@ -3878,7 +3972,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 24.13 88.9 0)
+			(at 49.53 129.54 0)
 			(hide yes)
 			(effects
 				(font
@@ -3900,8 +3994,8 @@
 	)
 	(wire
 		(pts
-			(xy 46.99 88.9)
-			(xy 52.07 88.9)
+			(xy 26.67 129.54)
+			(xy 24.13 129.54)
 		)
 		(stroke
 			(width 0)
@@ -3909,59 +4003,17 @@
 		)
 		(uuid "4f1de01b-0bc8-5d72-88ae-e13a0122f5d7")
 	)
-	(label "SW_3V3"
-		(at 52.07 88.9 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "25fe1ee0-7b36-556f-ba98-efda2ea84155")
-	)
-	(wire
-		(pts
-			(xy 46.99 91.44)
-			(xy 52.07 91.44)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "27696ae3-8e52-5342-89ab-954e8db6cbb9")
-	)
-	(label "BST_3V3"
-		(at 52.07 91.44 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "4b0a7f08-8296-5299-898b-751271bee604")
-	)
-	(wire
-		(pts
-			(xy 36.83 99.06)
-			(xy 36.83 101.6)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "59869e46-e41c-5284-98ce-24c934ad54f0")
-	)
 	(symbol
-		(lib_id "power:GND")
-		(at 36.83 101.6 0)
+		(lib_id "power:VCC")
+		(at 24.13 129.54 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "de38d38c-8b77-51bc-9f76-84386552b13f")
-		(property "Reference" "#PWR3052"
-			(at 36.83 101.6 0)
+		(uuid "b0a07610-469e-5670-bb2b-47e3b4bcd998")
+		(property "Reference" "#PWR3048"
+			(at 24.13 129.54 0)
 			(hide yes)
 			(effects
 				(font
@@ -3969,16 +4021,17 @@
 				)
 			)
 		)
-		(property "Value" "GND"
-			(at 36.83 106 0)
+		(property "Value" "VIN"
+			(at 20.73 129.54 90)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
-			(at 36.83 101.6 0)
+			(at 24.13 129.54 0)
 			(hide yes)
 			(effects
 				(font
@@ -3987,7 +4040,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 36.83 101.6 0)
+			(at 24.13 129.54 0)
 			(hide yes)
 			(effects
 				(font
@@ -3996,54 +4049,57 @@
 			)
 		)
 		(pin "1"
-			(uuid "90d356a2-76df-5b6a-8a47-36b459fcaace")
+			(uuid "c63faa2b-bdc5-5b47-a8ec-94b4ece058d0")
 		)
 		(instances
 			(project "stm32g4-sensor"
 				(path "/1725b5d2-6b54-50f4-84e2-cbf4bc5875b0/8a77a3fa-27e1-5e92-8fed-6bae98ed9fdd"
-					(reference "#PWR3052")
+					(reference "#PWR3048")
 					(unit 1)
 				)
 			)
 		)
 	)
-	(label "BST_3V3"
-		(at 77.47 102.87 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
+	(wire
+		(pts
+			(xy 26.67 124.46)
+			(xy 24.13 124.46)
 		)
-		(uuid "59cba10b-2d56-5d5d-8af1-a96a08a0702e")
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7ff3ab8d-a52a-59ec-b0c6-8cb4c7de2ddc")
 	)
 	(symbol
-		(lib_id "Device:C")
-		(at 81.28 102.87 90)
+		(lib_id "power:VCC")
+		(at 24.13 124.46 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "2db9b1fa-d420-549a-86e6-f423ba330fc9")
-		(property "Reference" "C303"
-			(at 81.28 99.57 90)
+		(uuid "0e16913d-a4ed-586b-9e4a-a58aae32f8e3")
+		(property "Reference" "#PWR3051"
+			(at 24.13 124.46 0)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Value" "100n"
-			(at 81.28 106.07 90)
+		(property "Value" "VIN"
+			(at 20.73 124.46 90)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 81.28 102.87 0)
+		(property "Footprint" ""
+			(at 24.13 124.46 0)
 			(hide yes)
 			(effects
 				(font
@@ -4052,7 +4108,181 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 81.28 102.87 0)
+			(at 24.13 124.46 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "fcf0a2cf-da21-5a15-a875-0c7c1154611f")
+		)
+		(instances
+			(project "stm32g4-sensor"
+				(path "/1725b5d2-6b54-50f4-84e2-cbf4bc5875b0/8a77a3fa-27e1-5e92-8fed-6bae98ed9fdd"
+					(reference "#PWR3051")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 46.99 124.46)
+			(xy 52.07 124.46)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "579971ea-7416-5bc2-90b1-41aab6f6b122")
+	)
+	(label "SW_3V3"
+		(at 52.07 124.46 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "59cba10b-2d56-5d5d-8af1-a96a08a0702e")
+	)
+	(wire
+		(pts
+			(xy 46.99 127)
+			(xy 52.07 127)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1ca6cee2-6045-5667-8d4e-38ae7f90bd36")
+	)
+	(label "BST_3V3"
+		(at 52.07 127 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "da6e3e66-9f8a-56b8-aa04-ec2e0c00bade")
+	)
+	(wire
+		(pts
+			(xy 36.83 134.62)
+			(xy 36.83 137.16)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b5688b5e-c6bb-5091-a00a-f53343d951e5")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 36.83 137.16 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "25e70ac4-4885-5f9a-a926-f56487850d84")
+		(property "Reference" "#PWR3058"
+			(at 36.83 137.16 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 36.83 141.56 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 36.83 137.16 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 36.83 137.16 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "bfcaa6c9-8478-5881-8797-e1a6e33f3383")
+		)
+		(instances
+			(project "stm32g4-sensor"
+				(path "/1725b5d2-6b54-50f4-84e2-cbf4bc5875b0/8a77a3fa-27e1-5e92-8fed-6bae98ed9fdd"
+					(reference "#PWR3058")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "BST_3V3"
+		(at 77.47 138.43 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "060971df-e841-5d4d-971a-6b6ab0ffa020")
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 81.28 138.43 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "2db9b1fa-d420-549a-86e6-f423ba330fc9")
+		(property "Reference" "C303"
+			(at 81.28 135.13 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "100n"
+			(at 81.28 141.63 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 81.28 138.43 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 81.28 138.43 0)
 			(hide yes)
 			(effects
 				(font
@@ -4061,7 +4291,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
-			(at 81.28 102.87 0)
+			(at 81.28 138.43 0)
 			(hide yes)
 			(effects
 				(font
@@ -4070,7 +4300,7 @@
 			)
 		)
 		(property "MPN" "100n 50V 0603"
-			(at 81.28 102.87 0)
+			(at 81.28 138.43 0)
 			(hide yes)
 			(effects
 				(font
@@ -4079,7 +4309,7 @@
 			)
 		)
 		(property "Manufacturer" ""
-			(at 81.28 102.87 0)
+			(at 81.28 138.43 0)
 			(hide yes)
 			(effects
 				(font
@@ -4088,7 +4318,7 @@
 			)
 		)
 		(property "LCSC" "C14663"
-			(at 81.28 102.87 0)
+			(at 81.28 138.43 0)
 			(hide yes)
 			(effects
 				(font
@@ -4113,29 +4343,29 @@
 	)
 	(wire
 		(pts
-			(xy 85.09 102.87)
-			(xy 87.63 102.87)
+			(xy 85.09 138.43)
+			(xy 87.63 138.43)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "1ca6cee2-6045-5667-8d4e-38ae7f90bd36")
+		(uuid "70811c06-d536-5748-96c9-48be27e309ea")
 	)
 	(wire
 		(pts
-			(xy 87.63 102.87)
-			(xy 87.63 100.33)
+			(xy 87.63 138.43)
+			(xy 87.63 135.89)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "38c9390b-4c87-56ed-ad36-4c8f28af1a4b")
+		(uuid "cbd4ae9c-146c-50fd-bfee-66d158c9d591")
 	)
 	(symbol
 		(lib_id "Device:L")
-		(at 87.63 96.52 180)
+		(at 87.63 132.08 180)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -4143,7 +4373,7 @@
 		(dnp no)
 		(uuid "2c462d3e-195f-5980-81d4-c79c30cd333a")
 		(property "Reference" "L301"
-			(at 89.83 95.22 0)
+			(at 89.83 130.78 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4152,7 +4382,7 @@
 			)
 		)
 		(property "Value" "4.7u"
-			(at 89.83 97.82 0)
+			(at 89.83 133.38 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4161,7 +4391,7 @@
 			)
 		)
 		(property "Footprint" "Inductor_SMD:L_Changjiang_FNR5040S"
-			(at 87.63 96.52 0)
+			(at 87.63 132.08 0)
 			(hide yes)
 			(effects
 				(font
@@ -4170,7 +4400,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 87.63 96.52 0)
+			(at 87.63 132.08 0)
 			(hide yes)
 			(effects
 				(font
@@ -4179,7 +4409,7 @@
 			)
 		)
 		(property "Description" "Inductor"
-			(at 87.63 96.52 0)
+			(at 87.63 132.08 0)
 			(hide yes)
 			(effects
 				(font
@@ -4188,7 +4418,7 @@
 			)
 		)
 		(property "MPN" "FNR5040S4R7MT"
-			(at 87.63 96.52 0)
+			(at 87.63 132.08 0)
 			(hide yes)
 			(effects
 				(font
@@ -4197,7 +4427,7 @@
 			)
 		)
 		(property "Manufacturer" "cjiang"
-			(at 87.63 96.52 0)
+			(at 87.63 132.08 0)
 			(hide yes)
 			(effects
 				(font
@@ -4206,7 +4436,7 @@
 			)
 		)
 		(property "LCSC" "C167963"
-			(at 87.63 96.52 0)
+			(at 87.63 132.08 0)
 			(hide yes)
 			(effects
 				(font
@@ -4231,15 +4461,15 @@
 	)
 	(symbol
 		(lib_id "power:+3V3")
-		(at 87.63 92.71 0)
+		(at 87.63 128.27 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "d5a58550-2e53-5755-bd88-d2475472aa38")
-		(property "Reference" "#PWR3057"
-			(at 87.63 92.71 0)
+		(uuid "cdf10ece-702d-5392-8388-ae805d8a51cb")
+		(property "Reference" "#PWR3063"
+			(at 87.63 128.27 0)
 			(hide yes)
 			(effects
 				(font
@@ -4248,7 +4478,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 87.63 89.11 0)
+			(at 87.63 124.67 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4256,7 +4486,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 87.63 92.71 0)
+			(at 87.63 128.27 0)
 			(hide yes)
 			(effects
 				(font
@@ -4265,7 +4495,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 87.63 92.71 0)
+			(at 87.63 128.27 0)
 			(hide yes)
 			(effects
 				(font
@@ -4274,41 +4504,41 @@
 			)
 		)
 		(pin "1"
-			(uuid "14d1bc33-561f-57fd-a2e3-21bed4614a22")
+			(uuid "349af717-bdb4-50ac-8ff8-520f5e6a4d05")
 		)
 		(instances
 			(project "stm32g4-sensor"
 				(path "/1725b5d2-6b54-50f4-84e2-cbf4bc5875b0/8a77a3fa-27e1-5e92-8fed-6bae98ed9fdd"
-					(reference "#PWR3057")
+					(reference "#PWR3063")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(label "SW_3V3"
-		(at 87.63 102.87 0)
+		(at 87.63 138.43 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "eea127bf-c18b-52e4-a5d0-d4b7fc617063")
+		(uuid "58ab2c85-0ac7-52c4-8ae7-1c1185a07efd")
 	)
 	(wire
 		(pts
-			(xy 106.68 93.98)
-			(xy 106.68 96.52)
+			(xy 106.68 129.54)
+			(xy 106.68 132.08)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "df042695-e4c9-5f95-acfe-c43400b8112d")
+		(uuid "1bb79ff6-42ea-5c88-b408-20ff14754b1b")
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 106.68 100.33 0)
+		(at 106.68 135.89 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -4316,7 +4546,7 @@
 		(dnp no)
 		(uuid "2523ad66-4a01-5303-908f-4f7ef35536cc")
 		(property "Reference" "C301"
-			(at 108.88 99.03 0)
+			(at 108.88 134.59 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4325,7 +4555,7 @@
 			)
 		)
 		(property "Value" "10u"
-			(at 108.88 101.63 0)
+			(at 108.88 137.19 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4334,7 +4564,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric"
-			(at 106.68 100.33 0)
+			(at 106.68 135.89 0)
 			(hide yes)
 			(effects
 				(font
@@ -4343,7 +4573,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 106.68 100.33 0)
+			(at 106.68 135.89 0)
 			(hide yes)
 			(effects
 				(font
@@ -4352,7 +4582,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
-			(at 106.68 100.33 0)
+			(at 106.68 135.89 0)
 			(hide yes)
 			(effects
 				(font
@@ -4361,7 +4591,7 @@
 			)
 		)
 		(property "MPN" "10u 50V 1206"
-			(at 106.68 100.33 0)
+			(at 106.68 135.89 0)
 			(hide yes)
 			(effects
 				(font
@@ -4370,7 +4600,7 @@
 			)
 		)
 		(property "Manufacturer" ""
-			(at 106.68 100.33 0)
+			(at 106.68 135.89 0)
 			(hide yes)
 			(effects
 				(font
@@ -4379,7 +4609,7 @@
 			)
 		)
 		(property "LCSC" "C13585"
-			(at 106.68 100.33 0)
+			(at 106.68 135.89 0)
 			(hide yes)
 			(effects
 				(font
@@ -4404,29 +4634,29 @@
 	)
 	(wire
 		(pts
-			(xy 106.68 104.14)
-			(xy 106.68 106.68)
+			(xy 106.68 139.7)
+			(xy 106.68 142.24)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "70811c06-d536-5748-96c9-48be27e309ea")
+		(uuid "6c642fb3-7b33-5844-9b01-5c565f857578")
 	)
 	(wire
 		(pts
-			(xy 119.38 93.98)
-			(xy 119.38 96.52)
+			(xy 119.38 129.54)
+			(xy 119.38 132.08)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "cbd4ae9c-146c-50fd-bfee-66d158c9d591")
+		(uuid "d4ce3888-24e0-5099-9c2a-aad0b43ced5d")
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 119.38 100.33 0)
+		(at 119.38 135.89 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -4434,7 +4664,7 @@
 		(dnp no)
 		(uuid "0e3c4129-6160-514b-84a9-ae511d285831")
 		(property "Reference" "C302"
-			(at 121.58 99.03 0)
+			(at 121.58 134.59 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4443,7 +4673,7 @@
 			)
 		)
 		(property "Value" "100n"
-			(at 121.58 101.63 0)
+			(at 121.58 137.19 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4452,7 +4682,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 119.38 100.33 0)
+			(at 119.38 135.89 0)
 			(hide yes)
 			(effects
 				(font
@@ -4461,7 +4691,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 119.38 100.33 0)
+			(at 119.38 135.89 0)
 			(hide yes)
 			(effects
 				(font
@@ -4470,7 +4700,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
-			(at 119.38 100.33 0)
+			(at 119.38 135.89 0)
 			(hide yes)
 			(effects
 				(font
@@ -4479,7 +4709,7 @@
 			)
 		)
 		(property "MPN" "100n 50V 0603"
-			(at 119.38 100.33 0)
+			(at 119.38 135.89 0)
 			(hide yes)
 			(effects
 				(font
@@ -4488,7 +4718,7 @@
 			)
 		)
 		(property "Manufacturer" ""
-			(at 119.38 100.33 0)
+			(at 119.38 135.89 0)
 			(hide yes)
 			(effects
 				(font
@@ -4497,7 +4727,7 @@
 			)
 		)
 		(property "LCSC" "C14663"
-			(at 119.38 100.33 0)
+			(at 119.38 135.89 0)
 			(hide yes)
 			(effects
 				(font
@@ -4522,59 +4752,59 @@
 	)
 	(wire
 		(pts
-			(xy 119.38 104.14)
-			(xy 119.38 106.68)
+			(xy 119.38 139.7)
+			(xy 119.38 142.24)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "517fe229-d579-5294-83ee-7c2bd9e0df05")
+		(uuid "abff34d3-4086-5889-bcee-08f1840339ff")
 	)
 	(wire
 		(pts
-			(xy 106.68 93.98)
-			(xy 119.38 93.98)
+			(xy 106.68 129.54)
+			(xy 119.38 129.54)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "4fe486e4-247d-547d-9ffd-58573ca1508a")
+		(uuid "f130ddbc-4bfd-55ec-bffd-0a835d79844c")
 	)
 	(wire
 		(pts
-			(xy 106.68 106.68)
-			(xy 119.38 106.68)
+			(xy 106.68 142.24)
+			(xy 119.38 142.24)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "8d0cb0f0-e370-5314-bcfd-edda1892d499")
+		(uuid "17d698ef-b1e0-5b13-ac84-6a987ad89bc3")
 	)
 	(wire
 		(pts
-			(xy 106.68 92.71)
-			(xy 106.68 93.98)
+			(xy 106.68 128.27)
+			(xy 106.68 129.54)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "1bb79ff6-42ea-5c88-b408-20ff14754b1b")
+		(uuid "4a4d4c58-9084-54ef-8536-13a956de8bba")
 	)
 	(symbol
 		(lib_id "power:VCC")
-		(at 106.68 92.71 0)
+		(at 106.68 128.27 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "fc01e9de-6fc2-5618-ba2f-b09d3b3a9ccf")
-		(property "Reference" "#PWR3067"
-			(at 106.68 92.71 0)
+		(uuid "cd1f3088-c3db-5ccb-8fa2-43820c9ced1c")
+		(property "Reference" "#PWR3073"
+			(at 106.68 128.27 0)
 			(hide yes)
 			(effects
 				(font
@@ -4583,7 +4813,7 @@
 			)
 		)
 		(property "Value" "VIN"
-			(at 106.68 89.11 0)
+			(at 106.68 124.67 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4591,7 +4821,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 106.68 92.71 0)
+			(at 106.68 128.27 0)
 			(hide yes)
 			(effects
 				(font
@@ -4600,7 +4830,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 106.68 92.71 0)
+			(at 106.68 128.27 0)
 			(hide yes)
 			(effects
 				(font
@@ -4609,12 +4839,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "416a9fc4-96f3-5651-b2ee-9d7519497da4")
+			(uuid "49ca4e06-7f52-580c-b809-405a80a7ec45")
 		)
 		(instances
 			(project "stm32g4-sensor"
 				(path "/1725b5d2-6b54-50f4-84e2-cbf4bc5875b0/8a77a3fa-27e1-5e92-8fed-6bae98ed9fdd"
-					(reference "#PWR3067")
+					(reference "#PWR3073")
 					(unit 1)
 				)
 			)
@@ -4622,15 +4852,15 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 106.68 106.68 0)
+		(at 106.68 142.24 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "3c1a3435-91fb-5436-b27e-1e2315aa89e2")
-		(property "Reference" "#PWR3069"
-			(at 106.68 106.68 0)
+		(uuid "ab973fde-292d-55bd-8936-a2224ae2e0bf")
+		(property "Reference" "#PWR3075"
+			(at 106.68 142.24 0)
 			(hide yes)
 			(effects
 				(font
@@ -4639,7 +4869,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 106.68 111.08 0)
+			(at 106.68 146.64 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4647,7 +4877,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 106.68 106.68 0)
+			(at 106.68 142.24 0)
 			(hide yes)
 			(effects
 				(font
@@ -4656,7 +4886,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 106.68 106.68 0)
+			(at 106.68 142.24 0)
 			(hide yes)
 			(effects
 				(font
@@ -4665,43 +4895,43 @@
 			)
 		)
 		(pin "1"
-			(uuid "2ceed866-f5be-5617-a227-fcf796f59fc5")
+			(uuid "9d85d729-62f7-56b8-8941-9cf2276f6dda")
 		)
 		(instances
 			(project "stm32g4-sensor"
 				(path "/1725b5d2-6b54-50f4-84e2-cbf4bc5875b0/8a77a3fa-27e1-5e92-8fed-6bae98ed9fdd"
-					(reference "#PWR3069")
+					(reference "#PWR3075")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(junction
-		(at 106.68 93.98)
+		(at 106.68 129.54)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "1f37eef2-7b12-5427-a47f-b9b4de023b34")
+		(uuid "ea178a5b-3436-599b-adb9-9049429a6992")
 	)
 	(junction
-		(at 106.68 106.68)
+		(at 106.68 142.24)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "acc63d9f-7a59-51bc-87b1-8ee3a4a68400")
+		(uuid "5d351134-0da5-5370-bd0a-fa8ab231d5b1")
 	)
 	(wire
 		(pts
-			(xy 137.16 93.98)
-			(xy 137.16 96.52)
+			(xy 137.16 129.54)
+			(xy 137.16 132.08)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "acc95190-54a8-55b6-ab95-3f1964b1279c")
+		(uuid "fd6801f8-64d6-5288-8a05-0cb58c6b9a9b")
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 137.16 100.33 0)
+		(at 137.16 135.89 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -4709,7 +4939,7 @@
 		(dnp no)
 		(uuid "f3c3f242-1b8b-5c20-a10d-331dbe3ce151")
 		(property "Reference" "C304"
-			(at 139.36 99.03 0)
+			(at 139.36 134.59 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4718,7 +4948,7 @@
 			)
 		)
 		(property "Value" "22u"
-			(at 139.36 101.63 0)
+			(at 139.36 137.19 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4727,7 +4957,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
-			(at 137.16 100.33 0)
+			(at 137.16 135.89 0)
 			(hide yes)
 			(effects
 				(font
@@ -4736,7 +4966,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 137.16 100.33 0)
+			(at 137.16 135.89 0)
 			(hide yes)
 			(effects
 				(font
@@ -4745,7 +4975,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
-			(at 137.16 100.33 0)
+			(at 137.16 135.89 0)
 			(hide yes)
 			(effects
 				(font
@@ -4754,7 +4984,7 @@
 			)
 		)
 		(property "MPN" "22u 25V 0805"
-			(at 137.16 100.33 0)
+			(at 137.16 135.89 0)
 			(hide yes)
 			(effects
 				(font
@@ -4763,7 +4993,7 @@
 			)
 		)
 		(property "Manufacturer" ""
-			(at 137.16 100.33 0)
+			(at 137.16 135.89 0)
 			(hide yes)
 			(effects
 				(font
@@ -4772,7 +5002,7 @@
 			)
 		)
 		(property "LCSC" "C45783"
-			(at 137.16 100.33 0)
+			(at 137.16 135.89 0)
 			(hide yes)
 			(effects
 				(font
@@ -4797,29 +5027,29 @@
 	)
 	(wire
 		(pts
-			(xy 137.16 104.14)
-			(xy 137.16 106.68)
+			(xy 137.16 139.7)
+			(xy 137.16 142.24)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "e7076b09-2e36-5de5-81c8-060f8f9c89d4")
+		(uuid "38de4e6d-af12-55cd-9978-2cf95c9d711c")
 	)
 	(wire
 		(pts
-			(xy 149.86 93.98)
-			(xy 149.86 96.52)
+			(xy 149.86 129.54)
+			(xy 149.86 132.08)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "9404b196-2348-5b16-94a9-8fcb1f0e1309")
+		(uuid "c365efa1-6891-501c-a80d-e5370dee3255")
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 149.86 100.33 0)
+		(at 149.86 135.89 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -4827,7 +5057,7 @@
 		(dnp no)
 		(uuid "fa97fe36-97f6-50e4-b02f-f25f00abbe3e")
 		(property "Reference" "C305"
-			(at 152.06 99.03 0)
+			(at 152.06 134.59 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4836,7 +5066,7 @@
 			)
 		)
 		(property "Value" "22u"
-			(at 152.06 101.63 0)
+			(at 152.06 137.19 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4845,7 +5075,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
-			(at 149.86 100.33 0)
+			(at 149.86 135.89 0)
 			(hide yes)
 			(effects
 				(font
@@ -4854,7 +5084,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 149.86 100.33 0)
+			(at 149.86 135.89 0)
 			(hide yes)
 			(effects
 				(font
@@ -4863,7 +5093,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
-			(at 149.86 100.33 0)
+			(at 149.86 135.89 0)
 			(hide yes)
 			(effects
 				(font
@@ -4872,7 +5102,7 @@
 			)
 		)
 		(property "MPN" "22u 25V 0805"
-			(at 149.86 100.33 0)
+			(at 149.86 135.89 0)
 			(hide yes)
 			(effects
 				(font
@@ -4881,7 +5111,7 @@
 			)
 		)
 		(property "Manufacturer" ""
-			(at 149.86 100.33 0)
+			(at 149.86 135.89 0)
 			(hide yes)
 			(effects
 				(font
@@ -4890,7 +5120,7 @@
 			)
 		)
 		(property "LCSC" "C45783"
-			(at 149.86 100.33 0)
+			(at 149.86 135.89 0)
 			(hide yes)
 			(effects
 				(font
@@ -4915,59 +5145,59 @@
 	)
 	(wire
 		(pts
-			(xy 149.86 104.14)
-			(xy 149.86 106.68)
+			(xy 149.86 139.7)
+			(xy 149.86 142.24)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "ef9a226b-74ae-5a3e-a0b2-e043f8789821")
+		(uuid "f842fce3-a3d8-5572-9c82-ff5b70c6dda8")
 	)
 	(wire
 		(pts
-			(xy 137.16 93.98)
-			(xy 149.86 93.98)
+			(xy 137.16 129.54)
+			(xy 149.86 129.54)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "a7054e83-8911-58a8-b527-1d352089a66f")
+		(uuid "7e9d3c87-26a4-5a51-abe1-6444f54ed6a2")
 	)
 	(wire
 		(pts
-			(xy 137.16 106.68)
-			(xy 149.86 106.68)
+			(xy 137.16 142.24)
+			(xy 149.86 142.24)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "baeb252f-9796-53f7-b011-8a69237fb7a2")
+		(uuid "a877e92a-d0fe-511a-a718-d6b5c0fcd1c2")
 	)
 	(wire
 		(pts
-			(xy 137.16 92.71)
-			(xy 137.16 93.98)
+			(xy 137.16 128.27)
+			(xy 137.16 129.54)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "fd6801f8-64d6-5288-8a05-0cb58c6b9a9b")
+		(uuid "cac237b4-4ec7-58e0-b953-e9fdb2c307b7")
 	)
 	(symbol
 		(lib_id "power:+3V3")
-		(at 137.16 92.71 0)
+		(at 137.16 128.27 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "38df4254-41a1-562e-aaa1-b2cf519af2c8")
-		(property "Reference" "#PWR3080"
-			(at 137.16 92.71 0)
+		(uuid "1d741903-b592-5988-98d5-f63619ee6ec3")
+		(property "Reference" "#PWR3086"
+			(at 137.16 128.27 0)
 			(hide yes)
 			(effects
 				(font
@@ -4976,7 +5206,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 137.16 89.11 0)
+			(at 137.16 124.67 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4984,7 +5214,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 137.16 92.71 0)
+			(at 137.16 128.27 0)
 			(hide yes)
 			(effects
 				(font
@@ -4993,7 +5223,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 137.16 92.71 0)
+			(at 137.16 128.27 0)
 			(hide yes)
 			(effects
 				(font
@@ -5002,12 +5232,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "6aa5b82b-1930-540f-9c37-157138ec7a70")
+			(uuid "a400df5d-e29b-5699-8ff5-94fc8021b63e")
 		)
 		(instances
 			(project "stm32g4-sensor"
 				(path "/1725b5d2-6b54-50f4-84e2-cbf4bc5875b0/8a77a3fa-27e1-5e92-8fed-6bae98ed9fdd"
-					(reference "#PWR3080")
+					(reference "#PWR3086")
 					(unit 1)
 				)
 			)
@@ -5015,15 +5245,15 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 137.16 106.68 0)
+		(at 137.16 142.24 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "a6504162-7dbf-55d8-86c2-2be07ba31056")
-		(property "Reference" "#PWR3082"
-			(at 137.16 106.68 0)
+		(uuid "4024da5d-400d-5cfd-a16c-e84ae35a5b1e")
+		(property "Reference" "#PWR3088"
+			(at 137.16 142.24 0)
 			(hide yes)
 			(effects
 				(font
@@ -5032,7 +5262,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 137.16 111.08 0)
+			(at 137.16 146.64 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5040,7 +5270,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 137.16 106.68 0)
+			(at 137.16 142.24 0)
 			(hide yes)
 			(effects
 				(font
@@ -5049,7 +5279,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 137.16 106.68 0)
+			(at 137.16 142.24 0)
 			(hide yes)
 			(effects
 				(font
@@ -5058,39 +5288,39 @@
 			)
 		)
 		(pin "1"
-			(uuid "64e923ae-f86e-506a-bfd9-23941547cf5c")
+			(uuid "cf40cbc6-3426-54f2-a50c-281984dbc2c7")
 		)
 		(instances
 			(project "stm32g4-sensor"
 				(path "/1725b5d2-6b54-50f4-84e2-cbf4bc5875b0/8a77a3fa-27e1-5e92-8fed-6bae98ed9fdd"
-					(reference "#PWR3082")
+					(reference "#PWR3088")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(junction
-		(at 137.16 93.98)
+		(at 137.16 129.54)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "1f44263e-078f-5ba0-b607-0193a37ce155")
+		(uuid "c65d0384-f84a-5225-ae28-22a4a028d828")
 	)
 	(junction
-		(at 137.16 106.68)
+		(at 137.16 142.24)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "bb152a5e-7297-56b5-a11b-361a03acbe3e")
+		(uuid "218c1218-9873-5adb-b5e6-264b743c5163")
 	)
 	(text "L = 4.7 uH: ripple 0.62 A, peak 0.66 A. Duty 37% at the lowest input."
 		(exclude_from_sim no)
-		(at 16.6248 116.49 0)
+		(at 16.6248 152.05 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left top)
 		)
-		(uuid "38f85d12-5af3-52cb-ba8f-1c69ade251ea")
+		(uuid "058a92ae-ff04-55b0-abee-5680e0a5bf4a")
 	)
 	(text "Test points"
 		(exclude_from_sim no)
@@ -5102,7 +5332,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "3bdf4c03-8a07-582f-ae49-8933caea4453")
+		(uuid "a0a32b44-94b2-5963-a3a3-4afc37983fd4")
 	)
 	(rectangle
 		(start 167.64 11.43)
@@ -5115,7 +5345,7 @@
 		(fill
 			(type none)
 		)
-		(uuid "3849b677-83d1-50ab-af1b-39bb7db838a1")
+		(uuid "38670911-c007-5df6-8ec1-2128589e7a7c")
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
@@ -5219,7 +5449,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "2b8dd157-5f3f-5fe7-b523-05683666ed87")
+		(uuid "0ee69aa9-cdc8-5f68-83cb-df8b418e31ae")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -5229,8 +5459,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "d89bbd30-8115-5cea-bf1f-259be1726028")
-		(property "Reference" "#PWR3090"
+		(uuid "1ca9d6fc-a3dd-5819-8713-96a97a066e49")
+		(property "Reference" "#PWR3096"
 			(at 173.99 27.94 0)
 			(hide yes)
 			(effects
@@ -5266,12 +5496,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "38e8ce0b-17d9-5495-8101-80719d96f2c3")
+			(uuid "fae885f6-61de-5581-b44a-2d27f771f9a7")
 		)
 		(instances
 			(project "stm32g4-sensor"
 				(path "/1725b5d2-6b54-50f4-84e2-cbf4bc5875b0/8a77a3fa-27e1-5e92-8fed-6bae98ed9fdd"
-					(reference "#PWR3090")
+					(reference "#PWR3096")
 					(unit 1)
 				)
 			)
@@ -5379,7 +5609,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "e5b888e6-f752-5652-90f9-4bd014260e3b")
+		(uuid "35a8e079-8b11-5c50-b5ff-75ad5d555ce0")
 	)
 	(symbol
 		(lib_id "power:VCC")
@@ -5389,8 +5619,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "4f3cf199-8280-512b-bdfc-b8658de533cb")
-		(property "Reference" "#PWR3093"
+		(uuid "65012fc8-9f42-5d39-9920-8900938f9273")
+		(property "Reference" "#PWR3099"
 			(at 185.42 27.94 0)
 			(hide yes)
 			(effects
@@ -5426,12 +5656,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "992e8136-c6cb-527f-bf7a-8328bbed0ab1")
+			(uuid "96113286-d28d-5a28-81a6-ef7620f73ea7")
 		)
 		(instances
 			(project "stm32g4-sensor"
 				(path "/1725b5d2-6b54-50f4-84e2-cbf4bc5875b0/8a77a3fa-27e1-5e92-8fed-6bae98ed9fdd"
-					(reference "#PWR3093")
+					(reference "#PWR3099")
 					(unit 1)
 				)
 			)
@@ -5539,7 +5769,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "0ee69aa9-cdc8-5f68-83cb-df8b418e31ae")
+		(uuid "47d30ada-0258-541e-961e-2e27de807045")
 	)
 	(symbol
 		(lib_id "power:+3V3")
@@ -5549,8 +5779,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "1ca9d6fc-a3dd-5819-8713-96a97a066e49")
-		(property "Reference" "#PWR3096"
+		(uuid "8f57b026-e806-5f28-b1aa-79d0b5b55904")
+		(property "Reference" "#PWR3102"
 			(at 196.85 27.94 0)
 			(hide yes)
 			(effects
@@ -5586,12 +5816,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "fae885f6-61de-5581-b44a-2d27f771f9a7")
+			(uuid "212fcf8e-8cbc-53a6-90fb-cc37a33b9fb5")
 		)
 		(instances
 			(project "stm32g4-sensor"
 				(path "/1725b5d2-6b54-50f4-84e2-cbf4bc5875b0/8a77a3fa-27e1-5e92-8fed-6bae98ed9fdd"
-					(reference "#PWR3096")
+					(reference "#PWR3102")
 					(unit 1)
 				)
 			)
@@ -5606,7 +5836,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "35a8e079-8b11-5c50-b5ff-75ad5d555ce0")
+		(uuid "8ad1bb09-f43b-5ef4-98ba-6ea3ee47e9ac")
 	)
 	(symbol
 		(lib_id "power:VCC")
@@ -5616,8 +5846,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "65012fc8-9f42-5d39-9920-8900938f9273")
-		(property "Reference" "#PWR3099"
+		(uuid "0c48098f-3adf-5b35-9e70-75d6d33cacd8")
+		(property "Reference" "#PWR3105"
 			(at 19.05 181.61 0)
 			(hide yes)
 			(effects
@@ -5653,12 +5883,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "96113286-d28d-5a28-81a6-ef7620f73ea7")
+			(uuid "a608a5ef-29b8-533c-9dbb-4cab212f08e4")
 		)
 		(instances
 			(project "stm32g4-sensor"
 				(path "/1725b5d2-6b54-50f4-84e2-cbf4bc5875b0/8a77a3fa-27e1-5e92-8fed-6bae98ed9fdd"
-					(reference "#PWR3099")
+					(reference "#PWR3105")
 					(unit 1)
 				)
 			)
@@ -5672,8 +5902,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "76534349-fb41-5e86-92fa-dc18fecb925d")
-		(property "Reference" "#FLG3101"
+		(uuid "a965a7fb-7767-5776-9dc2-ef0f3eb283ba")
+		(property "Reference" "#FLG3107"
 			(at 30.48 181.61 0)
 			(hide yes)
 			(effects
@@ -5709,12 +5939,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "77bbe25a-3ed0-56d7-83b3-8a5d4c00526f")
+			(uuid "c303c721-f2ec-545f-8437-2d4a4f66a7a3")
 		)
 		(instances
 			(project "stm32g4-sensor"
 				(path "/1725b5d2-6b54-50f4-84e2-cbf4bc5875b0/8a77a3fa-27e1-5e92-8fed-6bae98ed9fdd"
-					(reference "#FLG3101")
+					(reference "#FLG3107")
 					(unit 1)
 				)
 			)
@@ -5729,7 +5959,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "f5f8aa9e-2301-5fb6-86f6-e0d15cb3a699")
+		(uuid "a5eed62b-5f7d-53f8-a800-692e54601c57")
 	)
 	(symbol
 		(lib_id "power:VCC")
@@ -5739,8 +5969,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "549cb23c-ce1e-5540-991e-72e0b11af918")
-		(property "Reference" "#PWR3104"
+		(uuid "814719d0-6402-533d-9072-0a45420cf86b")
+		(property "Reference" "#PWR3110"
 			(at 46.99 181.61 0)
 			(hide yes)
 			(effects
@@ -5776,12 +6006,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "55ec51d8-be09-595d-b002-959319038ecb")
+			(uuid "7db6e2e4-da46-520d-816a-ce765a505620")
 		)
 		(instances
 			(project "stm32g4-sensor"
 				(path "/1725b5d2-6b54-50f4-84e2-cbf4bc5875b0/8a77a3fa-27e1-5e92-8fed-6bae98ed9fdd"
-					(reference "#PWR3104")
+					(reference "#PWR3110")
 					(unit 1)
 				)
 			)
@@ -5795,8 +6025,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "27f2d6ff-8490-549a-b17e-f3042d99110c")
-		(property "Reference" "#FLG3106"
+		(uuid "7437f147-3f75-58b1-9f54-8f3422763e78")
+		(property "Reference" "#FLG3112"
 			(at 58.42 181.61 0)
 			(hide yes)
 			(effects
@@ -5832,12 +6062,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "efdd8dfa-2366-5a32-86ad-3845f7ad928d")
+			(uuid "0c06e00c-5f97-574d-b7cc-3ee5cdf8e664")
 		)
 		(instances
 			(project "stm32g4-sensor"
 				(path "/1725b5d2-6b54-50f4-84e2-cbf4bc5875b0/8a77a3fa-27e1-5e92-8fed-6bae98ed9fdd"
-					(reference "#FLG3106")
+					(reference "#FLG3112")
 					(unit 1)
 				)
 			)
@@ -5852,7 +6082,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "8c405b27-5202-5176-8378-c4e33b537f15")
+		(uuid "4d086b7a-35d2-5cfa-896c-fa879ba5b065")
 	)
 	(symbol
 		(lib_id "power:+3V3")
@@ -5862,8 +6092,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "5a3ba014-cef8-54bf-bbdf-975bdfa3564d")
-		(property "Reference" "#PWR3109"
+		(uuid "33353e37-3eb2-5dd7-a180-25fe41393fee")
+		(property "Reference" "#PWR3115"
 			(at 74.93 181.61 0)
 			(hide yes)
 			(effects
@@ -5899,12 +6129,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "d1ec81bd-e291-57e5-ab0c-9a0c27389cbe")
+			(uuid "8325b9f7-f746-5a38-83cd-5d0e8359c5d3")
 		)
 		(instances
 			(project "stm32g4-sensor"
 				(path "/1725b5d2-6b54-50f4-84e2-cbf4bc5875b0/8a77a3fa-27e1-5e92-8fed-6bae98ed9fdd"
-					(reference "#PWR3109")
+					(reference "#PWR3115")
 					(unit 1)
 				)
 			)
@@ -5918,8 +6148,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "aff371fc-c930-5466-bc72-bc3828b979c6")
-		(property "Reference" "#FLG3111"
+		(uuid "12e18164-1ee5-55d4-a06f-c1ef5ddd5e9b")
+		(property "Reference" "#FLG3117"
 			(at 86.36 181.61 0)
 			(hide yes)
 			(effects
@@ -5955,12 +6185,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "8c60ee7f-5455-5dd3-90a1-8fee44627326")
+			(uuid "5b3c9e82-610e-5385-9a80-8d2a6dc655af")
 		)
 		(instances
 			(project "stm32g4-sensor"
 				(path "/1725b5d2-6b54-50f4-84e2-cbf4bc5875b0/8a77a3fa-27e1-5e92-8fed-6bae98ed9fdd"
-					(reference "#FLG3111")
+					(reference "#FLG3117")
 					(unit 1)
 				)
 			)

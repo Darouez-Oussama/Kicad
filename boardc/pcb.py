@@ -180,7 +180,9 @@ class Writer:
         for p in single:
             text = next(iter(p.labels.values()))
             got = beside(text, p, own=True) or beside(text, p, own=True, over_vias=True, **wide) or beside(text, p, 0.8, own=True, over_vias=True, **wide)
-            got = got or beside(text, p, 0.8, over_vias=True, **wide)          # crowded all round: read as a neighbour's at worst, which bring-up notices
+            got = got or beside(text, p, 0.8, over_vias=True, **wide)
+            if got and any(math.dist(got[:2], (o.x, o.y)) < math.dist(got[:2], (p.x, p.y)) + 1.0 for o in single if o is not p):
+                got = None                                         # a supply clamped to "VBAT" that is the ground point is a short. No name is better than a wrong one
             if got:
                 legends.append((text, *got))
             else:

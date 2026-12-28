@@ -566,6 +566,25 @@ seen = "jlc"
 about = "Accelerometer and gyroscope, I2C or SPI, 1.71-3.6 V, LGA-14"
 amps = 0.001
 
+[BSS138]
+symbol = "Transistor_FET:BSS138"
+lcsc = "C52895"
+maker = "onsemi"
+seen = "jlc"
+about = "N-channel MOSFET 50 V 0.22 A, opens below 1.5 V, leaks at most 100 nA at 30 V, SOT-23"
+
+[AON7421]
+symbol = "Transistor_FET:DMP3013SFV"
+footprint = "Package_SON:VSON-8_3.3x3.3mm_P0.65mm_NexFET"
+lcsc = "C115842"
+maker = "AOS"
+seen = "jlc"
+about = "P-channel MOSFET 20 V, 9 mohm at -2.5 V, 200 A pulsed, avalanche tested at 50 A, DFN 3.3x3.3. The symbol is of another maker with the same pins"
+rds = 0.009
+theta = 55.0
+idm = 200.0
+ias = 50.0
+
 [AO3401A]
 symbol = "Transistor_FET:AO3401A"
 lcsc = "C15127"
@@ -729,9 +748,10 @@ farad = 100e-6
 "100k" = "C25803"
 "510k" = "C23192"
 "1M" = "C22935"
+"470k" = "C23178"
 
 [R0603.seen]
-jlc = ["10", "33", "49.9", "120", "220", "270", "390", "499", "680", "1k", "1.5k", "2.2k", "4.7k", "5.1k", "10k", "12.1k", "22k", "27", "1M"]
+jlc = ["10", "33", "49.9", "120", "220", "270", "390", "499", "680", "1k", "1.5k", "2.2k", "4.7k", "5.1k", "10k", "12.1k", "22k", "27", "1M", "470k"]
 
 [C0603]
 "12p" = "C38523"

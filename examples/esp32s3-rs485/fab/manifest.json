@@ -2,7 +2,7 @@
   "board": "esp32s3-rs485",
   "revision": "A",
   "commit": "",
-  "made": "2026-12-27T19:14:15Z",
+  "made": "2026-12-28T00:01:30Z",
   "kicad": "10.0.8",
   "boardc": "0.1.0",
   "verdict": {
@@ -11,12 +11,12 @@
     "fail": 0
   },
   "sha256": {
-    "BRINGUP.md": "f495b0a544a8185c0e161125062db10e45503a0902408ed01d2bd84be044f5b7",
-    "ORDER.md": "14edbacf6c9189b3354e6060744ac02b9b65e28e98c109b22907905525e878fd",
-    "esp32s3-rs485-bom-jlc.csv": "a925b8504d0c3c0026e444cce62118a90b879f635f02c9680ab4e64bfdd8c948",
-    "esp32s3-rs485-cpl-jlc.csv": "9fca6b4077a83db3cfa1da57f69cc77fceaed25c25f1fa2420a64d342629eab2",
-    "esp32s3-rs485-revA-gerbers.zip": "16f6f5a64dc7a959e531daacf72e1bb13e3478e47072381225fbb291ca73055a",
-    "esp32s3-rs485-schematic.pdf": "26a0f692797762bab6f4d7036439f5565e08dffd25be8fd8940eb5558284f6d4",
+    "BRINGUP.md": "1401fb7f48426250f4ff179c008ab2ed6906460d7c8f07f1a8584d70b2499308",
+    "ORDER.md": "fc80ddb77b9a0185d371442ef2c4a8a2fc11aade63a1074f7ab2a112fac983f0",
+    "esp32s3-rs485-bom-jlc.csv": "e970f443f7a1fc1ce5a04499079ecc8fdb78e7a566385d69e4626648b38d7a6d",
+    "esp32s3-rs485-cpl-jlc.csv": "008c8bf3b658c55c3c9fd58c514486dbf323dcd2e0f9f12d69b15947d26d5df3",
+    "esp32s3-rs485-revA-gerbers.zip": "7c3371430a9c90ee82f5534cf06c2b0b3eeb57efd0a07956dea016352eb4d25a",
+    "esp32s3-rs485-schematic.pdf": "47ca70267c2235845bfe264e12b8731525e3fefeba9874b1681511d5976f9d2c",
     "esp32s3-rs485-solder-by-hand.csv": "89091b4b87f3322b9a64b3ab180e5786763d0c60086a116affd89593f09a617d"
   }
 }

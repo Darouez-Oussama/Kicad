@@ -202,6 +202,14 @@ def _extent(raw, *layers):
     return min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)
 
 
+def free_form(p, x, y, a, w, h):
+    """The rectangle round a pad of free form: (x, y, w, h). Its outline need not lie evenly about its anchor."""
+    pts = [tuple(map(float, q[1:3])) for g in (kid(p, "primitives") or []) if isinstance(g, list) for q in kids(kid(g, "pts") or [], "xy")]
+    xs, ys = [-w / 2, w / 2, *(q[0] for q in pts)], [-h / 2, h / 2, *(q[1] for q in pts)]
+    u, v = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+    return x + u * math.cos(a) + v * math.sin(a), y - u * math.sin(a) + v * math.cos(a), max(xs) - min(xs), max(ys) - min(ys)
+
+
 @functools.lru_cache(None)
 def footprint(lib_id, extra=()):
     lib, name = lib_id.split(":", 1)
@@ -224,12 +232,8 @@ def footprint(lib_id, extra=()):
             ox, oy = float(off[1]), float(off[2])
             x, y = x + ox * c + oy * s, y - ox * s + oy * c
         w, h = float(size[1]), float(size[2])
-        if p[3] == "custom":        # take the extent of the primitives as a rectangle
-            pts = [tuple(map(float, q[1:3])) for g in (kid(p, "primitives") or []) if isinstance(g, list)
-                   for q in kids(kid(g, "pts") or [], "xy")]
-            if pts:
-                w = max(w, 2 * max(abs(q[0]) for q in pts))
-                h = max(h, 2 * max(abs(q[1]) for q in pts))
+        if p[3] == "custom":
+            x, y, w, h = free_form(p, x, y, math.radians(a), w, h)
         pads.append(Pad(p[1], p[2], p[3], x, y, a, w, h, min(holes) if holes else 0.0, tuple(kid(p, "layers")[1:]),
                         float(val(p, "roundrect_rratio", 0)), max(holes) if holes else 0.0))
     court = _extent(raw, "F.CrtYd", "B.CrtYd")

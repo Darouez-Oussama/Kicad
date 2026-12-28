@@ -1,4 +1,20 @@
 {
+ "C115842|VSON-8_3.3x3.3mm_P0.65mm_NexFET": {
+  "dx": 0.06,
+  "dy": 0.0,
+  "footprint": "Package_SON:VSON-8_3.3x3.3mm_P0.65mm_NexFET",
+  "kind": "Extended Part",
+  "maker": "AOS",
+  "mpn": "AON7421",
+  "names_differ": [],
+  "note": "their pads 6, 7, 8 are part of one pad here",
+  "ok": true,
+  "on": "2026-12-27",
+  "package": "PQFN-8_L3.1-W3.1-P0.65-LS3.3-BL",
+  "pads": 8,
+  "rot": 270,
+  "worst": 0.005
+ },
  "C12074|RJ45_Hanrun_HR911105A_Horizontal": {
   "dx": 4.443,
   "dy": 4.359,
@@ -855,6 +871,22 @@
   "rot": 0,
   "worst": 0.072
  },
+ "C23178|R_0603_1608Metric": {
+  "dx": 0.0,
+  "dy": 0.0,
+  "footprint": "Resistor_SMD:R_0603_1608Metric",
+  "kind": "Basic Part",
+  "maker": "UNI-ROYAL(\u539a\u58f0)",
+  "mpn": "0603WAF4703T5E",
+  "names_differ": [],
+  "note": "",
+  "ok": true,
+  "on": "2026-12-27",
+  "package": "R0603",
+  "pads": 2,
+  "rot": 0,
+  "worst": 0.072
+ },
  "C23185|R_0603_1608Metric": {
   "dx": 0.0,
   "dy": 0.0,
@@ -1488,6 +1520,22 @@
   "pads": 17,
   "rot": 270,
   "worst": 0.012
+ },
+ "C52895|SOT-23": {
+  "dx": 0.099,
+  "dy": 0.0,
+  "footprint": "Package_TO_SOT_SMD:SOT-23",
+  "kind": "Extended Part",
+  "maker": "onsemi(\u5b89\u68ee\u7f8e)",
+  "mpn": "BSS138",
+  "names_differ": [],
+  "note": "",
+  "ok": true,
+  "on": "2026-12-27",
+  "package": "SOT-23-3_L2.9-W1.6-P1.90-LS2.8-BR",
+  "pads": 3,
+  "rot": 180,
+  "worst": 0.397
  },
  "C529355|LQFP-48_7x7mm_P0.5mm": {
   "dx": 0.0,

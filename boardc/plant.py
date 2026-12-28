@@ -25,7 +25,7 @@ TWINS = {
     "AP63205WU-7": ("AP63203WU-7", None, "C780769", None),             # 3.3 V instead of 5 V
     "LDL1117S33R": ("LDL1117S25R", None, "C2926456", None),            # 2.5 V instead of 3.3 V
     "TPS63001DRCR": ("TPS63002DRCR", None, "C116655", None),            # 5 V instead of 3.3 V
-    "AO3401A": ("AO3400A", None, "C20917", None),                      # N-channel on the pads of a P-channel
+    "AON7421": ("AON7410", None, "C269266", None),                      # N-channel in the same package
     "AP7361C-33E-13": ("AP7361C-18E-13", None, "C7076963", None),      # 1.8 V instead of 3.3 V
     "SMBJ15A": ("SMBJ5.0A", None, "C10204", None),                     # conducts at the working voltage
     "BZT52C12": ("BZT52C2V4", "2.4V", "C75101", None),                 # the MOSFET never turns on fully

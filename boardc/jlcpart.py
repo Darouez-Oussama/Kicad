@@ -96,6 +96,9 @@ def measure(rec, footprint, pins, polar):
         E[n].append((x, y))
     E = {n: mid(v) for n, v in E.items() if n}
     note = ""
+    merged = _merged(set(K), set(E), pins, names)
+    if merged:                                           # power packages: one drain pad here, four and a cooling pad there
+        return dict(**facts, footprint=footprint, **_onto(fp, theirs, K, E, merged), pads=len(E), names_differ=[])
     if polar and len(K) == 2 and len(E) == 2:           # pad 1 of KiCad is the cathode of a diode and the plus of a capacitor
         want = {n: pins.get(n, "").upper() for n in K}
         k_cat = next((n for n, v in want.items() if v in CATHODE), None)
@@ -107,7 +110,7 @@ def measure(rec, footprint, pins, polar):
             note = "polarity not stated in JLCPCB's record: look at the preview"
     common = [n for n in K if n in E]
     byshape = set(K) != set(E)
-    loose = [(p.x, p.y) for p in fp.pads if not p.number and p.kind != "np_thru_hole"]          # shells and tabs that KiCad leaves without a number
+    loose = [(p.x, p.y) for p in fp.pads if not p.number and p.kind != "np_thru_hole" and is_copper(p)]          # shells and tabs that KiCad leaves without a number
     if byshape and set(K) < set(E) and len(common) >= 3 and loose:
         byshape = False
     best = None
@@ -134,7 +137,6 @@ def measure(rec, footprint, pins, polar):
         best = (max([best[0]] + [min(math.dist((x + best[2][0], y + best[2][1]), a) for a in loose) for x, y in R]), *best[1:])
         note = (note + " the shell has no number in KiCad, matched by position").strip()
     # do the pin names agree?
-    clean = lambda s: re.sub(r"[^A-Z0-9+\-]", "", re.sub(r"~\{|\}|_\{", "", s.upper()))
     odd = []
     if len(K) > 2 and not byshape:
         for n in common:
@@ -144,6 +146,47 @@ def measure(rec, footprint, pins, polar):
     pitch = min((math.dist(p, q) for i, p in enumerate(K.values()) for q in list(K.values())[i + 1:]), default=1)
     ok = best[0] < max(0.35, pitch * 0.45) and not ("polarity" in note)
     return dict(**facts, footprint=footprint, rot=best[1], dx=round(best[2][0], 3), dy=round(best[2][1], 3), worst=round(best[0], 3), pads=len(E), ok=ok, note=note, names_differ=odd[:12])
+
+
+def clean(s):
+    return re.sub(r"[^A-Z0-9+\-]", "", re.sub(r"~\{|\}|_\{", "", s.upper()))
+
+
+def is_copper(q):
+    """Some footprints draw openings of the paste stencil as pads of their own."""
+    return any(l.endswith(".Cu") for l in q.layers)
+
+
+def _merged(ours, theirs, pins, names):
+    """{their number: ours} where several of their pads are one of ours, told by the function of the pins. Empty when that is not certain."""
+    extra = theirs - ours
+    if not extra or not ours < theirs or len(ours) < 3:
+        return {}
+    to = {}
+    for n in extra:
+        same = {k for k in ours if clean(names.get(n, "")) and clean(names.get(n, "")) == clean(pins.get(k, ""))}
+        if len(same) != 1:
+            return {}
+        to[n] = same.pop()
+    return {**to, **{k: k for k in set(to.values())}} if len(ours - set(to.values())) >= 3 else {}
+
+
+def _onto(fp, theirs, K, E, merged):
+    """Fit the pads that are single on both sides, then every merged one has to land on its big pad."""
+    one = [n for n in K if n not in merged]
+    best = None
+    for th in (0, 90, 180, 270):
+        R = {n: spin(*E[n], th) for n in one}
+        t = tuple(sum(K[n][i] - R[n][i] for n in one) / len(one) for i in (0, 1))
+        err = max(math.dist((R[n][0] + t[0], R[n][1] + t[1]), K[n]) for n in one)
+        for n, x, y in theirs:
+            if n in merged:
+                u, v = spin(x, y, th)
+                err = max(err, min(math.hypot(max(0, abs(u + t[0] - q.x) - w / 2), max(0, abs(v + t[1] - q.y) - h / 2)) for q in fp.pads if q.number == merged[n]
+                                   for w, h in [(q.w, q.h) if round(q.angle / 90) % 2 == 0 else (q.h, q.w)]))
+        if best is None or err < best[0] - 1e-6:
+            best = (err, th, t)
+    return dict(rot=best[1], dx=round(best[2][0], 3), dy=round(best[2][1], 3), worst=round(best[0], 3), ok=best[0] < 0.35, note=f"their pads {', '.join(sorted(n for n in merged if merged[n] != n))} are part of one pad here")
 
 
 def _alike(a, b):

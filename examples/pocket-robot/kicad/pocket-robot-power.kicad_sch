@@ -329,7 +329,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Transistor_FET:AO3401A"
+		(symbol "Transistor_FET:DMP3013SFV"
 			(pin_names
 				(hide yes)
 			)
@@ -349,7 +349,7 @@
 					(justify left)
 				)
 			)
-			(property "Value" "AO3401A"
+			(property "Value" "DMP3013SFV"
 				(at 5.08 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -360,7 +360,7 @@
 					(justify left)
 				)
 			)
-			(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+			(property "Footprint" "Package_SON:Diodes_PowerDI3333-8"
 				(at 5.08 -1.905 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -373,7 +373,7 @@
 					(justify left)
 				)
 			)
-			(property "Datasheet" "http://www.aosmd.com/pdfs/datasheet/AO3401A.pdf"
+			(property "Datasheet" "https://www.diodes.com/assets/Datasheets/DMP3013SFV.pdf"
 				(at 5.08 -3.81 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -385,7 +385,7 @@
 					(justify left)
 				)
 			)
-			(property "Description" "-4.0A Id, -30V Vds, P-Channel MOSFET, SOT-23"
+			(property "Description" "-12A Id, -30V Vds, P-Channel Power MOSFET, 9.5mOhm Ron, 33.7nC Qg (typ), PowerDI3333-8"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -407,7 +407,7 @@
 					)
 				)
 			)
-			(property "ki_fp_filters" "SOT?23*"
+			(property "ki_fp_filters" "Diodes*PowerDI3333*"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -418,7 +418,7 @@
 					)
 				)
 			)
-			(symbol "AO3401A_0_1"
+			(symbol "DMP3013SFV_0_1"
 				(polyline
 					(pts
 						(xy 0.254 1.905)
@@ -605,11 +605,11 @@
 					)
 				)
 			)
-			(symbol "AO3401A_1_1"
-				(pin input line
-					(at -5.08 0 0)
+			(symbol "DMP3013SFV_1_1"
+				(pin passive line
+					(at 2.54 -5.08 90)
 					(length 2.54)
-					(name "G"
+					(name "S"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -627,6 +627,7 @@
 				(pin passive line
 					(at 2.54 -5.08 90)
 					(length 2.54)
+					(hide yes)
 					(name "S"
 						(effects
 							(font
@@ -635,6 +636,43 @@
 						)
 					)
 					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 -5.08 90)
+					(length 2.54)
+					(hide yes)
+					(name "S"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 2.54)
+					(name "G"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -652,7 +690,7 @@
 							)
 						)
 					)
-					(number "3"
+					(number "5"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -805,7 +843,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Transistor_FET:AO3400A"
+		(symbol "Transistor_FET:BSS138"
 			(pin_names
 				(offset 0)
 				(hide yes)
@@ -826,7 +864,7 @@
 					(justify left)
 				)
 			)
-			(property "Value" "AO3400A"
+			(property "Value" "BSS138"
 				(at 5.08 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -850,7 +888,7 @@
 					(justify left)
 				)
 			)
-			(property "Datasheet" "http://www.aosmd.com/pdfs/datasheet/AO3400A.pdf"
+			(property "Datasheet" "https://www.onsemi.com/pub/Collateral/BSS138-D.PDF"
 				(at 5.08 -3.81 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -862,7 +900,7 @@
 					(justify left)
 				)
 			)
-			(property "Description" "30V Vds, 5.7A Id, N-Channel MOSFET, SOT-23"
+			(property "Description" "50V Vds, 0.22A Id, N-Channel MOSFET, SOT-23"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -895,7 +933,7 @@
 					)
 				)
 			)
-			(symbol "AO3400A_0_1"
+			(symbol "BSS138_0_1"
 				(polyline
 					(pts
 						(xy 0.254 1.905)
@@ -1080,7 +1118,7 @@
 					)
 				)
 			)
-			(symbol "AO3400A_1_1"
+			(symbol "BSS138_1_1"
 				(pin input line
 					(at -5.08 0 0)
 					(length 2.54)
@@ -4045,7 +4083,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Transistor_FET:AO3401A")
+		(lib_id "Transistor_FET:DMP3013SFV")
 		(at 67.31 35.56 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -4062,7 +4100,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "AO3401A"
+		(property "Value" "AON7421"
 			(at 64.27 29.066 0)
 			(effects
 				(font
@@ -4071,7 +4109,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+		(property "Footprint" "Package_SON:VSON-8_3.3x3.3mm_P0.65mm_NexFET"
 			(at 67.31 35.56 0)
 			(hide yes)
 			(effects
@@ -4080,7 +4118,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.aosmd.com/pdfs/datasheet/AO3401A.pdf"
+		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/DMP3013SFV.pdf"
 			(at 67.31 35.56 0)
 			(hide yes)
 			(effects
@@ -4089,7 +4127,7 @@
 				)
 			)
 		)
-		(property "Description" "-4.0A Id, -30V Vds, P-Channel MOSFET, SOT-23"
+		(property "Description" "-12A Id, -30V Vds, P-Channel Power MOSFET, 9.5mOhm Ron, 33.7nC Qg (typ), PowerDI3333-8"
 			(at 67.31 35.56 0)
 			(hide yes)
 			(effects
@@ -4098,7 +4136,7 @@
 				)
 			)
 		)
-		(property "MPN" "AO3401A"
+		(property "MPN" "AON7421"
 			(at 67.31 35.56 0)
 			(hide yes)
 			(effects
@@ -4116,7 +4154,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C15127"
+		(property "LCSC" "C115842"
 			(at 67.31 35.56 0)
 			(hide yes)
 			(effects
@@ -4133,6 +4171,12 @@
 		)
 		(pin "3"
 			(uuid "64ecd483-77b4-58f8-8999-fcfcab17b2f3")
+		)
+		(pin "4"
+			(uuid "1e460ba1-91f1-5033-bfb3-283ad5795336")
+		)
+		(pin "5"
+			(uuid "af600800-2aa6-5172-9742-a9d46b87d5e0")
 		)
 		(instances
 			(project "pocket-robot"
@@ -4299,7 +4343,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Transistor_FET:AO3400A")
+		(lib_id "Transistor_FET:BSS138")
 		(at 100.33 40.64 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -4316,7 +4360,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "AO3400A"
+		(property "Value" "BSS138"
 			(at 97.29 34.146 0)
 			(effects
 				(font
@@ -4334,7 +4378,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.aosmd.com/pdfs/datasheet/AO3400A.pdf"
+		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/BSS138-D.PDF"
 			(at 100.33 40.64 0)
 			(hide yes)
 			(effects
@@ -4343,7 +4387,7 @@
 				)
 			)
 		)
-		(property "Description" "30V Vds, 5.7A Id, N-Channel MOSFET, SOT-23"
+		(property "Description" "50V Vds, 0.22A Id, N-Channel MOSFET, SOT-23"
 			(at 100.33 40.64 0)
 			(hide yes)
 			(effects
@@ -4352,7 +4396,7 @@
 				)
 			)
 		)
-		(property "MPN" "AO3400A"
+		(property "MPN" "BSS138"
 			(at 100.33 40.64 0)
 			(hide yes)
 			(effects
@@ -4361,7 +4405,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "AOS"
+		(property "Manufacturer" "onsemi"
 			(at 100.33 40.64 0)
 			(hide yes)
 			(effects
@@ -4370,7 +4414,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C20917"
+		(property "LCSC" "C52895"
 			(at 100.33 40.64 0)
 			(hide yes)
 			(effects
@@ -5042,7 +5086,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "1M"
+		(property "Value" "470k"
 			(at 69.51 72.42 0)
 			(effects
 				(font
@@ -5078,7 +5122,7 @@
 				)
 			)
 		)
-		(property "MPN" "1M 1% 0603"
+		(property "MPN" "470k 1% 0603"
 			(at 67.31 71.12 0)
 			(hide yes)
 			(effects
@@ -5096,7 +5140,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C22935"
+		(property "LCSC" "C23178"
 			(at 67.31 71.12 0)
 			(hide yes)
 			(effects
@@ -5590,7 +5634,7 @@
 			)
 		)
 	)
-	(text "One Li-ion or LiPo cell with its own protection circuit. The board has no cut-off for a flat cell except\nthe firmware: stop below 3.2 V under load. A plug with exchanged wires does nothing. The diode keeps the\ncharger's BAT pin above -0.3 V then."
+	(text "One Li-ion or LiPo cell with its own protection circuit. The board has no cut-off for a flat cell except\nthe firmware: stop below 3.2 V under load. A plug with exchanged wires does nothing, also when the board\nis still charged. The diode keeps the charger's BAT pin above -0.3 V then."
 		(exclude_from_sim no)
 		(at 16.2212 89.82 0)
 		(effects
@@ -8349,7 +8393,7 @@
 	)
 	(rectangle
 		(start 11.43 110.49)
-		(end 109.22 152.4)
+		(end 120.65 152.4)
 		(stroke
 			(width 0.15)
 			(type dash)
@@ -8753,20 +8797,16 @@
 			)
 		)
 	)
-	(label "SW_OFF"
-		(at 93.98 121.92 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "26ae940e-bef4-5eda-a121-0af2536902c1")
+	(junction
+		(at 71.12 121.92)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "0be5aefb-4ac7-5838-95c1-9032e42fd180")
 	)
 	(wire
 		(pts
-			(xy 93.98 121.92)
-			(xy 96.52 121.92)
+			(xy 71.12 121.92)
+			(xy 82.55 121.92)
 		)
 		(stroke
 			(width 0)
@@ -8776,8 +8816,8 @@
 	)
 	(wire
 		(pts
-			(xy 96.52 121.92)
-			(xy 96.52 124.46)
+			(xy 82.55 121.92)
+			(xy 82.55 124.46)
 		)
 		(stroke
 			(width 0)
@@ -8786,16 +8826,16 @@
 		(uuid "a7d023d2-e4db-57f8-9a63-a4fad737bd1a")
 	)
 	(symbol
-		(lib_id "Device:R")
-		(at 96.52 128.27 0)
+		(lib_id "Device:C")
+		(at 82.55 128.27 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "4d327df8-d2a0-5a15-b8a7-7f3a29c5d823")
-		(property "Reference" "R502"
-			(at 98.72 126.97 0)
+		(uuid "a6dfd454-8ea3-5b50-a445-09bd5b190e19")
+		(property "Reference" "C501"
+			(at 84.75 126.97 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8803,8 +8843,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "1k"
-			(at 98.72 129.57 0)
+		(property "Value" "100n"
+			(at 84.75 129.57 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8812,8 +8852,8 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 96.52 128.27 0)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 82.55 128.27 0)
 			(hide yes)
 			(effects
 				(font
@@ -8822,7 +8862,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 96.52 128.27 0)
+			(at 82.55 128.27 0)
 			(hide yes)
 			(effects
 				(font
@@ -8830,8 +8870,8 @@
 				)
 			)
 		)
-		(property "Description" "Resistor"
-			(at 96.52 128.27 0)
+		(property "Description" "Unpolarized capacitor"
+			(at 82.55 128.27 0)
 			(hide yes)
 			(effects
 				(font
@@ -8839,8 +8879,8 @@
 				)
 			)
 		)
-		(property "MPN" "1k 1% 0603"
-			(at 96.52 128.27 0)
+		(property "MPN" "100n 50V 0603"
+			(at 82.55 128.27 0)
 			(hide yes)
 			(effects
 				(font
@@ -8849,7 +8889,191 @@
 			)
 		)
 		(property "Manufacturer" ""
-			(at 96.52 128.27 0)
+			(at 82.55 128.27 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C14663"
+			(at 82.55 128.27 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "3ac08e04-a38a-5651-bcdf-4c6dee82ec27")
+		)
+		(pin "2"
+			(uuid "ea8d8ad4-e351-52cc-8347-7936f4be79a8")
+		)
+		(instances
+			(project "pocket-robot"
+				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
+					(reference "C501")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 82.55 132.08 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "43c1cc91-2809-5f36-bf8c-9d8448f21bf8")
+		(property "Reference" "#PWR3162"
+			(at 82.55 132.08 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 82.55 136.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 82.55 132.08 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 82.55 132.08 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "03f4a41e-aceb-502e-ad0b-c98532f65acc")
+		)
+		(instances
+			(project "pocket-robot"
+				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
+					(reference "#PWR3162")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "SW_OFF"
+		(at 105.41 121.92 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "08359765-73fc-5a77-a1a3-7443700d7425")
+	)
+	(wire
+		(pts
+			(xy 105.41 121.92)
+			(xy 107.95 121.92)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9667d504-d4cf-5354-aad1-bcff802e7bd1")
+	)
+	(wire
+		(pts
+			(xy 107.95 121.92)
+			(xy 107.95 124.46)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6d940080-8014-5712-8468-d88d85fa7970")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 107.95 128.27 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "4d327df8-d2a0-5a15-b8a7-7f3a29c5d823")
+		(property "Reference" "R502"
+			(at 110.15 126.97 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "1k"
+			(at 110.15 129.57 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 107.95 128.27 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 107.95 128.27 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 107.95 128.27 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "1k 1% 0603"
+			(at 107.95 128.27 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" ""
+			(at 107.95 128.27 0)
 			(hide yes)
 			(effects
 				(font
@@ -8858,7 +9082,7 @@
 			)
 		)
 		(property "LCSC" "C21190"
-			(at 96.52 128.27 0)
+			(at 107.95 128.27 0)
 			(hide yes)
 			(effects
 				(font
@@ -8883,15 +9107,15 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 96.52 132.08 0)
+		(at 107.95 132.08 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "43c1cc91-2809-5f36-bf8c-9d8448f21bf8")
-		(property "Reference" "#PWR3162"
-			(at 96.52 132.08 0)
+		(uuid "486b674b-57e7-5573-965e-9063ec86c721")
+		(property "Reference" "#PWR3167"
+			(at 107.95 132.08 0)
 			(hide yes)
 			(effects
 				(font
@@ -8900,7 +9124,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 96.52 136.48 0)
+			(at 107.95 136.48 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8908,7 +9132,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 96.52 132.08 0)
+			(at 107.95 132.08 0)
 			(hide yes)
 			(effects
 				(font
@@ -8917,7 +9141,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 96.52 132.08 0)
+			(at 107.95 132.08 0)
 			(hide yes)
 			(effects
 				(font
@@ -8926,18 +9150,18 @@
 			)
 		)
 		(pin "1"
-			(uuid "03f4a41e-aceb-502e-ad0b-c98532f65acc")
+			(uuid "ff76141b-7288-55d9-bb6d-de107dd594fd")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#PWR3162")
+					(reference "#PWR3167")
 					(unit 1)
 				)
 			)
 		)
 	)
-	(text "Lever towards terminal 1 is ON. 1 M holds the converter off while the\nlever moves."
+	(text "Lever towards terminal 1 is ON. 1 M holds the converter off while the lever\nmoves."
 		(exclude_from_sim no)
 		(at 16.1196 141.89 0)
 		(effects
@@ -8946,7 +9170,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "f7d54d9a-cf05-51e9-80eb-c94795858751")
+		(uuid "6f62c1f6-359d-50e9-b401-66de48ec6223")
 	)
 	(text "3.3 V buck-boost, 0.65 A"
 		(exclude_from_sim no)
@@ -8958,7 +9182,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "54daae35-fd4e-5fdf-9674-d53942c8272c")
+		(uuid "42e35fce-c6da-550d-bea4-a8f7d7dcd001")
 	)
 	(rectangle
 		(start 11.43 160.02)
@@ -8971,7 +9195,7 @@
 		(fill
 			(type none)
 		)
-		(uuid "26603d32-8226-5a19-a316-97f9700c3071")
+		(uuid "610358ef-06b0-56d0-b0b3-80ddd95ef006")
 	)
 	(symbol
 		(lib_id "Regulator_Switching:TPS63001")
@@ -9105,7 +9329,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "f7d30ae5-b817-5153-bc1f-a2b76a1750d9")
+		(uuid "47223847-5b47-5887-b2c4-2aa079fca3b8")
 	)
 	(symbol
 		(lib_id "power:+3V3")
@@ -9115,8 +9339,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "4e7f55f0-a289-53d9-8160-f6798c04effe")
-		(property "Reference" "#PWR3168"
+		(uuid "9c3a118d-9eba-53b7-ba50-2402536d1d97")
+		(property "Reference" "#PWR3173"
 			(at 53.34 172.72 0)
 			(hide yes)
 			(effects
@@ -9153,12 +9377,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "308ccb92-e4c1-5f2b-9756-9cf1fe4e4432")
+			(uuid "3a61c229-ebe1-5849-a3e7-b25d058f83ae")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#PWR3168")
+					(reference "#PWR3173")
 					(unit 1)
 				)
 			)
@@ -9173,7 +9397,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "0d8a59b1-8265-5f84-a436-27b783fadaf3")
+		(uuid "72e507f8-a55a-535d-a403-f6c97a3191ee")
 	)
 	(label "BB_L2"
 		(at 25.4 193.04 180)
@@ -9183,7 +9407,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "b2f206ee-3208-520b-831e-53813663d1db")
+		(uuid "2f356a86-0336-5f02-90e4-d224a7ef1ee4")
 	)
 	(wire
 		(pts
@@ -9194,7 +9418,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "47223847-5b47-5887-b2c4-2aa079fca3b8")
+		(uuid "ea6417f3-6707-5466-a915-6ac1905d062b")
 	)
 	(label "BB_L1"
 		(at 25.4 182.88 180)
@@ -9204,7 +9428,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "06c74af7-d890-5cee-8798-3b3dd8852f59")
+		(uuid "febd6e35-ef81-56b1-beb7-a2bececc658e")
 	)
 	(wire
 		(pts
@@ -9215,7 +9439,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "abeac8f9-6617-5c54-ba27-6707ddb03730")
+		(uuid "5c57994c-8cf7-5f31-81ff-a665f1ab6105")
 	)
 	(symbol
 		(lib_id "power:VCC")
@@ -9225,8 +9449,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "d5e25feb-1c29-59a2-9cec-1ff26a6c4569")
-		(property "Reference" "#PWR3175"
+		(uuid "bb78af2c-8072-5bfd-bed1-48bd0fc23b27")
+		(property "Reference" "#PWR3180"
 			(at 27.94 172.72 0)
 			(hide yes)
 			(effects
@@ -9263,12 +9487,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "70de9cbd-15dd-5dc4-b3ca-2dee3a311ee4")
+			(uuid "bcfe010b-c80c-577c-90b7-c76c6d7bbb22")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#PWR3175")
+					(reference "#PWR3180")
 					(unit 1)
 				)
 			)
@@ -9283,7 +9507,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "ea6417f3-6707-5466-a915-6ac1905d062b")
+		(uuid "0199cc25-5067-5758-8757-73ffb2f7d418")
 	)
 	(label "PWR_ON"
 		(at 25.4 177.8 180)
@@ -9293,7 +9517,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "febd6e35-ef81-56b1-beb7-a2bececc658e")
+		(uuid "ba3c7a04-18ca-5a03-878f-cbce22140089")
 	)
 	(wire
 		(pts
@@ -9304,7 +9528,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "5c57994c-8cf7-5f31-81ff-a665f1ab6105")
+		(uuid "04814828-9fcc-53e8-bde1-f29a18c365cb")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -9314,8 +9538,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "bb78af2c-8072-5bfd-bed1-48bd0fc23b27")
-		(property "Reference" "#PWR3180"
+		(uuid "8f79fc0d-62a8-5900-ae8d-1c4c21a4bbab")
+		(property "Reference" "#PWR3185"
 			(at 27.94 180.34 0)
 			(hide yes)
 			(effects
@@ -9352,12 +9576,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "bcfe010b-c80c-577c-90b7-c76c6d7bbb22")
+			(uuid "c76b2c3f-dbc8-5031-9042-67a426e8bda2")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#PWR3180")
+					(reference "#PWR3185")
 					(unit 1)
 				)
 			)
@@ -9372,7 +9596,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "0199cc25-5067-5758-8757-73ffb2f7d418")
+		(uuid "392ed90c-a480-531b-89c5-255909cd284a")
 	)
 	(label "BB_VINA"
 		(at 25.4 175.26 180)
@@ -9382,7 +9606,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "ba3c7a04-18ca-5a03-878f-cbce22140089")
+		(uuid "4113501e-0579-5ad0-bace-b0809fdadeaf")
 	)
 	(wire
 		(pts
@@ -9393,7 +9617,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "04814828-9fcc-53e8-bde1-f29a18c365cb")
+		(uuid "ca533f97-2c1f-56d0-abdd-2326588edbcb")
 	)
 	(symbol
 		(lib_id "power:+3V3")
@@ -9403,8 +9627,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "8f79fc0d-62a8-5900-ae8d-1c4c21a4bbab")
-		(property "Reference" "#PWR3185"
+		(uuid "11cd0619-31ce-5082-b5f1-46539e2c2622")
+		(property "Reference" "#PWR3190"
 			(at 53.34 180.34 0)
 			(hide yes)
 			(effects
@@ -9441,12 +9665,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "c76b2c3f-dbc8-5031-9042-67a426e8bda2")
+			(uuid "129d6fde-90d8-561b-abdc-1242d85290e2")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#PWR3185")
+					(reference "#PWR3190")
 					(unit 1)
 				)
 			)
@@ -9461,13 +9685,13 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "392ed90c-a480-531b-89c5-255909cd284a")
+		(uuid "406c5fc4-3ca1-5532-b1c2-d54931a34c0d")
 	)
 	(junction
 		(at 38.1 200.66)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "c93e59da-ee64-5acc-8fad-b152cea96913")
+		(uuid "6e6557ca-a901-560a-a8dc-186b02c57792")
 	)
 	(wire
 		(pts
@@ -9478,7 +9702,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "ca533f97-2c1f-56d0-abdd-2326588edbcb")
+		(uuid "8fb3287f-f168-593e-9de6-87fd2aae38b5")
 	)
 	(wire
 		(pts
@@ -9489,7 +9713,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "bad18809-ad3e-5db5-825d-41b172d3f450")
+		(uuid "0f9628fd-0d0d-59ba-bfef-07d493ef2551")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -9499,8 +9723,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "30e6de6a-1bfc-5c86-999c-357f77a6d68e")
-		(property "Reference" "#PWR3191"
+		(uuid "752c667c-df2d-570b-9c5b-ec863e8104ab")
+		(property "Reference" "#PWR3196"
 			(at 38.1 200.66 0)
 			(hide yes)
 			(effects
@@ -9536,12 +9760,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "fe16b797-b960-5084-a0ba-8060bd55f387")
+			(uuid "2b61f80f-d331-5d26-9e85-79663d2f4386")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#PWR3191")
+					(reference "#PWR3196")
 					(unit 1)
 				)
 			)
@@ -9555,7 +9779,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "6e16ac36-52f9-5616-b150-1a4765c96612")
+		(uuid "b1491d61-84eb-51fa-9c92-e663412a9b4f")
 	)
 	(symbol
 		(lib_id "Device:L")
@@ -9660,7 +9884,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "8fb3287f-f168-593e-9de6-87fd2aae38b5")
+		(uuid "451679a0-3160-5c8a-8391-fb645df2efc7")
 	)
 	(label "BB_L2"
 		(at 86.36 175.26 0)
@@ -9670,7 +9894,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "92f7bf94-236a-5e2b-ac50-640755cd0edb")
+		(uuid "16eedbda-3a66-5ae3-a2a9-6eee63a35d5f")
 	)
 	(label "BB_VINA"
 		(at 110.49 186.69 180)
@@ -9680,7 +9904,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "8802598e-b14e-5c6b-b5f5-eaa63bb71921")
+		(uuid "51970e15-b92e-50d9-ba37-2b0f5b7041c9")
 	)
 	(wire
 		(pts
@@ -9691,7 +9915,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "f7a944a4-8a28-5c88-bd7b-58f98d92332e")
+		(uuid "25deaf4b-f65a-587c-b572-2a1546afa270")
 	)
 	(wire
 		(pts
@@ -9702,7 +9926,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "ab27a59d-ccb4-5d92-8782-98c9a39b8509")
+		(uuid "083cb390-fcf0-5292-b929-d4cd1414cab2")
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -9808,8 +10032,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "d40f6e3c-15c6-5f0b-9f8e-26f0194e3ccb")
-		(property "Reference" "#PWR3199"
+		(uuid "da794a93-9acb-5ade-9369-4ea03fb8ee15")
+		(property "Reference" "#PWR3204"
 			(at 113.03 176.53 0)
 			(hide yes)
 			(effects
@@ -9845,12 +10069,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "1452c6e2-b4c3-5a77-a8ea-c5c90f5e58ba")
+			(uuid "941935b5-17fa-5b40-9f2a-746adbb48f05")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#PWR3199")
+					(reference "#PWR3204")
 					(unit 1)
 				)
 			)
@@ -9865,7 +10089,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "ce33e76c-3716-5f0d-bd95-4ddef387ab98")
+		(uuid "4dcf733a-71cd-5a62-a98c-47a472e87cd2")
 	)
 	(symbol
 		(lib_id "Device:C")
@@ -9971,8 +10195,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "8fca657d-1c84-5116-996a-64706189252c")
-		(property "Reference" "#PWR3202"
+		(uuid "5cab4176-7ecf-5230-a8e6-5d1f34266eb0")
+		(property "Reference" "#PWR3207"
 			(at 113.03 196.85 0)
 			(hide yes)
 			(effects
@@ -10008,12 +10232,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "eec8b31c-398f-53b7-9ea3-8d42d8c3feaa")
+			(uuid "b4fb5860-7e25-5d7b-97a8-504a4994fbd9")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#PWR3202")
+					(reference "#PWR3207")
 					(unit 1)
 				)
 			)
@@ -10023,7 +10247,7 @@
 		(at 113.03 186.69)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "3a70d5f0-0331-5e75-a407-5e9cecb57896")
+		(uuid "f7c4106b-5293-5aee-9d79-9c248a2807ba")
 	)
 	(wire
 		(pts
@@ -10034,7 +10258,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "eaaa8a5d-7d4b-52f7-a943-f12c223d8bbe")
+		(uuid "bf947e02-cfaf-55ae-b235-f18fbc0d64aa")
 	)
 	(symbol
 		(lib_id "Device:C")
@@ -10141,7 +10365,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "4dcf733a-71cd-5a62-a98c-47a472e87cd2")
+		(uuid "aabecabe-6a48-5a26-91f4-c46d1070968c")
 	)
 	(wire
 		(pts
@@ -10152,7 +10376,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "d9d65a3d-c793-514d-99f7-a226bdb2e832")
+		(uuid "f0723efb-b0fe-5ceb-b9a8-0e6038fb0fda")
 	)
 	(symbol
 		(lib_id "power:VCC")
@@ -10162,8 +10386,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "445f2704-e85c-500b-9c3b-aa0fdc8a0c11")
-		(property "Reference" "#PWR3208"
+		(uuid "1134c82f-ba2a-571f-9ab5-04a8f9a9f387")
+		(property "Reference" "#PWR3213"
 			(at 130.81 176.53 0)
 			(hide yes)
 			(effects
@@ -10199,12 +10423,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "eedee007-6630-5d28-be96-5c1293efba1e")
+			(uuid "49c30d49-9e43-5020-bd25-f798b27ee22a")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#PWR3208")
+					(reference "#PWR3213")
 					(unit 1)
 				)
 			)
@@ -10218,8 +10442,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "434c58f3-8636-55e4-815a-dd9d016d6dbe")
-		(property "Reference" "#PWR3210"
+		(uuid "d7be2f68-e5a1-5090-a126-604b55d37928")
+		(property "Reference" "#PWR3215"
 			(at 130.81 190.5 0)
 			(hide yes)
 			(effects
@@ -10255,12 +10479,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "a747bed2-f55f-54d8-8db3-e61fb75b07e5")
+			(uuid "20f3e42d-3e48-547b-b6c1-8352a63ed2a4")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#PWR3210")
+					(reference "#PWR3215")
 					(unit 1)
 				)
 			)
@@ -10275,7 +10499,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "f0723efb-b0fe-5ceb-b9a8-0e6038fb0fda")
+		(uuid "b1cd701c-e0cb-52c9-9655-488845166fdd")
 	)
 	(symbol
 		(lib_id "Device:C")
@@ -10382,7 +10606,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "32ab5312-f923-50b0-a5e5-cd15f78a5ae2")
+		(uuid "ee304568-61ab-51e3-931c-20df634e0acb")
 	)
 	(wire
 		(pts
@@ -10393,7 +10617,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "e117175b-a7a4-5135-962e-c2fe177c7c90")
+		(uuid "8220d432-fcb8-58a2-bdce-d6021a2d0f5e")
 	)
 	(symbol
 		(lib_id "Device:C")
@@ -10500,7 +10724,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "d950a41b-4709-577b-aed8-e65615db7e55")
+		(uuid "bbebe8da-b73a-5297-bc78-d0e0114bbbd1")
 	)
 	(wire
 		(pts
@@ -10511,7 +10735,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "0594cf95-36e3-59e8-9ee9-348cb01f540b")
+		(uuid "c6d0bb5a-7430-54b5-b732-afddac98379b")
 	)
 	(wire
 		(pts
@@ -10522,7 +10746,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "b1cd701c-e0cb-52c9-9655-488845166fdd")
+		(uuid "759df099-2862-5882-811c-845449dedca7")
 	)
 	(wire
 		(pts
@@ -10533,7 +10757,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "ee304568-61ab-51e3-931c-20df634e0acb")
+		(uuid "946aa436-669e-56b7-99b0-278bdf84dac1")
 	)
 	(symbol
 		(lib_id "power:+3V3")
@@ -10543,8 +10767,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "0ef2e16b-4b5a-5e40-baec-a4972126c068")
-		(property "Reference" "#PWR3219"
+		(uuid "7ff7d79f-d931-57fe-b1db-959ae8662c8c")
+		(property "Reference" "#PWR3224"
 			(at 19.05 218.44 0)
 			(hide yes)
 			(effects
@@ -10580,12 +10804,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "4dd68bae-c428-5550-8302-e1affc9ac46b")
+			(uuid "f18f1e60-6e67-591e-9c9d-4f35c7e9299a")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#PWR3219")
+					(reference "#PWR3224")
 					(unit 1)
 				)
 			)
@@ -10599,8 +10823,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "1a4101ba-31f2-539a-ae1f-53222f6bfd93")
-		(property "Reference" "#PWR3221"
+		(uuid "3684ea37-7ec0-527b-8049-31b5243a2d84")
+		(property "Reference" "#PWR3226"
 			(at 19.05 232.41 0)
 			(hide yes)
 			(effects
@@ -10636,12 +10860,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "a2bd82b8-43bd-51f3-8af5-8d9d423684f1")
+			(uuid "f3230161-64a6-52c0-afc1-665632f7a8e3")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#PWR3221")
+					(reference "#PWR3226")
 					(unit 1)
 				)
 			)
@@ -10651,13 +10875,13 @@
 		(at 19.05 219.71)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "d0586066-4df7-5484-b1e8-715f899475be")
+		(uuid "e58d7e2f-882a-5239-8a6e-781d48213df3")
 	)
 	(junction
 		(at 19.05 232.41)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "b40e138e-4917-57cb-815b-ba1d68580517")
+		(uuid "3190f2ef-d54d-514e-816b-9300ebb6aa7a")
 	)
 	(text "Off means off: the converter disconnects its output, so nothing reaches the processor."
 		(exclude_from_sim no)
@@ -10668,7 +10892,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "2c413acc-a536-535c-8179-60363acd5602")
+		(uuid "c9fb24a9-8e2b-51c3-bd5f-977a151e79ee")
 	)
 	(text "Battery measurement"
 		(exclude_from_sim no)
@@ -10680,7 +10904,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "18e3195c-cf51-59d6-bf7d-d1ba510c7faa")
+		(uuid "04f60522-806d-5263-8211-7d3a7b9b6e0c")
 	)
 	(rectangle
 		(start 151.13 162.56)
@@ -10693,7 +10917,7 @@
 		(fill
 			(type none)
 		)
-		(uuid "e3bfa467-7e7d-587b-96bb-486f6fae1eba")
+		(uuid "1623d0cb-16cd-5e12-b5ab-547b5cd7ebbb")
 	)
 	(symbol
 		(lib_id "Diode:BAT54S")
@@ -10803,7 +11027,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "c30a5055-16b6-5b97-b86d-535ea0ac7e6e")
+		(uuid "5c4c6e46-ef82-5a94-a48c-51bbd7800fe2")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -10813,8 +11037,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "1114452d-184a-5a1f-8dc9-49279fea364b")
-		(property "Reference" "#PWR3229"
+		(uuid "66e13777-f83d-56a0-9104-da0880a04abb")
+		(property "Reference" "#PWR3234"
 			(at 163.83 173.99 0)
 			(hide yes)
 			(effects
@@ -10851,12 +11075,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "74bcb722-0067-5d19-a619-e7aeff9fec0d")
+			(uuid "ec6f19b0-bdca-5dff-89a4-8cbcde41c19f")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#PWR3229")
+					(reference "#PWR3234")
 					(unit 1)
 				)
 			)
@@ -10871,7 +11095,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "0b7def10-5b3e-5b6f-8696-eddbc85f5a76")
+		(uuid "3559e85f-f4e5-539e-827d-5ca78915c614")
 	)
 	(symbol
 		(lib_id "power:+3V3")
@@ -10881,8 +11105,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "6c91ff18-e254-5b0e-9544-a9ef06c1a484")
-		(property "Reference" "#PWR3232"
+		(uuid "02444e06-5721-524e-870a-cecedb254e22")
+		(property "Reference" "#PWR3237"
 			(at 184.15 173.99 0)
 			(hide yes)
 			(effects
@@ -10919,12 +11143,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "ed7d5e80-22fd-5644-a32f-ab2f15365f66")
+			(uuid "9284fc62-b5bd-50b2-81ef-a4876c3b0119")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#PWR3232")
+					(reference "#PWR3237")
 					(unit 1)
 				)
 			)
@@ -10939,7 +11163,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "89198358-c99a-5e17-89c2-32ddf6638e67")
+		(uuid "016aefd7-ac97-5f1b-b1dc-0b5284387823")
 	)
 	(global_label "VCELL_SENSE"
 		(shape bidirectional)
@@ -10951,7 +11175,7 @@
 			)
 			(justify right)
 		)
-		(uuid "dc00cf6e-eec7-5c85-bd31-abf421f46138")
+		(uuid "3fc0a427-1ad3-5176-b7b6-624ee1432dd7")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 173.99 181.61 0)
 			(hide yes)
@@ -10970,7 +11194,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "14593231-0a11-5ec5-b81f-d3e52ae3f8ed")
+		(uuid "7b002b12-4894-5c23-b8c4-92b61d5d8f44")
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -11075,7 +11299,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "c32e0c65-ba94-5152-b9e3-6068696aefae")
+		(uuid "d67b36a6-9bcb-576e-9d5a-41e6bf5e4507")
 	)
 	(wire
 		(pts
@@ -11086,7 +11310,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "501464c9-ace6-5084-bf67-dc5c45b5e1b5")
+		(uuid "c00eac56-555e-5482-9811-43fdb3abdb41")
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -11192,8 +11416,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "f392efc7-b7f7-5965-9f28-d25fde61401b")
-		(property "Reference" "#PWR3239"
+		(uuid "64365f64-8d5c-5a94-ac29-577a23be48ce")
+		(property "Reference" "#PWR3244"
 			(at 218.44 187.96 0)
 			(hide yes)
 			(effects
@@ -11229,12 +11453,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "ee22d874-6ee1-50e8-9294-8121d75b99dd")
+			(uuid "026e7302-1b79-5f8c-8e5b-f6fcccd9df5b")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#PWR3239")
+					(reference "#PWR3244")
 					(unit 1)
 				)
 			)
@@ -11244,7 +11468,7 @@
 		(at 218.44 177.8)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "3d549e86-be3f-5a53-b947-774e163dc6d8")
+		(uuid "c21be617-8772-5489-80da-913c4b17f81b")
 	)
 	(wire
 		(pts
@@ -11255,7 +11479,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "d67b36a6-9bcb-576e-9d5a-41e6bf5e4507")
+		(uuid "abe289fa-b32e-5d3b-937a-6adce67e759c")
 	)
 	(wire
 		(pts
@@ -11266,7 +11490,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "c00eac56-555e-5482-9811-43fdb3abdb41")
+		(uuid "a3831331-760f-5c75-ab05-a5667e472cdf")
 	)
 	(symbol
 		(lib_id "Device:C")
@@ -11372,8 +11596,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "64365f64-8d5c-5a94-ac29-577a23be48ce")
-		(property "Reference" "#PWR3244"
+		(uuid "91a0430e-9058-57bb-b276-502410dd13bd")
+		(property "Reference" "#PWR3249"
 			(at 229.87 187.96 0)
 			(hide yes)
 			(effects
@@ -11409,12 +11633,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "026e7302-1b79-5f8c-8e5b-f6fcccd9df5b")
+			(uuid "f2021178-ab14-571c-b08a-72ded2c58b90")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#PWR3244")
+					(reference "#PWR3249")
 					(unit 1)
 				)
 			)
@@ -11430,7 +11654,7 @@
 			)
 			(justify left)
 		)
-		(uuid "39f60629-991f-5fd8-965e-b6ff00142295")
+		(uuid "0394995a-5fe9-5838-a3db-2775bfec9113")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 229.87 177.8 0)
 			(hide yes)
@@ -11450,7 +11674,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "2f72c537-4563-5551-bc90-d653651939d8")
+		(uuid "02a35fa4-fec7-56c1-ab70-9a67d88cce54")
 	)
 	(text "Test points"
 		(exclude_from_sim no)
@@ -11462,7 +11686,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "dfc76ae5-45f3-5f34-a8b5-1c588abb3e8d")
+		(uuid "43d9e1d8-03e1-57a9-b104-d0c2703ec82f")
 	)
 	(rectangle
 		(start 322.58 11.43)
@@ -11475,7 +11699,7 @@
 		(fill
 			(type none)
 		)
-		(uuid "45af859c-efc5-5ec2-a998-bc488595cf65")
+		(uuid "439ab467-402c-5033-8392-ee182f162962")
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
@@ -11579,7 +11803,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "eef0ce82-b284-57c3-85ce-52db593c9752")
+		(uuid "f59854d8-674b-5633-84f8-8c1357897266")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -11589,8 +11813,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "1286334a-f87f-55ec-8c4c-d07ecef3ef13")
-		(property "Reference" "#PWR3251"
+		(uuid "fc30b33e-872d-50b3-9858-f0a26f02015a")
+		(property "Reference" "#PWR3256"
 			(at 328.93 27.94 0)
 			(hide yes)
 			(effects
@@ -11626,12 +11850,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "13f7f99d-6398-5c3f-a6ff-a8f2eb8dd6fa")
+			(uuid "4e7e7f02-99ac-55cc-ae27-c41aba4f63d7")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#PWR3251")
+					(reference "#PWR3256")
 					(unit 1)
 				)
 			)
@@ -11739,7 +11963,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "a17199ba-c6a3-5c25-9da1-272eeae87f44")
+		(uuid "dce98af1-caab-59dd-a970-ea838ac26731")
 	)
 	(symbol
 		(lib_id "power:VCC")
@@ -11749,8 +11973,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "8ce6eede-b2fc-56ed-a218-1f03f2073cf7")
-		(property "Reference" "#PWR3254"
+		(uuid "632690cc-ece5-53ed-a12b-424825325033")
+		(property "Reference" "#PWR3259"
 			(at 341.63 27.94 0)
 			(hide yes)
 			(effects
@@ -11786,12 +12010,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "e0c2a16b-e086-5d12-92eb-5187235df423")
+			(uuid "85cb2e9b-c7ae-58ab-8e72-44a73c5ef5c7")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#PWR3254")
+					(reference "#PWR3259")
 					(unit 1)
 				)
 			)
@@ -11899,7 +12123,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "92f2ad6a-e603-564c-ab94-098867681fcc")
+		(uuid "7e215759-f99f-5472-bc82-619d449cee7b")
 	)
 	(symbol
 		(lib_id "power:VCC")
@@ -11909,8 +12133,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "7eb9de09-0ace-5989-92e4-96102f4988b5")
-		(property "Reference" "#PWR3257"
+		(uuid "41bed5ae-895e-54a5-a394-3b6efa273884")
+		(property "Reference" "#PWR3262"
 			(at 353.06 27.94 0)
 			(hide yes)
 			(effects
@@ -11946,12 +12170,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "491708cc-8e52-52d9-b4fe-42bdf0410b7d")
+			(uuid "05d4c80a-46ac-5c11-9936-4850d6cb9ada")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#PWR3257")
+					(reference "#PWR3262")
 					(unit 1)
 				)
 			)
@@ -12059,7 +12283,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "d6328777-cf92-56dd-af2e-40878fd8ccc6")
+		(uuid "16afe483-9ae8-5705-85b2-c93ba237aacb")
 	)
 	(symbol
 		(lib_id "power:+3V3")
@@ -12069,8 +12293,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "60dd119e-8ee2-537d-b1c7-7abb94c6864b")
-		(property "Reference" "#PWR3260"
+		(uuid "9139e5d0-5c45-56f3-8477-94b0b9d85599")
+		(property "Reference" "#PWR3265"
 			(at 365.76 27.94 0)
 			(hide yes)
 			(effects
@@ -12106,12 +12330,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "79fe2ea9-cd4b-5854-bcf8-3ebfdf5eaad0")
+			(uuid "ec81e00f-bc27-5d25-966f-a774a823e71c")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#PWR3260")
+					(reference "#PWR3265")
 					(unit 1)
 				)
 			)
@@ -12126,7 +12350,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "b18c74c0-cdf5-5919-a20b-57f1300ac71e")
+		(uuid "d8e3c981-b483-56ee-9742-1ec56d0c56f1")
 	)
 	(symbol
 		(lib_id "power:VCC")
@@ -12136,8 +12360,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "b379e69a-ef67-5727-808f-d07d31f4143c")
-		(property "Reference" "#PWR3263"
+		(uuid "cf9c00a4-4674-592e-9034-2a48d9497790")
+		(property "Reference" "#PWR3268"
 			(at 19.05 269.24 0)
 			(hide yes)
 			(effects
@@ -12173,12 +12397,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "5610d910-61b4-53e9-9bb9-065d6e0c67a6")
+			(uuid "584ad2a9-4df2-5e66-9d48-d07c38c415ad")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#PWR3263")
+					(reference "#PWR3268")
 					(unit 1)
 				)
 			)
@@ -12192,8 +12416,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "9139e5d0-5c45-56f3-8477-94b0b9d85599")
-		(property "Reference" "#FLG3265"
+		(uuid "485ed092-6b9d-5635-a61b-2ae6b4ca55d9")
+		(property "Reference" "#FLG3270"
 			(at 30.48 269.24 0)
 			(hide yes)
 			(effects
@@ -12229,12 +12453,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "ec81e00f-bc27-5d25-966f-a774a823e71c")
+			(uuid "c8be000c-c6a2-5693-88e6-0550a03d33b8")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#FLG3265")
+					(reference "#FLG3270")
 					(unit 1)
 				)
 			)
@@ -12249,7 +12473,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "d8e3c981-b483-56ee-9742-1ec56d0c56f1")
+		(uuid "44c816fe-cb60-5374-aa9f-d990263382fa")
 	)
 	(symbol
 		(lib_id "power:VBUS")
@@ -12259,8 +12483,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "cf9c00a4-4674-592e-9034-2a48d9497790")
-		(property "Reference" "#PWR3268"
+		(uuid "71f79922-2512-528f-8bca-f34ab837b69a")
+		(property "Reference" "#PWR3273"
 			(at 46.99 269.24 0)
 			(hide yes)
 			(effects
@@ -12296,12 +12520,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "584ad2a9-4df2-5e66-9d48-d07c38c415ad")
+			(uuid "5cfc5276-0a8c-5010-897b-08e5f42816b3")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#PWR3268")
+					(reference "#PWR3273")
 					(unit 1)
 				)
 			)
@@ -12315,8 +12539,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "485ed092-6b9d-5635-a61b-2ae6b4ca55d9")
-		(property "Reference" "#FLG3270"
+		(uuid "673b5844-0e89-5673-9563-09797c9d831d")
+		(property "Reference" "#FLG3275"
 			(at 58.42 269.24 0)
 			(hide yes)
 			(effects
@@ -12352,12 +12576,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "c8be000c-c6a2-5693-88e6-0550a03d33b8")
+			(uuid "a599e4d5-2c95-56c1-87eb-67dfe0c46ca5")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#FLG3270")
+					(reference "#FLG3275")
 					(unit 1)
 				)
 			)
@@ -12372,7 +12596,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "44c816fe-cb60-5374-aa9f-d990263382fa")
+		(uuid "f6e1af05-9490-5420-a655-5e2db44515b3")
 	)
 	(label "BB_VINA"
 		(at 74.93 269.24 180)
@@ -12382,7 +12606,7 @@
 			)
 			(justify right)
 		)
-		(uuid "3479646f-9a42-57dd-806b-965456c396af")
+		(uuid "a35a11b4-9efd-5a8d-a9bc-53d94ae09ab3")
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
@@ -12392,8 +12616,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "4e94d9e3-5edf-53ef-9a6d-6cc3a325baa6")
-		(property "Reference" "#FLG3274"
+		(uuid "15fdf19e-cbba-5bc4-ae05-b1f162ed32a1")
+		(property "Reference" "#FLG3279"
 			(at 86.36 269.24 0)
 			(hide yes)
 			(effects
@@ -12429,12 +12653,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "06ded8e8-d3c8-5b4d-ae75-3dc26f9a19eb")
+			(uuid "52ee573c-67bf-511b-8181-2b8adf27897d")
 		)
 		(instances
 			(project "pocket-robot"
 				(path "/919c2292-c20c-5471-8ef5-7f8aeabaf3af/1f4065f1-08ec-580d-b431-776fc0bd33e4"
-					(reference "#FLG3274")
+					(reference "#FLG3279")
 					(unit 1)
 				)
 			)

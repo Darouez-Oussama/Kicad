@@ -42,7 +42,7 @@ files, and runs `boardc`. Without Claude: `boardc new boards/mine`, edit, `board
 | [esp32s3-rs485](examples/esp32s3-rs485) | ESP32-S3, RS-485, Qwiic, USB-C, 9-14.5 V or USB | 52 | 2 | 20 lines | 99 of 99 | 12 |
 | [rp2040-can](examples/rp2040-can) | RP2040, CAN, USB-C | 53 | 4 | 15 lines | 84 of 84 | 13 |
 | [stm32g4-sensor](examples/stm32g4-sensor) | STM32G431, four 0-10 V inputs, CAN, Qwiic | 69 | 2 | 16 lines | 100 of 100 | 11 |
-| [pocket-robot](examples/pocket-robot) | ESP32-S3, one Li-ion cell with USB-C charging, two motors with encoders, motion sensor | 88 | 4 | 42 lines | 163 of 163 | 5 |
+| [pocket-robot](examples/pocket-robot) | ESP32-S3, one Li-ion cell with USB-C charging, two motors with encoders, motion sensor | 89 | 4 | 44 lines | 163 of 163 | 7 |
 <!-- /TABLE -->
 
 One check warns, and it stays visible: **diffdrive-eth** charges 51 uC when USB is plugged in where a port allows 50, by an estimate no better than 10 %, so the first board gets

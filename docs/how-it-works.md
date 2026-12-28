@@ -96,11 +96,18 @@ JLCPCB's pads over the footprints. A placement then gets a heat map before it is
 **One check, and only of what is new.** Every block has a fingerprint of its parts, values and wiring. What an independent reviewer has passed once is not checked again, on this board or on the
 next. The reviewer gets the new blocks and how they are connected, and has to find a planted fault, so that "looks good" does not count.
 
-**What it is worth, measured on one board.** [`pocket-robot`](../examples/pocket-robot) was the first board made this way: a battery, a charger, a buck-boost converter and motors, all new to the tool.
-Three small checks of its circuit found one fault that mattered and several untidy things. Then two new reviewers got the finished board. Both found their planted faults, and neither found
-anything serious. Both saw that two cooling pads had no vias, which is now a check. One of them listed as unverified whether the power switch opens before it closes. Its datasheet does not say, so
-the bench now assumes the worst, and there it blew the battery fuse. That was a fault nobody had graded, and it is fixed. The layout was not done once, as intended, but in several rounds: heat,
-the edge of the board and names in the request test had been judged after the routing. They are judged before it now. One board is little evidence, and none of it is a measurement.
+**What it is worth, seen on one board.** [`pocket-robot`](../examples/pocket-robot) was the first board made this way: a battery, a charger, a buck-boost converter and motors, all new to the tool.
+
+- Five small checks of its circuit. They found one fault that mattered, a cable that fits and destroys an encoder, and several untidy things.
+- Then two new reviewers got the finished board. Both found their planted faults, and neither found anything serious. Both saw that two cooling pads had no vias, which is now a check.
+- One of them listed as unverified whether the power switch opens before it closes. Its datasheet does not say, so the bench now assumes the worst, and there the battery fuse blew. Nobody had graded that.
+- The check of that change missed its planted fault, so it did not count. But it asked what a reversed cell does on a board that is still charged. The answer was 29.6 A through a transistor that stands 27.
+  The battery input has other transistors now, and a new reviewer passed them.
+
+So the circuit was not right the first time, and the two reviewers of the finished board had not seen the last two faults either. What did change: each of these cost minutes and one block, not a new round for the
+whole board, and each is a rule now that every later board is held to. The layout took several rounds, because heat, the edge of the board and names in the request test were judged after the routing.
+They are judged before it now, and supply areas are computed as they will be poured, so the first or second placement usually passes. The finished board has not had a full review since the last changes. One board is little
+evidence, and none of it is a measurement.
 
 ## Review by strangers
 

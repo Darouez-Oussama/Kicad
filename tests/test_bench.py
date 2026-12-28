@@ -45,6 +45,47 @@ class Simulator(unittest.TestCase):
         self.assertAlmostEqual(r["c"], 10.0, 1)
 
 
+class ReversedCell(unittest.TestCase):
+    """A cell the wrong way round, on a board whose capacitors are still charged by the one before it."""
+
+    def test_the_battery_mosfet_survives_the_pulse_and_the_kick(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("reversed_cell", ROOT / "experiments/reversed_cell.py")
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        said = {c.title: c for c in build.load(ROOT / "examples/pocket-robot").calcs}
+        amps, _, low = m.worst("AON7421")
+        self.assertAlmostEqual(said["Pulse through the battery MOSFET, reversed cell on a charged board"].value, amps, delta=0.5)
+        self.assertGreater(low, -0.3)                        # what the charger's BAT pin stands
+        self.assertGreater(m.worst("AO3401A")[0], 27)        # the part that two reviewers had passed
+
+    def test_a_supply_that_is_turned_round(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("reversed_supply", ROOT / "experiments/reversed_supply.py")
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        for name in m.BOARDS:
+            self.assertGreater(m.pulse(name, 12.6)[0], 60)                   # more than the MOSFET stands
+            amps, low = m.pulse(name, 1.2, vth=-1.3)                         # what is left after the time that the block allows, hot
+            self.assertLess(amps, 0.1)
+            self.assertGreater(low, 0)
+
+    def test_leakage_must_not_open_it(self):
+        b = build.load(ROOT / "examples/pocket-robot")
+        c = next(c for c in b.calcs if "leakage opens" in c.title)
+        self.assertEqual(c.verdict, "pass")
+        self.assertGreater(5e-6 * 470e3, c.hi)               # an AO3400A at 55 C, p. 2
+
+    def test_a_limited_source_does_not_hold_a_state_it_never_reaches(self):
+        """As an ideal source the charger held the MOSFET open with 70 A. It has 0.45 A."""
+        b = board("pocket-robot")
+        c = bench.Circuit(b)
+        case = [k for k in bench.cases(b, c) if k.name.startswith("BATT connected the wrong way round, VBUS")]
+        v = c.answers(case)[0][1]
+        self.assertAlmostEqual(v["VBAT"], 4.2, delta=0.05)
+        self.assertAlmostEqual(v["BATT_GATE"], v["VBAT"], delta=0.05)
+
+
 class Lever(unittest.TestCase):
     def test_a_slide_switch_that_bridges_its_contacts(self):
         """Its datasheet does not say that it opens first. With OFF tied to ground, the battery fuse would have blown at the first switching off."""
@@ -79,7 +120,7 @@ class Finished(unittest.TestCase):
         """The usual single MOSFET would be held open by the charger behind it. Here the battery's own side decides."""
         b = board("pocket-robot")
         self.assertEqual(said(b), "")
-        n = find(b, "AO3400A")
+        n = find(b, "BSS138")
         gate = next(q for q, net in n.pins.items() if net == "BATT_OK")
         n.pins[gate] = "VBAT"                                                         # driven from the wrong side
         r = next(p for p in b.parts.values() if p.ref[0] == "R" and set(p.pins.values()) == {"BATT_F", "BATT_OK"})

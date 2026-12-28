@@ -49,14 +49,14 @@ def printable(p):
     return bool(p.labels) and pin_pitch(p) >= 1.4
 
 
-def _rects(p):
+def _rects(p, names=True):
     """Courtyard rectangles of a part, plus room for the legend of a connector."""
     out = list(_court(p.fp))
-    if printable(p):
+    if printable(p) and (names or len(p.labels) > 1):
         at = [(q.x, q.y) for q in p.fp.pads if q.number in p.labels]
         x0, y0, x1, y1 = p.fp.court
         wide = max(len(t) for t in p.labels.values()) * 0.95
-        deep = 1.8 if wide < pin_pitch(p) - 0.2 else wide + 0.6
+        deep = 1.8 if len(at) > 1 and wide < pin_pitch(p) - 0.2 else wide + 0.6          # a test point has its whole name beside it
         u0, u1, v0, v1 = min(a[0] for a in at) - 1, max(a[0] for a in at) + 1, min(a[1] for a in at) - 1, max(a[1] for a in at) + 1
         out.append({"N": (u0, y0 - deep, u1, y0), "S": (u0, y1, u1, y1 + deep), "E": (x1, v0, x1 + deep, v1), "W": (x0 - deep, v0, x0, v1)}[label_side(p)])
     return out + _ink(p.fp)
@@ -956,9 +956,9 @@ def _pin_of(board, n):
     return board.pin(q, n.other)
 
 
-def world_rects(p):
+def world_rects(p, names=True):
     out = []
-    for x0, y0, x1, y1 in _rects(p):
+    for x0, y0, x1, y1 in _rects(p, names):
         (ax, ay), (bx, by) = turn(x0, y0, p.rot), turn(x1, y1, p.rot)
         out.append((p.x + min(ax, bx), p.y + min(ay, by), p.x + max(ax, bx), p.y + max(ay, by)))
     return out
@@ -966,7 +966,7 @@ def world_rects(p):
 
 def overlaps(board):
     """Courtyard conflicts of the finished placement, computed apart from the optimiser."""
-    ps = [(p, world_rects(p)) for p in board.parts.values()]
+    ps = [(p, world_rects(p, names=False)) for p in board.parts.values()]          # room for the name of a test point is a wish, not a part
     out = []
     W, H = board.size
     for i, (p, a) in enumerate(ps):

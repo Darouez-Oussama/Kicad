@@ -45,6 +45,7 @@ these four questions of every chip and every connector. They cover every serious
 Read `docs/describe-a-board.md` and the closest example in `examples/`. They are in the repository of this skill, two folders above this file. Use blocks from `boardc/blocks`. If one is missing, use the `pcb-block` skill.
 Never choose MCU pins yourself unless the user fixed them: `mcu.encoder(...)`, `mcu.pwm(...)`, `mcu.io(...)` leave the choice to the placer, which needs that freedom to avoid crossings.
 `b.floor({"Power entry": (x0, y0, x1, y1), ...})` when position matters for a reason that wire length does not show: heat, noise, an antenna, the hand that plugs a cable.
+`b.heat("driving on the cell", {...})` for each state the board stays in, when the worst cases of its parts exclude each other. Write the states down before you say that two never meet.
 
 ## 5. `boardc calc`
 
@@ -55,6 +56,8 @@ Seconds. A failing line is information about the design: change the design, neve
 
 Seconds. It plugs the circuit in with every combination of supplies, connects every wrong wire, shorts the motors, plugs in a live cable, and compares every pin with its card.
 What it finds is cheap now. What the board honestly cannot do goes into `b.limit(situation, reason)`, in words a user understands. Then ask yourself which situation is missing.
+What a datasheet does not say counts as the worse case. For a pulse of microseconds write a small transient simulation, as in `experiments/reversed_cell.py`, and try the
+corners of the part before you choose the cure: a stronger transistor can make it worse.
 
 ## 7. One stranger checks the circuit
 

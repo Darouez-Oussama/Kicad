@@ -1,6 +1,6 @@
 # Ordering Pocket robot controller, rev A
 
-> **Do not order yet.** A qualified person has to release this first: Lithium charging: a wrong cell, a damaged one or a wrong charge current can start a fire. Nobody independent has checked Power switch. Run `boardc review --circuit`.
+> **Do not order yet.** A qualified person has to release this first: Lithium charging: a wrong cell, a damaged one or a wrong charge current can start a fire. Circuit checked before the layout: 13 blocks and their connections, each passed by an independent reviewer who found a planted fault (5 checks for this board, the rest on boards before it).
 
 Upload `pocket-robot-revA-gerbers.zip` at jlcpcb.com, then set:
 
@@ -24,8 +24,8 @@ Limits used in this design, to compare with JLCPCB's capability page today:
 
 Top side. Upload `pocket-robot-bom-jlc.csv` and `pocket-robot-cpl-jlc.csv`.
 
-- 42 order codes, 80 placements: 24 basic, 18 extended. Extended parts add a loading fee each.
-- 80 placements were replayed on JLCPCB's own footprints: all land on the right pads.
+- 43 order codes, 81 placements: 23 basic, 20 extended. Extended parts add a loading fee each.
+- 81 placements were replayed on JLCPCB's own footprints: all land on the right pads.
 
 In their preview, check pin 1 and polarity of these. Nothing to add: all were measured.
 

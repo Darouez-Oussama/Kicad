@@ -14,18 +14,18 @@ One step at a time. A reading that surprises you is information: write it down b
 | 8 | Voltage of VIN at TP1302 | 9.00 to 14.50 V | |
 | 9 | Voltage of +3V3 at TP1303 | 3.23 to 3.37 V | |
 | 10 | Voltage of +3V3A at C406 pin 1 | 3.23 to 3.37 V | |
-| 11 | Back to normal supply. Raise the current limit to the design value and connect the loads | VIN_IN: up to 0.3 A, 1 mV lost on the way to F201.1; VIN_F: up to 0.3 A, 2 mV lost on the way to Q201.8; VIN: up to 0.15 A, 1 mV lost on the way to U301.2; +3V3: up to 0.27 A, 9 mV lost on the way to J1101.2 | |
-| 12 | After ten minutes at full load, temperature by camera or touch | board under U401 about 6 K above the room; board under U301 about 6 K above the room | |
+| 11 | Back to normal supply. Raise the current limit to the design value and connect the loads | VIN_IN: up to 0.3 A, 1 mV lost on the way to F201.1; VIN_F: up to 0.3 A, 2 mV lost on the way to Q201.8; VIN: up to 0.15 A, 3 mV lost on the way to U301.2; +3V3: up to 0.27 A, 6 mV lost on the way to J1101.2 | |
+| 12 | After ten minutes at full load, temperature by camera or touch | board under U401 about 7 K above the room; board under U301 about 7 K above the room | |
 | 13 | Connect the debugger, or the bootloader over USB | the chip answers | |
 
 Then one function at a time. These are the paths the wiring tests proved, so a fault here is in assembly or firmware:
 
 | Function | Path | Works |
 |---|---|---|
-| Input 1 to the converter | AIN1/AIN2:AIN1 -> U401.10 (ADC1_IN3) | |
-| Input 2 to the converter | AIN1/AIN2:AIN2 -> U401.28 (ADC1_IN5) | |
-| Input 3 to the converter | AIN3/AIN4:AIN3 -> U401.11 (ADC1_IN4) | |
-| Input 4 to the converter | AIN3/AIN4:AIN4 -> U401.17 (ADC1_IN12) | |
+| Input 1 to the converter | AIN1/AIN2:AIN1 -> U401.16 (ADC1_IN15) | |
+| Input 2 to the converter | AIN1/AIN2:AIN2 -> U401.17 (ADC1_IN12) | |
+| Input 3 to the converter | AIN3/AIN4:AIN3 -> U401.9 (ADC1_IN2) | |
+| Input 4 to the converter | AIN3/AIN4:AIN4 -> U401.11 (ADC1_IN4) | |
 | CAN high | CAN:H -> U1001.7 (CANH) | |
 | CAN low | CAN:L -> U1001.6 (CANL) | |
 | Transmit comes from the CAN controller | TCAN3414DR:TXD -> U401.34 (FDCAN1_TX) | |

@@ -1,37 +1,6 @@
 {
- "2acbb86d304002e4": {
-  "title": "Power entry 9-12.6 V",
-  "boards": [
-   "diffdrive-eth"
-  ]
- },
- "f3b3fbe4c1cadc2a": {
-  "title": "5 V buck, 0.3 A",
-  "boards": [
-   "diffdrive-eth"
-  ]
- },
- "7d6cddf76b07b853": {
-  "title": "VSYS from VMOT or VBUS",
-  "boards": [
-   "diffdrive-eth"
-  ]
- },
- "3ece61f53a793fc6": {
-  "title": "3.3 V buck, 0.45 A",
-  "boards": [
-   "diffdrive-eth",
-   "esp32s3-rs485"
-  ]
- },
- "68638c27d9d8152f": {
-  "title": "STM32F407VGT6",
-  "boards": [
-   "diffdrive-eth"
-  ]
- },
- "e1d306b30a8dfc8b": {
-  "title": "Reset and boot",
+ "65d0c1a71092f054": {
+  "title": "10/100 Ethernet PHY",
   "boards": [
    "diffdrive-eth"
   ]
@@ -43,23 +12,10 @@
    "stm32g4-sensor"
   ]
  },
- "b95f7908fcc25f3e": {
-  "title": "SWD debug header",
+ "99a834c301d2b9d4": {
+  "title": "12 MHz crystal XTAL",
   "boards": [
-   "diffdrive-eth",
-   "stm32g4-sensor"
-  ]
- },
- "78ac02dee4d1a213": {
-  "title": "USB-C device",
-  "boards": [
-   "diffdrive-eth"
-  ]
- },
- "65d0c1a71092f054": {
-  "title": "10/100 Ethernet PHY",
-  "boards": [
-   "diffdrive-eth"
+   "rp2040-can"
   ]
  },
  "4a3b64142bb7f608": {
@@ -68,61 +24,10 @@
    "diffdrive-eth"
   ]
  },
- "13ad90e4595c9779": {
-  "title": "RJ45 and line termination",
+ "43d741b6def6f29d": {
+  "title": "3.3 V LDO, 220 mA",
   "boards": [
-   "diffdrive-eth"
-  ]
- },
- "93740b36d1651d04": {
-  "title": "L298N dual H-bridge",
-  "boards": [
-   "diffdrive-eth"
-  ]
- },
- "607e7bb6a028012b": {
-  "title": "Motor overcurrent trip",
-  "boards": [
-   "diffdrive-eth"
-  ]
- },
- "2d56ae4f0dfde32e": {
-  "title": "Left motor",
-  "boards": [
-   "diffdrive-eth",
-   "diffdrive-eth"
-  ]
- },
- "300404b6bcadd61e": {
-  "title": "Schmitt-trigger inputs",
-  "boards": [
-   "diffdrive-eth"
-  ]
- },
- "0d2ee97d66ada7ab": {
-  "title": "Left encoder",
-  "boards": [
-   "diffdrive-eth",
-   "diffdrive-eth"
-  ]
- },
- "fef2e5f3bfce7fff": {
-  "title": "Status LEDs",
-  "boards": [
-   "diffdrive-eth"
-  ]
- },
- "a188ad79e0688210": {
-  "title": "Connections between the blocks",
-  "boards": [
-   "diffdrive-eth"
-  ]
- },
- "b39237c553797ab6": {
-  "title": "Power entry 9-14.5 V",
-  "boards": [
-   "stm32g4-sensor",
-   "esp32s3-rs485"
+   "rp2040-can"
   ]
  },
  "bfcb3ccd3c36c565": {
@@ -131,45 +36,71 @@
    "stm32g4-sensor"
   ]
  },
- "5383102d33a49750": {
-  "title": "STM32G431CBT6",
+ "3ece61f53a793fc6": {
+  "title": "3.3 V buck, 0.7 A",
   "boards": [
-   "stm32g4-sensor"
+   "esp32s3-rs485"
   ]
  },
- "751497cfb53b8b6b": {
-  "title": "Reset and boot",
+ "6f88989a2787a3d5": {
+  "title": "3.3 V buck-boost, 0.65 A",
   "boards": [
-   "stm32g4-sensor"
+   "pocket-robot"
+  ]
+ },
+ "f3b3fbe4c1cadc2a": {
+  "title": "5 V buck, 0.3 A",
+  "boards": [
+   "diffdrive-eth"
   ]
  },
  "5a97564296dd9e6b": {
   "title": "Analog inputs AIN1 AIN2",
   "boards": [
-   "stm32g4-sensor",
    "stm32g4-sensor"
+  ]
+ },
+ "aa988214b7a2298a": {
+  "title": "Battery connector",
+  "boards": [
+   "pocket-robot"
+  ]
+ },
+ "59a96c697712bb82": {
+  "title": "Battery measurement",
+  "boards": [
+   "pocket-robot"
   ]
  },
  "4fb5d5ad803530d9": {
   "title": "CAN bus",
   "boards": [
-   "stm32g4-sensor",
+   "rp2040-can",
+   "stm32g4-sensor"
+  ]
+ },
+ "5732d9f415734c6a": {
+  "title": "Charger, 0.4 A",
+  "boards": [
+   "pocket-robot"
+  ]
+ },
+ "4a2654df55f8d5b1": {
+  "title": "Connections between the blocks",
+  "boards": [
+   "pocket-robot"
+  ]
+ },
+ "ca70adcd911f43f1": {
+  "title": "Connections between the blocks",
+  "boards": [
    "rp2040-can"
   ]
  },
- "2a4d0c4748c54cef": {
-  "title": "I2C connector (Qwiic)",
+ "a188ad79e0688210": {
+  "title": "Connections between the blocks",
   "boards": [
-   "stm32g4-sensor",
-   "esp32s3-rs485"
-  ]
- },
- "69c6ed129e2e0b93": {
-  "title": "Status LEDs",
-  "boards": [
-   "stm32g4-sensor",
-   "esp32s3-rs485",
-   "rp2040-can"
+   "diffdrive-eth"
   ]
  },
  "29d8ae7a8a3fa9bc": {
@@ -178,46 +109,78 @@
    "stm32g4-sensor"
   ]
  },
- "b125cdd5ae0bf695": {
-  "title": "VSYS from VIN or VBUS",
-  "boards": [
-   "esp32s3-rs485"
-  ]
- },
- "9d5549a03b4e7180": {
-  "title": "ESP32-S3 module",
-  "boards": [
-   "esp32s3-rs485"
-  ]
- },
- "854fabd56521f54a": {
-  "title": "USB-C device",
-  "boards": [
-   "esp32s3-rs485"
-  ]
- },
- "c21e2b562e4a865d": {
-  "title": "RS-485",
-  "boards": [
-   "esp32s3-rs485"
-  ]
- },
  "2d0228f5cbc98b18": {
   "title": "Connections between the blocks",
   "boards": [
    "esp32s3-rs485"
   ]
  },
- "c9dd7d5cd63d8bdb": {
-  "title": "3.3 V LDO, 220 mA",
+ "db6482e1bfe69bed": {
+  "title": "DRV8833 dual H-bridge",
   "boards": [
-   "rp2040-can"
+   "pocket-robot"
   ]
  },
- "bfd9765f3a9a8b29": {
-  "title": "RP2040",
+ "9d5549a03b4e7180": {
+  "title": "ESP32-S3 module",
   "boards": [
-   "rp2040-can"
+   "esp32s3-rs485",
+   "pocket-robot"
+  ]
+ },
+ "2a4d0c4748c54cef": {
+  "title": "I2C connector (Qwiic)",
+  "boards": [
+   "esp32s3-rs485",
+   "pocket-robot"
+  ]
+ },
+ "93740b36d1651d04": {
+  "title": "L298N dual H-bridge",
+  "boards": [
+   "diffdrive-eth"
+  ]
+ },
+ "0d2ee97d66ada7ab": {
+  "title": "Left encoder",
+  "boards": [
+   "diffdrive-eth"
+  ]
+ },
+ "2d56ae4f0dfde32e": {
+  "title": "Left motor",
+  "boards": [
+   "diffdrive-eth"
+  ]
+ },
+ "87b5390f6b7e57fa": {
+  "title": "Motion sensor",
+  "boards": [
+   "pocket-robot"
+  ]
+ },
+ "607e7bb6a028012b": {
+  "title": "Motor overcurrent trip",
+  "boards": [
+   "diffdrive-eth"
+  ]
+ },
+ "2acbb86d304002e4": {
+  "title": "Power entry 9-12.6 V",
+  "boards": [
+   "diffdrive-eth"
+  ]
+ },
+ "b39237c553797ab6": {
+  "title": "Power entry 9-14.5 V",
+  "boards": [
+   "esp32s3-rs485"
+  ]
+ },
+ "6eaf250c17b2909b": {
+  "title": "Power switch",
+  "boards": [
+   "pocket-robot"
   ]
  },
  "b4b75694697873a6": {
@@ -226,10 +189,96 @@
    "rp2040-can"
   ]
  },
- "99a834c301d2b9d4": {
-  "title": "12 MHz crystal XTAL",
+ "13ad90e4595c9779": {
+  "title": "RJ45 and line termination",
+  "boards": [
+   "diffdrive-eth"
+  ]
+ },
+ "bfd9765f3a9a8b29": {
+  "title": "RP2040",
   "boards": [
    "rp2040-can"
+  ]
+ },
+ "c21e2b562e4a865d": {
+  "title": "RS-485",
+  "boards": [
+   "esp32s3-rs485"
+  ]
+ },
+ "e1d306b30a8dfc8b": {
+  "title": "Reset and boot",
+  "boards": [
+   "diffdrive-eth"
+  ]
+ },
+ "751497cfb53b8b6b": {
+  "title": "Reset and boot",
+  "boards": [
+   "stm32g4-sensor"
+  ]
+ },
+ "fb116a9d33d813b4": {
+  "title": "Right motor and encoder",
+  "boards": [
+   "pocket-robot"
+  ]
+ },
+ "68638c27d9d8152f": {
+  "title": "STM32F407VGT6",
+  "boards": [
+   "diffdrive-eth"
+  ]
+ },
+ "5383102d33a49750": {
+  "title": "STM32G431CBT6",
+  "boards": [
+   "stm32g4-sensor"
+  ]
+ },
+ "b95f7908fcc25f3e": {
+  "title": "SWD debug header",
+  "boards": [
+   "diffdrive-eth",
+   "stm32g4-sensor"
+  ]
+ },
+ "300404b6bcadd61e": {
+  "title": "Schmitt-trigger inputs",
+  "boards": [
+   "diffdrive-eth"
+  ]
+ },
+ "c10f655f4972c60a": {
+  "title": "Status LED",
+  "boards": [
+   "pocket-robot"
+  ]
+ },
+ "69c6ed129e2e0b93": {
+  "title": "Status LEDs",
+  "boards": [
+   "esp32s3-rs485"
+  ]
+ },
+ "fef2e5f3bfce7fff": {
+  "title": "Status LEDs",
+  "boards": [
+   "diffdrive-eth"
+  ]
+ },
+ "854fabd56521f54a": {
+  "title": "USB-C device",
+  "boards": [
+   "esp32s3-rs485",
+   "pocket-robot"
+  ]
+ },
+ "78ac02dee4d1a213": {
+  "title": "USB-C device",
+  "boards": [
+   "diffdrive-eth"
   ]
  },
  "b70816e7e2e2bcac": {
@@ -238,10 +287,16 @@
    "rp2040-can"
   ]
  },
- "cf49346dbad1b6e7": {
-  "title": "Connections between the blocks",
+ "b125cdd5ae0bf695": {
+  "title": "VSYS from VIN or VBUS",
   "boards": [
-   "rp2040-can"
+   "esp32s3-rs485"
+  ]
+ },
+ "7d6cddf76b07b853": {
+  "title": "VSYS from VMOT or VBUS",
+  "boards": [
+   "diffdrive-eth"
   ]
  }
 }

@@ -562,14 +562,15 @@ def hear(b, path):
         by = {a["id"]: a for a in json.loads(Path(path).read_text(encoding="utf-8"))["answers"] if isinstance(a["applies"], bool) and a["evidence"].strip()}
     except (ValueError, KeyError, TypeError, AttributeError) as e:
         raise Stop(f"{Path(path).name} cannot be read: {type(e).__name__} {e}") from None
-    asked = questions(b, log)
+    asked = questions(b, log) or [c for c in log.get("carried", []) if c["id"] in by and "answer" not in c]
     miss = [c["id"] for c in asked if c["id"] not in by]
     if miss:
         raise Stop(f"no answer with evidence on {', '.join(miss)}")
-    last = [r for r in log["rounds"] if "parts" in r and r["design"] == design(b)][-1]
+    real = [r for r in log["rounds"] if "parts" in r]
+    last = ([r for r in real if r["design"] == design(b)] or real)[-1]                   # the board may have changed while the question was out
     for c in asked:
         a = by[c["id"]]
-        c["answer"] = dict(design=design(b), applies=a["applies"], evidence=a["evidence"])
+        c["answer"] = dict(design=last["design"], applies=a["applies"], evidence=a["evidence"])
         if a["applies"]:
             last["findings"].append(dict(id=f"{last['n']}.{len(last['findings']) + 1}", where=c.get("where") or c["parts"] or ["board"], grade=c["grade"], sure="high", what=c["what"], evidence=a["evidence"], consequence="", fix=""))
     _save(b, log)

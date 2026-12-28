@@ -27,15 +27,17 @@ drv8833(b, mcu, "VSYS", v33, edge="S", slides=(((11, 15), (22, 28)), ((46, 52), 
 qwiic(b, mcu, v33, edge="E", slide=(30, 42))
 imu(b, mcu, v33)
 
-b.limit("no BATT, VBUS 4.4 V, running", "On USB without a cell the board gets 0.475 A. A Wi-Fi burst with everything else running needs 0.7 A, so it may restart. Programming works.")
-b.limit("no BATT, VBUS 5.5 V, running", "On USB without a cell the board gets 0.475 A. A Wi-Fi burst with everything else running needs 0.7 A, so it may restart. Programming works.")
+NO_CELL = ("On USB without a cell the board gets 0.475 A, and less from a weak port, because the charger backs off when USB sags below 4.6 V. A Wi-Fi burst with everything else "
+           "running needs 0.7 A, so it may restart. Programming needs about 0.1 A.")
+b.limit("no BATT, VBUS 4.4 V, running", NO_CELL)
+b.limit("no BATT, VBUS 5.5 V, running", NO_CELL)
 
-# The charger is hottest on USB and the battery MOSFET on the cell, so the board has more than one worst case. All with Wi-Fi sending without a break.
+# The charger is hottest on USB, the motors draw most from the cell, so the board has more than one worst case. All with Wi-Fi sending without a break.
 SENSE = "RL1206FR-070R56L"
 STEADY = {"TPS63001DRCR": 0.36 * 3.3 * (1 / 0.88 - 1)}         # 0.24 A for the radio on average and 0.12 A for the rest. The 0.65 A are bursts
 b.heat("driving on the cell, both motors at their limit", STEADY | {"BQ24074RGTR": 0.1 * AMPS ** 2})
-b.heat("on the USB cable with an almost empty cell, wheels turning freely", STEADY | {"AO3401A": 0.01, "DRV8833PWPR": 0.05, SENSE: 0.01})
-b.heat("on the USB cable with an almost empty cell, both motors blocked", STEADY | {"AO3401A": 0.19, "BQ24074RGTR": 1.2 + 0.16},
+b.heat("on the USB cable with an almost empty cell, wheels turning freely", STEADY | {"DRV8833PWPR": 0.05, SENSE: 0.01})
+b.heat("on the USB cable with an almost empty cell, both motors blocked", STEADY | {"BQ24074RGTR": 1.2 + 0.16},
        ends="Nobody holds both wheels of a robot on a cable for minutes. If someone does, the charger leaves the board to the cell at 155 C (TI SLUS810K p. 24)")
 
 b.group("Status LED", "MCU")

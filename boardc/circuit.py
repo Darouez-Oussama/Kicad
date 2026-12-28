@@ -277,10 +277,12 @@ def pack(b):
 
 def ship(folders):
     """Write proven.json from boards that have been through the full review: for whoever maintains this tool."""
-    out = {}
+    out, before, today = {}, json.loads(SHIPPED.read_text(encoding="utf-8")) if SHIPPED.exists() else {}, {}
     for folder in folders:
         b = load(folder)
         now = set(blocks(b).values())
+        for sig in now:
+            today.setdefault(sig, []).append(b.name)
         for sig, title in ((s, t) for s, t in passed(review._log(b))[0].items() if s in now):          # a version that was replaced had a reason to be
             out.setdefault(sig, dict(title=title, boards=[]))["boards"].append(b.name)
         from_kicad(b)
@@ -288,6 +290,9 @@ def ship(folders):
             for title, sig in blocks(load(folder)).items():
                 if title != LINKS:
                     out.setdefault(sig, dict(title=title, boards=[]))["boards"].append(b.name)
+    for sig, v in before.items():                            # proven earlier, on a version of the board whose other parts have changed since
+        if sig in today and sig not in out:
+            out[sig] = dict(title=v["title"], boards=today[sig])
     for v in out.values():
         v["boards"] = sorted(set(v["boards"]))
     SHIPPED.write_text(json.dumps(dict(sorted(out.items(), key=lambda q: q[1]["title"])), indent=1) + "\n", encoding="utf-8")

@@ -15,6 +15,7 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.linalg import spsolve
 
 from . import calc
+from .library import free_form
 from .model import STILL_AIR
 from .place import turn
 from .sexp import kid, kids, parse, val
@@ -66,6 +67,8 @@ class Copper:
                     x, y = fx + px * math.cos(a) + py * math.sin(a), fy - px * math.sin(a) + py * math.cos(a)
                     pr = math.radians(float(pa[3]) if len(pa) > 3 else 0)
                     w, h = float(kid(p, "size")[1]), float(kid(p, "size")[2])
+                    if p[3] == "custom":
+                        x, y, w, h = free_form(p, x, y, pr, w, h)
                     ls = kid(p, "layers")[1:]
                     on = self.layers if "*.Cu" in ls else [l for l in self.layers if l in ls]
                     if on:

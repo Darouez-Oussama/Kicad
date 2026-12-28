@@ -68,6 +68,20 @@ class Book(unittest.TestCase):
         self.assertEqual(circuit.passed(dict(rounds=[self.round([f])]))[1], {"llll"})
 
 
+class Answers(unittest.TestCase):
+    def test_an_answer_is_heard_although_the_board_has_changed_since(self):
+        """The designer fixed the fault before the answer was read. The log must still say that it applied."""
+        with tempfile.TemporaryDirectory() as tmp:
+            b = example("stm32g4-sensor")
+            b.folder = Path(tmp)
+            (b.folder / "review").mkdir()
+            q = dict(id="other/1.1", what="x", evidence="y", grade="degraded", parts=["BAT54S,215"])
+            review._save(b, dict(rounds=[dict(n=3, design="old", copper="c", caught=True, caught_by="x", planted="x", reviewer="x", started="2026-01-01", checked=[], not_checked=[], parts={}, carried={}, findings=[])], carried=[q]))
+            (b.folder / "answers.json").write_text(json.dumps(dict(answers=[dict(id="other/1.1", applies=True, evidence="page 1")])))
+            self.assertEqual([c["id"] for c in review.hear(b, b.folder / "answers.json")], ["other/1.1"])
+            self.assertEqual([f["id"] for f in review._log(b)["rounds"][-1]["findings"]], ["3.1"])
+
+
 class Pack(unittest.TestCase):
     def test_the_pack_does_not_betray_its_fault(self):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(review, "PACKS", Path(tmp) / "packs"), mock.patch.object(circuit.datasheets, "gather", lambda b, out, only=None: ({}, [])):

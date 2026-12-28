@@ -21,22 +21,28 @@ def cell(b, out="VBAT", amps=1.8, edge="W", slide=(), sheet="Power"):
     b.calc("Battery plug current", amps, "A", None, k["amps"], "both motors at their limit and a Wi-Fi burst, at 3.2 V", k["about"])
     f = add(b, "F", "0466003.NRHF", {"1": raw, "2": fused}, value="3A fast 1206", near=at(j, "1", 9, 3), draws={raw: amps})
     b.calc("Battery fuse loading", amps / 3.0, "", None, 0.75, "I / I_rated", "Littelfuse: run at 75 % or less at 25 C")
-    p = add(b, "Q", "AO3401A", {"D": fused, "S": out, "G": gate}, near=at(f, "2", 6, 3, mine="3"), draws={fused: amps})
-    n = add(b, "Q", "AO3400A", {"D": gate, "S": "GND", "G": sense}, near=at(p, "1", 6, 2, mine="3"))
+    p = add(b, "Q", "AON7421", {"D": fused, "S": out, "G": gate}, near=at(f, "2", 7, 3, mine="5"), draws={fused: amps})
+    n = add(b, "Q", "BSS138", {"D": gate, "S": "GND", "G": sense}, near=at(p, "G", 6, 2, mine="3"))
     for m in (gate, sense):
         b.net(m, v=(-4.3, 4.3), weight=0.6)
-    R(b, "1M", gate, out, near=at(p, "1", 5, 2))
+    R(b, "470k", gate, out, near=at(p, "G", 5, 2))
     R(b, "10k", fused, sense, near=at(n, "1", 5, 2, mine="2"))
-    R(b, "22k", out, fused, near=at(p, "3", 6, 2, mine="2"))
-    add(b, "D", "BAT54S,215", {"1": "GND", "2": out, "3": out}, near=at(p, "2", 7, 2, mine="3"), value="BAT54S")
-    q = catalogue.part("AO3401A")
+    R(b, "22k", out, fused, near=at(p, "D", 6, 2, mine="2"))
+    add(b, "D", "BAT54S,215", {"1": "GND", "2": out, "3": out}, near=at(p, "S", 7, 2, mine="3"), value="BAT54S")
+    q = catalogue.part("AON7421")
     heat = amps ** 2 * q["rds"] * 1.4
     p.watts = heat
     b.calc("Battery MOSFET junction", calc.junction(b.ambient[1] + b.board_rise, heat, q["theta"]), "C", None, 125, "T_ambient + board rise + I^2 R_DS(on) 1.4 (hot) theta_JA", q["about"])
+    leak = 0.3e-6
+    b.calc("Gate of the battery MOSFET that leakage opens, reversed cell", leak * 470e3, "V", None, 0.4, "0.3 uA x 470k: 100 nA at 25 C, ten times that at 125 C, so 0.3 uA at 70 C", "onsemi BSS138/D p. 2; AOS AON7421 p. 2: it starts to conduct at 0.5 V",
+           why="an AO3400A may leak 5 uA when it is warm, and with 1M the protection would fail")
+    b.calc("Pulse through the battery MOSFET, reversed cell on a charged board", 36.8, "A", None, q["idm"] * 0.85, "simulated in experiments/reversed_cell.py: both cells full, 0.12 ohm and 0.15 uH of cell, fuse and wire",
+           "AOS AON7421 p. 1: 200 A pulsed", why="somebody changes the cell while the board is switched off. An AO3401A would see 29.6 A and stands 27")
+    b.calc("Current that this MOSFET breaks, against its avalanche rating", 36.8, "A", None, q["ias"] * 0.85, "the same. 0.1 mJ in the wires", "AOS AON7421 p. 1: 50 A, 125 mJ", why="the inductance of the wires kicks to its breakdown voltage when it opens")
     b.nets[raw].source, b.nets[fused].source, b.nets[out].source = (j.ref, "1"), (f.ref, "2"), (p.ref, "S")
     b.nets[raw].fuse = b.nets[fused].fuse = b.nets[out].fuse = 3.0
     b.note("One Li-ion or LiPo cell with its own protection circuit. The board has no cut-off for a flat cell except the firmware: stop below 3.2 V under load. A plug with exchanged "
-           "wires does nothing. The diode keeps the charger's BAT pin above -0.3 V then.")
+           "wires does nothing, also when the board is still charged. The diode keeps the charger's BAT pin above -0.3 V then.")
     return out
 
 
@@ -54,8 +60,6 @@ def charger(b, vin, cell_, out="VSYS", vdd="+3V3", amps=1.8, charge=0.4, sheet="
         R(b, value, net, "GND", near=at(u, pin, 5, 4))
     C(b, "1u", vin, near=at(u, "IN", 3, 8))
     C(b, "4.7u", cell_, near=at(u, "BAT", 3, 8))
-    b.calc("Pulse through the battery MOSFET when a reversed cell is plugged in while USB is on", 21.6, "A", None, 27 * 0.85, "simulated: 4.7 uF at 4.2 V into a cell at -4.2 V, 0.15 uH and 0.1 ohm of wire", "AOS AO3401A p. 1: 27 A pulsed",
-           why="with 10 uF it would be 26.6 A. After 2 us the MOSFET has opened by itself, and BAT stays above 0.9 V")
     C(b, "10u", out, near=at(u, "OUT", 3, 8))
     b.calc("Charge current, highest", k["kiset"][2] / iset * 1000, "mA", None, 500, f"K_ISET(max) / {text}", "TI SLUS810K p. 9. Fine for cells of 500 mAh and more")
     b.calc("Safety timer", 10 * 36 * 68 / 3600, "h", 6, 10, "10 x K_TMR(min) x 68k", "TI SLUS810K p. 23", why="a cell of 2000 mAh takes about 5 h at 0.4 A")
@@ -85,8 +89,9 @@ def switch(b, supply, on="PWR_ON", edge="W", slide=(), sheet="Power"):
     R(b, "1M", on, "GND")
     R(b, "1k", "SW_OFF", "GND")                            # the sheet does not say that it opens before it closes. Straight to ground, a bridging lever would blow the battery fuse
     b.net("SW_OFF", weight=0.4)
-    off = 6.5 + 4.2 / 0.285 + 4.2 + 2.5 + 1.0
-    b.calc("Drain of the cell while switched off", off, "uA", None, 50, "charger 6.5 + 4.2 V / 285 k inside its EN1 pin + gate resistor 4.2 + motor driver asleep 2.5 + converter 1.0", "TI datasheets, highest figures at 85 C", why="1000 mAh last for years, the cell's own ageing is faster")
+    C(b, "100n", on)                                       # holds the converter on for 10 ms while a contact bounces on a shaking robot
+    off = 6.5 + 4.2 / 0.285 + 4.2 / 0.47 + 2.5 + 1.0
+    b.calc("Drain of the cell while switched off", off, "uA", None, 50, "charger 6.5 + 4.2 V / 285 k inside its EN1 pin + 4.2 V / 470 k at the battery MOSFET + motor driver asleep 2.5 + converter 1.0", "TI datasheets, highest figures at 85 C", why="1000 mAh last for years, the cell's own ageing is faster")
     b.note("Lever towards terminal 1 is ON. 1 M holds the converter off while the lever moves.")
     return s
 

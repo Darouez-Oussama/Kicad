@@ -1,6 +1,6 @@
 # Ordering ESP32-S3 RS-485 gateway, rev A
 
-> Reviewed by 2 independent reviewers on exactly this design, after 12 reviews in all. Each found the planted fault and nothing else that matters.
+> **Do not order yet.** The design or its copper has changed since the last review. 2 more clean reviews needed. This board failed with 5 different designs: ask what the findings have in common before you go on.
 
 Upload `esp32s3-rs485-revA-gerbers.zip` at jlcpcb.com, then set:
 
@@ -23,8 +23,8 @@ Limits used in this design, to compare with JLCPCB's capability page today:
 
 Top side. Upload `esp32s3-rs485-bom-jlc.csv` and `esp32s3-rs485-cpl-jlc.csv`.
 
-- 26 order codes, 42 placements: 11 basic, 15 extended. Extended parts add a loading fee each.
-- 43 placements were replayed on JLCPCB's own footprints: all land on the right pads.
+- 27 order codes, 43 placements: 12 basic, 15 extended. Extended parts add a loading fee each.
+- 44 placements were replayed on JLCPCB's own footprints: all land on the right pads.
 
 In their preview, check pin 1 and polarity of these. Nothing to add: all were measured.
 
