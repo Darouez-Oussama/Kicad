@@ -13,6 +13,9 @@
 #   quiet    {pin: ["high", "0.7*VCC"]} level the pin needs while nobody drives it, so that nothing happens by itself
 #   on       a MOSFET: the gate voltage from which rds is guaranteed. protected = true: it survives a short by itself, and limit is the least that it lets through
 #   computed {"abs PIN": how}  figures that the datasheet does not print because they follow from others. boardc cards compares all others with the PDF
+#   pins     { in = "VIN", out = "SW" } of a regulator whose pins have other names than those of this library
+#   fb       { pin = "FB", volts = 1.0 } the reference of an adjustable regulator. The bench works out the voltage from the two resistors, so a wrong one shows
+#   draft    true: a machine read it out of the PDF (boardc learn) and nobody has compared it yet. The circuit is not finished with it
 #   vth, vf, rds, leak   always the end of the range that is guaranteed, never the typical value. vth: the highest, because the transistor has to switch on
 #   asks     demands. Each has a check that the tool can do, or needs an answer in the block: b.answer("part", "id", "how it is met")
 #     cap     {pin, min, max}       capacitors from that pin's net to ground, together
@@ -27,23 +30,28 @@
 # --- regulators ------------------------------------------------------------------------------------------------------------------
 
 [AP63203WU-7]
-doc = "Diodes DS41326, p. 4 and 5"
+doc = "Diodes DS41326, p. 2, 4, 5, 13 and 14"
 model = "buck"
 abs = { IN = [-0.3, 35.0], EN = [-0.3, 35.0], FB = [-0.3, 6.0] }
 run = { IN = [3.8, 32.0] }
 limit = 2.5
 asks = [
     { id = "input", text = "10 uF at the input, p. 13", cap = { pin = "IN", min = "10u" } },
-    { id = "boot", text = "100 nF from BST to SW, p. 2", calc = "Output ripple" },
+    { id = "boot", text = "100 nF from BST to SW, p. 2 and 14", between = { pins = ["BST", "SW"], min = "100n" } },
+    { id = "output", text = "at least 22 uF at the output, p. 14", cap = { pin = "FB", min = "22u" } },
 ]
 
 [AP63205WU-7]
-doc = "Diodes DS41326, p. 4 and 5"
+doc = "Diodes DS41326, p. 2, 4, 5, 13 and 14"
 model = "buck"
 abs = { IN = [-0.3, 35.0], EN = [-0.3, 35.0], FB = [-0.3, 6.0] }
 run = { IN = [3.8, 32.0] }
 limit = 2.5
-asks = [{ id = "input", text = "10 uF at the input, p. 13", cap = { pin = "IN", min = "10u" } }]
+asks = [
+    { id = "input", text = "10 uF at the input, p. 13", cap = { pin = "IN", min = "10u" } },
+    { id = "boot", text = "100 nF from BST to SW, p. 2 and 14", between = { pins = ["BST", "SW"], min = "100n" } },
+    { id = "output", text = "at least 22 uF at the output, p. 14", cap = { pin = "FB", min = "22u" } },
+]
 
 [LDL1117S33R]
 doc = "ST DS11675 (LDL1117), p. 8 to 10"
@@ -405,7 +413,7 @@ asks = [
 # --- processors -----------------------------------------------------------------------------------------------------------------
 
 [STM32G431CBT6]
-doc = "ST DS12589, p. 69 to 73"
+doc = "ST DS12589, p. 69 to 73, 100 and 117"
 model = "mcu"
 supply = "VDD"
 abs = { VDD = [-0.3, 4.0], "VDDA*" = [-0.3, 4.0], VBAT = [-0.3, 4.0], "VREF+" = [-0.3, 4.0], "PA[0-7]" = [-0.3, 4.0], "PB[0-2]" = [-0.3, 4.0], "PB1[0-4]" = [-0.3, 4.0], "P*" = [-0.3, "VDD+4"] }
@@ -414,10 +422,11 @@ reset = { PA13 = "up 55k", PA14 = "down 55k", PA15 = "up 55k", PB4 = "up 55k", "
 asks = [
     { id = "crystal", text = "the crystal must not need more gain than Gm_crit_max, table HSE", calc = "critical transconductance" },
     { id = "boot", text = "PB8 is BOOT0 and is sampled at reset", tied = { pin = "PB8*" } },
+    { id = "reset", text = "100 nF at NRST against stray resets, p. 117", cap = { pin = "PG10*", min = "100n", max = "1u" } },
 ]
 
 [STM32F407VGT6]
-doc = "ST DS8626, p. 78 to 80; AN2606 for the bootloader"
+doc = "ST DS8626, p. 78 to 80 and 121; AN2606 for the bootloader"
 model = "mcu"
 supply = "VDD"
 abs = { VDD = [-0.3, 4.0], VDDA = [-0.3, 4.0], VBAT = [-0.3, 4.0], "VREF+" = [-0.3, 4.0], PA4 = [-0.3, 4.0], PA5 = [-0.3, 4.0], "P*" = [-0.3, "VDD+4"], BOOT0 = [-0.3, 9.0], NRST = [-0.3, 4.0] }
@@ -428,6 +437,7 @@ asks = [
     { id = "vcap1", text = "2.2 uF on VCAP_1, table 16", cap = { pin = "VCAP_1", min = "2.2u" } },
     { id = "vcap2", text = "2.2 uF on VCAP_2, table 16", cap = { pin = "VCAP_2", min = "2.2u" } },
     { id = "crystal", text = "the crystal must not need more gain than Gm_crit_max, table HSE", calc = "critical transconductance" },
+    { id = "reset", text = "100 nF at NRST against stray resets, p. 121", cap = { pin = "NRST", min = "100n", max = "1u" } },
     { id = "boot0", text = "BOOT0 may not float", tied = { pin = "BOOT0" } },
     { id = "boot1", text = "PB2 is BOOT1 and decides where a pressed BOOT button leads", tied = { pin = "PB2" } },
     { id = "dfu-pa10", text = "AN2606: the bootloader also listens on PA10, which may not float", when = "BOOT0", tied = { pin = "PA10" } },
@@ -461,6 +471,7 @@ asks = [
     { id = "bulk", text = "22 uF at 3V3 for the transmit bursts, p. 26", cap = { pin = "3V3", min = "22u" } },
     { id = "enable", text = "EN rises only after the supply is stable: 10 k and 1 uF, p. 26", calc = "Reset delay" },
     { id = "enable-r", text = "EN may not float, p. 26", res = { pin = "EN", lo = 5000, hi = 20000 } },
+    { id = "enable-c", text = "1 uF at EN, p. 26", cap = { pin = "EN", min = "1u", max = "4.7u" } },
 ]
 
 [W25Q16JVSSIQ]

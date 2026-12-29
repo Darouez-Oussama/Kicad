@@ -36,7 +36,10 @@ def load(folder):
     b = boards[0]
     b.folder = folder
     whole.check(b)
-    b.need = needs.attach(b, (expect.load(folder / "expect.toml") or {}).get("outside", []))
+    asked = expect.load(folder / "expect.toml") or {}
+    b.need = needs.attach(b, asked.get("outside", []))
+    for m in asked.get("measure", []):
+        b.measure(m.get("name", ""), m.get("net") or m.get("through"), m.get("between", ()), m.get("with", {}), through="through" in m)
     b.key = fingerprint(b)                            # before the placer fills in pins
     return b
 
@@ -245,12 +248,14 @@ def write(b, log):
     return pro
 
 
-def on_paper(b, offline=False):
-    """What no layout can change: the request, the order codes, and the pads that JLCPCB will use. Found out now, it costs seconds."""
+def on_paper(b, offline=False, codes=True):
+    """What no layout can change: the request, the order codes, and the pads that JLCPCB will use. Found out now, it costs seconds. codes=False: only the request."""
     data = expect.load(b.folder / "expect.toml")
     out = [f"the request: {x}" for x in b.need] + [f"the request: {text}" for ok, text, _, _ in needs.paper(b) if not ok]
     out += [f"the request: {name}: {detail}" for name, _, detail in expect.ahead(b, data)] if data else ["expect.toml is missing. Write the wiring tests from the request, before the design"]
     checks = []
+    if not codes:
+        return out
     gates.known(b, jlcpart.lock(b.folder) if offline else jlcpart.survey(b, log=lambda s: None), checks)
     return out + [f"{c.name}: {c.detail}" for c in checks if c.verdict == "fail"]
 

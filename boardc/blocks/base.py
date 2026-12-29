@@ -23,6 +23,8 @@ def add(b, ref, key, pins, **kw):
     value = args.pop("value", c["mpn"])
     p = b.part(ref, c["symbol"], value, pins=pins, **args)
     p.seen = c.get("seen", "memory")
+    if p.ref[0] == "C":
+        p.volts = float(c.get("volts", 0))                   # without it nobody asks whether it stands the voltage, or the right way round
     return p
 
 

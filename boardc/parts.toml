@@ -339,11 +339,11 @@ theta = 43.0
 symbol = "MCU_ST_STM32G4:STM32G431CBTx"
 lcsc = "C529355"
 maker = "ST"
-seen = "memory"
+seen = "DS12589, p. 76, 100 and 190"      # JLCPCB's link leads to the sheet of the STM32G474: this one is from st.com
 about = "Cortex-M4F 170 MHz, 128 KB, FDCAN, USB, LQFP-48"
-gm_crit_max = 1.5      # mA/V, STM32G431 datasheet, HSE table
-amps = 0.08
-theta = 55.0
+gm_crit_max = 1.5      # mA/V, table 40
+amps = 0.08            # the core takes up to 44 mA at 170 MHz, the rest is for peripherals and pins
+theta = 58.4
 
 [RP2040]
 symbol = "MCU_RaspberryPi:RP2040"
@@ -509,11 +509,11 @@ footprint = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5
 lcsc = ""
 mpn = "1715721"
 maker = "Phoenix Contact"
-seen = "memory"
-about = "Screw terminal, 2 way, 5.08 mm, 13.5 A"
+seen = "its sheet, p. 2 and 3"
+about = "Screw terminal, 2 way, 5.08 mm, 10 A by UL, 17.5 A by IEC"
 face = "S"
 assemble = "hand"
-amps = 13.5
+amps = 10.0
 
 [TPS27S100BPWPR]
 symbol = "boardc:TPS27S100BPWP"
@@ -585,11 +585,11 @@ footprint = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5
 lcsc = ""
 mpn = "1715734"
 maker = "Phoenix Contact"
-seen = "memory"
-about = "Screw terminal, 3 way, 5.08 mm, 13.5 A"
+seen = "its sheet, p. 2 and 3"
+about = "Screw terminal, 3 way, 5.08 mm, 10 A by UL, 17.5 A by IEC"
 face = "S"
 assemble = "hand"
-amps = 13.5
+amps = 10.0
 
 ["PZ254V-11-06P"]
 symbol = "Connector_Generic:Conn_01x06"
@@ -790,7 +790,7 @@ symbol = "Device:R"
 footprint = "Resistor_SMD:R_2512_6332Metric"
 lcsc = "C165700"
 maker = "Yageo"
-seen = "memory"
+seen = "its sheet, p. 2 and 6"
 about = "0.1 ohm 1 % 2 W 2512 current sense"
 watts = 2.0
 

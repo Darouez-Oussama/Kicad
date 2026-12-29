@@ -88,6 +88,13 @@ class Symbol:
         return (min(xs), min(ys), max(xs), max(ys)) if xs else (0, 0, 0, 0)
 
 
+def feeds(q):
+    """Does a chip take its current through this pin? Converted symbols do not say what a pin is for, so there the name decides."""
+    if re.search(r"(?i)gnd|vss|^ep$|pad", q.name):
+        return False
+    return q.etype == "power_in" or q.etype == "unspecified" and bool(re.fullmatch(r"(?i)[adp]?v(cc|dd|m|in|s|bat|io|cc_?io|bus|bb|ref)?\d*[ab]?|v\+|3v3", q.name))
+
+
 OWN = Path(__file__).with_name("symbols")                  # drawn for this tool from the pin tables of the datasheets
 
 

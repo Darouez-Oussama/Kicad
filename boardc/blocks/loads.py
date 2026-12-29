@@ -63,6 +63,8 @@ def supply_sense(b, mcu, rail, name="", sheet="Loads"):
     R(b, "10k", sig, "GND")
     C(b, "100n", sig, near=at(mcu.part, "@" + sig, 6, 4, why="filter at the converter pin"))
     add(b, "D", "BAT54S,215", {"1": "GND", "2": str(mcu.vdd), "3": sig}, near=at(mcu.part, "@" + sig, 9, 3, mine="3", why="while the processor has no supply"), value="BAT54S")
+    top = (v.work or v.v)[1]
+    b.measure(f"{top:g} V on {rail}", sig, (top / 11 * 0.96, top / 11 * 1.04), {str(rail): top})
     b.calc(f"{sig} at the highest surge", v.v[1] * 10 * 1.01 / (10 * 1.01 + 100 * 0.99), "V", None, 2.9, f"{v.v[1]:g} V x 10k / 110k, 1 % parts", "below the top of the converter and below its supply")
     mcu.adc([sig])
     return sig

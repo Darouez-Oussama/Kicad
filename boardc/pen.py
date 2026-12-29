@@ -373,16 +373,21 @@ class Pen:
             self._map = Map(self)
         return self._map
 
-    def cool(self, ref, nx=3, ny=3, pitch=1.05):
-        """Vias through the cooling pad of a chip."""
+    def cool(self, ref, nx=0, ny=0, pitch=0.0):
+        """Vias through the cooling pad of a chip: three by three, or as many as a small pad has room for."""
         self.ready()
         p = self.b.parts[ref]
         q = max((q for q in p.fp.pads if route.cooling_pad(p, q) and q.number), key=lambda q: q.w * q.h, default=None)
         if q is None:
             raise DesignError(f"{ref} has no cooling pad")
+        w, h = (q.w, q.h) if round(q.angle / 90) % 2 == 0 else (q.h, q.w)
+        least = max(self.lim["drill"] + self.lim["hole_hole"], self.lim["via"]) + 0.05
+        fit = lambda n, side: n or max(1, min(3, 1 + int((side - self.lim["via"]) / least + 1e-6)))
+        nx, ny = fit(nx, w), fit(ny, h)
+        gap = lambda n, side: pitch or min(1.05, (side - self.lim["via"]) / max(1, n - 1))
         for i in range(nx):
             for j in range(ny):
-                u, v = turn(q.x + (i - (nx - 1) / 2) * pitch, q.y + (j - (ny - 1) / 2) * pitch, p.rot)
+                u, v = turn(q.x + (i - (nx - 1) / 2) * gap(nx, w), q.y + (j - (ny - 1) / 2) * gap(ny, h), p.rot)
                 self._via(p.pins[q.number], p.x + u, p.y + v, "cools the chip")
 
     def taps(self, *nets, reach=2.6):

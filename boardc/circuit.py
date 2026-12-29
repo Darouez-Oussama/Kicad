@@ -12,7 +12,7 @@ import shutil
 import time
 from pathlib import Path
 
-from . import bench, datasheets, plant, review
+from . import bench, blind, datasheets, plant, review
 from .build import Stop, from_kicad, load
 from .model import DesignError
 
@@ -252,7 +252,7 @@ def _cards(b, titles, skip):
     return "\n".join(t) + "\n"
 
 
-def _bench(r, skip):
+def _bench(r, skip, own=()):
     """What happened on the bench, without the rows that would betray the planted fault."""
     t = ["# What the simulator did with the circuit", "", "Every situation was solved as a circuit. For each kind, the value that came closest to a limit. Not every part is listed.",
          "Your question is not whether these numbers are right. It is **which situation is missing**.", "", "| Situations | Result |", "|---|---|"]
@@ -260,6 +260,9 @@ def _bench(r, skip):
     t += ["", "All situations: " + "; ".join(dict.fromkeys(c.name for c in r.cases)) + "."]
     t += ["", "## How the demands of the datasheets are met", "", "| Part | Demand | Met by |", "|---|---|---|"]
     t += [f"| {d.ref} {d.part} | {d.text} | {d.how} |" for d in r.asks if d.ref not in skip and not any(s in d.how or s == d.part for s in skip)]
+    if own:
+        t += ["", "## What no check would notice", "", "These mistakes were made on purpose in the circuits that the designer drew without a block of the library, and nothing objected. So nobody but you stands behind these parts. "
+              "Begin here. Not every part is listed.", "", *[f"- {x}" for x in own if not any(s in x for s in skip)]]
     return "\n".join(t) + "\n"
 
 
@@ -417,7 +420,7 @@ def pack(b, again=False):
     (folder / "DESIGN.md").write_text(review._tables(bad, hide, placed=False), encoding="utf-8")
     (folder / "CALCULATIONS.md").write_text(review._calcs(b, None, hide, skip), encoding="utf-8")
     (folder / "CARDS.md").write_text(_cards(b, new, skip), encoding="utf-8")
-    (folder / "BENCH.md").write_text(_bench(r, skip), encoding="utf-8")
+    (folder / "BENCH.md").write_text(_bench(r, skip, blind._together([m for m in blind.look(b.folder) if not m.by])), encoding="utf-8")
     real = review._names(b, bad, fault, subj)
     keys = b.folder / "review" / "keys"
     keys.mkdir(parents=True, exist_ok=True)

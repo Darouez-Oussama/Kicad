@@ -10,7 +10,8 @@ from .library import symbol
 from .model import DesignError, library_paths
 from .needs import KEYS as OUTSIDE
 
-SCHEMA = {"outside": OUTSIDE, "path": {"name", "from", "to", "why"}, "same": {"name", "of", "pattern", "why"}, "volts": {"name", "pin", "net", "why"}, "never": {"name", "from", "to", "why"}}
+SCHEMA = {"outside": OUTSIDE, "path": {"name", "from", "to", "why"}, "same": {"name", "of", "pattern", "why"}, "volts": {"name", "pin", "net", "why"}, "never": {"name", "from", "to", "why"},
+          "measure": {"name", "net", "through", "with", "between", "why"}}
 
 
 def load(path):

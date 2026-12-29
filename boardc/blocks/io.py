@@ -18,6 +18,7 @@ def analog_in(b, mcu, names, vfull=10.0, vfault=30.0, edge="W", slide=(), bandwi
         R(b, "10k", n, "GND")
         C(b, "10n", n, near=at(mcu.part, "@" + n, 6, 4, why="filter at the converter pin"))
         add(b, "D", "BAT54S,215", {"1": "GND", "2": rail, "3": n}, near=at(mcu.part, "@" + n, 9, 3, mine="3", why="clamp before the converter pin"), value="BAT54S")
+        b.measure(f"{vfull:g} V on {n}", n, (vfull * 0.305, vfull * 0.320), {f"{n}_IN": vfull})
     lo, hi = calc.corners(lambda t, z: vfull * bottom * z / (bottom * z + top * t), (0.99, 1.01), (0.99, 1.01))
     b.calc("ADC voltage at full scale", hi, "V", None, 3.3 * 0.98, f"{vfull:g} V x 10k / (10k + 22k), 1 % parts, worst corner", "V_REF = 3.3 V - 2 %")
     b.calc("ADC range used", lo / 3.3 * 100, "%", 80, None, "same divider, other corner", "at least 80 % of the converter", rule=True)
@@ -47,6 +48,7 @@ def probe(b, mcu, vdd, name, full=3.0, amps=0.01, top=2.9, edge="E", slide=(), s
     b.calc(f"{name}: voltage at the converter for the highest output", full * 220 * 1.01 / (220 * 1.01 + 47 * 0.99), "V", None, top, f"{full:g} V x 220k / (220k + 47k), 1 % parts, worst corner", "the range that the converter measures")
     b.calc(f"{name}: filter corner", calc.rc_corner(47e3 * 220e3 / 267e3, 100e-9), "Hz", 10, 1000, "1 / (2 pi (R1 || R2) C)", "soil changes in minutes, the pump disturbs in milliseconds")
     b.calc(f"{name}: error from clamp leakage", catalogue.part("BAT54S,215")["leak"] * 47e3 * 220e3 / 267e3 / full * 100, "%", None, 5, "2 uA x (47k || 220k) / full scale", "BAT54S: 2 uA at 25 V", why="far less at 3.3 V. Such a probe is calibrated on its board anyway")
+    b.measure(f"{full:g} V from {name}", sig, (full * 0.80, full * 0.85), {raw: full})
     b.note("The probe sees 267k. Many cheap ones have no amplifier at their output, and a heavier load would take most of their signal.")
     mcu.adc([sig])
     return j

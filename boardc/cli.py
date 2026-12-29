@@ -9,7 +9,7 @@ from pathlib import Path
 
 from pcbgate.kicad import GateError
 
-from . import __version__, bench, build, circuit, fab, gates, jlcpart, library, pen, sheets
+from . import __version__, bench, blind, build, circuit, fab, gates, jlcpart, learn, library, pen, sheets, sketch
 from .model import DesignError
 
 
@@ -36,6 +36,9 @@ def finish(b, pro, lock, rules=True, offline=False, force=False):
     gates.known(b, lock, checks)
     drawn(b, pro, checks, offline)
     good = gates.show(checks)
+    if any(not v["block"] and any(p.group == g for p in b.parts.values() if p.assemble != "none") for g, v in b.groups.items()):
+        said = blind.lines(blind.look(b.folder))             # what the figures above cannot say
+        print("blind: " + "\n".join(l for l in said[:16] if l) + (f"\n  and {len(said) - 16} more: `boardc blind`" if len(said) > 16 else ""))
     from . import report, review
     report.write(b, pro, checks, extra, b.folder / "report.html", lock)
     print(f"report: {b.folder / 'report.html'}")
@@ -43,6 +46,8 @@ def finish(b, pro, lock, rules=True, offline=False, force=False):
         bad, _ = fab.export(b, pro, checks, lock, commit="" if git_state(b.folder)[1] else git_state(b.folder)[0], extra=extra)
         good = good and not bad
         print("review: " + review.status(b)[1])
+        if not pen.exists(b) and (why := sketch.too_big(b)):
+            print(f"layout: automatic, and this board has {why}. `boardc sketch` writes it down as layout.py, where you can improve it")
     else:
         fab.stamp(b)
         print("no fab/ folder was written: a board that fails its checks is not ordered" + (". The one that is there belongs to an older state of the board, and says so now" if fab.stale(b) else ""))
@@ -64,8 +69,19 @@ def cmd_draw(a):
     out = Path(a.picture) if a.picture else b.folder / "layout.png"
     box = tuple(map(float, a.box.split(","))) if a.box else None
     draw.copper(b, out, box=box, scale=a.scale or (30 if box else 16), marks=[(x, y) for _, _, x, y in faults if x is not None])
+    if a.weak and len(faults) < 12 and (soft := sketch.weak(p, a.weak)):
+        print("weakest spots, worst first. None is a fault:")
+        for _, text, x, y in soft:
+            print(f"  {text} at ({x:.1f}, {y:.1f})")
     print(f"{len(faults)} faults. Picture: {out}" if faults else f"nothing collides and nothing is open. Picture: {out}. Now `boardc build {a.board}`")
     return 1 if faults else 0
+
+
+def cmd_sketch(a):
+    """A first layout.py out of the automatic placement, for the designer to improve."""
+    path = sketch.write(a.board, seconds=a.seconds, log=quiet)
+    print(f"{path}: every part has its place, and the router finds the wires. `boardc draw {a.board}` shows it and names its weakest spots. Take over one group after the other")
+    return 0
 
 
 def cmd_quote(a):
@@ -225,6 +241,41 @@ def cmd_bench(a):
     return 0 if r.ok else 1
 
 
+def cmd_blind(a):
+    """Makes mistakes in this circuit, one at a time, and lists those that every check lets through."""
+    b = build.load(a.board)
+    if not bench.run(b).ok:
+        raise build.Stop("the circuit is not finished yet: `boardc bench` first. What is wrong already would hide what goes unnoticed")
+    print("\n".join(blind.lines(blind.look(b.folder, a.all))))
+    return 0
+
+
+def cmd_find(a):
+    """What JLCPCB can solder today, before anybody looks into the library of this tool."""
+    total, rows, kinds = learn.find(" ".join(a.words), a.most)
+    if rows:
+        print(f"{total} parts, those with the most in stock:\n")
+        for name, code, stock, cost, kind, pack, sign, what in rows:
+            print(f"  {name:22} {code:10} {stock:>8} in stock  {cost if cost is not None else '?':>7} USD at 10  {kind:5} {pack:18.18} {what[:150]}" + (f"  [{sign}]" if sign else ""))
+        print("\ncard: this tool has its limits. listed: it has the order code. symbol: KiCad has drawn it, so `boardc learn NAME BOARD` drafts the rest in a minute")
+    else:
+        print(f"nothing in stock under these words ({total} parts). The catalogue wants every word, or the name of a shelf")
+    if len(kinds) > 1 or not rows:
+        print("shelves: " + "; ".join(kinds))
+    return 0 if rows else 1
+
+
+def cmd_learn(a):
+    """A first card for a part that nobody has described yet."""
+    if a.board and not (Path(a.board) / "board.py").exists():
+        raise build.Stop(f"no board.py in {a.board}")
+    if a.board and (Path(a.board) / "lib").is_dir():
+        from .model import add_library
+        add_library(Path(a.board) / "lib")
+    print("\n".join(learn.learn(learn.check(a.part), a.board)))
+    return 0
+
+
 def cmd_new(a):
     folder = Path(a.board)
     if (folder / "board.py").exists():
@@ -310,7 +361,7 @@ def main(argv=None):
 
     def add(name, fn, text, *opts):
         p = sub.add_parser(name, help=text)
-        if name != "doctor":
+        if name not in ("doctor", "find", "learn"):
             p.add_argument("board", help="folder with board.py")
         for names, kw in opts:
             p.add_argument(*names, **kw)
@@ -318,6 +369,8 @@ def main(argv=None):
     flag = dict(action="store_true")
     add("new", cmd_new, "start a board from the template")
     add("bench", cmd_bench, "try the circuit in a simulator before it is placed: every supply, every wrong wire", (["--all"], dict(action="store_true", help="show the demands that are met, too")))
+    add("blind", cmd_blind, "what would nobody notice? Makes mistakes in this circuit, one at a time, and lists those that every check lets through",
+        (["--all"], dict(action="store_true", help="in the blocks of the library, too. Takes a minute or two on a large board")))
     add("cards", cmd_cards, "compare the figures of the cards with the datasheets, and find typical values taken for limits", (["--all"], dict(action="store_true", help="show the good ones, too")))
     add("calc", cmd_calc, "run the calculations only, in seconds")
     add("build", cmd_build, "calculate, place, route, check, solve the copper, write report and fab/",
@@ -328,7 +381,10 @@ def main(argv=None):
         (["--force-fab"], dict(**flag, help="write fab/ although checks failed, marked as such")))
     add("draw", cmd_draw, "look at the drawing in layout.py, in seconds: what does not fit, and where",
         (["--box"], dict(metavar="X0,Y0,X1,Y1", help="picture of this part of the board only")), (["--scale"], dict(type=float, help="pixels for a millimetre")),
-        (["--picture"], dict(metavar="FILE", help="where to put the picture, layout.png beside board.py if not given")), (["--most"], dict(type=int, default=60, help="how many faults to print")))
+        (["--picture"], dict(metavar="FILE", help="where to put the picture, layout.png beside board.py if not given")), (["--most"], dict(type=int, default=60, help="how many faults to print")),
+        (["--weak"], dict(type=int, default=8, help="how many weak spots to print. 0: none")))
+    add("sketch", cmd_sketch, "a first layout.py out of the automatic placement: every part with its place, the wires left to the router. For a board that deserves better than automatic",
+        (["--seconds"], dict(type=float, default=40, help="time for the placement search, if there is none yet")))
     add("quote", cmd_quote, "the same board on the other number of layers (four or six), complete and judged, for a second price", (["--offline"], flag))
     add("check", cmd_check, "judge the KiCad files as they are, for example after hand routing, and write fab/ from them when they pass", (["--fast"], flag))
     add("review", cmd_review, "independent review: packs for two new reviewers, their findings, your answers",
@@ -341,6 +397,10 @@ def main(argv=None):
     add("parts", cmd_parts, "compare every order code with JLCPCB's record", (["--shared"], dict(**flag, help=argparse.SUPPRESS)))
     add("pins", cmd_pins, "C header of the pin plan")
     add("adopt", cmd_adopt, "keep part positions you changed in KiCad")
+    add("find", cmd_find, "what JLCPCB has in stock: \"Brushed DC Motor Drivers\", TMC2209, \"3.3V CAN\"", (["words"], dict(nargs="+", help="a kind of part, a name, or the beginning of one")),
+        (["--most"], dict(type=int, default=15, help="how many to show")))
+    add("learn", cmd_learn, "describe a new part: symbol, footprint, order code, and a draft of its card from the datasheet",
+        (["part"], dict(help="order name or JLCPCB code: DRV8871DDAR or C126376")), (["board"], dict(nargs="?", default="", help="folder with board.py. Without it the draft is only shown")))
     add("doctor", cmd_doctor, "is everything installed?")
     a = ap.parse_args(argv)
     try:

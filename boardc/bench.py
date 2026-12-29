@@ -42,8 +42,8 @@ def card(b, p):
     """The card of a part, by its order name."""
     own = b.folder / "cards.toml" if getattr(b, "folder", None) else None
     t = cards((own,) if own and own.exists() else ())
-    if p.mpn in t:
-        return t[p.mpn]
+    if p.mpn in t or not p.mpn and p.value in t:             # a part that is written out in board.py often has its number as its value
+        return t[p.mpn or p.value]
     if p.mpn.startswith("0451"):
         return t["fuse451"]
     key = next((k for k, v in catalogue.table().items() if isinstance(v, dict) and v.get("mpn") == p.mpn and k in t), None)
@@ -110,7 +110,7 @@ class Circuit:
         for i, n in enumerate(b.nets, 1):
             self.node.setdefault(n, f"n{i}")
         self.card = {p.ref: card(b, p) for p in b.parts.values()}
-        self.cat = {p.ref: next((v for k, v in catalogue.table().items() if isinstance(v, dict) and (k == p.mpn or v.get("mpn") == p.mpn)), {}) for p in b.parts.values()}
+        self.cat = {p.ref: next((v for k, v in catalogue.table().items() if isinstance(v, dict) and (k == (p.mpn or p.value) or v.get("mpn") == (p.mpn or p.value))), {}) for p in b.parts.values()}
         self.names = {p.ref: self._pins(p) for p in b.parts.values()}
         self.behind = _behind_fuses(b)       # a net behind a fuse -> the net before it
         self.loads = [(q, k) for q in b.outside if q.get("amps") and (k := needs.kind(b, q)) in ("switch", "bridge", "high")]
@@ -408,11 +408,33 @@ class Circuit:
             return []
         if m == "charger":
             return [dict(key=f"{r}{out}", **{"in": self.net(r, "IN")}, out=self.net(r, out), volts=v, limit=i, need=4.35, most=c["ovp"], enable=None, linear=True, up=False, body=False) for out, (v, i) in c["outputs"].items()]
-        pin = {"ldo": ("VI", "VO"), "buck": ("IN", "SW"), "buckboost": ("VIN", "VOUT")}[m]
+        pin = (c["pins"]["in"], c["pins"]["out"]) if "pins" in c else {"ldo": ("VI", "VO"), "buck": ("IN", "SW"), "buckboost": ("VIN", "VOUT")}[m]
         low = (match(pin[0], c.get("run", {})) or [2.0])[0]
         gate = c.get("enable")
-        return [dict(key=r, **{"in": self.net(r, pin[0])}, out=self.net(r, pin[1]), volts=self.cat[r]["vout"], limit=c["limit"], need=low * 0.7, most=1e9,
+        return [dict(key=r, **{"in": self.net(r, pin[0])}, out=self.net(r, pin[1]), volts=self.output(p), limit=c["limit"], need=low * 0.7, most=1e9,
                      enable=(self.net(r, gate["pin"]), gate["volts"]) if gate else None, linear=m == "ldo", up=m == "buckboost", body=m != "buckboost")]
+
+    @functools.cache
+    def _output(self, ref):
+        p = self.b.parts[ref]
+        c, fixed = self.card[ref], self.cat[ref].get("vout")
+        if "fb" not in c:
+            if not fixed:
+                raise DesignError(f"{ref} ({p.mpn or p.value}): which voltage does it make? vout = ... in its entry in parts.toml, or fb = {{ pin = \"FB\", volts = 1.0 }} on its card")
+            return fixed
+        fb = self.net(ref, c["fb"]["pin"])
+        legs = [(number(q.value), next((n for n in q.pins.values() if n != fb), fb)) for q in self.b.parts.values() if re.match(r"R\d", q.ref) and q.assemble != "none" and fb in q.pins.values()]
+        low, top = [x for x, far in legs if self.b.nets[far].kind == "ground"], [x for x, far in legs if self.b.nets[far].kind == "power"]
+        if not low or not top:
+            if fixed:
+                return fixed
+            raise DesignError(f"{ref} ({p.mpn or p.value}): {c['fb']['pin']} needs one resistor to the output and one to GND, which set its voltage")
+        side = lambda x: 1 / sum(1 / y for y in x)
+        return c["fb"]["volts"] * (1 + side(top) / side(low))
+
+    def output(self, p):
+        """What a regulator makes: fixed by its type, or set by the two resistors at its feedback pin."""
+        return self._output(p.ref)
 
     def answers(self, circuits, rounds=14):
         """Solve, and give every answer its nets back: {net: volts, "": everything}.
@@ -547,7 +569,12 @@ def catalogue_others(c, p):
 
 def wired(p):
     """Connectors that a person wires pin by pin. A USB plug, a network jack or a debug header is not one of them."""
-    return p.ref[0] == "J" and p.assemble != "none" and (screw(p) or "JST" in p.footprint)
+    return p.ref[0] == "J" and not p.ref.startswith("JP") and p.assemble != "none" and (screw(p) or "JST" in p.footprint or header(p))
+
+
+def header(p):
+    """A row of pins for loose wires, which fit anywhere on it. The header of a debugger is not meant: its probe has 3.3 V levels, and a cable of its own."""
+    return bool(re.search(r"Pin(Header|Socket)|Molex|IDC|Harwin|Samtec", p.footprint)) and not {"DIO", "CLK"} <= set(p.labels.values()) and not re.search(r"(?i)swd|jtag|debug|updi|\bisp\b", p.value)
 
 
 def family(p):
@@ -782,6 +809,12 @@ def judge(b, c, case, v):
                 if case.off and x < 0.3:
                     continue
                 add(f"rail {n.name}", x, hi if x > lo else lo, "V", x <= hi * 1.02 + 0.05 and (len(case.feeds) < len(supplies(b)) or x >= lo * 0.95 - 0.05), 0)
+        if case.kind == "normal" and case.running and not case.off and 0 < len(case.feeds) < len(supplies(b)):          # a diode that is missing leaves the board dark on one of its supplies, and well on both
+            for ref, k in c.card.items():
+                net = c.net(ref, k["supply"]) if k and k["model"] == "mcu" else None
+                if net:
+                    need = (match(k["supply"], k.get("run", {})) or [2.0])[0]
+                    add(f"{b.parts[ref].value} wakes up on one supply alone", v[net], need, "V", v[net] >= need * 0.98, 0)
     return rows
 
 
@@ -916,9 +949,11 @@ class Report:
         return out + [f"could not be solved: {c.name}: {e}" for c, e in self.failed]
 
 
-def run(b):
+def run(b, only=None):
+    """only: kinds of situations, when nothing else is of interest."""
+    from . import habits
     c = Circuit(b)
-    todo, rows, failed, blown, known = cases(b, c), [], [], {}, []
+    todo, rows, failed, blown, known = [x for x in cases(b, c) if not only or x.kind in only], [], [], {}, []
     whole = list(todo)
     while todo:                              # a fuse that opens makes a new situation
         again = []
@@ -954,7 +989,8 @@ def run(b):
                         amps = abs(v[""].get(f"vfeed{i}#branch", 0.0))
                         rows.append(Row(case, f"Current through a reversed {net}", amps * 1000, 10.0, "mA", amps <= 0.01, amps / 0.01))
         todo = again
-    rows += _starts(b, c, failed)
+    if not only:
+        rows += _starts(b, c, failed) + habits.lights(b, c, failed) + habits.measured(b, c, failed)
     bare = [f"{p.ref} ({p.mpn or p.value})" for p in b.parts.values() if needs_card(p) and not c.card[p.ref]]
     for r in rows:
         why = None if r.ok else next((e["why"] for e in b.excused if e["case"] in r.case.name and e["what"] in r.what), None)
@@ -966,7 +1002,8 @@ def run(b):
 
 def principles(b, c):
     """Rules for every circuit, whoever drew it. They look at nets and not at blocks, so they also see what no block of this library has made."""
-    out = []
+    from . import habits
+    out = habits.demands(b, c)
     chip = {}                                                # net -> the processor pin on it
     for ref, k in c.card.items():
         if k and k["model"] == "mcu":
