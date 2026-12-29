@@ -7,7 +7,7 @@ import functools
 import re
 import subprocess
 
-from . import bench, datasheets
+from . import bench, datasheets, learn
 
 SINGLE = ("vds", "vgs", "vth", "vbr", "vf", "vr", "i2t", "rds", "leak", "amps", "limit", "clamp", "vebo", "on")
 
@@ -81,7 +81,7 @@ def compare(rows):
         if len(whole.strip()) < 300:
             out.append((name, "none", "the PDF is a scan: look at it"))
             continue
-        doubt = []
+        doubt = [] if card.get("model") not in ("mcu", "load", "bridge", "buck", "ldo") or learn.speaks_of([whole] * 4, name) else [f"the PDF behind {code} never names {learn.base(name)}: a relative's sheet?"]
         for k, x in told:
             where = [t for t in sheets_ if printed(x, t)]
             if not where:

@@ -32,33 +32,38 @@ Mains voltage, medical, or anything else that can hurt someone: a qualified pers
 
 ## 3. Circuit
 
-Read each datasheet once as a whole and write what you learn on its card (`pcb-block` skill). Ask four questions of every chip and connector:
+**Choose the parts before you look into the library.** It is small, so what is in it is seldom the best. `boardc find "Brushed DC Motor Drivers"` shows what JLCPCB has in stock, with figures.
+Write down what you compared: `b.chose("motor bridge", "DRV8871DDAR", {"L298N": "loses 2 V at 1 A"})`. A part that nobody has described takes a minute: `boardc learn DRV8871DDAR <board>`
+drafts its card (`pcb-block` skill). Ask four questions of every chip and connector:
 
 1. What does the datasheet demand that I have not drawn?
 2. What if a user does it wrong: polarity, wrong clamp, a short, a live plug, an empty battery?
 3. What happens in reset, in the bootloader, on the other supply, while it is switched off?
 4. Will it do its job in the real system: other boards on the bus, the real motor, what the firmware cannot see?
 
-Then write `board.py` (`docs/describe-a-board.md`, and the closest example in `examples/`). A block in `boardc/blocks` is a colleague's circuit: read it, use it when it fits, and write your own with `b.part(...)` when it does not.
+Then write `board.py` (`docs/describe-a-board.md`, and the closest example). A block in `boardc/blocks` is a colleague's circuit: use it when it fits. Your own circuit gets the same checks, so nothing speaks
+against it: `tests/boards/motor-one` has three chips that no block knows.
 
-- `boardc calc`: if a line fails, change the design, never the limit. Tell the user what the numbers forced.
+- `boardc stock`: order codes for resistor and capacitor values.
+- `boardc bench`: the arithmetic, the request, and every load, supply and wrong wire in ngspice. If a line fails, change the design, never the limit. What the board honestly cannot do goes into `b.limit(situation, reason)`.
 - `boardc cards`: every figure on your cards against the page of the datasheet.
-- `boardc bench`: ngspice runs every load, every supply, every wrong wire. What the board honestly cannot do goes into `b.limit(situation, reason)`. Then ask yourself which situation is missing.
+- `boardc blind`: **a pass is no reason to stop thinking.** This makes mistakes in your circuit and lists those that nothing noticed. Compare each with the datasheet, or write a `[[measure]]` into `expect.toml`.
 - `boardc review <board> --circuit`: one new agent, before anything is placed. Follow the `pcb-review` skill.
 
 ## 4. Draw
 
-Write `layout.py` beside `board.py`: one function `draw(p)`. The tools are listed in `docs/draw-a-board.md`, and `examples/diffdrive-eth/layout.py` is a whole board of 184 parts.
+Write `layout.py` beside `board.py`: one function `draw(p)`. The tools are listed in `docs/draw-a-board.md`, and `examples/diffdrive-eth/layout.py` is a whole board of 184 parts. Do not start from an empty page:
+`boardc sketch <board>` writes the automatic placement down as `layout.py`, whole and without a reason. Take over one group after the other, the most delicate first, and replace each "found by the placer".
 
 1. **Pin geometry first.** List every part with its pads. Decide on paper which side of each chip faces what, turn it until the wires leave in the right order, and choose the pins of the processor so that no bundle has to cross itself.
 2. **Place in the order of the current**: connectors, big currents, converters, processor, then everything that belongs to a pin. One `p.step(title, why)` for each group. If you cannot say why a part stands there, it does not stand right.
-3. **`boardc draw`** after every group. It takes seconds and names each fault with its place. Look at the picture too.
+3. **`boardc draw`** after every group. It takes seconds, names each fault with its place, and ends with the weakest spots: cure those next. Look at the picture too.
 4. **Copper, the most delicate first**: big currents as `area`, switch nodes, pairs, clocks, fast buses, then the rest. Avoid a crossing by turning a part or changing a pin before you use a via.
 5. **Dull work** goes to helpers: `taps`, `cool`, `stitch`, and `route` for slow wires. The router goes round what you drew and never moves it.
 
 **A fault is fixed where it is.** Nothing is searched again. If the same spot fails three times, the plan is wrong there: turn or move the part.
 
-Without a `layout.py` the tool places and routes by itself. That is fine for a first look or a very small board. `boardc build --auto` does it although there is a drawing.
+Without a `layout.py` the tool places and routes by itself: fine for a small board. `boardc build` says when a board deserves more.
 
 ## 5. The judge
 
@@ -85,6 +90,6 @@ Then `pcb-order`. Show the user the render, what surprised you, what is assumed 
 ## Never
 
 - change a limit, or delete an `expect` line, to get a pass
-- write a pinout, order code or rating from memory without `seen = "memory"`
+- write a pinout, order code or rating from memory: `seen = "memory"` and a card without a page stop the board
 - edit files in `kicad/` and build again: the build draws `layout.py`. `boardc check` judges what stands in KiCad now and writes `fab/` from it
 - say "done" without a build in this session

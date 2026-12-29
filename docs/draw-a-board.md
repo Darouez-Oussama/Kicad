@@ -20,6 +20,10 @@ def draw(p):
     p.stitch()
 ```
 
+**Do not start from an empty page.** `boardc sketch DIR` lets the placer make the first drawing and writes it down as `layout.py`: every part with its place, sorted by block, and the wires left to the
+router. The board is whole from the first minute, and stays whole while you take over one group after the other: move its parts, replace its nets in `p.route()` by copper of your own, and write down why. A
+step that still says "found by the placer" has no reason yet. On the largest example, 184 parts, a sketch takes two minutes and leaves four places to cure. On boards of up to 92 parts it left none or one.
+
 Two whole boards: [rp2040-can](../examples/rp2040-can/layout.py) with 53 parts, and [diffdrive-eth](../examples/diffdrive-eth/layout.py) with 184.
 
 ## Places
@@ -57,6 +61,9 @@ The width comes from the current or the impedance of the net, and a pad that is 
 
 `boardc draw DIR` takes a few seconds. It names what touches, what comes too close, what ends in nothing, what is not joined, which part stands too far from its pin and which wire is too long, each with its place, and it draws a picture with
 these spots marked. `--box 40,30,60,50` shows a corner of the board. It is exact for tracks, vias and pads. KiCad judges the rest in `boardc build`, and has the last word.
+
+When little is left to cure, it names the weakest spots, worst first: a wire that goes twice as far as it needs to, a fast one that dives, a supply that loses too much in a track, a capacitor that stands far
+away. None of them is a fault. They are what a designer sees in a picture and does not see in coordinates.
 
 ## Six layers
 

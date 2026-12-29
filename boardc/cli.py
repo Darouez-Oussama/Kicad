@@ -231,14 +231,17 @@ def cmd_calc(a):
 
 
 def cmd_bench(a):
-    """The circuit alone, plugged in and mistreated in a simulator. Seconds, no placement."""
+    """Everything that can be known before the layout: the arithmetic, the request, and the circuit plugged in and mistreated in a simulator. Seconds."""
     b = build.load(a.board)
     r = bench.run(b)
     for area, name, ok, how, _ in r.checks():
         if a.all or not ok or area == "Bench":
             print(f"  {'PASS' if ok else 'FAIL'} {name}: {how}")
-    print(f"\n{len(r.cases)} situations, {len(r.asks)} demands. " + ("All met." if r.ok else "Not finished:\n  - " + "\n  - ".join(r.lines())))
-    return 0 if r.ok else 1
+    paper = b.problems() + build.on_paper(b, offline=True)      # "all met" must not be said while the arithmetic or the request says no
+    if (same := learn.untested(b)) and r.ok and not paper:
+        print(f"\ntaken from the library, compared with nothing: {', '.join(same)}. `boardc find` shows what else there is, b.chose() writes down why")
+    print(f"\n{len(r.cases)} situations, {len(r.asks)} demands. " + ("All met." if r.ok and not paper else "Not finished:\n  - " + "\n  - ".join(paper + ([] if r.ok else r.lines()))))
+    return 0 if r.ok and not paper else 1
 
 
 def cmd_blind(a):
@@ -274,6 +277,13 @@ def cmd_learn(a):
         add_library(Path(a.board) / "lib")
     print("\n".join(learn.learn(learn.check(a.part), a.board)))
     return 0
+
+
+def cmd_stock(a):
+    """Order codes for resistor and capacitor values that the library does not have."""
+    said = learn.stock(build.load(a.board))
+    print("\n".join(said) or "every resistor and capacitor has its order code")
+    return 1 if any("nothing suitable" in x for x in said) else 0
 
 
 def cmd_new(a):
@@ -401,6 +411,7 @@ def main(argv=None):
         (["--most"], dict(type=int, default=15, help="how many to show")))
     add("learn", cmd_learn, "describe a new part: symbol, footprint, order code, and a draft of its card from the datasheet",
         (["part"], dict(help="order name or JLCPCB code: DRV8871DDAR or C126376")), (["board"], dict(nargs="?", default="", help="folder with board.py. Without it the draft is only shown")))
+    add("stock", cmd_stock, "find order codes for resistor and capacitor values that the library does not have")
     add("doctor", cmd_doctor, "is everything installed?")
     a = ap.parse_args(argv)
     try:

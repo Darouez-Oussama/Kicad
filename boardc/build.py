@@ -1,6 +1,7 @@
 """The compiler driver: board.py in, KiCad project out, every stage checked before the next may start."""
 import hashlib
 import json
+import re
 import runpy
 import time
 from pathlib import Path
@@ -26,6 +27,8 @@ def load(folder):
         raise Stop(f"no board.py in {folder}")
     if (folder / "parts.toml").exists():
         catalogue.add_file(folder / "parts.toml")
+    if (folder / "stock.toml").exists():
+        catalogue.add_file(folder / "stock.toml")
     if (folder / "lib").is_dir():
         from .model import add_library
         add_library(folder / "lib")
@@ -35,6 +38,12 @@ def load(folder):
         raise Stop(f"{src} must define exactly one Board, found {len(boards)}")
     b = boards[0]
     b.folder = folder
+    for p in b.parts.values():                        # a resistor or capacitor written out in board.py gets its order code, as one from the helpers does
+        size = re.search(r"_(0402|0603|0805|1206)_", p.footprint)
+        if re.match(r"[RC]\d", p.ref) and size and not p.lcsc and not p.mpn and p.assemble == "jlc":
+            p.lcsc, volts, p.seen = catalogue.chip(p.ref[0], size[1], p.value)
+            p.volts = p.volts or volts
+            p.mpn = f"{p.value} 1% {size[1]}" if p.ref[0] == "R" else f"{p.value} {p.volts:g}V {size[1]}"
     whole.check(b)
     asked = expect.load(folder / "expect.toml") or {}
     b.need = needs.attach(b, asked.get("outside", []))

@@ -189,7 +189,7 @@ def known(b, lock, checks):
     alien = sorted({f"{p.ref} {p.lcsc}: {why}" for p in b.parts.values() if p.lcsc and jlcpart.key(p) in lock for why in [jlcpart.same_part(p, lock[jlcpart.key(p)]["mpn"])] if why})
     c = Check
     checks.append(c("Parts", "Each order code is the part it should be", "fail" if alien else "pass", "; ".join(alien[:10]) or "maker's name or coded value read from every record"))
-    checks.append(c("Parts", "Every machine-placed part has an order code", "fail" if miss else "pass", "; ".join(miss[:12]) or "yes"))
+    checks.append(c("Parts", "Every machine-placed part has an order code", "fail" if miss else "pass", "; ".join(miss[:12]) + ". `boardc stock` finds resistors and capacitors, `boardc learn` everything else" if miss else "yes"))
     checks.append(c("Parts", "JLCPCB's own record was read for every order code", "warn" if unread else "pass", f"{len(unread)} not read: " + "; ".join(unread[:14]) if unread else "package, pin names and pads compared"))
     checks.append(c("Parts", "JLCPCB's footprint lands on ours", "fail" if wrong else "pass", "; ".join(wrong[:8]) or "for every record read"))
 

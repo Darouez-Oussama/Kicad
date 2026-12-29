@@ -41,7 +41,7 @@ Limits used in this design, to compare with JLCPCB's capability page today:
 Top side. Upload `rp2040-can-bom-jlc.csv` and `rp2040-can-cpl-jlc.csv`.
 
 - 20 order codes, 43 placements: 8 basic, 12 extended. Extended parts add a loading fee each.
-- 45 placements were replayed on JLCPCB's own footprints: all land on the right pads.
+- 12 placements were replayed on JLCPCB's own footprints: all land on the right pads.
 
 In their preview, check pin 1 and polarity of these. Nothing to add: all were measured.
 

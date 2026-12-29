@@ -53,6 +53,33 @@ encoder(b, mcu, buf, "LEFT", v5, edge="S")
 Parts without a block: `b.part(ref, symbol, value, footprint, pins, nc=..., near=..., draws=..., watts=...)`, or `add(b, ref, key, pins)` for something in
 `parts.toml`. Every pin must be connected or listed in `nc`. The build stops on a forgotten one.
 
+## Your own circuit
+
+The library is small. Nothing speaks against a circuit of your own: it stands under the same checks as a block. [`tests/boards/motor-one`](../tests/boards/motor-one/board.py) has a converter, a processor and a
+motor bridge that no block knows.
+
+| Step | With |
+|---|---|
+| What is there to choose from? | `boardc find "Brushed DC Motor Drivers"`: JLCPCB's stock, prices and figures. A name, the beginning of one, or the name of a shelf |
+| Why this one? | `b.chose("motor bridge", "DRV8871DDAR", {"L298N": "loses 2 V at 1 A"})`. It is printed for the reviewer and on the order sheet |
+| Describe it | `boardc learn DRV8871DDAR DIR`: symbol, footprint, order code, a comparison of the pads, and a draft of its card with the page of each figure. A part that KiCad has not drawn is converted from JLCPCB's drawing, if `easyeda2kicad` is installed |
+| Compare the draft | with the pages that it names. Then remove `draft = true`: the circuit is not finished with it |
+| Resistors and capacitors | any value. `boardc stock DIR` finds the order codes |
+| What nobody looks at | `boardc blind DIR` |
+
+These are asked of every circuit, whoever drew it. `b.answer("U3", "decouple", "why it does not apply here")` settles one that does not fit:
+
+| Demand | |
+|---|---|
+| `decouple` | 47 nF or more at each chip's supply, with `near=` at this chip. At a processor, one for each supply pin |
+| `load` | the two capacitors of a crystal give the load that it was cut for, `cl` in `parts.toml` |
+| `pull-up` | SDA and SCL have a pull-up between 3 mA and 1 us |
+| `names` | the pins on a wire do not contradict each other: SDA on SCL, CANH on CANL, SWDIO on reset |
+| `debug` | the wires of the debugger reach the pins that listen to it |
+| LEDs | each can light up, can be dark, and is not overdriven |
+| supplies | the processor wakes up on each supply alone |
+| `source`, `figures` | every card names its pages, and nothing comes from memory |
+
 ## Pins that stay open
 
 ```python
@@ -138,6 +165,18 @@ said = "assumed"             # user, datasheet, standard or assumed
 A supply says `volts = [11.4, 12.6]` and how many `amps` it delivers. A sensor says `signal = [0, 3.0]`. `least = 9.0` is the lowest voltage at which a load still works, 85 % if it is not given.
 The bench runs these loads, and the order sheet repeats them.
 
+What only you know, as a reading. It is the way to close a line of `boardc blind`:
+
+```toml
+[[measure]]
+name = "12.6 V at the battery"
+net = "VBAT_SENSE"                        # in volts. Or through = "D801", in mA
+with = { "+12V" = 12.6, "SOIL 1:OUT" = 3.0, "PUMP_ON" = "high" }     # supplies that are not named are at their lowest
+between = [1.10, 1.20]
+```
+
+A block says the same with `b.measure(name, net, (lowest, highest), {...})`.
+
 The check walks KiCad's own netlist from pin to pin through resistors, fuses, buffers and ESD arrays. `[[same]]`, `[[never]]` and `[[volts]]` are in
 [the flagship's file](../examples/diffdrive-eth/expect.toml).
 
@@ -148,11 +187,16 @@ The check walks KiCad's own netlist from pin to pin through resistors, fuses, bu
 | `boardc new DIR` | template |
 | `boardc calc DIR` | arithmetic and consistency, in seconds |
 | `boardc cards DIR` | every figure of the cards against its page in the datasheet, and typical values taken for limits |
-| `boardc bench DIR` | the circuit alone, plugged in and mistreated in a simulator, in seconds. `--all` lists every demand of the datasheets and how it is met |
+| `boardc find WORDS` | what JLCPCB has in stock, with prices and figures |
+| `boardc learn PART DIR` | describe a new part: symbol, footprint, order code, and a draft of its card from the datasheet |
+| `boardc stock DIR` | order codes for resistor and capacitor values that the library does not have |
+| `boardc bench DIR` | everything that can be known before the layout: arithmetic, request, and the circuit plugged in and mistreated in a simulator, in seconds. `--all` lists every demand of the datasheets and how it is met |
+| `boardc blind DIR` | makes mistakes in your circuits, one at a time, and lists those that every check lets through. `--all`: in the blocks of the library, too |
 | `boardc review DIR --circuit` | before the layout: the whole circuit, packed for one independent reviewer. Later: what has changed, and what is connected to it. `--again` for one more look at all of it |
 | `boardc build DIR` | everything, and `fab/` when it passes: Gerbers, BOM, CPL, `ORDER.md`, `BRINGUP.md`. `--seconds 150` searches longer, `--replace` looks for a new placement |
 | `boardc build DIR --easyeda-models` | the same, with JLCPCB's detailed 3D models where KiCad has none. Needs `pip install easyeda2kicad`. EasyEDA owns the models, so they go into a folder that git ignores: use them for yourself, do not publish them |
-| `boardc draw DIR` | the drawing in `layout.py`, in seconds: what does not fit, and where |
+| `boardc sketch DIR` | the automatic placement as a `layout.py` that you can improve |
+| `boardc draw DIR` | the drawing in `layout.py`, in seconds: what does not fit, and where, and its weakest spots |
 | `boardc quote DIR` | the same drawing on four or six layers, for a second price |
 | `boardc review DIR --copper` | one new reviewer for a layout that was drawn by hand |
 | `boardc review DIR` | packs for two new reviewers. `--findings FILE` reads what one found, `--answer ID fixed "why"` answers it, `--judge` and `--verdict FILE` settle what the designer calls wrong, `--ask` and `--answers FILE` settle faults of other boards with one short question, `--status` says whether the board may be ordered |

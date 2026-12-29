@@ -32,7 +32,7 @@ Upload `greenhouse-revA-gerbers.zip` at jlcpcb.com, then set:
 | Outer copper | 1 oz | track widths were calculated for it |
 | Min via hole / pad | 0.2 / 0.6 mm | free of charge at this size |
 | Surface finish | HASL lead-free | cheapest that solders well at this pitch |
-| Via covering | Tented | |
+| Via covering | Tented | no via stands in a small pad, so filling them would only cost money |
 | Confirm production file | Yes | a person looks before it is etched |
 
 Limits used in this design, to compare with JLCPCB's capability page today:
@@ -44,7 +44,7 @@ Limits used in this design, to compare with JLCPCB's capability page today:
 Top side. Upload `greenhouse-bom-jlc.csv` and `greenhouse-cpl-jlc.csv`.
 
 - 39 order codes, 80 placements: 20 basic, 19 extended. Extended parts add a loading fee each.
-- 83 placements were replayed on JLCPCB's own footprints: all land on the right pads.
+- 13 placements were replayed on JLCPCB's own footprints: all land on the right pads.
 
 In their preview, check pin 1 and polarity of these. Nothing to add: all were measured.
 

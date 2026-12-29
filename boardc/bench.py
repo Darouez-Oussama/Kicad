@@ -369,6 +369,8 @@ class Circuit:
         if m == "bridge":
             o, vs = c["outputs"], n[self.net(r, c["supply"])]
             for i, (names, net) in enumerate(self.names[r]):
+                if o.get("diodes") and fnmatch.fnmatchcase(names[0], o["pins"]):          # inside every MOSFET: what comes in at an output leaves through these
+                    out += self._diode(f"{r}h{i}", n[net], vs, (0.6, 0.01, o["diodes"], 1.0)) + self._diode(f"{r}l{i}", n[self.sense(r, names[0], c)], n[net], (0.6, 0.01, o["diodes"], 1.0))
                 if fnmatch.fnmatchcase(names[0], o["pins"]) and net in case.drive:
                     # a saturated transistor: a fixed drop, a resistance, and no way back
                     far = vs if case.drive[net] == "high" else n[self.sense(r, names[0], c)]
@@ -431,6 +433,11 @@ class Circuit:
             raise DesignError(f"{ref} ({p.mpn or p.value}): {c['fb']['pin']} needs one resistor to the output and one to GND, which set its voltage")
         side = lambda x: 1 / sum(1 / y for y in x)
         return c["fb"]["volts"] * (1 + side(top) / side(low))
+
+    def rail_of(self, p):
+        """The supply that a regulator makes: at its output pin, or behind the inductor."""
+        net = self.channels(p)[0]["out"]
+        return next((n for l in self.b.parts.values() if re.match(r"L\d", l.ref) and net in l.pins.values() for n in l.pins.values() if n != net), net)
 
     def output(self, p):
         """What a regulator makes: fixed by its type, or set by the two resistors at its feedback pin."""
@@ -854,9 +861,11 @@ def _met(b, c, p, q):
         have = sum(number(k.value) for k in b.parts.values() if re.match(r"C\d", k.ref) and set(k.pins.values()) == {x, y})
         return have >= number(q["between"]["min"]) * 0.99, f"{have * 1e9:.3g} nF from {x} to {y}"
     if "cap" in q:
-        net = c.net(p.ref, q["cap"]["pin"])
-        have = sum(number(k.value) for k in b.parts.values() if re.match(r"C\d", k.ref) and set(k.pins.values()) == {net, "GND"})
-        return number(q["cap"]["min"]) * 0.99 <= have <= number(q["cap"].get("max", "1")) * 1.01, f"{have * 1e6:.3g} uF on {net}"
+        net = c.rail_of(p) if q["cap"]["pin"] == "output" else c.net(p.ref, q["cap"]["pin"])
+        there = [k for k in b.parts.values() if re.match(r"C\d", k.ref) and k.assemble != "none" and set(k.pins.values()) == {net, "GND"}]
+        near = [k for k in there if k.group == p.group or any(z.ref == p.ref for z in k.near)]          # what stands at the other end of the board is of no use here
+        have, all_ = sum(number(k.value) for k in near), sum(number(k.value) for k in there)
+        return number(q["cap"]["min"]) * 0.99 <= have and (all_ if b.nets[net].kind != "power" else have) <= number(q["cap"].get("max", "1")) * 1.01, f"{have * 1e6:.3g} uF beside it on {net}"
     if "res" in q:
         w = q["res"]
         net = c.net(p.ref, w["pin"])

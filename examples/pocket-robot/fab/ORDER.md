@@ -33,7 +33,7 @@ Upload `pocket-robot-revA-gerbers.zip` at jlcpcb.com, then set:
 | Specify stackup | JLC04161H-7628 | impedances were solved on this one: another prepreg changes them |
 | Min via hole / pad | 0.2 / 0.6 mm | free of charge at this size |
 | Surface finish | ENIG | flat pads for the 0.5 mm pitch parts |
-| Via covering | Tented | |
+| Via covering | Tented | no via stands in a small pad, so filling them would only cost money |
 | Confirm production file | Yes | a person looks before it is etched |
 
 Limits used in this design, to compare with JLCPCB's capability page today:
@@ -45,7 +45,7 @@ Limits used in this design, to compare with JLCPCB's capability page today:
 Top side. Upload `pocket-robot-bom-jlc.csv` and `pocket-robot-cpl-jlc.csv`.
 
 - 43 order codes, 81 placements: 23 basic, 20 extended. Extended parts add a loading fee each.
-- 81 placements were replayed on JLCPCB's own footprints: all land on the right pads.
+- 7 placements were replayed on JLCPCB's own footprints: all land on the right pads.
 
 In their preview, check pin 1 and polarity of these. Nothing to add: all were measured.
 

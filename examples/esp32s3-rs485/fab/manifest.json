@@ -2,21 +2,23 @@
   "board": "esp32s3-rs485",
   "revision": "A",
   "commit": "",
-  "made": "2026-12-28T09:50:20Z",
+  "made": "2026-12-29T11:10:36Z",
   "kicad": "10.0.8",
   "boardc": "0.1.0",
   "verdict": {
-    "pass": 111,
+    "pass": 122,
     "warn": 0,
-    "fail": 0
+    "fail": 0,
+    "aside": 0
   },
+  "copper": "400552cc5c528c86",
   "sha256": {
     "BRINGUP.md": "7c2dd27499eb06dcdab130eb4bde8fa9c76be78c030e655cf1107d4c171e08bf",
-    "ORDER.md": "5645841528ef36bc8d5b9aa273e75aefbc13f36ce4eae2bedd2df285600e2df0",
+    "ORDER.md": "789f2d4f8f8332fb8bdd85b228f053fc24b860bbb7743726216d30af1c7226a1",
     "esp32s3-rs485-bom-jlc.csv": "97be1f98e887f7ad11ddd30e6c9fe482b6ea732de6873f5a95a89fdf525b04e2",
     "esp32s3-rs485-cpl-jlc.csv": "9af83d37627f176bb9ee805fa822facd1d09a34705dd5c4787b077ceb4641591",
-    "esp32s3-rs485-revA-gerbers.zip": "139e1868e08c0e09b3fd8b7ff042fca6909791a872a49acd6262de5ccdc51dee",
-    "esp32s3-rs485-schematic.pdf": "63b8e1306e1425bd41000a756485a48f4ca29498459cbd90ce7823090e58bece",
+    "esp32s3-rs485-revA-gerbers.zip": "49d63fa89bb66104aa4a7c2c1bc0b58eec599b2a75c306820e1eab5397d8dc84",
+    "esp32s3-rs485-schematic.pdf": "1557acfc185edf4c6ebcbcf6a1a5b2afb64699ad8cd697a436dd21c5330ac15b",
     "esp32s3-rs485-solder-by-hand.csv": "89091b4b87f3322b9a64b3ab180e5786763d0c60086a116affd89593f09a617d"
   }
 }

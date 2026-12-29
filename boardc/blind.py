@@ -14,7 +14,7 @@ import re
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 
-from . import bench, build
+from . import bench, build, needs
 from .model import DesignError, eng
 
 LEAVE = ("H", "TP", "FID", "JP")                             # nothing depends on them, or a person sets them
@@ -78,7 +78,10 @@ def mistakes(b, every=False):
             wires = [(q, n) for q, n in p.pins.items() if b.nets[n].kind not in ("power", "ground")]
             name = {q.number: q.name for q in p.sym.pins}
             say = lambda q: p.labels.get(q) or name.get(q, q)
+            motor = {z["at"]: {z.get("plus"), z.get("minus")} for z in b.outside if needs.kind(b, z) == "bridge"}          # only turns the other way round
             for (q, x), (r, y) in zip(wires, wires[1:]):
+                if {bench._behind_fuses(b).get(n, n) for n in (x, y)} in [{bench._behind_fuses(b).get(n, n) for n in w} for w in motor.values()]:
+                    continue
                 if x != y and {say(q), say(r)} != {"CC1", "CC2"} and say(q) != say(r):
                     add("exchanged", f"{x} and {y} exchanged, on {say(q)} and {say(r)}", q, r)
     return out
@@ -195,9 +198,9 @@ def lines(every):
 
 
 def _together(rows):
-    """Larger and smaller of one part in one line."""
+    """One line for each part, whatever may be wrong with it."""
     out = {}
     for m in rows:
-        key = (m.ref, m.kind)
-        out[key] = m.text if key not in out or m.kind != "value" else m.text.replace("smaller", "larger or smaller")
-    return list(out.values())
+        out.setdefault((m.ref, m.text.partition(")")[0] + ")"), []).append(m.text.partition(") ")[2])
+    say = lambda what: "; ".join(what).replace("ten times larger; ten times smaller", "ten times larger or smaller")
+    return [f"{head} {say(what)}" for (_, head), what in out.items()]

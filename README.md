@@ -38,12 +38,12 @@ files, and runs `boardc`. Without Claude: `boardc new boards/mine`, edit, `board
 <!-- TABLE -->
 | Board | | Parts | Layers | Description | Checks passed | Reviews |
 |---|---|---|---|---|---|---|
-| [diffdrive-eth](examples/diffdrive-eth) | STM32F407, L298N, two encoders, Ethernet, USB-C | 184 | 4 | 31 lines | 265 of 265 | 16 |
-| [esp32s3-rs485](examples/esp32s3-rs485) | ESP32-S3, RS-485, Qwiic, USB-C, 9-14.5 V or USB | 61 | 2 | 20 lines | 111 of 111 | 15 |
-| [rp2040-can](examples/rp2040-can) | RP2040, CAN, USB-C | 53 | 4 | 15 lines | 86 of 86 | 14 |
-| [stm32g4-sensor](examples/stm32g4-sensor) | STM32G431, four 0-10 V inputs, CAN, Qwiic | 78 | 2 | 16 lines | 113 of 113 | 13 |
-| [pocket-robot](examples/pocket-robot) | ESP32-S3, one Li-ion cell with USB-C charging, two motors with encoders, motion sensor | 89 | 4 | 44 lines | 170 of 170 | 8 |
-| [greenhouse](examples/greenhouse) | ESP32-S3, two soil probes, air sensor, 12 V pump and fan, adapter | 92 | 2 | 28 lines | 135 of 135 | 4 |
+| [diffdrive-eth](examples/diffdrive-eth) | STM32F407, L298N, two encoders, Ethernet, USB-C | 184 | 4 | 31 lines | 288 of 288 | 16 |
+| [esp32s3-rs485](examples/esp32s3-rs485) | ESP32-S3, RS-485, Qwiic, USB-C, 9-14.5 V or USB | 61 | 2 | 20 lines | 122 of 122 | 15 |
+| [rp2040-can](examples/rp2040-can) | RP2040, CAN, USB-C | 53 | 4 | 15 lines | 103 of 103 | 14 |
+| [stm32g4-sensor](examples/stm32g4-sensor) | STM32G431, four 0-10 V inputs, CAN, Qwiic | 78 | 2 | 16 lines | 132 of 132 | 13 |
+| [pocket-robot](examples/pocket-robot) | ESP32-S3, one Li-ion cell with USB-C charging, two motors with encoders, motion sensor | 89 | 4 | 44 lines | 183 of 183 | 8 |
+| [greenhouse](examples/greenhouse) | ESP32-S3, two soil probes, air sensor, 12 V pump and fan, adapter | 92 | 2 | 28 lines | 148 of 148 | 4 |
 <!-- /TABLE -->
 
 No check warns on any of them.
@@ -65,10 +65,18 @@ the wrong thing, shorts the motors and plugs in a live cable. Every pin is compa
 checks the whole circuit, also the blocks that have passed on another board. It is told where they passed, what they had to stand there and how such blocks have failed. Later changes to the board bring back
 only what has changed and what is connected to it.
 
+**It says what it did not look at.** "81 checks passed" is silent about the question that nobody asked. So `boardc blind` makes mistakes in your circuit, one at a time, and lists those that every check lets
+through. The first time, 306 of 445 went unnoticed, on circuits that had passed everything. New rules came out of that list, for every circuit and not only for the blocks of this tool, and 172 are left. Many
+of those do no harm. Each build prints the list for your own circuits.
+
+**Any part, not only those in the library.** `boardc find` shows what JLCPCB has in stock. `boardc learn DRV8871DDAR` finds symbol, footprint and order code, and reads the limits out of the datasheet, with
+pages, as a draft that has to be compared by hand. [A board with three chips that this tool had never seen](tests/boards/motor-one/board.py) is among the
+tests: it passes everything, up to the order folder.
+
 **What no layout can change is settled before the layout.** Heat, the wiring that the request asks for, order codes, JLCPCB's pads, how far a plug sits back from the edge.
 
 **The designer draws, the tool measures.** Claude decides where each part stands, turns chips until their wires leave in the right order, and draws the copper, with a reason for every step. It is a text file, so nothing is lost
-when the board is built again. `boardc draw` answers in seconds with the place of each fault, and the fault is cured where it is. On the board above, the worst motor path loses 3 mV. The automatic layout of the same circuit lost 48. See
+when the board is built again. `boardc draw` answers in seconds with the place of each fault, and the fault is cured where it is. On the board above, the worst motor path loses 3 mV. The automatic layout of the same circuit lost 48. `boardc sketch` makes the first drawing, so that nobody starts from an empty page. See
 [drawing a board](docs/draw-a-board.md).
 
 **Limits are of two kinds.** What KiCad finds, what a datasheet limits and what you asked for stops the board, always. A rule of thumb may be set aside by the designer, and the order sheet tells you why.

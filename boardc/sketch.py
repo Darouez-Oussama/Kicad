@@ -57,7 +57,6 @@ def text(b, masks, narrow=()):
     picks = {}
     for c in b.choices:
         if c.picked >= 0:
-            p = b.parts[c.ref]
             picks.setdefault(c.ref, []).extend((n, k) for n, k in zip(c.nets, c.options[c.picked][0]))
     if picks:
         t += ["", '    p.step("Pins", "' + TODO + '")']

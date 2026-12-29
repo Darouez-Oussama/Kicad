@@ -110,6 +110,13 @@ stopped. A mistake that somebody finds later is added there first.
 Five of those mistakes were then hidden in one board, with one planted fault more, and given to a new reviewer who saw the tool's old verdict that all was well. That reviewer found all six in four minutes. So the
 check by a stranger does see what is missing. The numbers of a green build do not: "163 of 163" says that 163 questions were answered well, and nothing about the question that nobody asked.
 
+**What nobody looks at.** So the tool asks that question itself. [`blind.py`](../boardc/blind.py) makes mistakes in the finished circuit, one at a time: a part that was forgotten, a diode turned round, a value ten
+times too large or too small, two wires exchanged. What every check lets through is a list for the designer, printed at the end of each build and put in front of the reviewer. On its first day it made 445 mistakes
+on four finished circuits, and 306 of them went through: every LED could be turned round, and so could the electrolytic capacitor at the supply. The rules in [`habits.py`](../boardc/habits.py) came out of that
+list. Of the same 445, the tool now notices 273. Many of the others do no harm, for example a pull-down of 100 k instead of 10 k. Which ones do is for the designer to say.
+
+Those rules look at wires and pins and never at blocks. Before, a circuit that the designer had invented was hardly checked, and that made the library the safe choice instead of the best one.
+
 **What no layout can change.** Before the placement the build also compares the heat with the size of the board, walks the wiring that `expect.toml` asks for with all pins still open, and lays
 JLCPCB's pads over the footprints. A placement then gets a heat map before it is routed. On five routed boards that estimate was 0.4 to 2.5 K too high, never too low.
 
@@ -206,6 +213,8 @@ wrong way round.
 
 ## Limits
 
+- `boardc learn` reads tables, and understands nothing. Scans, summaries and unusual tables give an empty draft.
+- `boardc blind` tries one mistake at a time, and only those that it knows. It says nothing about a wrong idea.
 - The placer and the router use the two outer layers. A third one for signals, on six layers, is for tracks that are drawn.
 - Two, four and six layers.
 - Parts on the top side only. That is also the cheap way to assemble.

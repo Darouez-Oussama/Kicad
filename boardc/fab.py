@@ -216,6 +216,8 @@ def order_page(board, out, rows, lock, n, bad, guessed, checks, commit):
     hole, ring = min([(lim["drill"], lim["via"])] + [(q.drill, min(q.w, q.h)) for p in board.parts.values() for q in p.fp.pads if q.drill and q.kind == "thru_hole"])
     t = [f"# Ordering {board.title}, rev {board.rev}", "", _reviewed(board), ""]
     t += needs_page(board)
+    if board.compared:
+        t += ["## Why these parts", "", "| For | Taken | Looked at, and why not |", "|---|---|---|", *[f"| {job} | {part} | {'; '.join(f'{k}: {w}' for k, w in over.items())} |" for job, part, over in board.compared], ""]
     if out_ := [c for c in checks if c.verdict == "aside"]:
         t += ["## Rules of thumb that the designer set aside", "", "None of them is a limit of a datasheet. Read the reason, and object if it does not convince you.", "", *[f"- {c.name}: {c.detail}" for c in out_], ""]
     if (board.folder / "quote").is_dir() and board.folder.name != "quote" and (other := sorted(q.name for q in (board.folder / "quote").iterdir() if q.is_dir())):

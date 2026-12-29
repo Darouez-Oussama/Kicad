@@ -61,6 +61,74 @@ def find(words, most=15):
     return total, out, list(dict.fromkeys(kinds))[:8]
 
 
+def _digits(ohm):
+    """The four characters that Uniroyal puts into the name of a 1 % resistor: 43.2k is 4322, 49.9 is 499J."""
+    for power, sign in ((-2, "K"), (-1, "J"), *((n, str(n)) for n in range(7))):
+        x = ohm / 10 ** power
+        if 99.95 <= x < 999.5 and abs(x - round(x)) < 1e-6 * x + 1e-9:
+            return f"{round(x)}{sign}"
+    return ""
+
+
+def chip(kind, size, value, volts=0.0):
+    """(order code, rated volts, name) of an ordinary resistor or ceramic capacitor, the one with the fullest shelf. "" where there is none."""
+    x = bench.number(value)
+    if kind == "R":
+        name = {"0402": "0402WGF{}TCE", "0603": "0603WAF{}T5E", "0805": "0805W8F{}T5E", "1206": "1206W4F{}T5E"}[size].format(_digits(x) if x else "0000")
+        rows = [r for r in search(name, 5)[1] if r["componentModelEn"].upper() == name.upper()]
+    else:
+        text = next(f"{x / m:.4g}{u}F" for u, m in (("u", 1e-6), ("n", 1e-9), ("p", 1e-12)) if x >= m * 0.999)
+        rows = []
+        for r in search(f"{text} {size}", 100)[1]:
+            said = {a["attribute_name_en"]: str(a["attribute_value_name"]) for a in r.get("attributes") or []}
+            if said.get("Capacitance") != text or r.get("componentSpecificationEn") != size or not re.search(r"C0G|NP0" if x < 1e-9 else r"X[57R][RST]", said.get("Temperature Coefficient", "")):
+                continue
+            m = re.match(r"([\d.]+)(k?)V", next((v for k, v in said.items() if "Voltage" in k), ""))
+            r["volts"] = float(m[1]) * (1000 if m[2] else 1) if m else 0.0
+            if r["volts"] >= volts:
+                rows.append(r)
+    best = max((r for r in rows if r["stockCount"] > 1000), key=lambda r: (r.get("componentLibraryType") == "base", r["stockCount"]), default=None)
+    return (best["componentCode"], best.get("volts", 0.0), best["componentModelEn"]) if best else ("", 0.0, "")
+
+
+def stock(b):
+    """Order codes for the values that the library does not have, into stock.toml beside board.py. [lines]"""
+    import tomllib
+    path, out = b.folder / "stock.toml", []
+    have = tomllib.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    for p in b.parts.values():
+        size = re.search(r"_(0402|0603|0805|1206)_", p.footprint)
+        if not re.match(r"[RC]\d", p.ref) or p.lcsc or p.assemble != "jlc" or not size or p.value in have.get(p.ref[0] + size[1], {}):
+            continue
+        need = 1.25 * max((max(map(abs, b.nets[n].v)) for n in p.pins.values()), default=0) if p.ref[0] == "C" else 0.0
+        code, volts, name = chip(p.ref[0], size[1], p.value.split()[0], need)
+        if not code:
+            out.append(f"{p.value} in {size[1]}: nothing suitable in stock" + (f" for {need:.0f} V" if need else "") + ". Another size, or a value of the E24 or E96 series")
+            continue
+        shelf = have.setdefault(p.ref[0] + size[1], {})
+        shelf[p.value] = code
+        shelf.setdefault("seen", {}).setdefault("jlc", []).append(p.value)
+        if volts:
+            shelf.setdefault("volts", {})[p.value] = volts
+        out.append(f"{p.value} in {size[1]}: {code} {name}" + (f", {volts:g} V" if volts else ""))
+    show = lambda v: json.dumps(v) if not isinstance(v, float) else f"{v:g}"
+    text = "# Order codes that `boardc stock` found in JLCPCB's catalogue. It writes this file: put parts of your own into parts.toml\n"
+    for shelf, rows in sorted(have.items()):
+        text += f"\n[{shelf}]\n" + "".join(f"{json.dumps(k)} = {show(v)}\n" for k, v in rows.items() if not isinstance(v, dict))
+        text += "".join(f"[{shelf}.{t}]\n" + "".join(f"{json.dumps(k)} = {show(v)}\n" for k, v in rows[t].items()) for t in ("volts", "seen") if t in rows)
+    if have:
+        path.write_text(text, encoding="utf-8")
+        catalogue.add_file(path)
+    return out
+
+
+def untested(b):
+    """Chips that came out of the library of this tool, and that nobody compared with others. Not wrong, but not chosen either."""
+    ours = catalogue.shipped()
+    had = {part for _, part, _ in b.compared}
+    return list(dict.fromkeys(p.mpn for p in b.parts.values() if re.match(r"U\d", p.ref) and p.mpn in ours and p.mpn not in had and p.value not in had and (bench.card(b, p) or {}).get("model") != "array"))
+
+
 # --- KiCad's shelf -------------------------------------------------------------------------------------------------------------------
 
 @functools.lru_cache(None)
@@ -218,6 +286,16 @@ def advice(path, most=14):
     return sorted(sorted(out, key=rank, reverse=True)[:most])
 
 
+def recipes(path, most=8):
+    """Rows of the maker's own table of parts for an application: the most useful lines of a datasheet. [(page, line)]"""
+    out = []
+    for n, text in enumerate(paged(path)[:80], 1):
+        for line in text.split("\n"):
+            if len(re.findall(r"\d\s?(?:uF|nF|pF|uH|nH|k(?:ohm)?|mohm)\b", line)) >= 4 and len(line) < 260:
+                out.append((n, re.sub(r"\s+", " ", line).strip()))
+    return out[:most]
+
+
 # --- the draft ---------------------------------------------------------------------------------------------------------------------------
 
 def guess_model(sym):
@@ -300,6 +378,8 @@ def draft(name, row, sym, path):
         card += ["vds = 0.0", "vgs = 0.0", "vth = 0.0             # the highest: it has to be surely on", "rds = 0.0             # the highest, at the gate voltage that you use", "on = 0.0              # that gate voltage", "watts = 0.0"]
     card += ["asks = [", '    # { id = "input", text = "10 uF at VIN, p. 13", cap = { pin = "VIN", min = "10u" } },', "]"]
     said = advice(path) if path else []
+    if path and (tables := recipes(path)):
+        card += ["# The maker's own values for an application:", *[f"#   p. {n}: {x[:200]}" for n, x in tables]]
     card[1] = f'doc = "{maker} {base(name)}' + (f", p. {', '.join(map(str, sorted(pages)))}" if pages else "") + '"'
     if notes:
         card += ["# What the machine could not place:", *[f"#   {x}" for x in notes]]

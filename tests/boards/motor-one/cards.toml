@@ -1,0 +1,41 @@
+["DRV8871DDAR"]
+doc = "TI SLVSCY9B, p. 3, 4, 5 and 16"
+model = "bridge"
+supply = "VM"
+abs = { VM = [-0.3, 50.0], IN2 = [-0.3, 7.0], IN1 = [-0.3, 7.0], OUT1 = [-0.7, "VM+0.7"], OUT2 = [-0.7, "VM+0.7"] }
+run = { VM = [6.5, 45.0] }
+pull = { "IN?" = "down 100k" }
+quiet = { "IN?" = ["low", "0.5"] }
+outputs = { pins = "OUT*", drop = 0.05, ohm = 0.36, survives = 6.4, seconds = 1.5e-6, protected = true, diodes = 0.8 }
+asks = [
+    { id = "bypass", text = "0.1 uF at VM and enough bulk, p. 3", cap = { pin = "VM", min = "10u" } },
+    { id = "limit", text = "ILIM needs 15 k or more to ground, p. 9", res = { pin = "ILIM", lo = 15000, hi = 100000, to = "GND" } },
+]
+
+["LMR33630ADDAR"]
+doc = "TI SNVSAN3F, p. 2, 5, 6, 19 and 21"
+model = "buck"
+abs = { VIN = [-0.3, 38.0], EN = [-0.3, "VIN+0.3"], FB = [-0.3, 5.5], PG = [0.0, 22.0], SW = [-0.3, "VIN+0.3"], VCC = [-0.3, 5.5] }
+run = { VIN = [3.8, 36.0] }
+pins = { in = "VIN", out = "SW" }
+limit = 2.9
+fb = { pin = "FB", volts = 1.0 }
+asks = [
+    { id = "input", text = "10 uF at VIN, p. 21", cap = { pin = "VIN", min = "10u" } },
+    { id = "boot", text = "100 nF from BOOT to SW, p. 19", between = { pins = ["BOOT", "SW"], min = "100n" } },
+    { id = "vcc", text = "1 uF at VCC and nothing else, p. 19", cap = { pin = "VCC", min = "1u", max = "2.2u" } },
+    { id = "output", text = "4 x 22 uF at 400 kHz, p. 19", cap = { pin = "output", min = "88u", max = "1000u" } },
+]
+
+["STM32F103C8T6"]
+doc = "ST DS5319, p. 37, 38 and 66"
+model = "mcu"
+supply = "VDD"
+abs = { VDDA = [-0.3, 4.0], VDD = [-0.3, 4.0], VBAT = [-0.3, 4.0], "*" = [-0.3, 4.0] }
+run = { VDD = [2.0, 3.6], VBAT = [1.8, 3.6] }
+reset = { PA13 = "up 40k", PA14 = "down 40k", PA15 = "up 40k", PB4 = "up 40k", NRST = "up 40k", "*" = "open" }
+asks = [
+    { id = "boot0", text = "BOOT0 may not float", tied = { pin = "BOOT0" } },
+    { id = "boot1", text = "PB2 is BOOT1", tied = { pin = "PB2" } },
+    { id = "reset", text = "100 nF at NRST against stray resets, p. 66", cap = { pin = "NRST", min = "100n", max = "1u" } },
+]

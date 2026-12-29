@@ -194,6 +194,7 @@ class Board:
         self.bare = {}                   # net -> why it leaves the board without protection
         self.shares = []                 # (output nets, amps that they get together, why)
         self.sure = {}                   # output net -> (amps that it is sure to give, why)
+        self.compared = []               # (job, part taken, {other part: why not}): see chose()
         self.measures = []               # what the designer expects to read, and with which levels: see habits.measured()
         self.excused = []                # situations that this board does not have to master, each with a reason for the user
         self.story = []                  # how a layout was drawn by hand, step by step: see pen.py
@@ -382,6 +383,16 @@ class Board:
     def gives(self, net, amps, why):
         """The current that a limited output is sure to give, at the lowest corner of its datasheet. What starts there must not need more."""
         self.sure[str(net)] = (amps, why)
+
+    def chose(self, job, part, over):
+        """Which part does this job, and which others were looked at: b.chose("motor bridge", "DRV8871DDAR", {"L298N": "loses 2 V at 1 A", "DRV8833PWPR": "stands 10.8 V, the battery has 12.6"}).
+
+        The library is small, so what is in it is seldom the best by chance. The comparison goes to the reviewer and onto the order sheet."""
+        if not over or any(len(str(why).split()) < 3 for why in over.values()):
+            raise DesignError(f"{job}: name at least one other part (`boardc find`), and say in a few words why not")
+        if not any(part in (p.mpn, p.value) for p in self.parts.values()):
+            raise DesignError(f"{job}: there is no {part} on this board")
+        self.compared.append((job, part, dict(over)))
 
     def measure(self, name, at, between, when=None, through=False):
         """What a meter should show. at: a net, in volts, or with through=True a part, in mA. when: {"+12V": 12.6, "PUMP_ON": "high", "SOIL 1:OUT": 3.0}; every supply that is not

@@ -15,10 +15,11 @@
 #   computed {"abs PIN": how}  figures that the datasheet does not print because they follow from others. boardc cards compares all others with the PDF
 #   pins     { in = "VIN", out = "SW" } of a regulator whose pins have other names than those of this library
 #   fb       { pin = "FB", volts = 1.0 } the reference of an adjustable regulator. The bench works out the voltage from the two resistors, so a wrong one shows
+#   outputs  of a bridge: drop and ohm of a transistor that is on, survives: amps for so many seconds, protected: it ends a short by itself, diodes: volts of its body diodes at 1 A
 #   draft    true: a machine read it out of the PDF (boardc learn) and nobody has compared it yet. The circuit is not finished with it
 #   vth, vf, rds, leak   always the end of the range that is guaranteed, never the typical value. vth: the highest, because the transistor has to switch on
 #   asks     demands. Each has a check that the tool can do, or needs an answer in the block: b.answer("part", "id", "how it is met")
-#     cap     {pin, min, max}       capacitors from that pin's net to ground, together
+#     cap     {pin, min, max}       capacitors from that pin's net to ground, together. pin = "output": the supply that a regulator makes, behind its inductor
 #     between {pins, min}           a capacitor between two pins
 #     rail    {pin, to}             the pin is on the same net as another pin
 #     res     {pin, lo, hi, to}     a resistor on that pin, to that net if given
@@ -161,7 +162,7 @@ vr = 75.0
 amps = 0.15
 
 [MMBT3906LT1G]
-doc = "onsemi MMBT3906L, p. 1 and 2"
+doc = "onsemi MMBT3906L, p. 1 to 3"
 model = "pnp"
 vce = 40.0
 amps = 0.2

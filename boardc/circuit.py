@@ -12,7 +12,7 @@ import shutil
 import time
 from pathlib import Path
 
-from . import bench, blind, datasheets, plant, review
+from . import bench, blind, datasheets, learn, plant, review
 from .build import Stop, from_kicad, load
 from .model import DesignError
 
@@ -280,7 +280,7 @@ def _past(b, skip):
     return out
 
 
-def _brief(b, whole, new, near, subj, have, asks, past):
+def _brief(b, whole, new, near, subj, have, asks, past, skip=()):
     row = lambda t: f"| {t} | {past[t][0]} | {past[t][1]} |"
     head = ["| Block | Before | Has to stand here |", "|---|---|---|"]
     if whole:
@@ -295,6 +295,10 @@ def _brief(b, whole, new, near, subj, have, asks, past):
     faults = [f"- {q}" for t in (past if whole else [*[t for t in new if t in past], *near]) for q in past[t][2]]
     if faults:
         task += ["", "## Faults that were found in blocks of these kinds before", "", "All of them were corrected. They show how such blocks fail, and none of them needs to be reported again unless it is still there.", "", *dict.fromkeys(faults)]
+    chosen = [f"- {job}: {part}, not " + ", ".join(f"{k} ({w})" for k, w in over.items()) for job, part, over in b.compared if not any(x in f"{part} {over}" for x in skip)]
+    alone = [x for x in learn.untested(b) if not any(x in s or s in x for s in skip)]
+    if chosen or alone:
+        task += ["", "## Is it the right part?", "", *chosen, *([f"- Taken from the library of the tool, and compared with nothing: {', '.join(alone)}. If one of them does this job badly, that is a finding"] if alone else [])]
     task = "\n".join(task)
     rows = "\n".join(f"| {k} | {', '.join(p.ref for p in ps)} | {'`datasheets/' + have[k] + '`' if k in have else 'none could be fetched'} |" for k, ps in subj.items())
     carried = ("\n## Faults found on other boards\n\nSay for each in `carried` whether it applies here, and why.\n\n" + "\n".join(f"- `{c['id']}`: {c['what']}" for c in asks) + "\n") if asks else ""
@@ -416,7 +420,7 @@ def pack(b, again=False):
     have, _ = datasheets.gather(bad, folder / "datasheets", only=set(subj))
     told = {k for q in log["rounds"] if q.get("caught") for k in q.get("carried", {})}
     asks = [c for c in log.get("carried", []) if c["id"] not in told]                  # each only once
-    (folder / "BRIEF.md").write_text(_brief(b, whole, new, near, subj, have, asks, _past(b, skip)), encoding="utf-8")
+    (folder / "BRIEF.md").write_text(_brief(b, whole, new, near, subj, have, asks, _past(b, skip), skip), encoding="utf-8")
     (folder / "DESIGN.md").write_text(review._tables(bad, hide, placed=False), encoding="utf-8")
     (folder / "CALCULATIONS.md").write_text(review._calcs(b, None, hide, skip), encoding="utf-8")
     (folder / "CARDS.md").write_text(_cards(b, new, skip), encoding="utf-8")

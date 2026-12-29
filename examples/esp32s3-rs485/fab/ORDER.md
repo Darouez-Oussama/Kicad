@@ -29,7 +29,7 @@ Upload `esp32s3-rs485-revA-gerbers.zip` at jlcpcb.com, then set:
 | Outer copper | 1 oz | track widths were calculated for it |
 | Min via hole / pad | 0.2 / 0.6 mm | free of charge at this size |
 | Surface finish | HASL lead-free | cheapest that solders well at this pitch |
-| Via covering | Tented | |
+| Via covering | Tented | no via stands in a small pad, so filling them would only cost money |
 | Confirm production file | Yes | a person looks before it is etched |
 
 Limits used in this design, to compare with JLCPCB's capability page today:
@@ -41,7 +41,7 @@ Limits used in this design, to compare with JLCPCB's capability page today:
 Top side. Upload `esp32s3-rs485-bom-jlc.csv` and `esp32s3-rs485-cpl-jlc.csv`.
 
 - 32 order codes, 51 placements: 15 basic, 17 extended. Extended parts add a loading fee each.
-- 52 placements were replayed on JLCPCB's own footprints: all land on the right pads.
+- 5 placements were replayed on JLCPCB's own footprints: all land on the right pads.
 
 In their preview, check pin 1 and polarity of these. Nothing to add: all were measured.
 

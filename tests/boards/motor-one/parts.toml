@@ -1,0 +1,28 @@
+["DRV8871DDAR"]
+symbol = "Driver_Motor:DRV8871DDA"
+lcsc = "C75864"
+maker = "Texas Instruments"
+seen = "jlc"             # the order code. The figures stand on the card
+about = "H-bridge, 6.5 to 45 V, 3.6 A peak, current limit by one resistor"
+
+["LMR33630ADDAR"]
+symbol = "Regulator_Switching:LMR33630ADDA"
+lcsc = "C841384"
+maker = "Texas Instruments"
+seen = "jlc"             # the order code. The figures stand on the card
+about = "Synchronous buck, 3.8 to 36 V, 3 A, 400 kHz, adjustable"
+
+["STM32F103C8T6"]
+symbol = "MCU_ST_STM32F1:STM32F103C8Tx"
+lcsc = "C8734"
+maker = "STMicroelectronics"
+seen = "jlc"             # the order code. The figures stand on the card
+about = "Cortex-M3 72 MHz, 64 KB, LQFP-48"
+
+["FNR5040S6R8MT"]
+symbol = "Device:L"
+footprint = "Inductor_SMD:L_Changjiang_FNR5040S"
+lcsc = "C167965"
+maker = "cjiang"
+seen = "jlc"
+about = "6.8 uH, 3.4 A, 5 x 5 x 4 mm"

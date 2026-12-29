@@ -1,6 +1,6 @@
 # Ordering Differential drive controller, rev A
 
-> **Do not order yet.** The user has to confirm what this board stands or falls with: LEFT MOTOR, RIGHT MOTOR: brushed 12 V gear motor. LEFT MOTOR and RIGHT MOTOR start together with 3 A, and are sure to get 3.48 A: the overcurrent trip sees both and acts from 3.48 A. The whole circuit, 20 blocks and their connections, was checked by an independent reviewer who found a planted fault (10 times over the versions of this board). The copper was drawn by hand, and a new reviewer has looked at exactly this copper.
+> **Do not order yet.** The user has to confirm what this board stands or falls with: LEFT MOTOR, RIGHT MOTOR: brushed 12 V gear motor. LEFT MOTOR and RIGHT MOTOR start together with 3 A, and are sure to get 3.48 A: the overcurrent trip sees both and acts from 3.48 A. The whole circuit, 20 blocks and their connections, was checked by an independent reviewer who found a planted fault (10 times over the versions of this board). The copper was drawn by hand, and nobody but the designer has looked at it as it is now: `boardc review --copper`.
 
 ## What it was designed for
 
@@ -44,7 +44,7 @@ Limits used in this design, to compare with JLCPCB's capability page today:
 Top side. Upload `diffdrive-eth-bom-jlc.csv` and `diffdrive-eth-cpl-jlc.csv`.
 
 - 68 order codes, 167 placements: 36 basic, 32 extended. Extended parts add a loading fee each.
-- 172 placements were replayed on JLCPCB's own footprints: all land on the right pads.
+- 27 placements were replayed on JLCPCB's own footprints: all land on the right pads.
 
 In their preview, check pin 1 and polarity of these. Nothing to add: all were measured.
 

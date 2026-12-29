@@ -1,0 +1,44 @@
+[[path]]
+name = "Debugger clock"
+from = "SWD:CLK"
+to = "STM32F103C8T6:SYS_JTCK-SWCLK"
+
+[[path]]
+name = "Speed reaches a converter"
+from = "SPEED:IN"
+to = "STM32F103C8T6:ADC1_IN?"
+
+[[measure]]
+name = "half way"
+net = "SPEED"
+with = { "SPEED:IN" = 1.65 }
+between = [1.55, 1.7]
+
+[[outside]]
+at = "VM 10.5-12.6V"
+what = "a battery of three Li-ion cells"
+volts = [10.5, 12.6]
+amps = 5.0
+said = "assumed"
+
+[[outside]]
+at = "MOTOR"
+what = "brushed 12 V gear motor"
+between = ["M+", "M-"]
+amps = 1.2
+start = 2.0
+least = 8.0
+coil = true
+said = "assumed"
+
+[[outside]]
+at = "SPEED"
+what = "potentiometer of 10 k"
+between = ["IN", "GND"]
+signal = [0, 3.3]
+said = "assumed"
+
+[[outside]]
+at = "SWD"
+what = "a debug probe with 3.3 V levels"
+said = "standard"

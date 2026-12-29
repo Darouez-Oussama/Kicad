@@ -2,21 +2,23 @@
   "board": "greenhouse",
   "revision": "A",
   "commit": "",
-  "made": "2026-12-28T09:50:56Z",
+  "made": "2026-12-29T11:12:42Z",
   "kicad": "10.0.8",
   "boardc": "0.1.0",
   "verdict": {
-    "pass": 135,
+    "pass": 148,
     "warn": 0,
-    "fail": 0
+    "fail": 0,
+    "aside": 0
   },
+  "copper": "464d1a0cd40c7fee",
   "sha256": {
     "BRINGUP.md": "5d54df0b876835633cbb35cf7b0c1397c3a25a997ba8c57b4c3a3acb41af6628",
-    "ORDER.md": "e822e693afa6e3ba09c38eb2c52db834852ed9d804e2d32afff73f4fc576020a",
+    "ORDER.md": "5d435b35ad2b5fb836fca8eb8cf361f98c943af443c84e9c97da36d4ca5ea6d9",
     "greenhouse-bom-jlc.csv": "9bf78fdec3e6987c34cfba17f689cc4c706cdcf33e885284d8ce79b9c1d54702",
     "greenhouse-cpl-jlc.csv": "02efca33ca88e23e4375ca5e36989e598c174593e4273181caaa7c58fb678180",
-    "greenhouse-revA-gerbers.zip": "e1ddc8ca03043459b32c1817e2cebb485a6086bf6faf9a88858f659baba634b7",
-    "greenhouse-schematic.pdf": "22518ad41e5d5ceefe755ec050d4dbc8e484e8fc28ca9275ed10bac28bfe73e7",
+    "greenhouse-revA-gerbers.zip": "0e3e66276e39d01fd8fd60033bd6630a259b8cb6dcb8f818017b250638d5e78e",
+    "greenhouse-schematic.pdf": "530c99fbbe81b995de95a92b61d3a35064929e2d1ed66d7ff5e700dad80dc7e6",
     "greenhouse-solder-by-hand.csv": "916787dc34be2e121cdc8adbaa665c3e8bd76df4427aa32b6ff2a4f4979c927b"
   }
 }
