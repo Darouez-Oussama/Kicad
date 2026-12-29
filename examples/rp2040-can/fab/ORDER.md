@@ -1,6 +1,6 @@
 # Ordering RP2040 USB-CAN adapter, rev A
 
-> The whole circuit, 7 blocks and their connections, was checked by an independent reviewer who found a planted fault (12 times over the versions of this board), and what has changed since by 1 more.
+> The whole circuit, 7 blocks and their connections, was checked by an independent reviewer who found a planted fault (13 times over the versions of this board). The copper was drawn by hand, and a new reviewer has looked at exactly this copper.
 
 ## What it was designed for
 
@@ -29,7 +29,7 @@ Upload `rp2040-can-revA-gerbers.zip` at jlcpcb.com, then set:
 | Specify stackup | JLC04161H-7628 | impedances were solved on this one: another prepreg changes them |
 | Min via hole / pad | 0.3 / 0.5 mm | free of charge at this size |
 | Surface finish | ENIG | flat pads for the 0.5 mm pitch parts |
-| Via covering | Tented | |
+| Via covering | Tented | no via stands in a small pad, so filling them would only cost money |
 | Confirm production file | Yes | a person looks before it is etched |
 
 Limits used in this design, to compare with JLCPCB's capability page today:

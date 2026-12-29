@@ -238,6 +238,33 @@ def track_rise(amps, w, t, inner):
     return (amps / ((0.024 if inner else 0.048) * mil2 ** 0.725)) ** (1 / 0.44) if amps > 0 else 0.0
 
 
+def area_rise(cu, r):
+    """The hottest neck of the areas of a solved net: (K, amps, width, layer, x, y). A neck carries what crosses it, and gets as warm as a track of its width."""
+    from scipy.ndimage import distance_transform_edt, maximum_filter
+    best, g = None, r["g"]
+    for l, idx in r["grids"].items():
+        on = np.pad(idx >= 0, 1)
+        if not on.any():
+            continue
+        V = np.where(on, r["V"][np.maximum(np.pad(idx, 1), 0)], np.nan)
+        s = cu.t[l] / (calc.RHO * (1 + calc.ALPHA * 20))
+        flow = []
+        for axis in (0, 1):
+            d = np.nan_to_num(np.diff(V, axis=axis)) * s / g                  # A/mm across each edge between two cells
+            z = np.zeros([1 if k == axis else n for k, n in enumerate(V.shape)])
+            flow.append((np.concatenate([z, d], axis) + np.concatenate([d, z], axis)) / 2)
+        J = np.hypot(*flow)
+        far = distance_transform_edt(on)
+        spine = on & (far >= maximum_filter(far, 3) - 1e-9)                   # the middle line, where the distance to both sides is the width
+        width = (2 * far - 1) * g
+        for y, x in zip(*np.nonzero(spine & (J * width > 0.05))):
+            i, w = float(J[y, x] * width[y, x]), float(width[y, x])
+            k = track_rise(i, w, cu.t[l], l not in ("F.Cu", "B.Cu"))
+            if best is None or k > best[0]:
+                best = (k, i, w, l, (x - 1) * g, (y - 1) * g)
+    return best
+
+
 def supplies(board, cu, names):
     """Solve every net that carries a stated current. Returns rows for the report."""
     rows = []
@@ -266,6 +293,7 @@ def supplies(board, cu, names):
             hot = max(((track_rise(i, s[6], cu.t[s[1]], s[1] not in ("F.Cu", "B.Cu")), i, s) for i, s in r["tracks"]), default=None, key=lambda q: q[0])
             row["track"] = hot
             row["via"] = max(r["vias"], default=None, key=lambda q: q[0])
+            row["area"] = area_rise(cu, r) if r["grids"] else None
         rows.append(row)
     return rows
 
@@ -381,9 +409,10 @@ def signals(board, cu, names):
     """Return paths, layer changes, lengths and pair skew of everything with a fast edge."""
     g = 0.1
     two = len(cu.layers) == 2
-    ref = {"F.Cu": cu.layers[1], "B.Cu": cu.layers[-2]}
+    ref = {"F.Cu": cu.layers[1], "B.Cu": cu.layers[-2], **({} if two else {l: board.stack.beside(l) for l in board.stack.signal if l not in ("F.Cu", "B.Cu")})}
+    supply = board.stack.power                              # the layer where a track may find a supply below it instead of ground
     gnd = {l: cu.raster("GND", l, g) for l in set(ref.values())}
-    power = {} if two else {n: cu.raster(names.get(n, n), "In2.Cu", g) for n in (m.name for m in board.nets.values() if m.kind == "power") if any(l == "In2.Cu" for l, _ in cu.fills.get(names.get(n, n), []))}
+    power = {} if two else {n: cu.raster(names.get(n, n), supply, g) for n in (m.name for m in board.nets.values() if m.kind == "power") if any(l == supply for l, _ in cu.fills.get(names.get(n, n), []))}
     holes = np.array([(v[0], v[1]) for v in cu.vias.get("GND", [])] or [(1e9, 1e9)])
     rows = []
     for n in board.nets.values():
@@ -405,7 +434,7 @@ def signals(board, cu, names):
                 iy, ix = int(round(y / g)), int(round(x / g))
                 m = gnd[ref[l]]
                 ok = 0 <= iy < m.shape[0] and 0 <= ix < m.shape[1] and m[iy, ix]
-                under = "GND" if ok else next((r for r, q in power.items() if l == "B.Cu" and q[iy, ix]), None)
+                under = "GND" if ok else next((r for r, q in power.items() if ref[l] == supply and q[iy, ix]), None)
                 if under is None:
                     run += L / k if k else 0
                     bare += L / (k + 1)

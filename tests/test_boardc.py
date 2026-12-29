@@ -712,6 +712,22 @@ class Physics(unittest.TestCase):
         squares = r["drops"]["B", "1"] / (calc.RHO / 0.035)
         self.assertTrue(3.8 < squares < 6.0, squares)            # 38 mm x 10 mm plus the crowding at two small pads
 
+    def test_a_narrow_neck_of_an_area_gets_warm_like_a_track(self):
+        """Whoever draws areas instead of tracks had no temperature check at all: only tracks were looked at."""
+        ends = [("A", 8, 20, "F.Cu"), ("B", 42, 20, "F.Cu")]
+        wide = [("F.Cu", [(5, 15), (45, 15), (45, 25), (5, 25)])]
+        neck = [("F.Cu", [(5, 15), (20, 15), (20, 19.5), (30, 19.5), (30, 15), (45, 15), (45, 25), (30, 25), (30, 20.5), (20, 20.5), (20, 25), (5, 25)])]
+        hot = {}
+        for name, fill in (("wide", wide), ("neck", neck)):
+            cu = Copper(pads=ends, fills=fill)
+            hot[name] = physics.area_rise(cu, physics.solve_net(cu, "N", ("A", {"1"}), {("B", "1"): 4.0}))
+        self.assertLess(hot["wide"][0], 10)
+        rise, amps, width, _, x, y = hot["neck"]
+        self.assertTrue(20 <= x <= 30 and 19 < y < 21, (x, y))
+        self.assertAlmostEqual(amps, 4.0, delta=0.6)
+        self.assertAlmostEqual(width, 1.0, delta=0.3)
+        self.assertGreater(rise, 0.6 * physics.track_rise(4.0, 1.25, 0.035, False))
+
     def test_open_circuit_is_an_error_not_a_pass(self):
         cu = Copper(tracks=[("F.Cu", 5, 5, 20, 5, 0.5)], pads=[("A", 5, 5, "F.Cu"), ("B", 45, 5, "F.Cu")])
         self.assertIn("error", physics.solve_net(cu, "N", ("A", {"1"}), {("B", "1"): 1.0}))

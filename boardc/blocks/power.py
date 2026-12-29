@@ -130,9 +130,9 @@ def buck(b, vin, out, amps, key="AP63205WU-7", inductor="FNR5040S4R7MT"):
     b.calc(f"{key} output current", amps, "A", None, k["amps"] * 0.8, "sum of loads", "80 % of rating")
     ceff = sum(number("22u") * calc.x7r_left(vo, 25, "0805") for _ in outs) * 0.8
     r = calc.buck(work, vo, amps, k["freq"], ind["henry"] * 0.8, ceff)
-    b.calc("Inductor ripple", r["ripple"], "A", None, 0.45 * k["amps"], "Vo (1 - Vo/Vin) / (0.8 L f)", "20 to 45 % of rated current is usual")
+    b.calc("Inductor ripple", r["ripple"], "A", None, 0.45 * k["amps"], "Vo (1 - Vo/Vin) / (0.8 L f)", "20 to 45 % of rated current is usual", rule=True)
     b.calc("Inductor peak against saturation", r["peak"], "A", None, ind["isat"] * 0.9, "I + ripple / 2", ind["about"])
-    b.calc("Output ripple", r["vripple"] * 1000, "mV", None, 0.01 * vo * 1000, "dI (ESR + 1 / 8 f C)", "1 % of the output, capacitors at DC bias")
+    b.calc("Output ripple", r["vripple"] * 1000, "mV", None, 0.01 * vo * 1000, "dI (ESR + 1 / 8 f C)", "1 % of the output, capacitors at DC bias", rule=True)
     left = number("10u") * calc.x7r_left(work[1], 50 if cin.volts == 50 else 25, "1206" if cin.volts == 50 else "0805")
     b.calc("Input capacitance left at bias", left * 1e6, "uF", 3.0, None, "C * (share left at V_in)", "X5R bias estimate; need 3 uF for the input loop")
     eff = 0.88

@@ -30,6 +30,7 @@ class Net:
     cls: str = ""               # net class, filled by rules.py
     work: tuple = ()            # voltage range in normal use, when v includes surges
     fuse: float = 0.0           # rating of the fuse that protects this copper, A
+    timing: str = ""            # the datasheet that max_mm comes from. Without one it is a rule of thumb, which the designer may set aside
     area: bool = False          # a short, heavy supply whose pins a wide track cannot reach: give it copper on the inner power layer
 
     def __str__(self):
@@ -107,6 +108,7 @@ class Calc:
     source: str
     why: str = ""
     level: str = "fail"              # what a miss means: fail or warn
+    rule: bool = False               # a rule of thumb, not a limit of a datasheet: b.overrule() may set it aside
 
     @property
     def ok(self):
@@ -165,6 +167,7 @@ def _block():
     return name
 
 
+STACK = ""                       # another stackup than board.py names, while a second quote is made
 STILL_AIR = 11.0                 # W/m2K, convection and radiation of a level board
 
 
@@ -173,7 +176,9 @@ class Board:
                  holes="M3", company="", rise_limit=45.0, board_rise=15.0):
         from . import jlc
         self.name, self.size, self.title, self.rev = name, tuple(map(float, size)), title or name, rev
-        self.stack = jlc.STACKUPS[stackup]
+        self.stack = jlc.STACKUPS.get(STACK or stackup)
+        if self.stack is None:
+            raise DesignError(f"no stackup {stackup!r}. There are: " + ", ".join(jlc.STACKUPS))
         self.ambient, self.corner, self.company, self.rise_limit, self.board_rise = ambient, corner, company, rise_limit, board_rise
         self.parts, self.nets, self.groups = OrderedDict(), OrderedDict(), OrderedDict()
         self.calcs, self.choices, self.apart, self.silk, self.keepouts = [], [], [], [], []
@@ -190,6 +195,8 @@ class Board:
         self.shares = []                 # (output nets, amps that they get together, why)
         self.sure = {}                   # output net -> (amps that it is sure to give, why)
         self.excused = []                # situations that this board does not have to master, each with a reason for the user
+        self.story = []                  # how a layout was drawn by hand, step by step: see pen.py
+        self.ruled = []                  # rules of thumb that the designer set aside, each with a reason
         self.answers = {}                # (part, demand) -> how it is met, where only words can say it
         self._group, self._count = "", {}
         self.net("GND", kind="ground", v=(0, 0))
@@ -338,9 +345,11 @@ class Board:
         self.accepted.append(dict(check=check, type=kind, match=match, why=why, optional=optional))
 
     # --- calculations --------------------------------------------------------
-    def calc(self, title, value, unit="", lo=None, hi=None, formula="", source="", why="", level="fail"):
-        """Record a number, what it may be, and where that limit comes from. Returns the number."""
-        self.calcs.append(Calc(self._group, title, float(value), unit, lo, hi, formula, source, why, level))
+    def calc(self, title, value, unit="", lo=None, hi=None, formula="", source="", why="", level="fail", rule=False):
+        """Record a number, what it may be, and where that limit comes from. Returns the number.
+
+        rule=True: the limit is good practice and not a figure that a maker guarantees, so b.overrule() may set it aside."""
+        self.calcs.append(Calc(self._group, title, float(value), unit, lo, hi, formula, source, why, level, rule))
         return value
 
     def guard(self, net, level, seconds, falls=False):
@@ -384,6 +393,22 @@ class Board:
         if len(why.split()) < 6:
             raise DesignError("a known limit needs a sentence that a user understands")
         self.excused.append(dict(case=case, what=what, why=why))
+
+    def overrule(self, check, why):
+        """Set a rule of thumb aside, for a reason. check: the beginning of its name, as the build prints it. The reason goes on the order sheet and to the reviewer.
+
+        A finding of KiCad, a limit of a datasheet and a wish of the user cannot be set aside: there the build says so and stays closed."""
+        if len(why.split()) < 6:
+            raise DesignError(f"say in a sentence why {check!r} does not matter here, so that someone else can check it")
+        self.ruled.append(dict(check=check, why=why, used=False))
+
+    def set_aside(self, name, rule):
+        """The reason why this check does not count, if the designer gave one and may give one."""
+        hit = next((r for r in self.ruled if name.startswith(r["check"])), None)
+        if hit and rule:
+            hit["used"] = True
+            return hit["why"]
+        return ""
 
     def answer(self, part, demand, how):
         """Meet a demand of a part's card (cards.toml) that no check can see."""
@@ -429,5 +454,5 @@ class Board:
                 out.append(f"heat{', ' + s if s else ''}: {watts:.2f} W on {self.size[0]:g} x {self.size[1]:g} mm warm the board by {rise:.0f} K on average, and the calculations assume {self.board_rise:g} K. "
                            "Less loss, a larger board, or a higher board_rise= if every junction stands it. b.heat() says which worst cases exclude each other")
         out += [f"calculation failed: {c.title} = {c.value:.4g} {c.unit}, allowed {c.lo} to {c.hi}. {c.why}"
-                for c in self.calcs if c.verdict == "fail"]
+                for c in self.calcs if c.verdict == "fail" and not self.set_aside(c.title, c.rule)]
         return out

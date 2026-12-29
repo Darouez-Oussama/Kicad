@@ -160,6 +160,19 @@ class Loop(unittest.TestCase):
         next(p for p in self.b.parts.values() if p.ref[0] == "R").value = "123"
         self.assertIn("changed since", review.status(self.b)[1])
 
+    def test_copper_that_was_drawn_by_hand_needs_a_second_pair_of_eyes(self):
+        """The circuit was checked long ago. Nobody but the designer had seen what they drew."""
+        with mock.patch.object(review, "_status", return_value=(True, "The circuit was checked")):
+            self.assertTrue(review.status(self.b)[0])
+            (Path(self.tmp.name) / "layout.py").write_text("def draw(p): pass")
+            good, line = review.status(self.b)
+            self.assertFalse(good)
+            self.assertIn("--copper", line)
+            self.review()
+            self.assertTrue(review.status(self.b)[0])
+            with mock.patch.object(review, "copper", return_value="another track"):
+                self.assertFalse(review.status(self.b)[0])
+
     def test_four_failing_designs_ask_for_a_deeper_look(self):
         r = next(p for p in self.b.parts.values() if p.ref[0] == "R")
         for n in range(1, 5):

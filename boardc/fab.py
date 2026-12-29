@@ -129,7 +129,7 @@ def export(board, pro, checks, lock, commit="", extra=None, log=print):
         bringup_page(board, out, extra["supply"], extra["heat"], [(c.name, c.verdict == "pass", c.detail) for c in checks if c.area == "Request"])
     files = {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(out.iterdir()) if f.is_file()}
     (out / "manifest.json").write_text(json.dumps(dict(board=board.name, revision=board.rev, commit=commit, made=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), kicad=kicad.run("version"),
-                                                       boardc=__version__, verdict={v: sum(c.verdict == v for c in checks) for v in ("pass", "warn", "fail")}, sha256=files), indent=2) + "\n")
+                                                       boardc=__version__, verdict={v: sum(c.verdict == v for c in checks) for v in ("pass", "warn", "fail", "aside")}, copper=_copper(board), sha256=files), indent=2) + "\n")
     log(f"fab/: {len(plotted)} Gerbers, {len(rows)} BOM lines, {sum(len(r) for r in rows.values())} placements; {n} replayed on JLCPCB's own footprints, {len(bad)} wrong, {len(guessed)} rotations guessed")
     return bad, guessed
 
@@ -169,14 +169,35 @@ def _reviewed(board):
     return ("> " if good else "> **Do not order yet.** ") + line + "." + (f" No reviewer could check {', '.join(gone)}: compare these with a datasheet or the part itself." if gone else "")
 
 
+def _copper(board):
+    from . import review
+    return review.copper(board)
+
+
+def differs(board, p):
+    """True when the .kicad_pcb has other tracks or vias than the drawing in layout.py."""
+    from . import physics
+    cu = physics.Copper(board.folder / "kicad" / f"{board.name}.kicad_pcb")
+    key = lambda x0, y0, x1, y1: tuple(sorted(((round(x0, 2), round(y0, 2)), (round(x1, 2), round(y1, 2)))))
+    there = sorted(key(*t[1:5]) for ts in cu.tracks.values() for t in ts) + sorted((round(v[0], 2), round(v[1], 2)) for vs in cu.vias.values() for v in vs)
+    return there != sorted(key(t.x0, t.y0, t.x1, t.y1) for t in p.tracks) + sorted((round(v.x, 2), round(v.y, 2)) for v in p.vias)
+
+
+def stale(board):
+    """True when fab/ was made from other copper than the .kicad_pcb has now. Then the Gerbers in it belong to another board."""
+    man = board.folder / "fab" / "manifest.json"
+    was = json.loads(man.read_text()).get("copper") if man.exists() else None
+    return bool(was) and was != _copper(board)
+
+
 def stamp(board):
-    """Bring the review line of an existing ORDER.md up to date. The files to upload do not change."""
+    """Bring the first line of an existing ORDER.md up to date: the review, and whether the files still belong to this board. The files to upload do not change."""
     path = board.folder / "fab" / "ORDER.md"
     if path.exists():
         t = path.read_text(encoding="utf-8").split("\n")
         at = next((i for i, l in enumerate(t) if i < 6 and l.startswith("> ")), None)
         if at is not None:
-            t[at] = _reviewed(board)
+            t[at] = "> **Do not order.** These files were made before the copper of the board was changed. `boardc check` or `boardc build` writes new ones when the board passes." if stale(board) else _reviewed(board)
             path.write_text("\n".join(t), encoding="utf-8")
             man = path.with_name("manifest.json")
             m = json.loads(man.read_text())
@@ -195,6 +216,10 @@ def order_page(board, out, rows, lock, n, bad, guessed, checks, commit):
     hole, ring = min([(lim["drill"], lim["via"])] + [(q.drill, min(q.w, q.h)) for p in board.parts.values() for q in p.fp.pads if q.drill and q.kind == "thru_hole"])
     t = [f"# Ordering {board.title}, rev {board.rev}", "", _reviewed(board), ""]
     t += needs_page(board)
+    if out_ := [c for c in checks if c.verdict == "aside"]:
+        t += ["## Rules of thumb that the designer set aside", "", "None of them is a limit of a datasheet. Read the reason, and object if it does not convince you.", "", *[f"- {c.name}: {c.detail}" for c in out_], ""]
+    if (board.folder / "quote").is_dir() and board.folder.name != "quote" and (other := sorted(q.name for q in (board.folder / "quote").iterdir() if q.is_dir())):
+        t += [f"The same board is in `quote/{other[0]}` with another number of layers. Ask for both prices and order the cheaper one: both are complete and passed the same checks.", ""]
     if fails:
         t += ["> **Do not order.** These checks failed:", *[f"> - {c.area}: {c.name}: {c.detail}" for c in fails], ""]
     t += [f"Upload `{board.name}-rev{board.rev}-gerbers.zip` at jlcpcb.com, then set:", "", "| Field | Value | Why |", "|---|---|---|",
@@ -203,7 +228,7 @@ def order_page(board, out, rows, lock, n, bad, guessed, checks, commit):
           *([f"| Specify stackup | {s.name} | impedances were solved on this one: another prepreg changes them |"] if len(board.layers) > 2 else []),
           f"| Min via hole / pad | {hole:g} / {ring:g} mm | {'free of charge at this size' if hole >= 0.3 or ring >= 0.45 else 'this size costs extra'} |",
           f"| Surface finish | {'ENIG' if len(board.layers) > 2 else 'HASL lead-free'} | {'flat pads for the 0.5 mm pitch parts' if len(board.layers) > 2 else 'cheapest that solders well at this pitch'} |",
-          "| Via covering | Tented | |", "| Confirm production file | Yes | a person looks before it is etched |", "", "Limits used in this design, to compare with JLCPCB's capability page today:", "", f"> {lim['jlc']}", "",
+          "| Via covering | Epoxy Filled & Capped | JLCPCB fills vias at no extra cost from six layers up |" if s.filled else "| Via covering | Tented | no via stands in a small pad, so filling them would only cost money |", "| Confirm production file | Yes | a person looks before it is etched |", "", "Limits used in this design, to compare with JLCPCB's capability page today:", "", f"> {lim['jlc']}", "",
           "## Assembly", "", f"Top side. Upload `{board.name}-bom-jlc.csv` and `{board.name}-cpl-jlc.csv`.", "",
           f"- {len(rows)} order codes, {sum(len(r) for r in rows.values())} placements: {len(basic)} basic, {len(extended)} extended" + (f", {len(unknown)} not looked up" if unknown else "") + ". Extended parts add a loading fee each.",
           "- " + (f"{n} placements were replayed on JLCPCB's own footprints: " + ("all land on the right pads." if not bad else "**these do not: " + "; ".join(bad[:8]) + "**") if n else

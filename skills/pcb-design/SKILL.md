@@ -5,104 +5,86 @@ description: Turn a situation ("a card that reads two encoders and drives two mo
 
 # Design a board from a situation
 
-Think once, lay out once. Every serious fault that reviewers found was in the circuit, none in the copper. So the circuit is finished, tried and checked before anything is placed.
-You do the thinking and write two short files: `expect.toml`, what was asked for, and `board.py`, the design, built from blocks. `boardc` does the rest.
+You are the designer, from the first question to the last track. `boardc` is your calculator, your simulator, your pen and your judge: it measures, and it never decides.
+Blocks and helpers are there when they fit. When one does not, do it yourself.
+
+Order of work: think, circuit, one stranger, draw, one stranger, order. A fault costs a minute in the circuit and a new board after the order.
 
 If `boardc` is not installed: `pip install git+https://github.com/Darouez-Oussama/Kicad.git`, then `boardc doctor`.
 
-## 1. Settle in numbers what will be connected
+## 1. Think the whole board through, then answer once
 
-Before you design, write down for every connector what plugs in. Ask the user what you do not know in **one** message, with your assumption beside each question, so that "yes to all" is an answer:
+In one message, before any file:
 
-- the source: lowest and highest voltage, how much it delivers, and what else may power the board
-- each load: which one exactly, or its running and starting current, for how long, and whether it has a coil. Each sensor: supply, range of its output, cable
-- the order of the wires in each plug
-- what must never happen by itself, also when the program hangs
-- size, fixed positions, height, ambient temperature, indoors or not
+- **Questions**, each with your assumption, so that "yes to all" is an answer: what plugs into every connector, in numbers (voltage range, running and starting current, coil or not, wire order), what
+  else may power the board, what must never happen by itself, size, height, temperature.
+- **Your plan**: where things stand and why, the supplies with their currents, what is dangerous, the number of layers, the hardest part.
 
-If no answer comes, go on with your assumptions, and mark them. **Never fit an assumption to a part that you have already chosen.** It has happened here.
+If no answer comes, go on with your assumptions and mark them. **Never fit an assumption to a part that you have already chosen.** It has happened here.
 
-Mains voltage, medical, or anything else that can hurt someone: say that a qualified person must design that part, and stop there. Lithium charging: only one cell with its
-own protection, only with the `charger` block. Say that a qualified person has to release it, and that the order sheet stays closed until the user quotes that release.
+Mains voltage, medical, or anything else that can hurt someone: a qualified person must design that part, so stop there. Lithium charging: only one cell with its own protection, only with the
+`charger` block, and the order sheet stays closed until the user quotes who released it.
 
-## 2. Write the tests first
+## 2. Tests first
 
-`boardc new boards/<name>`, then `expect.toml`: one `[[path]]` for every signal in the request, from connector pin to chip function, naming nothing in between.
-Then one `[[outside]]` for each connector, from step 1. `said` is `user`, `datasheet`, `standard` or `assumed`. Only what the user really said is `user`.
-Write all of it before `board.py`. Written afterwards it only repeats the design's mistakes.
+`boardc new boards/<name>`, then `expect.toml`: one `[[path]]` for every signal in the request, from connector pin to chip function, naming nothing in between, and one `[[outside]]` for each connector.
+`said` is `user` only for what the user really said. Written after `board.py`, it only repeats the design's mistakes.
 
-What is only assumed and leaves no margin keeps the order sheet closed until the user has confirmed it.
+## 3. Circuit
 
-## 3. Read, then design
-
-For each new part, read its datasheet once as a whole, not by keyword, and write what you learn on its card (`pcb-block` skill). Then ask four questions of every chip and connector:
+Read each datasheet once as a whole and write what you learn on its card (`pcb-block` skill). Ask four questions of every chip and connector:
 
 1. What does the datasheet demand that I have not drawn?
-2. What if a user does it wrong: polarity, wrong clamp, a short, a live plug, an empty or missing battery?
+2. What if a user does it wrong: polarity, wrong clamp, a short, a live plug, an empty battery?
 3. What happens in reset, in the bootloader, on the other supply, while it is switched off?
 4. Will it do its job in the real system: other boards on the bus, the real motor, what the firmware cannot see?
 
-These hold for every circuit, whoever drew it, and the bench tests them:
+Then write `board.py` (`docs/describe-a-board.md`, and the closest example in `examples/`). A block in `boardc/blocks` is a colleague's circuit: read it, use it when it fits, and write your own with `b.part(...)` when it does not.
 
-- Nothing acts by itself: not in reset, not in the bootloader, not with an empty chip. Say what happens when the program hangs.
-- No wire goes from a plug straight into a chip. A resistor and a clamp, or `b.stands(net, why)`.
-- Every coil has a way for its current when it is switched off.
-- A supply fits into other connectors of the same kind. Choose another kind for it, or stand it.
-- Each load gets what it needs at the lowest supply, also when all of them start at once, and a motor may stay blocked.
-- No supply leaves the board without a limit: a short outside must not pull the source down.
+- `boardc calc`: if a line fails, change the design, never the limit. Tell the user what the numbers forced.
+- `boardc cards`: every figure on your cards against the page of the datasheet.
+- `boardc bench`: ngspice runs every load, every supply, every wrong wire. What the board honestly cannot do goes into `b.limit(situation, reason)`. Then ask yourself which situation is missing.
+- `boardc review <board> --circuit`: one new agent, before anything is placed. Follow the `pcb-review` skill.
 
-Then go through "Power", "Chips" and "Outside world" in `docs/review-checklist.md`, and compare each chip with its maker's evaluation board: what they have and you do not needs a reason.
+## 4. Draw
 
-## 4. Describe the board
+Write `layout.py` beside `board.py`: one function `draw(p)`. The tools are listed in `docs/draw-a-board.md`, and `examples/diffdrive-eth/layout.py` is a whole board of 184 parts.
 
-Read `docs/describe-a-board.md` and the closest example in `examples/`, two folders above this file. Use blocks from `boardc/blocks`. If one is missing: `pcb-block`.
-Never choose MCU pins yourself unless the user fixed them: `mcu.encoder(...)`, `mcu.pwm(...)`, `mcu.io(...)` leave the choice to the placer, which avoids crossings with it.
-`b.floor({"Power entry": (x0, y0, x1, y1), ...})` when position matters for a reason that wire length does not show: heat, noise, an antenna, the hand that plugs a cable.
-`b.heat("driving on the cell", {...})` for each state the board stays in, when the worst cases of its parts exclude each other. Write the states down before you say that two never meet.
+1. **Pin geometry first.** List every part with its pads. Decide on paper which side of each chip faces what, turn it until the wires leave in the right order, and choose the pins of the processor so that no bundle has to cross itself.
+2. **Place in the order of the current**: connectors, big currents, converters, processor, then everything that belongs to a pin. One `p.step(title, why)` for each group. If you cannot say why a part stands there, it does not stand right.
+3. **`boardc draw`** after every group. It takes seconds and names each fault with its place. Look at the picture too.
+4. **Copper, the most delicate first**: big currents as `area`, switch nodes, pairs, clocks, fast buses, then the rest. Avoid a crossing by turning a part or changing a pin before you use a via.
+5. **Dull work** goes to helpers: `taps`, `cool`, `stitch`, and `route` for slow wires. The router goes round what you drew and never moves it.
 
-## 5. `boardc calc`
+**A fault is fixed where it is.** Nothing is searched again. If the same spot fails three times, the plan is wrong there: turn or move the part.
 
-Seconds. If a line fails, change the design, never the limit. Tell the user what the numbers forced ("an LDO would sit at 143 °C, so this is a buck").
+Without a `layout.py` the tool places and routes by itself. That is fine for a first look or a very small board. `boardc build --auto` does it although there is a drawing.
 
-`boardc cards` compares every figure on your cards with the page of the datasheet, and finds typical values that were taken for limits.
+## 5. The judge
 
-## 6. `boardc bench`
+`boardc build`: KiCad, the request, the copper as a resistor network, return paths, heat, JLCPCB's own pads.
 
-Seconds. It runs every load of the request, then mistreats the board: it plugs it in with every combination of supplies, connects every wrong wire, shorts the motors, plugs in a live cable, and compares every pin with its card.
-What it finds is cheap now. What the board honestly cannot do goes into `b.limit(situation, reason)`, in words a user understands. Then ask yourself which situation is missing.
-What a datasheet does not say counts as the worse case. For a pulse of microseconds write a transient simulation like `experiments/reversed_cell.py`.
-
-## 7. One stranger checks the circuit
-
-`boardc review <board> --circuit` packs the whole circuit, also blocks that passed on other boards. Start one new agent with the printed prompt, and follow the `pcb-review` skill for its
-findings. Its questions go to the user, now and on the order sheet. Do not place anything before this is through. After a later change the same command packs only that change and its neighbours.
-
-## 8. `boardc build`
-
-One to five minutes, longer when it has to search for another placement, so run it in the background. It stops at the first stage that does not hold.
-
-| It says | Do |
+| It is | You may |
 |---|---|
-| parts do not fit | a larger board, or a wider `slide` for the connectors |
-| connections open after every placement | read which nets it names. Always the same part: its footprint forbids tracks, or it stands too close. Different ones: 5 to 10 mm more board, then `gap=` round the crowded chip, then four layers |
-| a part is far from its pin | too many parts want the same spot: move a neighbour's `near`, or raise `gap` |
-| no plane under a fast net | `b.net(name, layers=("F.Cu",))`, or move what splits the plane |
-| voltage drop, hot track, busy via | the current in `amps=` is right? then a pour, a second connector pin, or a shorter path |
-| board too hot | less loss first, more copper second |
-| order code not found or does not fit | another code in `parts.toml`, checked with `boardc parts` |
+| a finding of KiCad, a limit of a datasheet, a part of the request | only cure it |
+| a rule of thumb (a distance, a drop, a ripple, a length without a timing) | cure it, or `b.overrule("name of the check", "why it does not matter here")`. The user and the reviewer read your reason |
 
-After two attempts at one finding, tell the user what you believe is wrong.
+Then look at the pictures as an engineer. What would you be ashamed of? How does the maker's own layout differ, and why?
 
-## 9. Look, then show
+## 6. A stranger looks at your copper
 
-Open the pictures in `report.html`: connectors can face inwards. Show the user the render, what surprised you, what is assumed and what
-was not checked. Commit each good state.
+`boardc review <board> --copper`: one new agent. You drew it, so you cannot see it.
 
-Then `pcb-order`. For a board that must not fail, two agents can review the finished board too: `pcb-review`.
+## 7. Four or six layers
+
+Four unless something speaks for six: small pads that need vias in them, a chip that cannot be left on two layers, fast wires that must dive for long. JLCPCB fills vias for free from six layers up, and charges for it below. That
+alone made a four-layer board dearer once. `boardc quote <board>` makes the same drawing on the other number, complete and judged. The user reads both prices.
+
+Then `pcb-order`. Show the user the render, what surprised you, what is assumed and what was not checked. Commit each good state.
 
 ## Never
 
-- raise a limit, delete an `expect` line, or `accept` a finding to get a pass
+- change a limit, or delete an `expect` line, to get a pass
 - write a pinout, order code or rating from memory without `seen = "memory"`
-- edit files in `kicad/` of a generated board and build again: the build overwrites them. Move parts in KiCad, then `boardc adopt`; route by hand last, then `boardc check`
+- edit files in `kicad/` and build again: the build draws `layout.py`. `boardc check` judges what stands in KiCad now and writes `fab/` from it
 - say "done" without a build in this session

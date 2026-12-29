@@ -9,7 +9,7 @@ from pathlib import Path
 
 from pcbgate.kicad import GateError
 
-from . import __version__, bench, build, circuit, fab, gates, jlcpart, library, sheets
+from . import __version__, bench, build, circuit, fab, gates, jlcpart, library, pen, sheets
 from .model import DesignError
 
 
@@ -25,26 +25,79 @@ def git_state(folder):
 
 
 def cmd_build(a):
-    b, pro = build.build(a.board, seconds=a.seconds, again=a.replace, log=quiet, easyeda=a.easyeda_models, offline=a.offline)
-    if not a.offline:
-        lock = jlcpart.survey(b, log=lambda s: None)
-    else:
-        lock = jlcpart.lock(b.folder)
-    checks, extra = gates.run(b, pro, rules=not a.fast)
+    b, pro = build.build(a.board, seconds=a.seconds, again=a.replace, log=quiet, easyeda=a.easyeda_models, offline=a.offline, auto=a.auto)
+    lock = jlcpart.lock(b.folder) if a.offline else jlcpart.survey(b, log=lambda s: None)
+    return finish(b, pro, lock, rules=not a.fast, offline=a.offline, force=a.force_fab)
+
+
+def finish(b, pro, lock, rules=True, offline=False, force=False):
+    """Judge the KiCad files as they are now, then write the report and the order folder from exactly these files."""
+    checks, extra = gates.run(b, pro, rules=rules)
     gates.known(b, lock, checks)
-    drawn(b, pro, checks, a.offline)
+    drawn(b, pro, checks, offline)
     good = gates.show(checks)
-    from . import report
+    from . import report, review
     report.write(b, pro, checks, extra, b.folder / "report.html", lock)
     print(f"report: {b.folder / 'report.html'}")
-    if good or a.force_fab:
+    if good or force:
         bad, _ = fab.export(b, pro, checks, lock, commit="" if git_state(b.folder)[1] else git_state(b.folder)[0], extra=extra)
         good = good and not bad
-        from . import review
         print("review: " + review.status(b)[1])
     else:
-        print("no fab/ folder was written: a board that fails its checks is not ordered")
+        fab.stamp(b)
+        print("no fab/ folder was written: a board that fails its checks is not ordered" + (". The one that is there belongs to an older state of the board, and says so now" if fab.stale(b) else ""))
     return 0 if good else 1
+
+
+def cmd_draw(a):
+    """The drawing in layout.py, looked at in seconds: what does not fit, and where. KiCad is asked by `boardc build`."""
+    b = build.load(a.board)
+    if not pen.exists(b):
+        raise build.Stop(f"no layout.py in {b.folder}. It holds a function draw(p): see boardc/pen.py")
+    p = build.by_hand(b, print)
+    faults = p.faults()
+    for kind, text, x, y in faults[:a.most]:
+        print(f"  {kind:7} {text}" + (f" at ({x:.2f}, {y:.2f})" if x is not None else ""))
+    if len(faults) > a.most:
+        print(f"  and {len(faults) - a.most} more")
+    from . import draw
+    out = Path(a.picture) if a.picture else b.folder / "layout.png"
+    box = tuple(map(float, a.box.split(","))) if a.box else None
+    draw.copper(b, out, box=box, scale=a.scale or (30 if box else 16), marks=[(x, y) for _, _, x, y in faults if x is not None])
+    print(f"{len(faults)} faults. Picture: {out}" if faults else f"nothing collides and nothing is open. Picture: {out}. Now `boardc build {a.board}`")
+    return 1 if faults else 0
+
+
+def cmd_quote(a):
+    """The same board on another number of layers, complete and judged, for a second price."""
+    b = build.load(a.board)
+    twin = b.stack.twin
+    if not twin:
+        raise build.Stop(f"{b.stack.name} has no counterpart with other layers and the same outer ones")
+    if not pen.exists(b):
+        raise build.Stop("only a layout that is drawn in layout.py can be put on another number of layers: the automatic one is made for its own")
+    from .jlc import STACKUPS
+    from . import model
+    n = len(STACKUPS[twin].layers)
+    out = b.folder / "quote" / f"{n}-layers"
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+    for f in ("board.py", "layout.py", "expect.toml", "parts.toml", "cards.toml", "jlc.lock.json"):
+        if (b.folder / f).exists():
+            shutil.copy(b.folder / f, out / f)
+    for d in ("lib", "3d", "review"):
+        if (b.folder / d).is_dir():
+            shutil.copytree(b.folder / d, out / d)
+    model.STACK = twin
+    try:
+        c, pro = build.build(out, log=quiet, offline=a.offline)
+        lock = jlcpart.lock(b.folder) if a.offline else jlcpart.survey(c, log=lambda s: None)
+        done = finish(c, pro, lock, rules=False, offline=a.offline)
+    finally:
+        model.STACK = ""
+    print(f"{len(b.layers)} layers: {b.folder / 'fab'}\n{n} layers: {out / 'fab'}\nUpload both, set what each ORDER.md says, and order the cheaper one.")
+    return done
 
 
 def drawn(b, pro, checks, offline):
@@ -70,13 +123,16 @@ def cmd_check(a):
 
     from . import planes, rules, sch
     pro = kicad.Project(b.folder / "kicad", b.name)
-    rails = planes.choose(b)
-    masks, w, _ = planes.share(b, rails)
-    b.routing = dict(classes=rules.compile_rules(b, masks), masks=masks)
+    if pen.exists(b):
+        p = pen.draw(b, quiet)
+        build.from_kicad(b)
+        if fab.differs(b, p):
+            print("the copper in KiCad is not what layout.py draws. This judges KiCad's. The next build would draw layout.py again, so write into it what should stay")
+    else:
+        masks, _, _ = planes.share(b, planes.choose(b))
+        b.routing = dict(classes=rules.compile_rules(b, masks), masks=masks)
     b.net_names, _ = sch.verify(b, kicad.read_netlist(pro))
-    checks, _ = gates.run(b, pro, rules=not a.fast)
-    gates.known(b, jlcpart.lock(b.folder), checks)
-    return 0 if gates.show(checks) else 1
+    return finish(b, pro, jlcpart.lock(b.folder), rules=not a.fast, offline=True)
 
 
 def cmd_review(a):
@@ -91,7 +147,7 @@ def cmd_review(a):
         raise build.Stop("there is no layout of this design yet. The circuit comes first: `boardc review --circuit`")
     if a.circuit:
         path, n, whole, new = circuit.pack(build.load(a.board), again=a.again)
-        print(f"To be checked: {'the whole circuit' if whole else ', '.join(new) + ', and what is connected to it'}\n\nStart one new agent, without this conversation, with only this:\n\n  Check the circuit in {path}. Start with BRIEF.md and do what it says. Do not open files outside this folder, except datasheets.\n\n"
+        print(f"To be checked: {'the whole circuit' if whole else ', '.join(new) + ', and what is connected to it'}\n\nStart one new agent, without this conversation, with only this:\n\n  Check the circuit in {path}. Start with BRIEF.md and do what it says. Do not open files outside this folder, except datasheets. Pictures and notes that you make go into this folder too, nowhere else.\n\n"
               f"then: boardc review {a.board} --findings {path / 'findings.json'}")
         return 0
     if a.answer:
@@ -121,7 +177,7 @@ def cmd_review(a):
         pro = kicad.Project(b.folder / "kicad", b.name)
         b.net_names, _ = sch.verify(b, kicad.read_netlist(pro))
         supply = physics.supplies(b, physics.Copper(pro.file("pcb"), origin=(50, 50)), b.net_names)
-        ask = "{} the circuit board in {}. Start with BRIEF.md and do what it says. Do not open files outside this folder, except datasheets."
+        ask = "{} the circuit board in {}. Start with BRIEF.md and do what it says. Do not open files outside this folder, except datasheets. Pictures and notes that you make go into this folder too, nowhere else."
         if a.judge:
             path = review.pack_disputes(b, pro, supply)
             print("Start one new agent, without this conversation, with only this:\n\n  " + ask.format("Rule on a dispute about", path) + f"\n\nthen: boardc review {a.board} --verdict {path / 'verdict.json'}")
@@ -130,7 +186,7 @@ def cmd_review(a):
             path = review.pack_questions(b, pro, supply)
             print("Start one new agent, without this conversation, with only this:\n\n  " + ask.format("Answer the questions about", path) + f"\n\nthen: boardc review {a.board} --answers {path / 'answers.json'}")
             return 0
-        packs = review.pack(b, pro, supply, 1 if a.again and good and review.twice(b) else None)             # a board with a checked circuit only gets both full reviews
+        packs = review.pack(b, pro, supply, 1 if a.copper or a.again and good and review.twice(b) else None)             # a board with a checked circuit only gets both full reviews
         print(f"{len(packs)} review{'s' if len(packs) > 1 else ''}. Start a new agent for each, at the same time, without this conversation, with only its own line:\n")
         for path, n in packs:
             print("  " + ask.format("Review", path))
@@ -221,7 +277,14 @@ def cmd_cards(a):
 def cmd_adopt(a):
     """Take part positions from the KiCad board after moving things by hand, so that the next build keeps them."""
     b = build.load(a.board)
+    was = json.loads((b.folder / "placement.json").read_text())["parts"] if (b.folder / "placement.json").exists() else {}
     data, n = build.from_kicad(b)
+    if pen.exists(b):
+        print(f"{n} parts moved. layout.py decides where parts stand, so write this into it:")
+        for ref, q in data["parts"].items():
+            if ref in was and any(abs(u - v) > 1e-3 for u, v in zip(was[ref], q)):
+                print(f"    p.place({ref}=({q[0]:g}, {q[1]:g}, {q[2]:g}))")
+        return 0
     build.save_placement(b, {k: v for k, v in data.items() if k != "design"})
     print(f"{n} parts moved. Run `boardc build {a.board}` to route again.")
     return 0
@@ -261,15 +324,20 @@ def main(argv=None):
         (["--seconds"], dict(type=float, default=60, help="time for the placement search, roughly")), (["--replace"], dict(**flag, help="search a new placement even if the design is unchanged")),
         (["--fast"], dict(**flag, help="skip proving the custom rules")), (["--offline"], dict(**flag, help="do not ask EasyEDA for part records, or KiCad's server for 3D models")),
         (["--easyeda-models"], dict(**flag, help="detailed 3D models from JLCPCB through easyeda2kicad, where KiCad has none. For your own use: EasyEDA owns them")),
+        (["--auto"], dict(**flag, help="let the tool place and route, although there is a layout.py")),
         (["--force-fab"], dict(**flag, help="write fab/ although checks failed, marked as such")))
-    add("check", cmd_check, "judge the KiCad files as they are, for example after hand routing", (["--fast"], flag))
+    add("draw", cmd_draw, "look at the drawing in layout.py, in seconds: what does not fit, and where",
+        (["--box"], dict(metavar="X0,Y0,X1,Y1", help="picture of this part of the board only")), (["--scale"], dict(type=float, help="pixels for a millimetre")),
+        (["--picture"], dict(metavar="FILE", help="where to put the picture, layout.png beside board.py if not given")), (["--most"], dict(type=int, default=60, help="how many faults to print")))
+    add("quote", cmd_quote, "the same board on the other number of layers (four or six), complete and judged, for a second price", (["--offline"], flag))
+    add("check", cmd_check, "judge the KiCad files as they are, for example after hand routing, and write fab/ from them when they pass", (["--fast"], flag))
     add("review", cmd_review, "independent review: packs for two new reviewers, their findings, your answers",
         (["--findings"], dict(metavar="FILE", help="read a reviewer's findings.json")), (["--answer"], dict(nargs=3, metavar=("ID", "fixed|wrong|accepted", "WHY"), help="answer one finding")),
         (["--rule"], dict(metavar="WORDS", help="with fixed: words from the demand or situation with which the bench finds this fault now. Boards that meet it need no agent")),
         (["--user-said"], dict(metavar="WORDS", help="with accepted: the user's own words. Only the user may accept a serious fault")), (["--judge"], dict(**flag, help="pack what the designer calls wrong for a neutral agent")),
         (["--ask"], dict(**flag, help="pack only the questions that faults of other boards raise, for one new agent")), (["--answers"], dict(metavar="FILE", help="read its answers.json")),
         (["--verdict"], dict(metavar="FILE", help="read the judge's verdict.json")),
-        (["--circuit"], dict(**flag, help="before the layout: pack the whole circuit for one independent reviewer, or, once somebody has seen all of it, what has changed")), (["--status"], dict(**flag, help="may this board be ordered?")), (["--again"], dict(**flag, help="one more review although the board is through")))
+        (["--circuit"], dict(**flag, help="before the layout: pack the whole circuit for one independent reviewer, or, once somebody has seen all of it, what has changed")), (["--copper"], dict(**flag, help="one new reviewer for the finished board, for a layout that was drawn by hand")), (["--status"], dict(**flag, help="may this board be ordered?")), (["--again"], dict(**flag, help="one more review although the board is through")))
     add("parts", cmd_parts, "compare every order code with JLCPCB's record", (["--shared"], dict(**flag, help=argparse.SUPPRESS)))
     add("pins", cmd_pins, "C header of the pin plan")
     add("adopt", cmd_adopt, "keep part positions you changed in KiCad")

@@ -10,9 +10,10 @@ from . import bench, calc, expect, jlcpart, physics, place, route
 class Check:
     area: str
     name: str
-    verdict: str              # pass, warn, fail, info
+    verdict: str              # pass, warn, fail, info, or aside: a rule of thumb that the designer set aside
     detail: str
     limit: str = ""
+    rule: bool = False        # good practice. Without it: KiCad, a datasheet or the request, which nobody can set aside
 
 
 def _accepted(board, kind, violations):
@@ -42,13 +43,13 @@ def _paper(board, netlist, add, out):
     for c in board.calcs:
         if c.verdict != "info":
             lim = " to ".join(f"{v:.4g}" for v in (c.lo, c.hi) if v is not None)
-            out.append(Check(c.group, c.title, c.verdict, f"{c.value:.4g} {c.unit}", ("at least " if c.hi is None else "at most " if c.lo is None else "") + lim + f" {c.unit}"))
+            out.append(Check(c.group, c.title, c.verdict, f"{c.value:.4g} {c.unit}", ("at least " if c.hi is None else "at most " if c.lo is None else "") + lim + f" {c.unit}", c.rule))
 
 
 def run(board, pro, log=print, rules=True, layout_only=False):
     """All checks on the written project. Returns (checks, extras for the report). layout_only: those that another placement could change."""
     out = []
-    add = lambda area, name, ok, detail, limit="", soft=False: out.append(Check(area, name, "pass" if ok else "warn" if soft else "fail", detail, limit))
+    add = lambda area, name, ok, detail, limit="", soft=False, rule=False: out.append(Check(area, name, "pass" if ok else "warn" if soft else "fail", detail, limit, rule or soft))
     # --- KiCad's own
     netlist = None if layout_only else kicad.read_netlist(pro)
     if not layout_only:
@@ -69,7 +70,7 @@ def run(board, pro, log=print, rules=True, layout_only=False):
     # --- placement
     rows = place.near_report(board)
     bad = [r for r in rows if r[2] > r[3] * 1.35]
-    add("Layout", "Parts beside the pins they serve", not bad, "; ".join(f"{a} is {d:.1f} mm from {z}, wanted {m:g}" for a, z, d, m, _ in bad[:6]) or f"{len(rows)} distances, worst {max((d / m for _, _, d, m, _ in rows), default=0):.0%} of its limit", "limit + 35 %")
+    add("Layout", "Parts beside the pins they serve", not bad, "; ".join(f"{a} is {d:.1f} mm from {z}, wanted {m:g}" for a, z, d, m, _ in bad[:6]) or f"{len(rows)} distances, worst {max((d / m for _, _, d, m, _ in rows), default=0):.0%} of its limit", "limit + 35 %", rule=True)
     if board.homes:
         out_ = {r: max(x0 - p.x, p.x - x1, y0 - p.y, p.y - y1) for r, (x0, y0, x1, y1) in board.homes.items() for p in [board.parts[r]]}
         far = sorted((r for r, d in out_.items() if d > 3), key=lambda r: -out_[r])
@@ -88,14 +89,17 @@ def run(board, pro, log=print, rules=True, layout_only=False):
             add("Copper", f"{r['net']} supply path", False, r["error"])
             continue
         lim = r["budget"] or 0.05
-        add("Copper", f"{r['net']} voltage drop", r["drop"] <= lim, f"{r['drop'] * 1000:.1f} mV at {r['where']} with {r['amps']:.2g} A", f"{lim * 1000:.0f} mV")
+        add("Copper", f"{r['net']} voltage drop", r["drop"] <= lim, f"{r['drop'] * 1000:.1f} mV at {r['where']} with {r['amps']:.2g} A", f"{lim * 1000:.0f} mV", rule=True)
         if r["track"]:
             rise, i, s = r["track"]
-            add("Copper", f"{r['net']} hottest track", rise <= max(20, r["dT"]) * 1.0, f"{rise:.1f} K in {s[6]:.2f} mm carrying {i:.2f} A near ({s[2]:.0f}, {s[3]:.0f})", f"{max(20, r['dT']):.0f} K")
+            add("Copper", f"{r['net']} hottest track", rise <= max(20, r["dT"]) * 1.0, f"{rise:.1f} K in {s[6]:.2f} mm carrying {i:.2f} A near ({s[2]:.0f}, {s[3]:.0f})", f"{max(20, r['dT']):.0f} K", rule=True)
+        if r["area"]:
+            rise, i, w, l, x, y = r["area"]
+            add("Copper", f"{r['net']} hottest neck of an area", rise <= max(20, r["dT"]), f"{rise:.1f} K in {w:.2f} mm on {l} carrying {i:.2f} A near ({x:.0f}, {y:.0f})", f"{max(20, r['dT']):.0f} K", rule=True)
         if r["via"]:
             i, v = r["via"]
             top = calc.via_amps(v[3], 20)
-            add("Copper", f"{r['net']} busiest via", i <= top, f"{i:.2f} A at ({v[0]:.0f}, {v[1]:.0f})", f"{top:.2f} A for 20 K")
+            add("Copper", f"{r['net']} busiest via", i <= top, f"{i:.2f} A at ({v[0]:.0f}, {v[1]:.0f})", f"{top:.2f} A for 20 K", rule=True)
     fast, pairs = physics.signals(board, cu, board.net_names)
     for r in fast:
         lim = max(1.6, r["critical"] / 12)
@@ -103,15 +107,15 @@ def run(board, pro, log=print, rules=True, layout_only=False):
         hop = r["below"] if r["over"] and r["over"] != ["GND"] else 0.0
         good = r["gap"] <= lim and not r["splits"] and hop <= r["critical"] / 2 and (not r["vias"] or r["via_gnd"] <= 3.0)
         add("Signals", f"{r['net']} return path", good, f"longest stretch without a plane {r['gap']:.1f} mm" + (f", {r['below']:.0f} mm on the bottom over {' and '.join(r['over'])}" if r["below"] else "")
-            + (f", {r['vias']} vias, ground via {r['via_gnd']:.1f} mm away" if r["vias"] else ""), f"{lim:.1f} mm gap, one plane, {r['critical'] / 2:.0f} mm over a supply")
+            + (f", {r['vias']} vias, ground via {r['via_gnd']:.1f} mm away" if r["vias"] else ""), f"{lim:.1f} mm gap, one plane, {r['critical'] / 2:.0f} mm over a supply", rule=True)
         if r["max_mm"]:
-            add("Signals", f"{r['net']} length", r["length"] <= r["max_mm"], f"{r['length']:.0f} mm", f"{r['max_mm']:g} mm")
+            add("Signals", f"{r['net']} length", r["length"] <= r["max_mm"], f"{r['length']:.0f} mm", f"{r['max_mm']:g} mm" + (f", {board.nets[r['net']].timing}" if board.nets[r['net']].timing else ""), rule=not board.nets[r['net']].timing)
     for p in pairs:
         lim = calc.critical_mm(p["edge"] or 4) / 10                  # under 2 % of the edge: the halves still switch together
-        add("Signals", f"{p['pair']} skew, {p['where']}", p["skew"] <= lim, f"{p['a']:.1f} / {p['b']:.1f} mm, {p['skew']:.2f} mm = {p['ps']:.0f} ps", f"{lim:.1f} mm")
+        add("Signals", f"{p['pair']} skew, {p['where']}", p["skew"] <= lim, f"{p['a']:.1f} / {p['b']:.1f} mm, {p['skew']:.2f} mm = {p['ps']:.0f} ps", f"{lim:.1f} mm", rule=True)
         far = p["critical"] / 2
         add("Signals", f"{p['pair']} side by side, {p['where']}", p["apart"] <= far, f"{p['apart']:.0f} mm run apart" + (f", where the {p['z']:g} ohm do not hold" if p["apart"] >= 1 and p["z"] else ""),
-            f"{far:.0f} mm, which is too short to matter at {p['edge'] or 4:g} ns")
+            f"{far:.0f} mm, which is too short to matter at {p['edge'] or 4:g} ns", rule=True)
     for c in physics.clamps(board, cu, board.net_names):
         add("Signals", f"{c['ref']} in the way of a surge on {c['net']}", c["stub"] <= 6, f"hangs {c['stub']:.1f} mm beside the way from the connector to the chip", "6 mm, about 6 nH. Beyond that the chip needs an ESD rating of its own", soft=True)
     for p in board.parts.values():
@@ -124,13 +128,46 @@ def run(board, pro, log=print, rules=True, layout_only=False):
         hot = max(((physics.local_rise(T, g, p), p) for p in board.parts.values()), key=lambda q: q[0])
         ends = s and board.warm[s][1]
         most = hottest_allowed(board, s)
-        add("Heat", "Board temperature above ambient" + (f", {s}" if s else ""), T.max() <= most, f"{T.max():.0f} K at the hottest spot, {hot[1].ref} sits on {hot[0]:.0f} K, average {T.mean():.0f} K" + (f". {ends}" if ends else ""), f"{most:g} K")
+        add("Heat", "Board temperature above ambient" + (f", {s}" if s else ""), T.max() <= most, f"{T.max():.0f} K at the hottest spot, {hot[1].ref} sits on {hot[0]:.0f} K, average {T.mean():.0f} K" + (f". {ends}" if ends else ""), f"{most:g} K", rule=not ends)
     usual = {s: m for s, m in maps.items() if not (s and board.warm[s][1])} or maps
     state = max(usual, key=lambda s: usual[s][0].max())
+    if not board.stack.filled and (open_ := vias_in_pads(board, cu)):
+        add("Layout", "No via in a pad that is soldered", False, f"{len(open_)}: " + ", ".join(open_[:10]) + ". The solder runs down the hole. Move them out, or order six layers, where JLCPCB fills and caps every via", rule=True)
     T, g = usual[state]
     mean = max(m.mean() for m, _ in usual.values())
     add("Heat", "The board rise assumed in the junction estimates", mean <= board.board_rise, f"average {mean:.1f} K; set board_rise= in board.py if this is higher", f"{board.board_rise:g} K")
+    aside(board, out, layout_only)
     return out, dict(cu=cu, supply=supply, fast=fast, pairs=pairs, heat=(T, g), state=state, netlist=netlist)
+
+
+def vias_in_pads(board, cu):
+    """Vias whose hole lies in a pad that needs its solder: small ones, and not the cooling pad under a chip."""
+    out = []
+    for net, pads in cu.pads.items():
+        for q in pads:
+            if q["drill"] or min(q["w"], q["h"]) >= 2.0 or not q["num"]:
+                continue
+            p = board.parts.get(q["ref"])
+            if not p or any(route.cooling_pad(p, f) and f.number == q["num"] for f in p.fp.pads):
+                continue
+            if any(cu.inside(q, v[0], v[1]) for v in cu.vias.get(net, [])):
+                out.append(f"{q['ref']}.{q['num']}")
+    return sorted(set(out))
+
+
+def aside(board, checks, partial=False):
+    """Rules of thumb that the designer set aside no longer stop the board, but stay visible. What nobody may set aside stays a failure, and says so."""
+    for r in board.ruled:
+        hits = [c for c in checks if c.name.startswith(r["check"])]
+        for c in hits:
+            if c.verdict in ("fail", "warn"):
+                if c.rule:
+                    c.verdict, c.detail = "aside", f"{c.detail}. Set aside by the designer: {r['why']}"
+                    r["used"] = True
+                else:
+                    c.detail += ". This cannot be set aside: it is a limit of a datasheet, a finding of KiCad, or part of the request"
+        if not partial and not r["used"]:
+            checks.append(Check("Layout", f"Overruled: {r['check']}", "fail", "nothing was set aside by this: " + ("the check passes without it, so remove it" if hits else "no check has a name that begins like this")))
 
 
 def hottest_allowed(board, state=None):
@@ -158,14 +195,14 @@ def known(b, lock, checks):
 
 
 def summary(checks):
-    n = {v: sum(c.verdict == v for c in checks) for v in ("pass", "warn", "fail")}
+    n = {v: sum(c.verdict == v for c in checks) for v in ("pass", "warn", "fail", "aside")}
     return n
 
 
 def show(checks, log=print):
     for c in checks:
-        if c.verdict in ("fail", "warn"):
+        if c.verdict in ("fail", "warn", "aside"):
             log(f"  {c.verdict.upper():4}  {c.area}: {c.name}: {c.detail}" + (f"  [limit {c.limit}]" if c.limit else ""))
     n = summary(checks)
-    log(f"{n['pass']} passed, {n['warn']} warnings, {n['fail']} failed")
+    log(f"{n['pass']} passed, {n['warn']} warnings, {n['fail']} failed" + (f", {n['aside']} rules of thumb set aside" if n["aside"] else ""))
     return n["fail"] == 0

@@ -7,6 +7,8 @@ board.py ─► calculate ─► bench ─► place + assign pins ─► route �
                                           try the next placement
 ```
 
+`layout.py` replaces the middle of this picture. When it is there, nothing is searched: the designer has drawn the board, and the same judge names what does not fit. See [drawing a board](draw-a-board.md).
+
 Each stage must hold before the next one starts. KiCad is the referee: its own netlist, ERC and DRC read the files that were written.
 
 ## Calculate
@@ -204,7 +206,8 @@ wrong way round.
 
 ## Limits
 
-- Signals use the two outer layers. Two and four layer boards only.
+- The placer and the router use the two outer layers. A third one for signals, on six layers, is for tracks that are drawn.
+- Two, four and six layers.
 - Parts on the top side only. That is also the cheap way to assemble.
 - The current solver is DC. It says nothing about ringing, loop inductance, EMC or crosstalk. Layout rules stand in for those.
 - Heat is a flat board in still air with an assumed 11 W/m²K. Expect 20 % either way, more in an enclosure.

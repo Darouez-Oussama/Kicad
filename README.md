@@ -1,14 +1,14 @@
 # A board compiler for KiCad and JLCPCB, driven by Claude
 
-You describe the situation. It does the arithmetic, picks the parts, chooses the MCU pins, places, routes, lets KiCad judge the result, solves
-the finished copper for voltage drop and heat, and writes the order folder.
+You describe the situation. Claude designs the board, from the first question to the last track. The tool does the arithmetic, tries to break the circuit in a simulator, draws what it is told, lets KiCad judge
+the result, solves the finished copper for voltage drop and heat, and writes the order folder.
 
 > *"A card for differential drive control: two quadrature encoder inputs on timers in encoder mode, a timer for controlling the L298N,
 > with Ethernet and USB on the board."*
 
 ![The board made from that sentence](docs/img/diffdrive-eth.png)
 
-That request became [30 lines](examples/diffdrive-eth/board.py), and the 30 lines became this board. Nobody placed a part, picked a pin or drew a track.
+That request became [31 lines](examples/diffdrive-eth/board.py) for the circuit and [a drawing](examples/diffdrive-eth/layout.py) in which every part has its place for a reason. Claude wrote both.
 [Its KiCad project](examples/diffdrive-eth/kicad), [order folder](examples/diffdrive-eth/fab) and [report](examples/diffdrive-eth/report.html) are in this repository.
 
 It was started by a firmware engineer, so it works like firmware: the source is text, the build is repeatable, the tests come first, and a failed
@@ -38,9 +38,9 @@ files, and runs `boardc`. Without Claude: `boardc new boards/mine`, edit, `board
 <!-- TABLE -->
 | Board | | Parts | Layers | Description | Checks passed | Reviews |
 |---|---|---|---|---|---|---|
-| [diffdrive-eth](examples/diffdrive-eth) | STM32F407, L298N, two encoders, Ethernet, USB-C | 184 | 4 | 30 lines | 258 of 258 | 15 |
+| [diffdrive-eth](examples/diffdrive-eth) | STM32F407, L298N, two encoders, Ethernet, USB-C | 184 | 4 | 31 lines | 265 of 265 | 16 |
 | [esp32s3-rs485](examples/esp32s3-rs485) | ESP32-S3, RS-485, Qwiic, USB-C, 9-14.5 V or USB | 61 | 2 | 20 lines | 111 of 111 | 15 |
-| [rp2040-can](examples/rp2040-can) | RP2040, CAN, USB-C | 53 | 4 | 15 lines | 85 of 85 | 13 |
+| [rp2040-can](examples/rp2040-can) | RP2040, CAN, USB-C | 53 | 4 | 15 lines | 86 of 86 | 14 |
 | [stm32g4-sensor](examples/stm32g4-sensor) | STM32G431, four 0-10 V inputs, CAN, Qwiic | 78 | 2 | 16 lines | 113 of 113 | 13 |
 | [pocket-robot](examples/pocket-robot) | ESP32-S3, one Li-ion cell with USB-C charging, two motors with encoders, motion sensor | 89 | 4 | 44 lines | 170 of 170 | 8 |
 | [greenhouse](examples/greenhouse) | ESP32-S3, two soil probes, air sensor, 12 V pump and fan, adapter | 92 | 2 | 28 lines | 135 of 135 | 4 |
@@ -67,11 +67,17 @@ only what has changed and what is connected to it.
 
 **What no layout can change is settled before the layout.** Heat, the wiring that the request asks for, order codes, JLCPCB's pads, how far a plug sits back from the edge.
 
-**Pins are chosen by the placement.** You ask for "an encoder" or "two PWM channels of one timer". The placer moves parts, turns them, and tries other
+**The designer draws, the tool measures.** Claude decides where each part stands, turns chips until their wires leave in the right order, and draws the copper, with a reason for every step. It is a text file, so nothing is lost
+when the board is built again. `boardc draw` answers in seconds with the place of each fault, and the fault is cured where it is. On the board above, the worst motor path loses 3 mV. The automatic layout of the same circuit lost 48. See
+[drawing a board](docs/draw-a-board.md).
+
+**Limits are of two kinds.** What KiCad finds, what a datasheet limits and what you asked for stops the board, always. A rule of thumb may be set aside by the designer, and the order sheet tells you why.
+
+**There is an automatic layout too.** Without a drawing the tool places and routes by itself. You ask for "an encoder" or "two PWM channels of one timer". The placer moves parts, turns them, and tries other
 timers, ADC inputs and buffer gates against one cost, until each interface leaves the chip on the side that faces its connector.
 It works for any STM32 in KiCad's library, and for RP2040 and ESP32-S3.
 
-**A placement is accepted only when its finished copper passes.** It is routed, written, and judged by KiCad and by the checks below. If a connection stays open
+An automatic placement is accepted only when its finished copper passes. It is routed, written, and judged by KiCad and by the checks below. If a connection stays open
 or one limit is broken, the next placement is tried. The router takes seconds to a few minutes, so it can.
 
 **The copper is judged, not the plan.** The finished `.kicad_pcb` is read back and every supply is solved as a network of its real tracks, vias and pours.
@@ -79,7 +85,7 @@ Here is the motor supply of the board above, and its temperature:
 
 | ![Voltage lost along the motor supply](docs/img/drop.png) | ![Board temperature](docs/img/heat.png) |
 |---|---|
-| <!-- DROP -->Voltage lost along VMOT: 6.3 mV at R1501.1 with 2.4 A. Dark is none, yellow is most<!-- /DROP --> | <!-- HEAT -->18 K above ambient at the warmest spot, with the L298N's own heat going into its heatsink<!-- /HEAT --> |
+| <!-- DROP -->Voltage lost along VMOT: 6.6 mV at D401.2 with 2.4 A. Dark is none, yellow is most<!-- /DROP --> | <!-- HEAT -->17 K above ambient at the warmest spot, with the L298N's own heat going into its heatsink<!-- /HEAT --> |
 
 **The request is a test.** [`expect.toml`](examples/diffdrive-eth/expect.toml) is written before the design and says what must reach what: "pin A of the left
 encoder connector reaches a timer channel". The check walks KiCad's own netlist through every resistor and buffer on the way. It also says in numbers what you will connect, and who said so.
@@ -98,6 +104,7 @@ became a switching one. The encoder filters were too slow, so their capacitors c
 ## Read
 
 - [Describing a board](docs/describe-a-board.md): `board.py`, blocks, commands
+- [Drawing a board](docs/draw-a-board.md): `layout.py`, the pen, six layers and two quotes
 - [How it works](docs/how-it-works.md): placement, routing, checks, and what it cannot do
 - [Keep and drop](docs/keep-and-drop.md): what a month of designing boards with an AI taught, with the evidence
 - [The arithmetic](docs/calculations.md) and its sources
@@ -115,7 +122,7 @@ stops it. See [silent failures](docs/silent-failures.md), [the contract](docs/co
 It cannot promise that no board will ever fail. It removes many of the ways, and says which ones are left:
 
 - It does not simulate switching noise, EMC, crosstalk or loop stability. It follows layout rules for them.
-- Two and four layers, parts on the top side, no mains, no antennas other than certified modules. Lithium charging only for one protected cell, and the order sheet stays
+- Two, four and six layers, parts on the top side, no mains, no antennas other than certified modules. Lithium charging only for one protected cell, and the order sheet stays
   closed until a qualified person has released it.
 - A block is as good as its datasheet reading. Figures not yet confirmed are marked `seen = "memory"` in [`parts.toml`](boardc/parts.toml).
 - A passed check answers one question. Nine wrong versions of a board once passed them all, because nobody had asked whether its pump would run. They are [tests](tests/test_mistakes.py) now, and there will be a tenth.

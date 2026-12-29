@@ -1,9 +1,14 @@
 # Reviews of Differential drive controller, revision A
 
-**The whole circuit, 20 blocks and their connections, was checked by an independent reviewer who found a planted fault (9 times over the versions of this board), and what has changed since by 6 more.**
+**The whole circuit, 20 blocks and their connections, was checked by an independent reviewer who found a planted fault (10 times over the versions of this board).**
 
 Made by `boardc review`. Every review was done by an agent that had not seen the design conversation or the other reviews. One fault was planted in each
 pack: a reviewer who misses it is replaced.
+
+No reviewer could check these:
+
+- 1715721: none in the folder. Used as J201, J1601, J1701 at 2.8 A and 1 A. Printed + - and M+ M- agree with the nets and with the pads in the pictures.
+- EEHZA1V101P: no datasheet in the folder. 100 uF 35 V on VMOT, which is clamped at 24.4 V. Plus is on VMOT in the pictures and the copper.
 
 Asked separately about faults of other boards:
 
@@ -257,3 +262,28 @@ Planted: C201 (100u 35V) turned round. Found: "The input bulk capacitor C201, a 
 Parts accounted for: 4 of 4.
 
 Not checked: Whether the layout tool treats a timer as one resource. DESIGN.md offers TIM1 channels for the PWM pair and also TIM1_CH1 + TIM1_CH2 for either encoder. A timer in encoder mode cannot make PWM, and two encoders cannot share one timer. The three groups must end on three different timers; check this after pin assignment, because pin-by-pin legality does not show it; The onsemi datasheet of the LM2903DR2G: only the TI sheet is in the folder; Datasheets of the L298N, AO4407A, AP6320x, STM32F407, LAN8742A, RVT1V101M0607 and the fuses are not in the folder; their limits were taken from CALCULATIONS.md or general knowledge; The simulator results in BENCH.md were not run again; Layout matters: Kelvin connection of R1501, distance of C1401 to the L298N, ground return of R1504 (INA301 p. 23), heatsink.
+
+## Review 16, 2026-12-28
+
+Planted: U501 is a AP63205WU-7 instead of a AP63203WU-7. Found: "The regulator that makes +3V3 is an AP63205WU-7, which is the fixed 5.0 V version, so the +3V3 net is driven to 5 V instead of 3.3 V."
+
+| | Where | Grade | Finding | Evidence | Answer |
+|---|---|---|---|---|---|
+| 16.1 | U601.48, R1111, U601.79 | degraded | The ROM bootloader also listens on USART3, and its two possible receive pins are left in a poor state: PB11 is held low by R1111 (4.7k) and PC11 is open, while only PA10 (USART1) got a pull-up. | STM32F407VGT6.pdf p. 24, section 2.2.13: the bootloader uses USART1 (PA9/PA10), USART3 (PC10/PC11 or PB10/PB11), CAN2 (PB5/PB13) and USB DFU. In DESIGN.md U601.48 PB11 = ETH_TX_EN with R1111 4.7k to GND, and U601.79 PC11 is not connected. The designer's own note says that a floating serial input can make the bootloader choose the wrong interface. A steady low on a serial input looks like a start bit. How the bootloader reacts is described in ST AN2606, which is not in this folder, so I could not confirm that it fails. | **wrong**: ST AN2606 Rev 71 (www.st.com, an2606 pdf) answers both points for STM32F40xxx/41xxx. Table 74, p. 167, and table 76, p. 170: PB11 and PC11 as USART3_RX are 'used in input pull-up mode', so PC11 does not float while the bootloader runs, and PB11 has a fixed low level from 4.7k. P. 50 asks for 'a known (low or high) level' on unused RX pins, so low is allowed. The failure with pins held low, section 22.3.2 p. 127, 'applies only to STM32F105xx and STM32F107xx devices'. The known limitations of this chip's bootloader, table 75 p. 169, do not name it. **Judge**: the claim is wrong. ST AN2606 Rev 71 (datasheets/ST-AN2606-Rev71.pdf) covers this. 1) PC11 does not float: table 74 p.167 (V3.x) and table 76 p.170 (V9.x) put PB11 and PC11, as USART3_RX, in 'input pull-up mode'. PA10 is the only USART RX pin in 'no pull' mode (p.166, p.170), so it is the only one that needs an external resistor, and it has R702 10k to +3V3. 2) PB11 has a fixed low: R1111 4.7k to GND against the internal pull-up of 30k min (STM32F407VGT6.pdf p.115, table 48) gives at most 0.45 V at 3.3 V, below VIL max 0.95 V (p.114). The other end is only the TXEN input of the PHY (DESIGN.md U1101.16), so nothing toggles it. P.50 asks for unused USART_RX pins at 'a known (low or high) level'; what it warns of is floating pins. 3) A steady low cannot be taken for the serial interface: figures 43 and 44 (p.168, p.173) enter the USART branch only on '0x7F received', else go on to the CAN and USB checks. 4) ST lists the devices where a low RX pin blocks the bootloader: STM32F105/107 with date code below 937 (p.127), STM32G03x/04x V5.2 (p.258), STM32G07x/08x V11.3 (p.263, delay). No version for STM32F40x lists it (V3.0 and V3.1 table 75 p.169, V9.0 and V9.1 table 77 p.174), nor does the errata sheet ES0182 Rev 19 (st.com). |
+
+Asked about faults of other boards:
+
+- esp32s3-rs485/2.1: does not apply: R401 1k discharges VBUS. SS14 leaks at most 0.3 mA at 25 C at its full 40 V (SS14.pdf p. 1), which is 0.3 V; the designer's figure for 75 C is 0.43 V. Both are below 0.8 V.
+- esp32s3-rs485/3.1: does not apply: pin 5 of U1001 is on its own net USB_CLAMP with C1001 and not on VBUS, so the pull-up of D+ has no way into VBUS.
+- rp2040-can/1.3: does not apply: ABM8-272-T3 is 50 ohm maximum and 10 pF (ABM8-272-T3.pdf p. 1), and it drives an STM32F407 with 2 x 12 pF, not an RP2040.
+- stm32g4-sensor/1.1: does not apply: the only input divided down from the supply is VMOT_SENSE, and it has the clamp D1501. The encoder inputs go through U1801, which takes 5.5 V.
+- esp32s3-rs485/7.1: does not apply: these buttons are the ULC version, specified from 1 uA (KMR232NGULCLFS.pdf p. 1).
+- pocket-robot/6.1: applies in principle, not made a finding: Q203 stays on while VMOT is charged, so a source reversed at once meets full capacitors. R206 and R207 (2.35k) empty about 230 uF to 1.3 V in about 1.3 s, J201 is a screw terminal that nobody rewires that fast, and the schematic says to wait two seconds.
+- greenhouse/1.1: does not apply once firmware has set up the break input: a short between two motor terminals passes R1601 or R1701, trips U1502 at 1.8 to 2.3 A and switches both enables off in about 35 us. Before that the enables are held low.
+- greenhouse/1.2: does not apply: Q201, Q202 and D202 disconnect a source above about 13.4 to 15.5 V, before D203 conducts at 16.7 V.
+- greenhouse/2.1: does not apply: D201 lies across base and emitter of Q202 and limits the reverse voltage to about 0.7 V, against 5 V allowed (MMBT3906LT1G.pdf p. 1).
+- greenhouse/3.1: does not apply in the same way: VMOT is on no output connector. It leaves the board only through the L298N, and a motor lead that touches GND trips U1501 at about 3.6 A in about 10 us.
+
+Parts accounted for: 32 of 34.
+
+Not checked: 1715721 and EEHZA1V101P: no datasheet in the folder; What the ROM bootloader does with PB11 low and PC11 open: needs ST AN2606, which is not in the folder; The load capacitance of X322525MMB4SI: the sheet covers the series and does not explain the code; Heatsink mounting and the space between the two motor cables: no drawing of the heatsink; Ethernet pair impedance and the RMII timing: read in CALCULATIONS.md, not recalculated; ERC, DRC, voltage drop, track heating and pads: checked by machine, as the brief says.

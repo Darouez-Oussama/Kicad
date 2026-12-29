@@ -1,6 +1,6 @@
 # Reviews of RP2040 USB-CAN adapter, revision A
 
-**Circuit checked before the layout: 7 blocks and their connections, each passed by an independent reviewer who found a planted fault (1 check for this board, the rest on boards before it).**
+**The whole circuit, 7 blocks and their connections, was checked by an independent reviewer who found a planted fault (13 times over the versions of this board).**
 
 Made by `boardc review`. Every review was done by an agent that had not seen the design conversation or the other reviews. One fault was planted in each
 pack: a reviewer who misses it is replaced.
@@ -283,3 +283,27 @@ No other findings.
 Parts accounted for: 1 of 1.
 
 Not checked: RP2040, W25Q16JV, ABM8-272-T3, NUP2105L and connector datasheets are not in the folder; the RP2040 hardware guide could not be downloaded (network rule). Their pins were compared from memory only; The USB Type-C specification itself was not opened; the CC limits are taken from the TI TUSB320 datasheet; Stability of the LDO at 3.3 V output: the datasheet shows the stability plan only for 5 V and 1.2 V (p. 14); 4.7 uF is inside both; Layout: copper area at the LDO tab, distance of C201 and C202, and the GPIO choice for CAN_TX, CAN_RX and LED_BUS do not exist yet.
+
+## Review 14, 2026-12-28
+
+Planted: Y501 is a 25MHz crystal instead of 12MHz. Found: "Y501 is a 25 MHz crystal, but the RP2040 oscillator takes 1 to 15 MHz only and its USB boot ROM needs exactly 12 MHz."
+
+No other findings.
+
+Asked about faults of other boards:
+
+- diffdrive-eth/1.2: does not apply: that is an STM32 boot ROM listening on several serial pins. The RP2040 boot ROM tries the flash, then USB (RP2040.pdf 2.8.1), and unused GPIOs are not boot interfaces. The buttons here are the ULC type.
+- esp32s3-rs485/1.2: does not apply: D701 (NUP2105LT1G) sits between J701 and U701 on both wires.
+- esp32s3-rs485/2.1: does not apply: there is no second supply and no Schottky; VBUS is the only input.
+- esp32s3-rs485/3.1: does not apply: the RP2040 is powered only from VBUS, so there is no D+ pull-up while VBUS is absent. A debug probe left connected without USB is listed under not_checked.
+- esp32s3-rs485/3.2: does not apply: D701 clamps at 44 V at its rated 8 A (NUP2105LT1G p. 2), below the 58 V of the bus pins (TCAN3414DR p. 4).
+- stm32g4-sensor/1.1: does not apply: J701 carries only CAN_H, CAN_L and GND. No connector wire goes to an ADC pin.
+- stm32g4-sensor/1.2: does not apply: JP701 switches the termination R702.
+- stm32g4-sensor/4.1: does not apply: D701 is the CAN type with 24 V stand-off, and the board's supply is 5.5 V at most.
+- stm32g4-sensor/5.1: does not apply: 24 V stand-off, 26.2 V minimum breakdown (NUP2105LT1G p. 2), above 14.5 V.
+- esp32s3-rs485/7.1: does not apply: KMR232NGULCLFS is the ULC version, 1 uA minimum, and carries about 0.3 mA.
+- esp32s3-rs485/10.1: does not apply: R702 is a 2 W 2512 resistor; 14.5 V across it gives 1.75 W.
+
+Parts accounted for: 14 of 14.
+
+Not checked: Crystal ESR, drive level and tolerance: no maker's number is given; Phoenix 1715734 against its own datasheet: only a search summary was seen; Whether KT-0603G and KT-CITAPG are the same LED; The boot ROM's own PLL settings: taken to be the same as the SDK's 12 MHz settings. The datasheet's 12 MHz requirement does not depend on this; Debug probe connected while USB is unplugged: it could feed +3V3 through the RP2040's pins, and VBUS through the regulator. Not calculated, needs a measurement; 24 V vehicle systems: a steady voltage above 24 V on a CAN wire burns D701, as the design notes say. The request does not mention such a system; Firmware: can2040 pin choice and timing were not tried.

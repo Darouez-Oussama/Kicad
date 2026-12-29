@@ -89,22 +89,22 @@ p{max-width:75ch}.soft{color:var(--soft)}.verdict{display:flex;gap:26px;flex-wra
 .verdict b{font-size:26px;display:block;font-variant-numeric:tabular-nums}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),530px));gap:18px}
 figure{margin:0;background:var(--card);border:1px solid var(--line);padding:10px}figure img{width:100%;display:block}figcaption{font-size:13px;color:var(--soft);padding-top:8px}
 .wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line)}table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-weight:600;color:var(--soft);white-space:nowrap}td.n{font-variant-numeric:tabular-nums;white-space:nowrap}.pass{color:var(--ok)}.warn{color:var(--warn);font-weight:600}.fail{color:var(--bad);font-weight:700}
+th{font-weight:600;color:var(--soft);white-space:nowrap}td.n{font-variant-numeric:tabular-nums;white-space:nowrap}.pass{color:var(--ok)}.warn,.aside{color:var(--warn);font-weight:600}.fail{color:var(--bad);font-weight:700}
 details{margin:10px 0}summary{cursor:pointer;font-weight:600;padding:6px 0}code{font:13px ui-monospace,Consolas,monospace}.bar{height:12px;background:linear-gradient(90deg,rgb(13,8,135),rgb(185,50,137),rgb(244,136,73),rgb(240,249,33));margin:4px 0}
 """
 
 
 def write(board, pro, checks, extra, path, lock):
     e = html.escape
-    n = {v: sum(c.verdict == v for c in checks) for v in ("pass", "warn", "fail")}
+    n = {v: sum(c.verdict == v for c in checks) for v in ("pass", "warn", "fail", "aside")}
     good = n["fail"] == 0
     T, g = extra["heat"]
     pics = [("The board", render(pro, "angle")), ("Top side", render(pro, "top")), ("Bottom side", render(pro, "bottom"))]
     out = [f"<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>{e(board.title)}, rev {e(board.rev)}</title><style>{CSS}</style><main>",
            f"<h1>{e(board.title)}</h1><p class=soft>Revision {e(board.rev)} · {board.size[0]:g} × {board.size[1]:g} mm · {len(board.layers)} layers, {board.stack.name} · {len(board.parts)} parts · {len(board.nets)} nets</p>",
            f"<div class=verdict style='--v:var(--{'ok' if good else 'bad'})'><div><b class={'pass' if good else 'fail'}>{'Must not be ordered' if not good else 'Passes, with warnings' if any(c.verdict == 'warn' for c in checks) else 'Passes every check'}</b><span class=soft>as built, from the KiCad files</span></div>"
-           + "".join(f"<div><b>{n[v]}</b><span class=soft>{t}</span></div>" for v, t in (("pass", "passed"), ("warn", "warnings"), ("fail", "failed"))) + "</div>"]
-    bad = [c for c in checks if c.verdict in ("fail", "warn")]
+           + "".join(f"<div><b>{n[v]}</b><span class=soft>{t}</span></div>" for v, t in (("pass", "passed"), ("warn", "warnings"), ("fail", "failed"), *([("aside", "rules of thumb set aside")] if n["aside"] else []))) + "</div>"]
+    bad = [c for c in checks if c.verdict in ("fail", "warn", "aside")]
     if bad:
         out.append("<div class=wrap><table><tr><th>Finding<th>What was measured<th>Limit</tr>" + "".join(f"<tr><td class={c.verdict}>{e(c.area)}: {e(c.name)}<td>{e(c.detail)}<td>{e(c.limit)}</tr>" for c in bad) + "</table></div>")
     out.append("<h2>The board</h2><div class=grid>" + "".join(f"<figure><img alt='{t}' src='{b64(i, 'JPEG')}'><figcaption>{t}, rendered by KiCad</figcaption></figure>" for t, i in pics) + "</div>")
@@ -128,9 +128,12 @@ def write(board, pro, checks, extra, path, lock):
         if extra["pairs"]:
             out.append("<div class=wrap style='margin-top:12px'><table><tr><th>Pair<th>From, to<th>Lengths<th>Skew<th>Not side by side</tr>" + "".join(
                 f"<tr><td>{e(p['pair'])}<td>{e(p['where'])}<td class=n>{p['a']:.1f} / {p['b']:.1f} mm<td class=n>{p['skew']:.2f} mm, {p['ps']:.0f} ps<td class=n>{p['apart']:.0f} mm</tr>" for p in extra["pairs"]) + "</table></div>")
+    if board.story:
+        out.append("<h2>How it was laid out</h2><p>Drawn by the designer in <code>layout.py</code>, in this order.</p><div class=wrap><table><tr><th>Step<th>Why like this<th>Copper</tr>" + "".join(
+            f"<tr><td>{e(q['title'])}<td>{e(q['why'])}<td class=n>{q['tracks']} tracks, {q['vias']} vias</tr>" for q in board.story) + "</table></div>")
     mcu = [(p, c) for c in board.choices if c.picked >= 0 for p in [board.parts[c.ref]] if len(p.sym.pins) >= 28]
     if mcu:
-        out.append("<h2>Pin plan</h2><p>Chosen together with the placement, so that each interface leaves the chip on the side that faces its connector.</p><div class=wrap><table><tr><th>Signal<th>Pin<th>Function</tr>")
+        out.append("<h2>Pin plan</h2><p>Chosen so that each interface leaves the chip on the side that faces its connector.</p><div class=wrap><table><tr><th>Signal<th>Pin<th>Function</tr>")
         for p, c in mcu:
             pads, _, labels = c.options[c.picked]
             name = {q.number: q.name for q in p.sym.pins}

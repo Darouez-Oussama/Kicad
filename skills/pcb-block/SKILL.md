@@ -5,7 +5,7 @@ description: Add a new part or circuit block (sensor, driver, regulator, MCU, in
 
 # Add a part or a block
 
-A block is a function that adds parts, sizes them from the situation, and records its arithmetic. Put it in the board's own `board.py` first. Move it to
+A block is a note to yourself, not a rule: when it does not fit, change it or write the circuit directly in `board.py`. It is a function that adds parts, sizes them from the situation, and records its arithmetic. Put it in the board's own `board.py` first. Move it to
 `boardc/blocks` when a second board needs it.
 
 ## The part
@@ -51,7 +51,8 @@ Copy the shape of a short one, such as `ldo` in `boardc/blocks/power.py`:
 - `b.calc(...)` for every limit in the datasheet's recommended operating conditions, at the worst corner, with the page in `source`
 - `near=at(chip, pin, mm, weight, why=...)` for everything the datasheet's layout figure shows close together
 - `draws={rail: amps}` and `watts` for each part, so that the copper and heat solutions include it
-- pins of a flexible chip stay flexible: `mcu.need(...)` or `mcu.io(...)`
+- pins of a flexible chip stay open: `mcu.need(...)` or `mcu.io(...)`. The layout chooses them
+- `rule=True` in `b.calc` for good practice that a designer may set aside. Without it the limit is a maker's, and nobody can
 - `b.note(...)` for what a reader of the schematic must know
 
 ## Prove it

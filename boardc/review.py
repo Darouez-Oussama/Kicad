@@ -106,6 +106,15 @@ def unchecked(b, log=None):
 
 def status(b, log=None):
     """(may be ordered, one line)."""
+    good, line = _status(b, log)
+    if good and (b.folder / "layout.py").exists():
+        if not _clean(b, log or _log(b)):
+            return False, line + ". The copper was drawn by hand, and nobody but the designer has looked at it as it is now: `boardc review --copper`"
+        return True, line + ". The copper was drawn by hand, and a new reviewer has looked at exactly this copper"
+    return good, line
+
+
+def _status(b, log=None):
     log = log or _log(b)
     from . import circuit
     done = [r for r in log["rounds"] if "findings" in r]
@@ -213,6 +222,8 @@ def _calcs(b, supply, hide=(), skip=()):
         if rows and g not in hide:
             t += [f"## {g}", "", "| Quantity | Result | Allowed | Formula | Limit from | Why |", "|---|---|---|---|---|---|"]
             t += [f"| {c.title} | {c.value:.4g} {c.unit} | {'' if c.lo is None else f'{c.lo:.4g}'} .. {'' if c.hi is None else f'{c.hi:.4g}'} | {c.formula} | {c.source} | {c.why} |".replace("\n", " ") for c in rows] + [""]
+    if b.ruled:
+        t += ["## Rules of thumb that the designer set aside", "", "Judge whether the reason holds.", "", *[f"- {r['check']}: {r['why']}" for r in b.ruled], ""]
     if supply:
         t += ["## Solved on the finished copper", "", "| Supply | Current | Worst drop |", "|---|---|---|"] + [f"| {r['net']} | {r['amps']:.2f} A | {r['drop'] * 1000:.1f} mV |" for r in supply if "error" not in r]
     return "\n".join(t) + "\n"

@@ -7,7 +7,7 @@ from pathlib import Path
 
 from pcbgate import kicad
 
-from . import bench, catalogue, expect, gates, jlcpart, needs, pcb, place, planes, route, rules, sch, shapes
+from . import bench, catalogue, expect, gates, jlcpart, needs, pcb, pen, place, planes, route, rules, sch, shapes
 from .blocks import whole
 from .model import Board, DesignError  # noqa: F401
 from .sexp import kid, kids, parse
@@ -232,6 +232,8 @@ def write(b, log):
             for i, (_, rail, ring) in enumerate(sorted(rings, key=lambda q: -q[0]), 1):      # an area inside another is smaller, so it must win
                 ring = [(min(max(x, m), W - m), min(max(y, m), H - m)) for x, y in ring]
                 w.zone(rail, layer, ring, f"{rail} area {i}", priority=i, clearance=0.2)
+            for i, (rail, ring) in enumerate(r.get("flat", []), 1):                               # drawn by the designer, the later one on top
+                w.zone(rail, layer, [(min(max(x, m), W - m), min(max(y, m), H - m)) for x, y in ring], f"{rail} area {i}", priority=i, clearance=0.2)
         w.zone("GND", layer, full, f"GND {layer}", priority=0)
     for z in b.pours:
         w.zone(z["net"], z["layer"], z["points"], z.get("name", z["net"]), priority=20, solid=True)
@@ -253,7 +255,15 @@ def on_paper(b, offline=False):
     return out + [f"{c.name}: {c.detail}" for c in checks if c.verdict == "fail"]
 
 
-def build(folder, seconds=60, again=False, log=print, easyeda=False, offline=False):
+def by_hand(b, log):
+    """The layout as the designer drew it in layout.py. Nothing is searched and nothing is moved: what does not fit is named, with its place."""
+    p = pen.draw(b, log)
+    log(f"layout.py: {len(b.parts)} parts, {len(p.tracks)} tracks, {len(p.vias)} vias, in {len(p.steps)} steps")
+    save_placement(b, b.keep)
+    return p
+
+
+def build(folder, seconds=60, again=False, log=print, easyeda=False, offline=False, auto=False):
     t0 = time.time()
     b = load(folder)
     b.easyeda_models, b.offline = easyeda, offline
@@ -265,6 +275,16 @@ def build(folder, seconds=60, again=False, log=print, easyeda=False, offline=Fal
     bad = on_paper(b, offline)
     if bad:
         raise Stop("not worth a layout yet:\n  - " + "\n  - ".join(bad))
+    if pen.exists(b) and not auto:
+        faults = by_hand(b, log).faults()
+        for kind, text, x, y in faults[:40]:
+            log(f"  {kind}: {text}" + (f" at ({x:.2f}, {y:.2f})" if x is not None else ""))
+        bad = b.problems()
+        if bad:
+            raise Stop("after the layout:\n  - " + "\n  - ".join(bad))
+        pro = write(b, log)
+        log(f"written to {pro.root} in {time.time() - t0:.0f} s")
+        return b, pro
     candidates = do_place(b, seconds, log, again)
     bad = b.problems()
     if bad:

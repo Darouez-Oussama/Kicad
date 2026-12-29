@@ -1,7 +1,7 @@
 # Describing a board
 
-`board.py` is ordinary Python that creates one `Board`. It says what the board does and under which conditions. Positions, pins, widths and
-routes are results.
+`board.py` is ordinary Python that creates one `Board`. It says what the board does and under which conditions. Widths are results. Positions, pins and tracks
+are drawn in `layout.py` ([drawing a board](draw-a-board.md)), or found by the tool if there is none.
 
 ```python
 from boardc import Board
@@ -22,7 +22,7 @@ encoder(b, mcu, buf, "LEFT", v5, edge="S")
 | Argument | Meaning |
 |---|---|
 | `size` | millimetres, width and height |
-| `stackup` | `JLC04161H-7628`, `JLC04161H-3313` (4 layers) or `JLC2-1.6` (2 layers) |
+| `stackup` | `JLC04161H-7628`, `JLC04161H-3313` (4 layers), `JLC06161H-7628`, `JLC06161H-3313` (6 layers) or `JLC2-1.6` (2 layers) |
 | `ambient` | lowest and highest air temperature round the board |
 | `holes` | `M3`, `M2.5`, `M2` or `None` |
 | `rise_limit` | hottest spot allowed above ambient, K |
@@ -53,7 +53,7 @@ encoder(b, mcu, buf, "LEFT", v5, edge="S")
 Parts without a block: `b.part(ref, symbol, value, footprint, pins, nc=..., near=..., draws=..., watts=...)`, or `add(b, ref, key, pins)` for something in
 `parts.toml`. Every pin must be connected or listed in `nc`. The build stops on a forgotten one.
 
-## Pins you do not choose
+## Pins that stay open
 
 ```python
 mcu.encoder("left", "ENC_A", "ENC_B")          # CH1 and CH2 of one timer that has an encoder interface
@@ -93,7 +93,8 @@ Put `<footprint name>.step` or `.wrl` into a folder `3d/` beside `board.py`. It 
 b.calc("LED current", 2.1, "mA", lo=0.3, hi=8, formula="(V - Vf) / R", source="datasheet p. 3", why="...")
 ```
 
-Outside its limits the build stops, unless you pass `level="warn"`. The formula, limit and source appear in the report and must be enough for someone else to check.
+Outside its limits the build stops, unless you pass `level="warn"`. `rule=True` marks good practice: `b.overrule("LED current", "why it does not matter here")` may then set it aside, and the reason is printed on the order
+sheet. The same goes for distances, voltage drops, return paths and lengths without a timing. What KiCad finds, what a datasheet limits and what was asked for cannot be set aside. The formula, limit and source appear in the report and must be enough for someone else to check.
 
 ## What the bench cannot know
 
@@ -151,9 +152,12 @@ The check walks KiCad's own netlist from pin to pin through resistors, fuses, bu
 | `boardc review DIR --circuit` | before the layout: the whole circuit, packed for one independent reviewer. Later: what has changed, and what is connected to it. `--again` for one more look at all of it |
 | `boardc build DIR` | everything, and `fab/` when it passes: Gerbers, BOM, CPL, `ORDER.md`, `BRINGUP.md`. `--seconds 150` searches longer, `--replace` looks for a new placement |
 | `boardc build DIR --easyeda-models` | the same, with JLCPCB's detailed 3D models where KiCad has none. Needs `pip install easyeda2kicad`. EasyEDA owns the models, so they go into a folder that git ignores: use them for yourself, do not publish them |
+| `boardc draw DIR` | the drawing in `layout.py`, in seconds: what does not fit, and where |
+| `boardc quote DIR` | the same drawing on four or six layers, for a second price |
+| `boardc review DIR --copper` | one new reviewer for a layout that was drawn by hand |
 | `boardc review DIR` | packs for two new reviewers. `--findings FILE` reads what one found, `--answer ID fixed "why"` answers it, `--judge` and `--verdict FILE` settle what the designer calls wrong, `--ask` and `--answers FILE` settle faults of other boards with one short question, `--status` says whether the board may be ordered |
-| `boardc check DIR` | judge the KiCad files as they are, after you routed by hand |
-| `boardc adopt DIR` | keep positions you changed in KiCad, then build again |
+| `boardc check DIR` | judge the KiCad files as they are now, and write `fab/` from them when they pass |
+| `boardc adopt DIR` | keep positions you changed in KiCad, then build again. With a `layout.py` it prints the lines to write into it |
 | `boardc parts DIR` | compare order codes with JLCPCB's records |
 | `boardc pins DIR` | C header |
 | `boardc doctor` | is everything installed? |

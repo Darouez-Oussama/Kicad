@@ -112,8 +112,26 @@
         "schematic_color": "rgba(0, 0, 0, 0.000)"
       },
       {
-        "name": "Power_0.3mm",
+        "name": "Power_0.4mm",
         "priority": 3,
+        "clearance": 0.132,
+        "track_width": 0.4,
+        "via_diameter": 0.5,
+        "via_drill": 0.3,
+        "diff_pair_width": 0.2,
+        "diff_pair_gap": 0.2,
+        "diff_pair_via_gap": 0.25,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "bus_width": 12,
+        "wire_width": 6,
+        "line_style": 0,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)"
+      },
+      {
+        "name": "Power_0.3mm",
+        "priority": 4,
         "clearance": 0.132,
         "track_width": 0.3,
         "via_diameter": 0.5,
@@ -131,7 +149,7 @@
       },
       {
         "name": "Analog",
-        "priority": 4,
+        "priority": 5,
         "clearance": 0.132,
         "track_width": 0.2,
         "via_diameter": 0.5,
@@ -149,7 +167,7 @@
       },
       {
         "name": "Pair_90R",
-        "priority": 5,
+        "priority": 6,
         "clearance": 0.127,
         "track_width": 0.239,
         "via_diameter": 0.5,
@@ -167,7 +185,7 @@
       },
       {
         "name": "Pair_100R",
-        "priority": 6,
+        "priority": 7,
         "clearance": 0.127,
         "track_width": 0.178,
         "via_diameter": 0.5,
@@ -184,8 +202,26 @@
         "schematic_color": "rgba(0, 0, 0, 0.000)"
       },
       {
+        "name": "Power_1.2mm",
+        "priority": 8,
+        "clearance": 0.132,
+        "track_width": 1.2,
+        "via_diameter": 0.5,
+        "via_drill": 0.3,
+        "diff_pair_width": 0.2,
+        "diff_pair_gap": 0.2,
+        "diff_pair_via_gap": 0.25,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "bus_width": 12,
+        "wire_width": 6,
+        "line_style": 0,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)"
+      },
+      {
         "name": "Power_0.8mm",
-        "priority": 7,
+        "priority": 9,
         "clearance": 0.132,
         "track_width": 0.8,
         "via_diameter": 0.5,
@@ -203,7 +239,7 @@
       },
       {
         "name": "Power_0.6mm",
-        "priority": 8,
+        "priority": 10,
         "clearance": 0.132,
         "track_width": 0.6,
         "via_diameter": 0.5,
@@ -499,7 +535,7 @@
         "pattern": "/MCU/LED_FAULT"
       },
       {
-        "netclass": "Power_0.3mm",
+        "netclass": "Power_0.4mm",
         "pattern": "+5V"
       },
       {
@@ -655,7 +691,7 @@
         "pattern": "/Ethernet/ETH_RXN"
       },
       {
-        "netclass": "Power_0.8mm",
+        "netclass": "Power_1.2mm",
         "pattern": "LEFT_SENSE"
       },
       {
