@@ -531,6 +531,11 @@ class Router:
         return best[1] if best else None
 
     # --- one connection ----------------------------------------------------------------------------------
+    def _dive(self, w):
+        """What a change of layer costs this wire. One via carries about 1 A, so 4 A need six of them, and the room for six."""
+        i = self.b.nets[w["net"]].amps / calc.via_amps(self.b.stack.limits["drill"], 20)
+        return 14.0 * (math.ceil(1.3 * i) if i > 2 else 1)
+
     def _path(self, code, k, kn, kv, zone, lcost, src, tgt, pres, hard, plane=None, via=14.0, bend=0.35):
         self.run += 1
         if self.run > 2_000_000_000:
@@ -815,7 +820,7 @@ class Router:
             T = np.array(tree)[:: max(1, len(tree) // 60)]
             best = min(pads, key=lambda d: np.min(np.hypot(T[:, 1] * G - d["y"], T[:, 2] * G - d["x"])))
             pads.remove(best)
-            path = self._path(w["code"], w["k"], w["kn"], w["kv"], w["zone"], w["lcost"], tree, best["cells"], pres, hard)
+            path = self._path(w["code"], w["k"], w["kn"], w["kv"], w["zone"], w["lcost"], tree, best["cells"], pres, hard, via=self._dive(w))
             if path is None:
                 w["open"] += 1
                 w.setdefault("lost", []).append(f"{best['part'].ref}.{best['num']}")
@@ -878,7 +883,7 @@ class Router:
             a, c = find(i), find(j)
             if a == c:
                 continue
-            path = self._path(w["code"], w["k"], w["kn"], w["kv"], w["zone"], w["lcost"] * [1, 9], cells[a], pads[j]["cells"], pres, hard)
+            path = self._path(w["code"], w["k"], w["kn"], w["kv"], w["zone"], w["lcost"] * [1, 9], cells[a], pads[j]["cells"], pres, hard, via=self._dive(w))
             if path is not None and len(path) < 90:
                 self._take(w, path)
                 group[c] = a

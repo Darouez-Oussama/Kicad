@@ -1,0 +1,46 @@
+# What was asked for, as end-to-end tests. Write this from the request, before board.py, and name nothing in between.
+#
+# [[path]]
+# name = "Left encoder A reaches a timer"
+# from = "LEFT ENC:A"                  # connector by its value, pin by its printed label
+# to = "STM32G431CBT6:TIM?_CH[12]"     # * any text, ? a number, [12] a choice
+#
+# [[same]]                             # several paths must end on one peripheral
+# name = "Left encoder uses one timer"
+# of = ["Left encoder A reaches a timer", "Left encoder B reaches a timer"]
+# pattern = "(TIM\\d+)_CH"
+#
+# [[never]]                            # must not be connected
+# [[volts]]                            # pin = "LEFT ENC:5V", net = "+5V"
+
+[[path]]
+name = "Debugger clock"
+from = "SWD:CLK"
+to = "STM32G431CBT6:SYS_JTCK-SWCLK"
+
+# What will be connected to each connector, in numbers, and who said so: user, datasheet, standard or assumed. Only what the user really said is "user".
+#
+# [[outside]]
+# at = "PUMP"                          # one connector, or a list of equal ones
+# what = "brushed 12 V pump"
+# between = ["+", "-"]                 # its two pins
+# amps = 1.0                           # while it runs
+# start = 3.0                          # at the start, for so many seconds, and while it is blocked
+# seconds = 0.2
+# coil = true                          # it kicks back when it is switched off
+# least = 9.0                          # V: the lowest at which it still works
+# said = "assumed"
+#
+# A sensor: signal = [0, 3.0], the range of its output
+
+[[outside]]
+at = "VIN 9-12.6V"
+what = "battery of three Li-ion cells, or a 12 V adapter"
+volts = [9.0, 12.6]
+amps = 2.0                             # the most that it delivers
+said = "assumed"
+
+[[outside]]
+at = "SWD"
+what = "a debug probe with 3.3 V levels"
+said = "standard"

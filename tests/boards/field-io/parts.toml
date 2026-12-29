@@ -1,0 +1,22 @@
+["G5NB-1A-E DC12"]
+symbol = "Relay:G5NB"
+assemble = "hand"
+lcsc = "C225714"
+maker = "Omron Electronics"
+seen = "jlc"             # the order code. The figures stand on the card
+about = "Switching Voltage(Max) 30V@DC、250V@AC, Coil Resistance 720Ω, Contact Form 1 Set Normally Open: 1A (SPST NO), Coil Rated Power 200mW, Length 20.4mm, Op"
+
+["LTV-357T-C"]
+symbol = "Isolator:LTV-357T"
+lcsc = "C119091"
+maker = "Lite-On"
+seen = "jlc"             # the order code. The figures stand on the card
+about = "Load Voltage 35V, Forward Current(If) 50mA, Rise time 4us, Output Type Phototransistor, Output Current 50mA, Isolation Voltage(Vrms) 3.75kV, Reverse V"
+
+["ULN2003ADR"]
+symbol = "Transistor_Array:ULN2003A"
+footprint = "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm"
+lcsc = "C7512"
+maker = "Texas Instruments"
+seen = "jlc"             # the order code. The figures stand on the card
+about = "Type BJT, Collector - Emitter Voltage VCEO 50V, Voltage - Input(Max) 30V, Current - Collector(Ic) 500mA, Output Leakage Current(Icex) 50uA, Vce Satura"

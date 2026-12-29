@@ -22,7 +22,7 @@ encoder(b, mcu, buf, "LEFT", v5, edge="S")
 | Argument | Meaning |
 |---|---|
 | `size` | millimetres, width and height |
-| `stackup` | `JLC04161H-7628`, `JLC04161H-3313` (4 layers), `JLC06161H-7628`, `JLC06161H-3313` (6 layers) or `JLC2-1.6` (2 layers) |
+| `stackup` | `JLC04161H-7628`, `JLC04161H-3313` (4 layers), `JLC06161H-7628`, `JLC06161H-3313` (6 layers) or `JLC2-1.6` (2 layers). With 2 oz of outer copper for heavy currents: `JLC2-1.6-2oz`, `JLC4-1.6-2oz`, without controlled impedance |
 | `ambient` | lowest and highest air temperature round the board |
 | `holes` | `M3`, `M2.5`, `M2` or `None` |
 | `rise_limit` | hottest spot allowed above ambient, K |
@@ -32,8 +32,9 @@ encoder(b, mcu, buf, "LEFT", v5, edge="S")
 
 | Block | Gives you | Decides by itself |
 |---|---|---|
-| `entry(b, out, v, amps, edge)` | screw terminal, fuse, TVS, reverse-polarity MOSFET, bulk capacitor | TVS voltage, fuse rating, whether the gate needs a zener |
+| `entry(b, out, v, amps, edge)` | screw terminal, fuse, TVS, reverse-polarity MOSFET, bulk capacitor. Sources up to 30 V | TVS voltage, fuse rating by current and inrush, which transistor, whether the gate needs a zener. Up to 14.5 V also a cut-off for a source that is too high |
 | `buck(b, vin, out, amps, key)` | synchronous buck, 5 V or 3.3 V | checks ripple, saturation, capacitor bias, duty, junction |
+| `wide(b, vin, out, volts, amps)` | 3.3, 5 or 12 V out of up to 60 V, 0.7 A. 3.3 V from up to 44 V: from more, make 5 V first | the same checks, and the shortest on time |
 | `ldo(b, vin, out, amps)` | 3.3 V linear regulator | refuses when headroom or heat do not close |
 | `diode_or(b, out, sources, amps)` | two supplies, neither feeding the other | |
 | `stm32(b, key, vdd, ...)` | capacitor per supply pin, analogue filter, crystal, reset, boot, SWD | load capacitors, oscillator margin |
@@ -79,6 +80,29 @@ These are asked of every circuit, whoever drew it. `b.answer("U3", "decouple", "
 | LEDs | each can light up, can be dark, and is not overdriven |
 | supplies | the processor wakes up on each supply alone |
 | `source`, `figures` | every card names its pages, and nothing comes from memory |
+
+## More than one side, more than one ground
+
+```python
+add(b, "U", "QRE1113GR", pins, side="bottom")                          # a sensor that looks at the floor
+b.net("GND_F", kind="ground")                                          # GND_*, GNDA, 0V_* and COM_* are grounds by their name
+b.island("Field", ["GND_F"], box=(0, 0, 32, 80), gap=2.0, why="...")   # everything that hangs on GND_F stands in this box
+```
+
+An island gets its own ground areas, on every layer, with the gap round it. What hangs on its wires belongs to it by itself. Optocouplers, relays and digital isolators stand across the gap, and
+nothing else may: a resistor from one side to the other stops the board. The gap is measured on the finished copper. `gap` is your figure, from the standard that applies. For voltages that can hurt somebody, use `b.hazard()` too.
+
+| Model on a card | For | Fields |
+|---|---|---|
+| `opto` | optocouplers, reflective sensors | `channels = [[anode, cathode, collector, emitter]]`, `vf`, `ctr` (the lowest), `amps`, `vce`, `vr` |
+| `relay` | coil and contacts | coil resistance, pick-up voltage, contact current |
+| `sink` | driver arrays such as ULN2003 | `channels`, `com`, `on`, `ohm`, `input` |
+| `driver` | gate drivers | `channels = [{ in, out, ref, boot, pair }]`, `supply`, `on`, `interlock` |
+
+With a gate driver the bench finds the half bridges by itself. It runs a motor between two of them in both directions, and asks for three things: that both transistors hang on the same half of the driver, that they are
+never on together, and that something ends a short: `b.guard("SHUNT", 0.2, 3e-6)`.
+
+A net with `amps=` and no part that says `draws=` is measured with the whole current at every part that could take it. A wire that gets too warm becomes an area along its way, with more vias.
 
 ## Pins that stay open
 
@@ -184,6 +208,7 @@ The check walks KiCad's own netlist from pin to pin through resistors, fuses, bu
 
 | | |
 |---|---|
+| `boardc next DIR` | where the board stands, what is missing, and the next command |
 | `boardc new DIR` | template |
 | `boardc calc DIR` | arithmetic and consistency, in seconds |
 | `boardc cards DIR` | every figure of the cards against its page in the datasheet, and typical values taken for limits |
@@ -201,7 +226,7 @@ The check walks KiCad's own netlist from pin to pin through resistors, fuses, bu
 | `boardc review DIR --copper` | one new reviewer for a layout that was drawn by hand |
 | `boardc review DIR` | packs for two new reviewers. `--findings FILE` reads what one found, `--answer ID fixed "why"` answers it, `--judge` and `--verdict FILE` settle what the designer calls wrong, `--ask` and `--answers FILE` settle faults of other boards with one short question, `--status` says whether the board may be ordered |
 | `boardc check DIR` | judge the KiCad files as they are now, and write `fab/` from them when they pass |
-| `boardc adopt DIR` | keep positions you changed in KiCad, then build again. With a `layout.py` it prints the lines to write into it |
+| `boardc adopt DIR` | keep what you changed in KiCad: places, and with a `layout.py` also wires, vias and areas. `--copper` makes a `layout.py` out of a board that has none |
 | `boardc parts DIR` | compare order codes with JLCPCB's records |
 | `boardc pins DIR` | C header |
 | `boardc doctor` | is everything installed? |

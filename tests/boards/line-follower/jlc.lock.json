@@ -1,0 +1,34 @@
+{
+ "C22808|R_0603_1608Metric": {
+  "dx": 0.0,
+  "dy": 0.0,
+  "footprint": "Resistor_SMD:R_0603_1608Metric",
+  "kind": "Basic Part",
+  "maker": "UNI-ROYAL(\u539a\u58f0)",
+  "mpn": "0603WAF1500T5E",
+  "names_differ": [],
+  "note": "",
+  "ok": true,
+  "on": "2026-12-29",
+  "package": "R0603",
+  "pads": 2,
+  "rot": 0,
+  "worst": 0.072
+ },
+ "C232862|OnSemi_CASE100CY": {
+  "dx": 0.0,
+  "dy": -0.0,
+  "footprint": "OptoDevice:OnSemi_CASE100CY",
+  "kind": "Extended Part",
+  "maker": "onsemi(\u5b89\u68ee\u7f8e)",
+  "mpn": "QRE1113GR",
+  "names_differ": [],
+  "note": "",
+  "ok": true,
+  "on": "2026-12-29",
+  "package": "OPTO-SMD_QRE1113GR",
+  "pads": 4,
+  "rot": 270,
+  "worst": 0.0
+ }
+}

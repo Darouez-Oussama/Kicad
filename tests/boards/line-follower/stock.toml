@@ -1,0 +1,6 @@
+# Order codes that `boardc stock` found in JLCPCB's catalogue. It writes this file: put parts of your own into parts.toml
+
+[R0603]
+"150" = "C22808"
+[R0603.seen]
+"jlc" = ["150"]

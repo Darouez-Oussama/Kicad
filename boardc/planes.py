@@ -206,6 +206,32 @@ def area(ring):
     return abs(sum(u[0] * v[1] - v[0] * u[1] for u, v in zip(ring, ring[1:] + ring[:1]))) / 2
 
 
+def widened(b, net, tracks, grow, g=0.2):
+    """[(layer, outline)]: an area along the wires of one net, `grow` mm wider than they are on each side and round their pads. KiCad cuts out whatever else is there."""
+    W, H = b.size
+    m = b.stack.limits["edge"] + 0.05
+    ny, nx = int(round(H / g)), int(round(W / g))
+    Y, X = np.mgrid[0:ny, 0:nx] * g + g / 2
+    out = []
+    for layer in b.stack.signal:
+        mine = [t for t in tracks if t.net == net and t.layer == layer]
+        if not mine:
+            continue
+        on = np.zeros((ny, nx), bool)
+        for t in mine:
+            dx, dy = t.x1 - t.x0, t.y1 - t.y0
+            u = np.clip(((X - t.x0) * dx + (Y - t.y0) * dy) / max(dx * dx + dy * dy, 1e-9), 0, 1)
+            on |= np.hypot(X - t.x0 - u * dx, Y - t.y0 - u * dy) <= t.w / 2 + grow
+        for p, number in b.on(net):
+            for (x, y), q in zip(pad_xy(p, number), [q for q in p.fp.pads if q.number == number]):
+                if layer in q.layers or q.kind == "thru_hole":
+                    w, h = (q.w, q.h) if round((p.rot + q.angle) / 90) % 2 == 0 else (q.h, q.w)
+                    on |= (abs(X - x) <= w / 2 + grow / 2) & (abs(Y - y) <= h / 2 + grow / 2)
+        on &= (X > m) & (X < W - m) & (Y > m) & (Y < H - m)
+        out += [(layer, ring) for ring in outlines(on, g)]
+    return out
+
+
 def outlines(mask, g=G):
     """Boundary polygons of a raster area, as lists of (x, y) in mm. Holes are cut by neighbouring areas, so only outer rims."""
     ny, nx = mask.shape

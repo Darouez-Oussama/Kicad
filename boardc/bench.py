@@ -105,6 +105,7 @@ class Case:
 class Circuit:
     def __init__(self, b):
         self.guess = {}
+        self.halves = {}                                     # switched net -> which half of its driver each of its two transistors hangs on
         self.b = b
         self.node = {n: "0" for n in b.grounds}              # grounds that are kept apart: each side is measured against its own
         for i, n in enumerate(b.nets, 1):
@@ -259,6 +260,7 @@ class Circuit:
                         if b.parts[r].pins.get(str(ch["out"])) in through(g):
                             into = through(b.parts[r].pins.get(str(ch["in"])))
                             found[way] = next(iter(sorted(into & chip)), None)
+                            self.halves.setdefault(net, {})[way] = ch.get("pair")
                             found.setdefault("ref", r)
             if way == "high":
                 found["rail"] = d
@@ -1144,6 +1146,9 @@ def principles(b, c):
         k = c.card[ref]
         out.append(Demand(ref, b.parts[ref].mpn, "together", f"the two transistors at {net} are never on at the same time", bool(k.get("interlock")), k.get("interlock") or
                           "this driver does what it is told: its inputs need dead time in hardware, on complementary outputs of one timer. Say so with b.answer(), or take a driver with an interlock"))
+        half = c.halves.get(net, {})
+        out.append(Demand(ref, b.parts[ref].mpn, "pair", f"both transistors at {net} hang on the same half of the driver", half.get("high") == half.get("low"),
+                          f"half {half.get('high')}" if half.get("high") == half.get("low") else f"the upper one on half {half.get('high')}, the lower one on half {half.get('low')}: what keeps the two apart inside the driver no longer works"))
         ends = {g["net"] for g in b.guards}
         out.append(Demand(ref, b.parts[ref].mpn, "short", f"a short at {net} ends before the transistors do", bool(ends), f"{', '.join(sorted(ends))} switches off in time" if ends else
                           "nothing looks at the current. A comparator on the shunt that acts on the timer's break input, as b.guard(net, volts, seconds)"))

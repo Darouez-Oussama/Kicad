@@ -73,6 +73,12 @@ of those do no harm. Each build prints the list for your own circuits.
 pages, as a draft that has to be compared by hand. [A board with three chips that this tool had never seen](tests/boards/motor-one/board.py) is among the
 tests: it passes everything, up to the order folder.
 
+**Not only small boards of one kind.** Parts on both sides, inputs and relays with a ground of their own behind a gap, supplies up to 30 V and batteries up to 60 V with an input of your own, 2 oz copper, half
+bridges with a gate driver: [isolated inputs and relays](tests/boards/field-io/board.py), [a three-phase motor driver](tests/boards/foc-one/board.py) and [sensors on the bottom](tests/boards/line-follower/board.py) are
+among the tests.
+
+**You may draw in KiCad.** `boardc adopt` reads back what you moved, drew or deleted there, writes it into `layout.py` as lines, and proves that nothing was lost.
+
 **What no layout can change is settled before the layout.** Heat, the wiring that the request asks for, order codes, JLCPCB's pads, how far a plug sits back from the edge.
 
 **The designer draws, the tool measures.** Claude decides where each part stands, turns chips until their wires leave in the right order, and draws the copper, with a reason for every step. It is a text file, so nothing is lost
@@ -130,7 +136,7 @@ stops it. See [silent failures](docs/silent-failures.md), [the contract](docs/co
 It cannot promise that no board will ever fail. It removes many of the ways, and says which ones are left:
 
 - It does not simulate switching noise, EMC, crosstalk or loop stability. It follows layout rules for them.
-- Two, four and six layers, parts on the top side, no mains, no antennas other than certified modules. Lithium charging only for one protected cell, and the order sheet stays
+- Two, four and six layers, no antennas other than certified modules. No mains: it can keep two circuits apart by a gap that you name, and it does not know which gap the law asks for. Lithium charging only for one protected cell, and the order sheet stays
   closed until a qualified person has released it.
 - A block is as good as its datasheet reading. Figures not yet confirmed are marked `seen = "memory"` in [`parts.toml`](boardc/parts.toml).
 - A passed check answers one question. Nine wrong versions of a board once passed them all, because nobody had asked whether its pump would run. They are [tests](tests/test_mistakes.py) now, and there will be a tenth.

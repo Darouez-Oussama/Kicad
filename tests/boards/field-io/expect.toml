@@ -1,0 +1,46 @@
+[[path]]
+name = "Debugger clock"
+from = "SWD:CLK"
+to = "STM32G431CBT6:SYS_JTCK-SWCLK"
+
+[[measure]]
+name = "input A1 with 15 V is on"
+net = "IN_A1"
+with = { "INPUTS A:A1" = 15.0 }
+between = [-0.1, 0.8]
+
+[[measure]]
+name = "input A1 with 5 V is off"
+net = "IN_A1"
+with = { "INPUTS A:A1" = 5.0 }
+between = [2.6, 3.4]
+
+[[measure]]
+name = "input B2 with 30 V"
+net = "IN_B2"
+with = { "INPUTS B:B2" = 30.0 }
+between = [-0.1, 0.8]
+
+[[outside]]
+at = "VIN 10.8-12.6V"
+what = "12 V supply of the cabinet"
+volts = [10.8, 12.6]
+amps = 2.0
+said = "assumed"
+
+[[outside]]
+at = ["INPUTS A", "INPUTS B"]
+what = "switches and sensors of a 24 V machine"
+said = "assumed"
+
+[[outside]]
+at = ["RELAY 1", "RELAY 2"]
+what = "a valve or a lamp, 24 V DC"
+amps = 1.0
+start = 2.0
+said = "assumed"
+
+[[outside]]
+at = "SWD"
+what = "a debug probe with 3.3 V levels"
+said = "standard"

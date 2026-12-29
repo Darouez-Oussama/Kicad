@@ -309,6 +309,26 @@ class Pen:
         for q in self._points(net, pts):
             self._via(net, q[0], q[1], why)
 
+    def erase(self, net, *what):
+        """Take copper of a net away again: all of it, the vias at these points, or the wires between two points: ("F.Cu", (x, y), (x, y)). For what was changed by hand in KiCad."""
+        self.ready()
+        if net not in self.b.nets:
+            raise DesignError(f"no net {net}")
+        for q in what:
+            if isinstance(q[0], str):                        # a straight line may consist of several pieces
+                layer, a, z = q
+                on = lambda x, y: math.dist(a, (x, y)) + math.dist((x, y), z) <= math.dist(a, z) + 1e-3
+                gone = [t for t in self.tracks if t.net == net and t.layer == layer and on(t.x0, t.y0) and on(t.x1, t.y1)]
+                self.tracks = [t for t in self.tracks if t not in gone]
+            else:
+                gone = [v for v in self.vias if v.net == net and math.dist((v.x, v.y), q) < 0.006]
+                self.vias = [v for v in self.vias if v not in gone]
+            if not gone:
+                raise DesignError(f"{net}: nothing to erase at {q}. Has the drawing changed since?")
+        if not what:
+            self.tracks, self.vias = [t for t in self.tracks if t.net != net], [v for v in self.vias if v.net != net]
+        self._map = None
+
     def tap(self, net, pad, dx, dy, *more, w=None):
         """From a pad to a via beside it, and so into the plane. More pairs of dx, dy: more vias, for more current."""
         for x, y in [(dx, dy), *more]:
@@ -776,7 +796,7 @@ class Map:
             join = lambda i, j: root.__setitem__(find(i), find(j))
             P0 = len(idx)
             for k, t in enumerate(T):
-                E = np.array([[t.x0, t.y0], [t.x1, t.y1]])
+                E = np.linspace((t.x0, t.y0), (t.x1, t.y1), max(2, int(math.dist((t.x0, t.y0), (t.x1, t.y1)) / 0.15) + 1))          # a wire may also run through a pad
                 on = (self.pad[idx][:, 8].astype(int) & self.bit(t.layer)) > 0
                 for m in np.nonzero(on & (self.to_pads(E, idx) < t.w / 2 - 0.01).any(0))[0]:
                     join(m, P0 + k)

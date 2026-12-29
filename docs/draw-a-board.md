@@ -57,6 +57,14 @@ no pin to use.
 
 The width comes from the current or the impedance of the net, and a pad that is narrower gets a neck. `w=` says otherwise.
 
+## Drawing in KiCad
+
+Some things are quicker with a mouse. Open `kicad/<name>.kicad_pcb`, move, draw, delete, save, and run `boardc adopt DIR`. It compares the board with the drawing and writes the differences to the end of
+`layout.py`: a part that moved gets its new place, a changed net loses the old wires with `p.erase()` and gets the new ones, and an area that you added becomes a `p.area()`. Then it draws the result and
+compares again. Write down why, as for any other step. Without a `layout.py`, `boardc adopt DIR --copper` turns the whole board, as it is, into one.
+
+What belongs in `board.py` stays there: a part on the other side, a new part or a new net is named, and not taken over.
+
 ## The answer
 
 `boardc draw DIR` takes a few seconds. It names what touches, what comes too close, what ends in nothing, what is not joined, which part stands too far from its pin and which wire is too long, each with its place, and it draws a picture with

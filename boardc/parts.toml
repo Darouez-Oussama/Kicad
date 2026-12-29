@@ -84,6 +84,20 @@ vgs = 20.0
 rds = 0.040
 theta = 75.0
 
+[DRV8300DRGER]
+symbol = "boardc:DRV8300DRGE"
+lcsc = "C3655801"
+maker = "Texas Instruments"
+seen = "jlc"
+about = "Gate driver for three half bridges with N-channel transistors, up to 100 V, bootstrap diodes inside"
+
+[CSD19532Q5B]
+symbol = "Transistor_FET:CSD19532Q5B"
+lcsc = "C473333"
+maker = "Texas Instruments"
+seen = "jlc"
+about = "N-channel MOSFET 100 V, 4 mohm at 10 V, 5 x 6 mm"
+
 ["SQD50P06-15L_GE3"]
 symbol = "Transistor_FET:Q_PMOS_GDS"
 footprint = "Package_TO_SOT_SMD:TO-252-2"

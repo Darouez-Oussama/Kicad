@@ -1,0 +1,18 @@
+# Order codes that `boardc stock` found in JLCPCB's catalogue. It writes this file: put parts of your own into parts.toml
+
+[C0805]
+"1u 100V" = "C5370002"
+[C0805.volts]
+"1u 100V" = 100
+[C0805.seen]
+"jlc" = ["1u 100V"]
+
+[R0603]
+"9.09k" = "C23125"
+[R0603.seen]
+"jlc" = ["9.09k"]
+
+[R2512]
+"0.01" = "C105366"
+[R2512.seen]
+"jlc" = ["0.01"]

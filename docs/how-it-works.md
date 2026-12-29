@@ -217,7 +217,9 @@ wrong way round.
 - `boardc blind` tries one mistake at a time, and only those that it knows. It says nothing about a wrong idea.
 - The placer and the router use the two outer layers. A third one for signals, on six layers, is for tracks that are drawn.
 - Two, four and six layers.
-- Parts on the top side only. That is also the cheap way to assemble.
+- Parts on both sides need JLCPCB's Standard PCBA, which costs more. The order sheet says so. The automatic placer never chooses the bottom: `side="bottom"` is your decision.
+- `boardc adopt` prints the new shape of an area that was changed in KiCad, and does not write it into `layout.py` by itself.
 - The current solver is DC. It says nothing about ringing, loop inductance, EMC or crosstalk. Layout rules stand in for those.
 - Heat is a flat board in still air with an assumed 11 W/m²K. Expect 20 % either way, more in an enclosure.
-- No creepage rules: not for mains.
+- The gap round an island is the one that you name. The tool measures it and does not know the standards: not for mains.
+- Gate drivers and transistors are modelled as switches. Ringing, dead time and switching loss are not simulated.

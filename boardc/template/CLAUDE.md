@@ -2,6 +2,8 @@
 
 `expect.toml` is what was asked for. `board.py` is the circuit. `layout.py`, if there is one, is the drawing. `kicad/`, `report.html` and `fab/` are generated: change these three and run `boardc build .`
 
+- `boardc next .` says where this board stands and what comes next.
+- What was changed in KiCad is lost at the next build, unless `boardc adopt .` has written it into `layout.py`.
 - The designer decides, the tool measures. A rule of thumb may be set aside with `b.overrule(check, why)`. A datasheet, KiCad and the request may not.
 - Never raise a limit, remove an `expect` line or accept a finding to get a pass. Changing the request is the user's decision.
 - Facts come from a datasheet that is open. `boardc learn PART .` drafts a card for a new part, and somebody compares it with the pages.

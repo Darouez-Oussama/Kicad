@@ -9,7 +9,7 @@ from pathlib import Path
 
 from pcbgate.kicad import GateError
 
-from . import __version__, bench, blind, build, circuit, fab, gates, jlcpart, learn, library, pen, sheets, sketch
+from . import __version__, bench, blind, build, circuit, fab, gates, hand, jlcpart, learn, library, pen, sheets, sketch, stage
 from .model import DesignError
 
 
@@ -249,7 +249,16 @@ def cmd_blind(a):
     b = build.load(a.board)
     if not bench.run(b).ok:
         raise build.Stop("the circuit is not finished yet: `boardc bench` first. What is wrong already would hide what goes unnoticed")
-    print("\n".join(blind.lines(blind.look(b.folder, a.all))))
+    every = blind.look(b.folder, a.all)
+    print("\n".join(blind.lines(every)))
+    if not a.all:                                            # so that `boardc next` and the reviewer know that somebody looked, and at which design
+        (b.folder / "blind.json").write_text(json.dumps(dict(design=b.key, made=len(every), noticed=sum(bool(m.by) for m in every), unnoticed=[m.text for m in every if not m.by and not m.block]), indent=1) + "\n")
+    return 0
+
+
+def cmd_next(a):
+    """Where this board stands, what is missing, and the next command."""
+    print("\n".join(stage.lines(a.board)))
     return 0
 
 
@@ -336,18 +345,15 @@ def cmd_cards(a):
 
 
 def cmd_adopt(a):
-    """Take part positions from the KiCad board after moving things by hand, so that the next build keeps them."""
+    """Take what was changed by hand in KiCad, so that the next build keeps it."""
     b = build.load(a.board)
-    was = json.loads((b.folder / "placement.json").read_text())["parts"] if (b.folder / "placement.json").exists() else {}
-    data, n = build.from_kicad(b)
-    if pen.exists(b):
-        print(f"{n} parts moved. layout.py decides where parts stand, so write this into it:")
-        for ref, q in data["parts"].items():
-            if ref in was and any(abs(u - v) > 1e-3 for u, v in zip(was[ref], q)):
-                print(f"    p.place({ref}=({q[0]:g}, {q[1]:g}, {q[2]:g}))")
+    if pen.exists(b) or a.copper:
+        hand.adopt(a.board)
+        print(f"Run `boardc draw {a.board}` to see what it means, then `boardc build {a.board}`.")
         return 0
+    data, n = build.from_kicad(b)
     build.save_placement(b, {k: v for k, v in data.items() if k != "design"})
-    print(f"{n} parts moved. Run `boardc build {a.board}` to route again.")
+    print(f"{n} parts moved. Run `boardc build {a.board}` to route again. If you drew copper as well, use `boardc adopt {a.board} --copper` instead: it writes the whole board into layout.py.")
     return 0
 
 
@@ -406,11 +412,13 @@ def main(argv=None):
         (["--circuit"], dict(**flag, help="before the layout: pack the whole circuit for one independent reviewer, or, once somebody has seen all of it, what has changed")), (["--copper"], dict(**flag, help="one new reviewer for the finished board, for a layout that was drawn by hand")), (["--status"], dict(**flag, help="may this board be ordered?")), (["--again"], dict(**flag, help="one more review although the board is through")))
     add("parts", cmd_parts, "compare every order code with JLCPCB's record", (["--shared"], dict(**flag, help=argparse.SUPPRESS)))
     add("pins", cmd_pins, "C header of the pin plan")
-    add("adopt", cmd_adopt, "keep part positions you changed in KiCad")
+    add("adopt", cmd_adopt, "keep what you changed in KiCad: moved parts, and with a layout.py or --copper also wires, vias and areas",
+        (["--copper"], dict(**flag, help="write the board as it is in KiCad into a new layout.py, every wire where it is")))
     add("find", cmd_find, "what JLCPCB has in stock: \"Brushed DC Motor Drivers\", TMC2209, \"3.3V CAN\"", (["words"], dict(nargs="+", help="a kind of part, a name, or the beginning of one")),
         (["--most"], dict(type=int, default=15, help="how many to show")))
     add("learn", cmd_learn, "describe a new part: symbol, footprint, order code, and a draft of its card from the datasheet",
         (["part"], dict(help="order name or JLCPCB code: DRV8871DDAR or C126376")), (["board"], dict(nargs="?", default="", help="folder with board.py. Without it the draft is only shown")))
+    add("next", cmd_next, "where the board stands, what is missing, and the next command. Right after a break, too")
     add("stock", cmd_stock, "find order codes for resistor and capacitor values that the library does not have")
     add("doctor", cmd_doctor, "is everything installed?")
     a = ap.parse_args(argv)

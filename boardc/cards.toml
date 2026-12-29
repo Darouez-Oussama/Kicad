@@ -16,7 +16,7 @@
 #   pins     { in = "VIN", out = "SW" } of a regulator whose pins have other names than those of this library
 #   fb       { pin = "FB", volts = 1.0 } the reference of an adjustable regulator. The bench works out the voltage from the two resistors, so a wrong one shows
 #   outputs  of a bridge: drop and ohm of a transistor that is on, survives: amps for so many seconds, protected: it ends a short by itself, diodes: volts of its body diodes at 1 A
-#   driver   a gate driver: channels = [{ in = 2, out = 7, ref = 6, boot = true }], supply, on: volts that surely switch an input. low = true: an inverted input. interlock = "p. 5": why both are never on
+#   driver   a gate driver: channels = [{ in = 2, out = 7, ref = 6, boot = true, pair = "A" }], where the two of a pair belong to one half bridge, supply, on: volts that surely switch an input. low = true: an inverted input. interlock = "p. 5": why both are never on
 #   draft    true: a machine read it out of the PDF (boardc learn) and nobody has compared it yet. The circuit is not finished with it
 #   vth, vf, rds, leak   always the end of the range that is guaranteed, never the typical value. vth: the highest, because the transistor has to switch on
 #   asks     demands. Each has a check that the tool can do, or needs an answer in the block: b.answer("part", "id", "how it is met")
@@ -54,6 +54,34 @@ asks = [
     { id = "boot", text = "100 nF from BST to SW, p. 2 and 14", between = { pins = ["BST", "SW"], min = "100n" } },
     { id = "output", text = "at least 22 uF at the output, p. 14", cap = { pin = "FB", min = "22u" } },
 ]
+
+[DRV8300DRGER]
+doc = "TI SLVSFG5D, p. 4, 6, 7, 13, 16 and 19"
+model = "driver"
+supply = "GVDD"
+channels = [{ in = "22", out = "19", ref = "18", boot = true, pair = "A" }, { in = "23", out = "16", ref = "15", boot = true, pair = "B" }, { in = "24", out = "13", ref = "12", boot = true, pair = "C" },
+            { in = "1", out = "11", ref = "6", pair = "A" }, { in = "2", out = "10", ref = "6", pair = "B" }, { in = "3", out = "9", ref = "6", pair = "C" }]
+on = 2.0
+input = "120k"
+interlock = "p. 16: both off when both inputs are high, and 215 ns of dead time"
+abs = { GVDD = [-0.3, 21.5], MODE = [-0.3, "GVDD+0.3"], DT = [-0.3, "GVDD+0.3"], "SH?" = [-22.0, 110.0], "GL?" = [-0.3, "GVDD+0.3"] }
+run = { GVDD = [5.0, 20.0] }
+asks = [
+    { id = "gvdd", text = "10 uF at GVDD, p. 4", cap = { pin = "GVDD", min = "10u" } },
+    { id = "bst-a", text = "a capacitor from BSTA to SHA, p. 19", between = { pins = ["BSTA", "SHA"], min = "100n" } },
+    { id = "bst-b", text = "a capacitor from BSTB to SHB, p. 19", between = { pins = ["BSTB", "SHB"], min = "100n" } },
+    { id = "bst-c", text = "a capacitor from BSTC to SHC, p. 19", between = { pins = ["BSTC", "SHC"], min = "100n" } },
+]
+
+[CSD19532Q5B]
+doc = "TI CSD19532Q5B, p. 1 and 3"
+model = "nmos"
+vds = 100.0
+vgs = 20.0
+vth = 3.2
+rds = 0.0057
+on = 6.0
+watts = 3.1
 
 ["SQD50P06-15L_GE3"]
 doc = "Vishay SQD50P06-15L, p. 1 and 2"
@@ -139,7 +167,7 @@ slope = 0.4                             # ohm: 27.6 V at 21.8 A
 watts = 1.0
 
 [SMBJ30A]
-doc = "SMBJ series, p. 3"
+doc = "SMBJ series, p. 2"
 model = "tvs"
 vbr = 33.3
 slope = 1.22                            # ohm: 48.4 V at 12.4 A

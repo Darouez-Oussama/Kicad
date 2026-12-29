@@ -6,11 +6,11 @@ description: Turn a situation ("a card that reads two encoders and drives two mo
 # Design a board from a situation
 
 You are the designer, from the first question to the last track. `boardc` is your calculator, your simulator, your pen and your judge: it measures, and it never decides.
-Blocks and helpers are there when they fit. When one does not, do it yourself.
 
-Order of work: think, circuit, one stranger, draw, one stranger, order. A fault costs a minute in the circuit and a new board after the order.
+**`boardc next <board>` says where the board stands, what is missing and which command comes next.** Begin with it, after every break too. It follows this order: think, circuit, blind spots, one stranger, draw, judge, one
+stranger, order. A fault costs a minute in the circuit and a new board after the order.
 
-If `boardc` is not installed: `pip install git+https://github.com/Darouez-Oussama/Kicad.git`, then `boardc doctor`.
+Not installed? `pip install git+https://github.com/Darouez-Oussama/Kicad.git`, then `boardc doctor`.
 
 ## 1. Think the whole board through, then answer once
 
@@ -41,8 +41,8 @@ drafts its card (`pcb-block` skill). Ask four questions of every chip and connec
 3. What happens in reset, in the bootloader, on the other supply, while it is switched off?
 4. Will it do its job in the real system: other boards on the bus, the real motor, what the firmware cannot see?
 
-Then write `board.py` (`docs/describe-a-board.md`, and the closest example). A block in `boardc/blocks` is a colleague's circuit: use it when it fits. Your own circuit gets the same checks, so nothing speaks
-against it: `tests/boards/motor-one` has three chips that no block knows.
+Then write `board.py` (`docs/describe-a-board.md`, and the closest example). A block in `boardc/blocks` is a colleague's circuit: use it when it fits. Your own circuit gets the same checks. In `tests/boards`:
+`motor-one` (chips that no block knows), `field-io` (isolated grounds, relays), `foc-one` (half bridges), `line-follower` (both sides).
 
 - `boardc stock`: order codes for resistor and capacitor values.
 - `boardc bench`: the arithmetic, the request, and every load, supply and wrong wire in ngspice. If a line fails, change the design, never the limit. What the board honestly cannot do goes into `b.limit(situation, reason)`.
@@ -58,7 +58,7 @@ Write `layout.py` beside `board.py`: one function `draw(p)`. The tools are liste
 1. **Pin geometry first.** List every part with its pads. Decide on paper which side of each chip faces what, turn it until the wires leave in the right order, and choose the pins of the processor so that no bundle has to cross itself.
 2. **Place in the order of the current**: connectors, big currents, converters, processor, then everything that belongs to a pin. One `p.step(title, why)` for each group. If you cannot say why a part stands there, it does not stand right.
 3. **`boardc draw`** after every group. It takes seconds, names each fault with its place, and ends with the weakest spots: cure those next. Look at the picture too.
-4. **Copper, the most delicate first**: big currents as `area`, switch nodes, pairs, clocks, fast buses, then the rest. Avoid a crossing by turning a part or changing a pin before you use a via.
+4. **Copper, the most delicate first**: big currents as `area`, switch nodes, pairs, clocks, fast buses, then the rest. Avoid a crossing by turning a part or changing a pin.
 5. **Dull work** goes to helpers: `taps`, `cool`, `stitch`, and `route` for slow wires. The router goes round what you drew and never moves it.
 
 **A fault is fixed where it is.** Nothing is searched again. If the same spot fails three times, the plan is wrong there: turn or move the part.
@@ -91,5 +91,5 @@ Then `pcb-order`. Show the user the render, what surprised you, what is assumed 
 
 - change a limit, or delete an `expect` line, to get a pass
 - write a pinout, order code or rating from memory: `seen = "memory"` and a card without a page stop the board
-- edit files in `kicad/` and build again: the build draws `layout.py`. `boardc check` judges what stands in KiCad now and writes `fab/` from it
+- edit files in `kicad/` and build again without `boardc adopt`, which writes the change into `layout.py`. The build would undo it
 - say "done" without a build in this session

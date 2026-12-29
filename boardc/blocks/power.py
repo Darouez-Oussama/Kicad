@@ -153,7 +153,7 @@ def buck(b, vin, out, amps, key="AP63205WU-7", inductor="FNR5040S4R7MT"):
 
 
 def wide(b, vin, out, volts, amps):
-    """Synchronous buck for 3.3, 5 or 12 V out of anything up to 60 V: 24 V of a machine, a battery of four to twelve cells. LMR38010 at 1 MHz, up to 0.7 A."""
+    """Synchronous buck for 3.3, 5 or 12 V out of up to 60 V: 24 V of a machine, a battery of up to twelve cells. LMR38010 at 1 MHz, up to 0.7 A. 3.3 V only from up to 44 V: from more, make 5 V first."""
     key, coil = "LMR38010SDDAR", "FNR5040S150MT" if volts < 8 else "FNR5040S330MT"
     k, ind = catalogue.part(key), catalogue.part(coil)
     low = {3.3: "43.2k", 5.0: "24.9k", 12.0: "9.09k"}.get(float(volts))

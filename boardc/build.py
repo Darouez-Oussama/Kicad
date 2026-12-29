@@ -1,6 +1,7 @@
 """The compiler driver: board.py in, KiCad project out, every stage checked before the next may start."""
 import hashlib
 import json
+import math
 import re
 import runpy
 import time
@@ -8,7 +9,7 @@ from pathlib import Path
 
 from pcbgate import kicad
 
-from . import bench, catalogue, expect, gates, islands, jlcpart, needs, pcb, pen, place, planes, route, rules, sch, shapes
+from . import bench, calc, catalogue, expect, gates, islands, jlcpart, needs, pcb, pen, place, planes, route, rules, sch, shapes
 from .blocks import whole
 from .model import Board, DesignError  # noqa: F401
 from .sexp import kid, kids, parse
@@ -128,6 +129,8 @@ def prove(b, candidates, log, again=None, most=4, laps=3):
             left = do_route(b, log, extra=60 if again is None or len(candidates) == 1 else 14)
             lost = [f"no way for {n}" for n in b.routing.get("lost", [])]
             faults, warns = (lost or [f"{left} connections open"], []) if left else _faults(b, log)
+            if faults and not left:
+                faults, warns = _thicken(b, faults, warns, log)
             score = (left, 0 if left else len(faults), len(warns), len(b.routing["vias"]))
             if best is None or score < best[0]:
                 best = (score, sol, b.routing, faults)
@@ -172,6 +175,47 @@ def _cool(b, candidates, log):
 def _too_far(b, sol):
     place.apply(b, sol)
     return sum(r[2] > r[3] * 1.35 for r in place.near_report(b))
+
+
+def _thicken(b, faults, warns, log):
+    """A wire that loses too much or gets too warm becomes an area along the way that the router found. That is cheaper than another placement, and it cures what no placement can: the neck at a pad."""
+    weak = lambda rows: {m[1] for t in rows if (m := re.match(r"(\S+) (?:voltage drop|hottest track|hottest neck of an area|busiest via)", t)) and m[1] in b.nets and m[1] not in b.routing["masks"]}
+    nets = weak(faults)
+    for grow in (0.6, 1.2, 2.0):
+        todo = weak(faults)
+        if not todo:
+            break
+        was = b.routing
+        order = sorted(nets | todo, key=lambda n: b.nets[n].amps)          # the heaviest wins where two meet
+        areas = [(n, layer, ring) for n in order for layer, ring in planes.widened(b, n, was["tracks"], grow)]
+        b.routing = {**was, "areas": areas, "vias": [*was["vias"], *_companions(b, order, areas)]}
+        got = _faults(b, log)
+        if len(got[0]) > len(faults):
+            b.routing = was
+            break
+        nets |= todo
+        faults, warns = got
+        log(f"  {', '.join(sorted(todo))} as an area along the way, {grow:g} mm wider on each side" + (": enough" if not weak(faults) else ""))
+    return faults, warns
+
+
+def _companions(b, nets, areas):
+    """More vias beside a via that carries too much, inside the areas of both sides."""
+    p = pen.Pen(b)
+    p.classes, p.tracks, p.vias = b.routing["classes"], b.routing["tracks"], list(b.routing["vias"])
+    old = len(p.vias)
+    inside = lambda n, x, y: sum(any(q == n and l == layer and pen._within(ring, x, y) for q, l, ring in areas) for layer in b.stack.signal) >= 2
+    for n in nets:
+        need = math.ceil(1.3 * b.nets[n].amps / calc.via_amps(b.stack.limits["drill"], 20))
+        for v in [v for v in p.vias if v.net == n]:
+            have = sum(q.net == n and math.dist((q.x, q.y), (v.x, v.y)) < 3 for q in p.vias)
+            for r in (0.7, 1.0, 1.4, 1.8, 2.2, 2.6):
+                for k in range(0, 360, 30):
+                    x, y = round(v.x + r * math.cos(math.radians(k)), 2), round(v.y + r * math.sin(math.radians(k)), 2)
+                    if have < need and inside(n, x, y) and pen.Map(p).via_fits(n, x, y):
+                        p.vias.append(route.Via(n, x, y, b.stack.limits["via"], b.stack.limits["drill"], "carries its share of the current"))
+                        have += 1
+    return p.vias[old:]
 
 
 def _faults(b, log):
@@ -278,6 +322,8 @@ def write(b, log):
             net = "GND" if not i else next((n for n in b.islands[i - 1].nets if n in b.grounds), None)
             for ring in islands.rings(b, i) if net else ():
                 w.zone(net, layer, [(min(max(x, m), W - m), min(max(y, m), H - m)) for x, y in ring], f"{net} {layer}", priority=0)
+    for i, (net, layer, ring) in enumerate(r.get("areas", []), 1):
+        w.zone(net, layer, ring, f"{net} {layer} {i}", priority=i, solid=True)
     for z in b.pours:
         w.zone(z["net"], z["layer"], z["points"], z.get("name", z["net"]), priority=20, solid=True)
     w.write(pro.file("pcb"))

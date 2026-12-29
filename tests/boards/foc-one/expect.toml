@@ -1,0 +1,31 @@
+[[path]]
+name = "Debugger clock"
+from = "SWD:CLK"
+to = "STM32G431CBT6:SYS_JTCK-SWCLK"
+
+[[outside]]
+at = "VM 19.2-25.2V"
+what = "a battery of six Li-ion cells"
+volts = [19.2, 25.2]
+amps = 20.0
+said = "assumed"
+
+[[outside]]
+at = "MOTOR"
+what = "brushless motor, two of its three windings"
+between = ["A", "B"]
+amps = 4.0
+start = 4.0
+least = 17.0
+coil = true
+said = "assumed"
+
+[[outside]]
+at = "CAN"
+what = "CAN bus of the robot"
+said = "standard"
+
+[[outside]]
+at = "SWD"
+what = "a debug probe with 3.3 V levels"
+said = "standard"

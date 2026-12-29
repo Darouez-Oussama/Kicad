@@ -8,6 +8,7 @@ judges the copper that will be etched and not what the router believes it drew.
 import functools
 import heapq
 import math
+import re
 from collections import defaultdict
 
 import numpy as np
@@ -266,6 +267,15 @@ def area_rise(cu, r):
     return best
 
 
+def _carriers(board, net, source):
+    """The parts that a heavy current can leave this net through: transistors, coils, fuses, terminals, shunts. Not a capacitor, a clamp or a test point."""
+    for q in board.parts.values():
+        pins = [m for m, x in q.pins.items() if x == net.name]
+        shunt = q.ref[0] == "R" and re.match(r"0?\.\d+\b|\d+m\b", q.value)
+        if pins and q.ref != source and (re.match(r"[JQLFK]\d", q.ref) or shunt):
+            yield q, pins
+
+
 def supplies(board, cu, names):
     """Solve every net that carries a stated current. Returns rows for the report."""
     rows = []
@@ -282,9 +292,11 @@ def supplies(board, cu, names):
             if amps and pins and q.ref != ref:
                 for m in pins:
                     loads[q.ref, m] = amps / len(pins)
-        if not loads:
+        guess = [loads] if loads else [{(q.ref, m): n.amps / len(pins) for m in pins} for q, pins in _carriers(board, n, ref)] if n.amps >= 0.5 else []
+        if not guess:
             continue
-        r = solve_net(cu, names.get(n.name, n.name), (ref, nums), loads)
+        tried = [(solve_net(cu, names.get(n.name, n.name), (ref, nums), load), load) for load in guess]          # nobody says who draws it: then all of it goes to each one that can, and the worst counts
+        r, loads = max(tried, key=lambda q: math.inf if not q[0] or "error" in q[0] else max(q[0]["drops"].values()))
         row = dict(net=n.name, amps=sum(loads.values()), budget=n.drop, dT=max(n.dT, 10), result=r)
         if not r or "error" in r:
             row["error"] = (r or {}).get("error", "no copper")
