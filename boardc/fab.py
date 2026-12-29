@@ -25,15 +25,17 @@ def positions(board, lock):
         if p.assemble == "none":
             continue
         m = lock.get(jlcpart.key(p)) if p.lcsc else None
+        under = p.side == "bottom"
+        as_seen = 180 - p.rot if under else p.rot                    # JLCPCB turns a part as one sees it from above the part
         if m:
-            dx, dy = turn(m["dx"], m["dy"], p.rot)
-            out[p.ref] = (p.x + dx, H - (p.y + dy), (p.rot + m["rot"]) % 360, "measured" if m["ok"] else "doubtful")
+            dx, dy = turn(m["dx"], -m["dy"] if under else m["dy"], p.rot)
+            out[p.ref] = (p.x + dx, H - (p.y + dy), (as_seen + m["rot"]) % 360, "measured" if m["ok"] else "doubtful")
         else:
             th = next((r for k, r in FAMILY if p.footprint.split(":")[1].startswith(k)), 0)
             pads = [(q.x, q.y) for q in p.fp.pads if q.number]
             cx, cy = (min(a for a, _ in pads) + max(a for a, _ in pads)) / 2, (min(b for _, b in pads) + max(b for _, b in pads)) / 2
             dx, dy = turn(cx, cy, p.rot)
-            out[p.ref] = (p.x + dx, H - (p.y + dy), (p.rot + th) % 360, "guessed")
+            out[p.ref] = (p.x + dx, H - (p.y + dy), (as_seen + th) % 360, "guessed")
     return out
 
 
@@ -63,7 +65,7 @@ def replay(board, pos, lock):
         for num, px, py in pads:
             num = one.get(num, num)
             u, v = jlcpart.spin(px, py, rot)
-            at = (x + u, H - y + v)
+            at = (x - u if p.side == "bottom" else x + u, H - y + v)
             hit = min(loose if loose and num not in mine else ours, key=lambda o: (off(at, o), math.dist(at, o[1:3])))
             # two-pin parts with a polarity may be numbered the other way round on purpose: measure() mapped them by pin name
             if off(at, hit) > 0.15 or (same_numbers and num in mine and hit[0] != num and not jlcpart.is_polar(p) and len(ours) > 2):
@@ -114,7 +116,7 @@ def export(board, pro, checks, lock, commit="", extra=None, log=print):
         w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
         for ref, (x, y, r, _) in pos.items():
             if board.parts[ref].assemble == "jlc":
-                w.writerow([ref, f"{x:.4f}mm", f"{y:.4f}mm", "Top", f"{r:g}"])
+                w.writerow([ref, f"{x:.4f}mm", f"{y:.4f}mm", board.parts[ref].side.capitalize(), f"{r:g}"])
     with open(out / f"{board.name}-solder-by-hand.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["Designator", "Part", "Order code", "Maker", "Footprint"])
@@ -231,7 +233,8 @@ def order_page(board, out, rows, lock, n, bad, guessed, checks, commit):
           f"| Min via hole / pad | {hole:g} / {ring:g} mm | {'free of charge at this size' if hole >= 0.3 or ring >= 0.45 else 'this size costs extra'} |",
           f"| Surface finish | {'ENIG' if len(board.layers) > 2 else 'HASL lead-free'} | {'flat pads for the 0.5 mm pitch parts' if len(board.layers) > 2 else 'cheapest that solders well at this pitch'} |",
           "| Via covering | Epoxy Filled & Capped | JLCPCB fills vias at no extra cost from six layers up |" if s.filled else "| Via covering | Tented | no via stands in a small pad, so filling them would only cost money |", "| Confirm production file | Yes | a person looks before it is etched |", "", "Limits used in this design, to compare with JLCPCB's capability page today:", "", f"> {lim['jlc']}", "",
-          "## Assembly", "", f"Top side. Upload `{board.name}-bom-jlc.csv` and `{board.name}-cpl-jlc.csv`.", "",
+          "## Assembly", "", ("**Both sides**, so choose Standard PCBA: the economic one places parts on one side only. Compare the parts on the bottom in their preview, turned as you see them from below. "
+                             if any(p.side == "bottom" and p.assemble == "jlc" for p in board.parts.values()) else "Top side. ") + f"Upload `{board.name}-bom-jlc.csv` and `{board.name}-cpl-jlc.csv`.", "",
           f"- {len(rows)} order codes, {sum(len(r) for r in rows.values())} placements: {len(basic)} basic, {len(extended)} extended" + (f", {len(unknown)} not looked up" if unknown else "") + ". Extended parts add a loading fee each.",
           "- " + (f"{n} placements were replayed on JLCPCB's own footprints: " + ("all land on the right pads." if not bad else "**these do not: " + "; ".join(bad[:8]) + "**") if n else
                   "**No placement was replayed on JLCPCB's footprints**, because their records could not be read during this build. The rotations are those measured earlier. Build once with a connection before you order."), "",

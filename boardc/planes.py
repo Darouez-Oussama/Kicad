@@ -19,7 +19,11 @@ def choose(board):
     if len(board.layers) == 2:
         return []
     size = {n.name: len(board.on(n.name)) for n in board.nets.values()}
-    out = [n for n in board.nets.values() if n.kind == "power" and n.amps and size[n.name] >= 5]
+    apart = {}
+    if board.islands:
+        from . import islands
+        apart = islands.where(board)                         # what lives on an island has too few pins there for an area of its own
+    out = [n for n in board.nets.values() if n.kind == "power" and n.amps and size[n.name] >= 5 and n.name not in apart]
     out.sort(key=lambda n: -size[n.name])
     # every further area is one more edge that a bottom-side signal could cross, so only real currents earn one
     local = [n.name for n in board.nets.values() if n.area]
@@ -54,6 +58,11 @@ def partition(board, rails, layer=None):
     edge = int(math.ceil(0.5 / G))
     blocked = np.zeros((ny, nx), bool)
     blocked[:edge] = blocked[-edge:] = blocked[:, :edge] = blocked[:, -edge:] = True
+    sea = None
+    if board.islands:
+        from . import islands
+        sea = islands.depth(board, ny, nx, G)[0] < 0.2
+        blocked |= sea
     holes = np.zeros((ny, nx), bool)                         # vias in cooling pads and drilled pads: a corridor goes round them
     for p in board.parts.values():
         for q in p.fp.pads:
@@ -131,6 +140,8 @@ def partition(board, rails, layer=None):
                     owner[a, b] = owner[y, x]
                     nxt.append((a, b))
         front = nxt
+    if sea is not None:
+        owner[sea] = 0
     owner = _tidy(owner, spots, rails)
     return {r: owner == i for i, r in enumerate(rails, 1)}, width, cut
 
@@ -195,7 +206,7 @@ def area(ring):
     return abs(sum(u[0] * v[1] - v[0] * u[1] for u, v in zip(ring, ring[1:] + ring[:1]))) / 2
 
 
-def outlines(mask):
+def outlines(mask, g=G):
     """Boundary polygons of a raster area, as lists of (x, y) in mm. Holes are cut by neighbouring areas, so only outer rims."""
     ny, nx = mask.shape
     m = np.zeros((ny + 2, nx + 2), bool)
@@ -225,5 +236,5 @@ def outlines(mask):
             p = q
         if sum(u[0] * v[1] - v[0] * u[1] for u, v in zip(ring, ring[1:] + ring[:1])) > 0:
             pts = [p for o, p, n in zip(ring[-1:] + ring[:-1], ring, ring[1:] + ring[:1]) if not ((o[0] == p[0] == n[0]) or (o[1] == p[1] == n[1]))]
-            out.append([((x - 1.5) * G, (y - 1.5) * G) for x, y in pts])
+            out.append([((x - 1.5) * g, (y - 1.5) * g) for x, y in pts])
     return out

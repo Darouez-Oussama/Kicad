@@ -227,7 +227,7 @@ def _number(text):
 def _coded(mpn, kind):
     """Value hidden in a passive's order name: 0603WAF1002T5E -> 10000, CL21A106KAYNNNE -> 10e-6."""
     if kind == "R":
-        m = re.search(r"WAF(\d{3})([\dJKL])T5E", mpn)
+        m = re.search(r"W[A-Z\d]F(\d{3})([\dJKL])T[5C]E", mpn)           # 0402WGF, 0603WAF, 0805W8F, 1206W4F
         if m:
             return int(m[1]) * {"J": 0.1, "K": 0.01, "L": 0.001}.get(m[2]) if m[2] in "JKL" else int(m[1]) * 10.0 ** int(m[2])
         return None

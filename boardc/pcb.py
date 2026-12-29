@@ -58,15 +58,16 @@ class Writer:
     # --- parts --------------------------------------------------------------------------------------------
     def footprint(self, p, ref_at):
         raw = copy.deepcopy(p.fp.raw)
-        rot = p.rot
-        out = ["footprint", Q(p.footprint), ["layer", Q("F.Cu")], ["uuid", Q(uid(self.b.name, "fp", p.ref))], ["at", p.x + OX, p.y + OY, rot]]
+        rot, f = p.rot, "B" if p.side == "bottom" else "F"
+        seen = [["justify", "mirror"]] if f == "B" else []            # writing that is read from below
+        out = ["footprint", Q(p.footprint), ["layer", Q(f"{f}.Cu")], ["uuid", Q(uid(self.b.name, "fp", p.ref))], ["at", p.x + OX, p.y + OY, rot]]
         have = {}
         for k in kids(raw, "property"):
             have[k[1]] = k
         for name, text in [("Reference", p.ref), ("Value", p.value), *[(k, v) for k, v in fields(p).items() if k != "Footprint"]]:
             node = have.pop(name, None)
             if node is None:
-                node = ["property", Q(name), Q(text), ["at", 0, 0, rot], ["layer", Q("F.Fab")], ["hide", "yes"], ["uuid", Q(uid(p.ref, name))], eff(1.27)]
+                node = ["property", Q(name), Q(text), ["at", 0, 0, rot], ["layer", Q(f"{f}.Fab")], ["hide", "yes"], ["uuid", Q(uid(p.ref, name))], [*eff(1.27), *seen]]
             else:
                 node[2] = Q(text)
                 at = kid(node, "at")
@@ -79,9 +80,9 @@ class Writer:
                 if ref_at:
                     x, y, a, size = ref_at
                     lx, ly = turn(x - p.x, y - p.y, (360 - rot) % 360)
-                    node += [["at", lx, ly, a], ["layer", Q("F.SilkS")], ["effects", ["font", ["size", size, size], ["thickness", round(size * .15, 3)]]]]
+                    node += [["at", lx, ly, a], ["layer", Q(f"{f}.SilkS")], ["effects", ["font", ["size", size, size], ["thickness", round(size * .15, 3)]], *seen]]
                 else:
-                    node += [["at", 0, 0, rot], ["layer", Q("F.Fab")], ["effects", ["font", ["size", 0.6, 0.6], ["thickness", 0.09]]]]
+                    node += [["at", 0, 0, rot], ["layer", Q(f"{f}.Fab")], ["effects", ["font", ["size", 0.6, 0.6], ["thickness", 0.09]], *seen]]
             out.append(node)
         sheet, sid, file = self.where[p.ref]
         out += [["path", Q(f"{sid}/{uid(self.b.name, 'part', p.ref)}")], ["sheetname", Q(f"/{sheet}/")], ["sheetfile", Q(file)]]
@@ -126,15 +127,27 @@ class Writer:
     # --- silkscreen --------------------------------------------------------------------------------------------
     def plan_silk(self, vias):
         """Find a free place for every reference and connector legend. What cannot be read on the board is moved to the fab layer."""
+        refs, legends, plate = self._plan("F", vias)
+        if any(p.side == "bottom" for p in self.b.parts.values()):
+            self.taken = []
+            more, others, _ = self._plan("B", vias)
+            refs.update(more)
+            legends += others
+        return refs, legends, plate
+
+    def _plan(self, face, vias):
+        """One side of the board. What stands on the other one is there, too, if it goes through."""
         W, H = self.b.size
-        solid = []
-        for p in self.b.parts.values():
+        solid, bit = [], 2 if face == "B" else 1
+        around = [p for p in self.b.parts.values() if p.sides & bit]
+        here = [p for p in around if (p.side == "bottom") == (face == "B")]
+        for p in around:
             for q in p.fp.pads:
                 x, y = turn(q.x, q.y, p.rot)
                 w, h = (q.w, q.h) if round((p.rot + q.angle) / 90) % 2 == 0 else (q.h, q.w)
                 solid.append((x + p.x - w / 2 - .12, y + p.y - h / 2 - .12, x + p.x + w / 2 + .12, y + p.y + h / 2 + .12))
             for n in p.fp.raw:                                   # printed outlines
-                if isinstance(n, list) and n[0].startswith("fp_") and n[0] != "fp_text" and kid(n, "layer") and kid(n, "layer")[1] == "F.SilkS":
+                if isinstance(n, list) and n[0].startswith("fp_") and n[0] != "fp_text" and kid(n, "layer") and kid(n, "layer")[1] == f"{face}.SilkS":
                     pts = [turn(*c, p.rot) for c in library._points(n)]
                     if pts:
                         xs, ys = [c[0] + p.x for c in pts], [c[1] + p.y for c in pts]
@@ -144,7 +157,7 @@ class Writer:
                             solid += [(min(xs) - .1, min(ys) - .1, max(xs) + .1, min(ys) + .1), (min(xs) - .1, max(ys) - .1, max(xs) + .1, max(ys) + .1),
                                       (min(xs) - .1, min(ys) - .1, min(xs) + .1, max(ys) + .1), (max(xs) - .1, min(ys) - .1, max(xs) + .1, max(ys) + .1)]
         holes = [(v.x - .2, v.y - .2, v.x + .2, v.y + .2) for v in vias]
-        body = {p.ref: self._body(p) for p in self.b.parts.values()}
+        body = {p.ref: self._body(p) for p in around}
         hit = lambda a, L: any(a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3] for b in L)
 
         def fits(box, own=None, over_vias=False):
@@ -155,7 +168,7 @@ class Writer:
             return not hit(box, [b for r, b in body.items() if r != own])
         apart = lambda a, b: math.hypot(max(b[0] - a[2], a[0] - b[2], 0), max(b[1] - a[3], a[1] - b[3], 0))
         refs, legends, single = {}, [], []
-        for p in self.b.parts.values():                        # legends beside connector pins first: they are the ones people need
+        for p in here:                                         # legends beside connector pins first: they are the ones people need
             row = self._legend_row(p, body[p.ref], fits) if printable(p) else []
             if row:
                 legends += row
@@ -192,7 +205,7 @@ class Writer:
                 legends.append((text, *got))
             else:
                 self.missing.append(f"name of {p.ref} ({text})")
-        for p in self.b.parts.values():                        # what each connector, button and light is for
+        for p in here:                                         # what each connector, button and light is for
             if p.says or p.ref[0] == "J" or p.ref.startswith("SW") or "LED" in p.symbol:
                 name = p.says or p.value
                 got = beside(name, p, own=True) if p.ref[0] != "J" else beside(name, p, air=0.7, clear=2.5, **wide)          # not halfway to the next connector
@@ -201,7 +214,7 @@ class Writer:
                     legends.append((name, *got))
                 else:
                     self.missing.append(f"name of {p.ref} ({name})")
-        for p in sorted(self.b.parts.values(), key=lambda p: (p.ref[0] in "RC", -len(p.pins))):
+        for p in sorted(here, key=lambda p: (p.ref[0] in "RC", -len(p.pins))):
             refs[p.ref] = None if p.assemble == "none" else beside(p.ref, p, own=True) or (beside(p.ref, p, over_vias=True, own=True, **wide) if p.ref[0] not in "RC" else None)
         # name plate
         text = f"{self.b.title}  rev {self.b.rev}"
@@ -213,7 +226,7 @@ class Writer:
             plate = next(((x, y, size) for x, y in spots if fits((x - w / 2, y - h / 2, x + w / 2, y + h / 2))), None)
             if plate:
                 break
-        return refs, legends, plate and (text, *plate)
+        return refs, [(*q[:5], f"{face}.SilkS") for q in legends], plate and (text, *plate)
 
     def _legend_row(self, p, b, fits):
         """All legends of a connector in one line, on the side that faces the board. Either every pin gets its name there or none does."""

@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 from pcbgate import kicad
 
-from . import bench, calc, expect, jlcpart, physics, place, route
+from . import bench, calc, expect, islands, jlcpart, physics, place, route
 
 
 @dataclass
@@ -77,8 +77,13 @@ def run(board, pro, log=print, rules=True, layout_only=False):
         add("Layout", "The floor plan is followed", not far, "; ".join(f"{r} is {out_[r]:.0f} mm outside" for r in far[:6]) or f"{len(out_)} parts in their areas", "3 mm", soft=True)
     if hasattr(board, "unprinted"):
         add("Layout", "Every connector is named and labelled on the board", not board.unprinted, "no room for: " + "; ".join(board.unprinted) if board.unprinted else "names and pins printed", soft=True)
+    if board.islands:
+        wrong = islands.astray(board)
+        add("Layout", "Every pad stands on its side of the gap", not wrong, "; ".join(wrong[:6]) or f"{len(board.islands)} island{'s' * (len(board.islands) > 1)}, each with its own parts")
     # --- the copper
     cu = physics.Copper(pro.file("pcb"), origin=(50, 50))
+    for q, mm, layer, x, y in islands.measured(board, cu, board.net_names) if board.islands else ():
+        add("Copper", f"Gap round {q.name}", mm >= q.gap - 0.11, f"{mm:.1f} mm on {layer} at ({x:.0f}, {y:.0f}) is the narrowest place", f"{q.gap:g} mm: {q.why}")
     want = list(board.layers)
     add("Layout", "The file really has the ordered layers", cu.layers == want, f"{len(cu.layers)} copper layers: {', '.join(cu.layers)}", f"{len(want)}")
     tall = sum(cu.t.values()) + sum(c.below_mm for c in board.stack.copper)

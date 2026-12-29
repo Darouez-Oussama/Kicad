@@ -135,7 +135,7 @@ def _cross(a, b, c, d, e, f, g, h):
 
 # Constant data and mutable state, as flat arrays so that numba can compile everything.
 Data = namedtuple("Data", "W H lockx locky rmask margin reach rects nrect gap pox poy nrm ppart net_off net_w net_mate quiet "
-                          "near apart ch_net ch_slot ch_first ch_n ch_k opt_pads opt_res edge span home touch lane heads kids slot_net ray w_cross w_face w_over snap")
+                          "near apart ch_net ch_slot ch_first ch_n ch_k opt_pads opt_res edge span home touch lane heads kids slot_net ray w_cross w_face w_over snap side")
 State = namedtuple("State", "X Y R net_pad pick pad_used res_used E nlen nface tx ty")
 
 
@@ -207,7 +207,7 @@ def _overlap(D, S, i):
             if e != 2: out += max(0.0, ay1 - (D.H - m))
             s += out * 12.0
         for j in range(len(X)):
-            if j == i:
+            if j == i or D.side[i] & D.side[j] == 0:         # on the other side of the board
                 continue
             g = max(D.gap[i], D.gap[j])
             far = D.reach[i] + D.reach[j] + g
@@ -243,7 +243,7 @@ def _clip(x0, y0, x1, y1, a, b, c, d):
 @njit(cache=True, nogil=True)
 def _blocks(D, S, i, n):
     """How much of net n's straight path part i stands on."""
-    if D.touch[i, n]:
+    if D.touch[i, n] or D.side[i] == 2:                      # such paths run on top
         return 0.0
     s, r = 0.0, S.R[i]
     for e in range(D.net_off[n + 1] - D.net_off[n] - 1):
@@ -277,7 +277,7 @@ def _ray(D, S, k, i):
     """How deep part i stands in front of the pin that slot k uses."""
     p = S.net_pad[k]
     j = D.ppart[p]
-    if D.ray[p] <= 0 or i == j or D.quiet[D.slot_net[k]] or D.touch[i, D.slot_net[k]]:
+    if D.ray[p] <= 0 or i == j or D.side[i] & D.side[j] == 0 or D.quiet[D.slot_net[k]] or D.touch[i, D.slot_net[k]]:
         return 0.0
     r = S.R[j]
     nx, ny = D.nrm[p, r, 0], D.nrm[p, r, 1]
@@ -709,7 +709,9 @@ def solve(board, seconds=30, seeds=None, moves=None, log=print, weights=None, la
     X, Y, R = np.zeros(P), np.zeros(P), np.zeros(P, np.int64)
     lockx, locky, edge = np.zeros(P, np.bool_), np.zeros(P, np.bool_), np.full(P, 9, np.int64)
     span = np.zeros((P, 2))
-    home = np.array([board.homes.get(p.ref, (0.0, 0.0, W, H)) for p in parts], float)
+    from . import islands
+    side, across = islands.homes(board), islands.across(board) if board.islands else {}
+    home = np.array([board.homes.get(p.ref) or side.get(p.ref) or (0.0, 0.0, W, H) for p in parts], float)
     rmask, margin, gap, reach = np.zeros(P, np.int64), np.full(P, 0.6), np.zeros(P), np.zeros(P)
     rl = [_rects(p) for p in parts]
     rects = np.zeros((P, max(map(len, rl)), 4, 4))
@@ -761,6 +763,13 @@ def solve(board, seconds=30, seeds=None, moves=None, log=print, weights=None, la
                 lo, hi = span[i] = p.slide or (0, H)
                 Y[i] = (lo + hi) / 2
                 locky[i] = hi - lo < 0.01
+        elif p.ref in across:                                # stands over the gap, with each side on its own
+            rot, axis, at = across[p.ref]
+            R[i], rmask[i] = rot // 90, 1 << (rot // 90)
+            if axis == "x":
+                X[i], lockx[i] = at, True
+            else:
+                Y[i], locky[i] = at, True
         else:
             R[i] = p.rots[0] // 90
 
@@ -878,7 +887,7 @@ def solve(board, seconds=30, seeds=None, moves=None, log=print, weights=None, la
     D = Data(W, H, lockx, locky, rmask, margin, reach, rects, np.array([len(q) for q in rl], np.int64), gap, np.array(pox), np.array(poy),
              np.array(nrm, float), ppart, np.array(off, np.int64), np.array(weight), mate, np.array(quiet, np.bool_), near, apart,
              ch_net, ch_slot, np.array(first, np.int64), np.array([len(c.options) for c in cs], np.int64),
-             np.array([len(c.nets) for c in cs], np.int64), opt_pads, opt_res, edge, span, home, touch, np.array(lane), heads, kids, slot_net, ray, float(w["cross"]), float(w["face"]), float(w["over"]), 0.1)
+             np.array([len(c.nets) for c in cs], np.int64), opt_pads, opt_res, edge, span, home, touch, np.array(lane), heads, kids, slot_net, ray, float(w["cross"]), float(w["face"]), float(w["over"]), 0.1, np.array([p.sides for p in parts], np.int64))
     kmaxn = max(np.diff(D.net_off)) if N else 1
 
     def fresh():
@@ -1019,7 +1028,7 @@ def settle(board, sol, most=0.03):
         for i, p in enumerate(ps):
             for q in ps[i + 1:]:
                 for r in rects[p.ref]:
-                    for s in rects[q.ref]:
+                    for s in rects[q.ref] if p.sides & q.sides else ():
                         ox, oy = min(r[2], s[2]) - max(r[0], s[0]), min(r[3], s[3]) - max(r[1], s[1])
                         free = next((z for z in (q, p) if not z.edge and not z.fixed), None)
                         if ox > 0 and oy > 0 and min(ox, oy) <= most and free:
@@ -1045,6 +1054,8 @@ def overlaps(board):
     W, H = board.size
     for i, (p, a) in enumerate(ps):
         for q, b in ps[i + 1:]:
+            if not p.sides & q.sides:
+                continue
             for r in a:
                 for s in b:
                     ox, oy = min(r[2], s[2]) - max(r[0], s[0]), min(r[3], s[3]) - max(r[1], s[1])

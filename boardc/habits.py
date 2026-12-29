@@ -7,7 +7,7 @@ Each is a demand like those of the cards. Where one does not apply, b.answer("U3
 import itertools
 import re
 
-from . import library, mcu
+from . import islands, library, mcu
 from .bench import REGULATORS, Case, Demand, Row, number, supplies
 
 LIT = 0.3e-3                                                 # A: visible indoors with any LED of today
@@ -19,6 +19,8 @@ CLASH = [{"SDA", "SCL"}, {"CANH", "CANL"}, {"D+", "D-"}, {"SWDIO", "SWCLK"}, {"S
 
 def demands(b, c):
     out = []
+    for text in islands.problems(b):
+        out.append(Demand("", "every board", "isolated", "every separate circuit has its place", False, text))
     for rule in (decoupled, crystals, pulled_up, names_agree, debugger, sources):
         for ref, part, id_, text, ok, how in rule(b, c):
             told = None if ok else b.answers.get((ref, id_)) or b.answers.get((part, id_))
@@ -31,7 +33,7 @@ def _chips(b):
 
 
 def _caps(b, net):
-    return [q for q in b.parts.values() if re.match(r"C\d", q.ref) and q.assemble != "none" and set(q.pins.values()) == {net, "GND"}]
+    return [q for q in b.parts.values() if re.match(r"C\d", q.ref) and q.assemble != "none" and net in q.pins.values() and set(q.pins.values()) - {net} <= b.grounds and len(set(q.pins.values())) == 2]
 
 
 # --- capacitors --------------------------------------------------------------------------------------------------------------------

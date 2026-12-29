@@ -8,7 +8,7 @@ from pathlib import Path
 
 from pcbgate import kicad
 
-from . import bench, catalogue, expect, gates, jlcpart, needs, pcb, pen, place, planes, route, rules, sch, shapes
+from . import bench, catalogue, expect, gates, islands, jlcpart, needs, pcb, pen, place, planes, route, rules, sch, shapes
 from .blocks import whole
 from .model import Board, DesignError  # noqa: F401
 from .sexp import kid, kids, parse
@@ -58,7 +58,7 @@ def fingerprint(b):
     parts = [(p.ref, p.footprint, sorted(p.labels.items()), sorted(p.pins.items()), p.edge, p.slide, p.fixed, p.gap, p.overhang, [(n.pin, n.ref, n.other, n.mm, n.weight) for n in p.near], sorted(p.draws.items())) for p in b.parts.values()]
     nets = [(n.name, n.kind, n.amps, n.weight, n.mate) for n in b.nets.values()]
     picks = [(c.ref, c.nets, len(c.options)) for c in b.choices]
-    return hashlib.sha256(json.dumps([b.size, parts, nets, picks, b.apart, *([sorted(b.homes.items())] if b.homes else [])], default=str).encode()).hexdigest()[:16]
+    return hashlib.sha256(json.dumps([b.size, parts, nets, picks, b.apart, *([sorted(b.homes.items())] if b.homes else []), *([[(q.nets, q.boxes, q.gap) for q in b.islands]] if b.islands else [])], default=str).encode()).hexdigest()[:16]
 
 
 def try_out(b, log=print):
@@ -118,7 +118,7 @@ def prove(b, candidates, log, again=None, most=4, laps=3):
     """A placement is accepted when it routes completely and the finished copper keeps every limit. Otherwise the next one is tried.
 
     again(lap) searches for new candidates when all of these fail. Leaves the best one on the board and returns its faults."""
-    best = None
+    best, always, tried = None, None, 0
     for lap in range(laps):
         if again and len(candidates) > 1:
             candidates = _cool(b, candidates, log)
@@ -132,8 +132,15 @@ def prove(b, candidates, log, again=None, most=4, laps=3):
                 best = (score, sol, b.routing, faults)
             if not faults and not warns:
                 break
+            tried += 1
+            always = set(faults) if always is None else always & set(faults)
             log(("  not accepted: " if faults else "  good, and another one may be better: ") + "; ".join((faults or warns)[:4]) + (f" and {len(faults) - 4} more" if len(faults) > 4 else ""))
+            if tried >= 3 and always:
+                break
         if not best[3] or again is None or lap == laps - 1:
+            break
+        if tried >= 3 and always:                            # word for word the same each time, so it does not come from the placement
+            log(f"  the same on every placement, so none will cure it: {'; '.join(sorted(always)[:3])}. Look at board.py")
             break
         log("  searching new placements")
         candidates = again(lap + 1)
@@ -178,16 +185,19 @@ def do_route(b, log, rounds=40, budget=200, extra=60):
         log(f"inner power layer: {', '.join(masks) or 'none'}" + (f"; as tracks instead: {', '.join(dropped)}" if dropped else ""))
     ny, nx = int(round(b.size[1] / route.G)) + 1, int(round(b.size[0] / route.G)) + 1
     where = {"GND": True, **{r: planes.upsample(m, ny, nx, route.G) for r, m in masks.items()}}
+    if b.islands:                                             # each ground on its own side of the gap
+        home, free = islands.where(b), islands.depth(b, ny, nx, route.G)
+        where.update({n: free[home.get(n, 0)] > b.stack.limits["via"] / 2 for n in b.grounds})
     classes = rules.compile_rules(b, where)
     r = route.Router(b, classes, where)
     r.narrow(planes.poured(masks, ny, nx, route.G))
     left = r.run_all(rounds=rounds, log=log, budget=budget, extra=extra)
     # The same signals that the return path check looks at, the fastest first.
     fast = sorted((b.nets[w["net"]].edge_ns, x, y) for w in r.wires if w["kind"] in ("net", "leg") and b.nets[w["net"]].edge_ns and b.nets[w["net"]].kind != "switch" for x, y in w["vias"])
-    stitches = r.stitch(beside=[q[1:] for q in fast])
+    stitches = {n: r.stitch(n, beside=[q[1:] for q in fast] if n == "GND" else ()) for n in sorted(b.grounds) if n in where and b.on(n)}
     tracks, vias = r.result()
     lim = b.stack.limits
-    vias += [route.Via("GND", x, y, lim["via"], lim["drill"], why) for x, y, why in stitches]
+    vias += [route.Via(n, x, y, lim["via"], lim["drill"], why) for n, q in stitches.items() for x, y, why in q]
     b.routing = dict(router=r, tracks=tracks, vias=vias, classes=classes, masks=masks, plane_width=widths, open=left)
     return left
 
@@ -226,8 +236,8 @@ def write(b, log):
     refs, legends, plate = w.plan_silk(r["vias"])
     for p in b.parts.values():
         w.footprint(p, refs[p.ref])
-    for text, x, y, a, size in legends:
-        w.text(text, x, y, a, size)
+    for text, x, y, a, size, layer in legends:
+        w.text(text, x, y, a, size, layer)
     if plate:
         w.text(plate[0], plate[1], plate[2], 0, plate[3])
     for t in r["tracks"]:
@@ -246,7 +256,12 @@ def write(b, log):
                 w.zone(rail, layer, ring, f"{rail} area {i}", priority=i, clearance=0.2)
             for i, (rail, ring) in enumerate(r.get("flat", []), 1):                               # drawn by the designer, the later one on top
                 w.zone(rail, layer, [(min(max(x, m), W - m), min(max(y, m), H - m)) for x, y in ring], f"{rail} area {i}", priority=i, clearance=0.2)
-        w.zone("GND", layer, full, f"GND {layer}", priority=0)
+        if not b.islands:
+            w.zone("GND", layer, full, f"GND {layer}", priority=0)
+        for i in range(len(b.islands) + 1) if b.islands else ():
+            net = "GND" if not i else next((n for n in b.islands[i - 1].nets if n in b.grounds), None)
+            for ring in islands.rings(b, i) if net else ():
+                w.zone(net, layer, [(min(max(x, m), W - m), min(max(y, m), H - m)) for x, y in ring], f"{net} {layer}", priority=0)
     for z in b.pours:
         w.zone(z["net"], z["layer"], z["points"], z.get("name", z["net"]), priority=20, solid=True)
     w.write(pro.file("pcb"))

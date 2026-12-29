@@ -187,6 +187,7 @@ class Footprint:
     court_poly: list  # segments of the courtyard outline
     keepouts: list = field(default_factory=list)   # (polygon, outer sides it holds on, {"tracks", "vias"} it forbids)
     ink: list = field(default_factory=list)        # boxes of the printed outlines
+    clearance: float = 0.0                         # what the footprint itself asks for round its pads, mm
 
 
 def _points(node):
@@ -267,4 +268,49 @@ def footprint(lib_id, extra=()):
             pts, half = _points(n), float(val(kid(n, "stroke") or [], "width", 0.12)) / 2
             xs, ys = [q[0] for q in pts], [q[1] for q in pts]
             ink.append((min(xs) - half, min(ys) - half, max(xs) + half, max(ys) + half))
-    return Footprint(lib_id, raw, pads, court, fab or court, all(p.kind == "smd" for p in pads if p.number), outline, keepouts, ink)
+    own = max([float(val(n, "clearance", 0)) for n in (raw, *kids(raw, "pad"))])
+    return Footprint(lib_id, raw, pads, court, fab or court, all(p.kind == "smd" for p in pads if p.number), outline, keepouts, ink, own)
+
+
+# --- the other side ---------------------------------------------------------
+
+def _other(layer):
+    return {"F.": "B.", "B.": "F."}.get(layer[:2], layer[:2]) + layer[2:]
+
+
+def _mirror(n):
+    """A node of a footprint as KiCad writes it for a part on the bottom: y changes its sign, a turn its direction, and front is back."""
+    k = n[0]
+    if k in ("at", "start", "end", "mid", "center", "xy", "offset") and len(n) > 2 and not isinstance(n[1], list):
+        n[2] = -float(n[2]) + 0.0
+        if k == "at" and len(n) > 3 and not isinstance(n[3], list):
+            n[3] = (-float(n[3])) % 360
+    elif k in ("layer", "layers"):
+        n[1:] = [Q(_other(x)) for x in n[1:]]
+    elif k == "chamfer":
+        n[1:] = [{"top": "bottom", "bottom": "top"}.get(x.split("_")[0], x) + "_" + x.split("_")[1] if "_" in x else x for x in n[1:]]
+    elif k == "effects":
+        just = next((q for q in n if isinstance(q, list) and q[0] == "justify"), None)
+        if just is None:
+            n.append(["justify", "mirror"])
+        elif "mirror" in just:
+            just.remove("mirror")
+        else:
+            just.append("mirror")
+    for q in n:
+        if isinstance(q, list) and k != "model":
+            _mirror(q)
+
+
+@functools.lru_cache(None)
+def flipped(lib_id, extra=()):
+    """The same footprint for a part on the bottom, still seen from above. Everything that computes with pads needs to know no more than that."""
+    f = footprint(lib_id, extra)
+    raw = copy.deepcopy(f.raw)
+    for n in raw[2:]:
+        if isinstance(n, list) and n[0] != "model":
+            _mirror(n)
+    box = lambda q: q and (q[0], -q[3], q[2], -q[1])
+    pads = [Pad(p.number, p.kind, p.shape, p.x, -p.y, (-p.angle) % 360, p.w, p.h, p.drill, tuple(_other(l) for l in p.layers), p.rr, p.drill_h) for p in f.pads]
+    return Footprint(f.lib_id, raw, pads, box(f.court), box(f.body), f.smd, [[(x, -y) for x, y in s] for s in f.court_poly],
+                     [([(x, -y) for x, y in poly], tuple(1 - i for i in sides), bans) for poly, sides, bans in f.keepouts], [box(q) for q in f.ink], f.clearance)

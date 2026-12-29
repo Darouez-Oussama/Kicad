@@ -16,11 +16,23 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
+from pcbgate import kicad
+
 from . import bench, catalogue, datasheets, jlcpart, library
 from .model import DesignError, add_library, library_paths
 
 DASH = str.maketrans({"–": "-", "−": "-", "‑": "-", "—": "-", "µ": "u", "μ": "u", "Ω": "ohm", "\u2126": "ohm", "Θ": "θ"})
-MODELS = [(r"^MCU_|^RF_Module", "mcu"), (r"^Regulator_Linear", "ldo"), (r"^Regulator_Switching", "buck"), (r"^Transistor_FET", "nmos"), (r"^Transistor_BJT", "npn")]
+MODELS = [(r"^MCU_|^RF_Module", "mcu"), (r"^Regulator_Linear", "ldo"), (r"^Regulator_Switching", "buck"), (r"^Transistor_FET", "nmos"), (r"^Transistor_BJT", "npn"), (r"^Transistor_Array", "sink"), (r"^Relay$", "relay"), (r"^Isolator", "opto"),
+          (r"^Driver_Motor", "bridge")]
+SHELVES = [(r"Opto|Photocoupler|Phototransistor|Reflective", "opto"), (r"Relay", "relay"), (r"Darlington|Transistor Array", "sink"), (r"MOSFET", "nmos"), (r"Microcontroller|WiFi Modules", "mcu"),
+           (r"LDO|Linear Voltage", "ldo"), (r"DC-DC Converters|Switching Regul|Buck", "buck"), (r"Bipolar", "npn")]          # for a symbol that was converted, the name of the shop's shelf
+MORE = {"opto": ["channels = [[1, 2, 4, 3]]          # one for each channel: anode, cathode, collector, emitter", "vf = [1.0, 1e-3, 1.4, 0.02]          # volts, amps, volts, amps: the highest that is guaranteed",
+                 "ctr = 0.5          # the lowest current transfer ratio, less what it loses with age", "amps = 0.05          # most through the lamp", "vce = 80.0", "vr = 6.0          # what the lamp stands backwards"],
+        "relay": ["coil = { pins = [1, 2], volts = 12.0, ohm = 400.0, least = 9.0, most = 15.6 }          # least: where it surely pulls in",
+                  "contacts = [[3, 4, 5]]          # one for each contact: common, normally open, normally closed or 0", "amps = 10.0          # through a contact"],
+        "sink": ["channels = [[1, 16], [2, 15]]          # input and output of each", 'com = "COM"          # the pin of the diodes, if there are any', "on = 2.4          # volts at an input that surely switch it on",
+                 "ohm = 4.0          # what a switched-on output is like, at your current", 'input = "10k"          # the resistance of an input'],
+        "bridge": ['outputs = { pins = "OUT*", drop = 0.05, ohm = 0.5, survives = 3.0, seconds = 1e-6, protected = true, diodes = 1.0 }']}
 
 
 # --- the market --------------------------------------------------------------------------------------------------------------------
@@ -155,6 +167,9 @@ def symbols(name):
     least = len(re.sub(r"[^A-Z0-9]", "", base(name)))
     for lib, sym in _names():
         s = re.sub(r"[^A-Za-z0-9]", "", sym)
+        if len(s) >= 4 and re.match(re.escape(sym) + r"[^A-Za-z0-9]", name, re.I):          # "G5NB" for a G5NB-1A-E, but never LM35 for an LM358
+            out.append((len(s), 0, f"{lib}:{sym}"))
+            continue
         if s[:3].upper() != want[:3] and "x" not in s[:3]:
             continue
         n = 0
@@ -298,9 +313,9 @@ def recipes(path, most=8):
 
 # --- the draft ---------------------------------------------------------------------------------------------------------------------------
 
-def guess_model(sym):
+def guess_model(sym, shelf=""):
     lib = sym.partition(":")[0]
-    kind = next((m for pat, m in MODELS if re.search(pat, lib)), "load")
+    kind = next((m for pat, m in MODELS if re.search(pat, lib)), None) or next((m for pat, m in SHELVES if re.search(pat, shelf)), "load")
     if kind == "nmos" and re.search(r"(?i)p-?(channel|mos)", library.symbol(sym, library_paths()).props.get("Description", "") + library.symbol(sym, library_paths()).props.get("ki_keywords", "")):
         kind = "pmos"
     return kind
@@ -339,7 +354,7 @@ def draft(name, row, sym, path):
     """(text for parts.toml, text for cards.toml, remarks for the designer)"""
     s = library.symbol(sym, library_paths())
     names, remarks = list(dict.fromkeys(q.name for q in s.pins if q.name and q.name != "~")), []
-    kind, foot = guess_model(sym), s.props.get("Footprint", "")
+    kind, foot = guess_model(sym, (row or {}).get("componentTypeEn") or ""), s.props.get("Footprint", "")
     feeds = [q.name for q in s.pins if library.feeds(q)]
     supply = next((n for n in feeds if re.fullmatch(r"VDD|VCC|VIN|VM|VS|V\+|3V3|IOVDD", n)), feeds[0] if feeds else "")
     code, maker = (row or {}).get("componentCode", ""), (row or {}).get("componentBrandEn", "")
@@ -374,6 +389,7 @@ def draft(name, row, sym, path):
         card += [f'pins = {{ in = "{into}", out = "{outs}" }}', "limit = 0.0          # A: the lowest current limit that the maker guarantees"]
         if feed:
             card.append(f'fb = {{ pin = "{feed}", volts = 0.0 }}          # the reference. The bench works out the output from your two resistors')
+    card += MORE.get(kind, [])
     if kind in ("nmos", "pmos"):
         card += ["vds = 0.0", "vgs = 0.0", "vth = 0.0             # the highest: it has to be surely on", "rds = 0.0             # the highest, at the gate voltage that you use", "on = 0.0              # that gate voltage", "watts = 0.0"]
     card += ["asks = [", '    # { id = "input", text = "10 uF at VIN, p. 13", cap = { pin = "VIN", min = "10u" } },', "]"]
@@ -395,15 +411,20 @@ def convert(code, folder):
         return ""
     lib = Path(folder) / "lib"
     lib.mkdir(exist_ok=True)
-    was = set(re.findall(r'^  \(symbol "([^"]+)"', (lib / "own.kicad_sym").read_text(encoding="utf-8"), re.M)) if (lib / "own.kicad_sym").exists() else set()
+    drawn = lambda: set(re.findall(r'^(?:\t| {2})\(symbol "([^"]+)"', (lib / "own.kicad_sym").read_text(encoding="utf-8"), re.M)) if (lib / "own.kicad_sym").exists() else set()
+    was = drawn()
     subprocess.run([tool, "--symbol", "--footprint", f"--lcsc_id={code}", "--output", str(lib / "own")], capture_output=True, text=True, timeout=120)
-    if not (lib / "own.kicad_sym").exists():
+    if not drawn() - was:
         return ""
+    for what, at in (("sym", lib / "own.kicad_sym"), ("fp", lib / "own.pretty")):          # it writes an older format, whose arcs nobody reads any more
+        try:
+            kicad.run(what, "upgrade", "--force", at)
+        except kicad.GateError:
+            pass
     add_library(lib)
     _names.cache_clear()
     library._packed.cache_clear()
-    new = [n for n in re.findall(r'^  \(symbol "([^"]+)"', (lib / "own.kicad_sym").read_text(encoding="utf-8"), re.M) if n not in was]
-    return f"own:{new[0]}" if new else ""
+    return f"own:{sorted(drawn() - was)[0]}"
 
 
 def learn(name, folder=None):
@@ -423,14 +444,21 @@ def learn(name, folder=None):
         return out + ["KiCad has not drawn it. " + (f"JLCPCB's drawing can be converted: `pip install easyeda2kicad` once, then `boardc learn {name} BOARD` with the folder of your board" if row else "Draw it into lib/ beside board.py, from the pin table of its datasheet")]
     sym = library.symbol(syms[0], library_paths())
     out.append(f"symbol {syms[0]}" + (f" (also {', '.join(syms[1:4])})" if len(syms) > 1 else "") + f", footprint {sym.props.get('Footprint') or 'none: choose one'}")
+    if len(sym.pins) <= 40:
+        out.append("pins " + ", ".join(f"{q.number}={q.name or '?'}" for q in sorted(sym.pins, key=lambda q: (len(q.number), q.number))))
     if row and sym.props.get("Footprint"):
         try:
             m = jlcpart.measure(jlcpart.fetch(row["componentCode"]), sym.props["Footprint"], {q.number: q.name for q in sym.pins}, False)
             out.append("JLCPCB's pads " + (f"land on it, {m['worst']:g} mm off at most" if m["ok"] else f"**do not land on it**: {m['note'] or 'another package'}") + (f". Pin names that differ: {'; '.join(m['names_differ'])}" if m["names_differ"] else ""))
-        except (OSError, KeyError, ValueError) as e:
+        except (OSError, KeyError, ValueError, TypeError, library.LibraryError) as e:
             out.append(f"JLCPCB's footprint could not be compared: {e}")
     part = SimpleNamespace(lcsc=row["componentCode"] if row else "", mpn=name, value=name, datasheet="", symbol=syms[0], sym=sym)
     path = datasheets.fetch(part)
+    for r in [r for r in found if row and r is not row and base(r["componentModelEn"]) == base(name) and r["componentBrandEn"] == row["componentBrandEn"]][:3] if not path else ():
+        path = datasheets.fetch(SimpleNamespace(lcsc=r["componentCode"], mpn=name, value=name, datasheet="", symbol=syms[0], sym=sym))
+        if path:
+            out.append(f"no sheet under {row['componentCode']}: this one is of {r['componentModelEn']}, by the same maker")
+            break
     if path:
         text = paged(path)
         out.append(f"datasheet {path}, {len(text) - 1} pages" + ("" if speaks_of(text, name) else f". **It does not speak of {base(name)}**: a relative's sheet. Get the right one, put it at that place, and call this again"))

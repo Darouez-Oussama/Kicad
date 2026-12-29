@@ -72,6 +72,7 @@ class Part:
     edge: str = ""                   # N, E, S, W
     slide: tuple = ()                # wanted range along that edge, mm
     face: str = ""                   # footprint side where the cable enters: N, E, S, W
+    side: str = "top"                # or "bottom"
     overhang: float = 0.0            # mm the body sticks out of the board
     gap: float = 0.0                 # extra clear ring for escape routing
     metal: tuple = ()                # x0, y0, x1, y1 of a grounded shell that rests on the board, footprint coordinates
@@ -85,6 +86,7 @@ class Part:
     rot: float = 0.0
     seen: str = "memory"             # evidence for the order code, see parts.toml
     volts: float = 0.0               # capacitor rating
+    isolates: tuple = ()             # [[pins], [pins]]: no current goes from one group to the other
     spare: tuple = ()                # pads of JLCPCB's footprint that ours leaves out, because the maker allows it
 
     @property
@@ -93,7 +95,12 @@ class Part:
 
     @property
     def fp(self):
-        return library.footprint(self.footprint, library_paths())
+        return (library.flipped if self.side == "bottom" else library.footprint)(self.footprint, library_paths())
+
+    @property
+    def sides(self):
+        """1 top, 2 bottom, 3 both: what goes through the board needs its place on either side."""
+        return 3 if any(q.kind != "smd" and q.drill for q in self.fp.pads) else 2 if self.side == "bottom" else 1
 
 
 @dataclass
@@ -188,6 +195,7 @@ class Board:
         self.plain = []                  # footprints whose body in the pictures is only a box
         self.homes = {}                  # part -> area of the floor plan
         self.guards = []                 # nets that end a short in time: dict(net, level, seconds)
+        self.islands = []                # circuits that no wire joins to GND, each with its place: see islands.py
         self.hazards = []                # (what can hurt somebody, who released it, in their own words)
         self.warm = OrderedDict()        # state -> (watts per part where it differs from the part's worst case, why nobody stays in it)
         self.outside = []                # what the user will connect, from expect.toml: see needs.py
@@ -209,6 +217,11 @@ class Board:
     @property
     def layers(self):
         return self.stack.layers
+
+    @property
+    def grounds(self):
+        """GND, and the ground of every part of the board that is kept apart from it."""
+        return {n.name for n in self.nets.values() if n.kind == "ground"}
 
     # --- groups, nets ------------------------------------------------------
     def group(self, title, sheet=None):
@@ -276,6 +289,11 @@ class Board:
         if not fp:
             raise DesignError(f"{ref}: {symbol} names no footprint, so give one")
         p = Part(ref, symbol, str(value), fp, {}, self._group, **kw)
+        if p.side not in ("top", "bottom"):
+            raise DesignError(f"{ref}: side is top or bottom, not {p.side!r}")
+        if p.side == "bottom":                                       # seen from above, north and south of the footprint change places
+            p.face = {"N": "S", "S": "N"}.get(p.face or "S", p.face)
+            p.metal = (p.metal[0], -p.metal[3], p.metal[2], -p.metal[1]) if p.metal else ()
         # a symbol that is borrowed from another part with the same pins brings that part's datasheet: worse than none
         own = not p.mpn or p.mpn.upper().startswith(symbol.split(":")[1].upper().rstrip("X"))
         p.datasheet = p.datasheet or (sym.props.get("Datasheet", "") if own else f"https://www.lcsc.com/datasheet/{p.lcsc}.pdf" if p.lcsc else "")
@@ -361,6 +379,12 @@ class Board:
     def together(self, nets, amps, why):
         """These outputs share a limit: whatever hangs on them may start at the same moment."""
         self.shares.append(([str(n) for n in nets], amps, why))
+
+    def island(self, name, nets, box, gap, why):
+        """A part of the board that is kept apart from the rest: its nets (one of each separate circuit), its place (left, top, right, bottom) up to the edge of the board, and how far
+        everything else stays away. why: what the distance is for and who says that it is enough."""
+        from . import islands
+        islands.make(self, name, nets, box, gap, why)
 
     def hazard(self, what, released=""):
         """A part of the board that can hurt somebody. The order sheet stays closed until a qualified person has released it. released: their name and words, given by the user."""

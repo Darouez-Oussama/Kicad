@@ -57,7 +57,7 @@ def spread(card, amps):
 
 def needs_card(p):
     """Resistors, capacitors, coils, crystals and plain connectors explain themselves. Everything with a behaviour needs a card."""
-    return re.match(r"(U|D|Q|F|SW)\d", p.ref) is not None and p.assemble != "none"
+    return re.match(r"(U|D|Q|F|SW|K)\d", p.ref) is not None and p.assemble != "none"
 
 
 def size(p):
@@ -106,16 +106,28 @@ class Circuit:
     def __init__(self, b):
         self.guess = {}
         self.b = b
-        self.node = {"GND": "0"}
+        self.node = {n: "0" for n in b.grounds}              # grounds that are kept apart: each side is measured against its own
         for i, n in enumerate(b.nets, 1):
             self.node.setdefault(n, f"n{i}")
         self.card = {p.ref: card(b, p) for p in b.parts.values()}
         self.cat = {p.ref: next((v for k, v in catalogue.table().items() if isinstance(v, dict) and (k == (p.mpn or p.value) or v.get("mpn") == (p.mpn or p.value))), {}) for p in b.parts.values()}
         self.names = {p.ref: self._pins(p) for p in b.parts.values()}
         self.behind = _behind_fuses(b)       # a net behind a fuse -> the net before it
-        self.loads = [(q, k) for q in b.outside if q.get("amps") and (k := needs.kind(b, q)) in ("switch", "bridge", "high")]
+        self.loads = [(q, k) for q in [*b.outside, *self._coils()] if q.get("amps") and (k := needs.kind(b, q)) in ("switch", "bridge", "high")]
         self.state = {}
         self.seen = {}                       # diodes in the circuit: name -> nodes, to read their currents afterwards
+
+    def _coils(self):
+        """Relays of the board itself: each is a load with a coil, like a pump, and gets the same questions."""
+        out = []
+        for p in self.b.parts.values():
+            k = self.card[p.ref]
+            if k and k["model"] == "relay" and p.assemble != "none":
+                c, (x, y) = k["coil"], (p.pins[str(q)] for q in k["coil"]["pins"])
+                if self.b.nets[x].kind != "power":
+                    x, y = y, x
+                out.append(dict(at=f"the coil of {p.ref}", what="relay coil", plus=x, minus=y, amps=c["volts"] / c["ohm"], start=c["volts"] / c["ohm"], seconds=0.05, least=c["least"], coil=True, ref=p.ref, said="datasheet"))
+        return out
 
     def _pins(self, p):
         """[(pin name or tuple of possible names, net)]. Signals whose pin the placer still has to choose come with every name they may get."""
@@ -176,7 +188,7 @@ class Circuit:
     def limit(self, p):
         """The current limit of a high-side switch, as its resistor sets it."""
         k, pin = self.card[p.ref], self.net(p.ref, "ILIM")
-        ohm = next((number(q.value.split()[0]) for q in self.b.parts.values() if q.ref[0] == "R" and set(q.pins.values()) == {pin, "GND"}), None)
+        ohm = next((number(q.value.split()[0]) for q in self.b.parts.values() if q.ref[0] == "R" and pin in q.pins.values() and set(q.pins.values()) - {pin} <= self.b.grounds), None)
         return k["reference"] * k["ratio"][0] / ohm if ohm else 13.0
 
     def highside(self, plus):
@@ -189,7 +201,7 @@ class Circuit:
             return self.gate(q["minus"])[1]
         en = self.net(self.highside(q["plus"]).ref, "EN")
         return next((c.nets[0] for c in self.b.choices if en in c.nets), None) or next((m for r in self.b.parts.values() if re.match(r"R\d", r.ref) and en in r.pins.values()
-                                                                                         for m in r.pins.values() if m not in (en, "GND")), None)
+                                                                                         for m in r.pins.values() if m != en and m not in self.b.grounds), None)
 
     @functools.cache
     def gate(self, minus):
@@ -197,11 +209,28 @@ class Circuit:
         b = self.b
         chip = {net for ref, k in self.card.items() if k and k["model"] == "mcu" for _, net in self.names[ref] if b.nets[net].kind not in ("power", "ground")} | {n for c in b.choices for n in c.nets}
         for p in b.parts.values():
-            if (k := self.card[p.ref]) and k["model"] in ("nmos", "pmos") and self.net(p.ref, "D") == minus:
-                g = self.net(p.ref, "G")
+            if (k := self.card[p.ref]) and k["model"] == "sink":
+                g = next((p.pins.get(str(x)) for x, y in k["channels"] if p.pins.get(str(y)) == minus), None)
+                if g:
+                    return g, g if g in chip else next(iter(sorted({m for r in b.parts.values() if re.match(r"R\d", r.ref) and g in r.pins.values() for m in r.pins.values()} & chip)), None)
+            if (k := self.card[p.ref]) and k["model"] in ("nmos", "pmos", "npn") and self.net(p.ref, "C" if k["model"] == "npn" else "D") == minus:
+                g = self.net(p.ref, "B" if k["model"] == "npn" else "G")
                 near = {g} | {m for r in b.parts.values() if re.match(r"R\d", r.ref) and g in r.pins.values() for m in r.pins.values()}
                 return g, next(iter(sorted(near & chip)), None)
         return None, None
+
+    def _k(self, p, case):
+        """Contacts only: the coil is a load like any other."""
+        c, n = self.card[p.ref], self.node
+        if not c or c["model"] != "relay":
+            return []
+        a, z = (n[p.pins[str(q)]] for q in c["coil"]["pins"])
+        out = [f"Bk{p.ref} k{p.ref} 0 V=tanh(20*(abs(V({a})-V({z}))-{0.6 * c['coil']['volts']:g}))", f"Rk{p.ref} k{p.ref} 0 1e6"]
+        for i, (com, no, nc) in enumerate(c["contacts"]):
+            for j, (pin, way) in enumerate(((no, 1), (nc, -1))):
+                if pin and p.pins.get(str(pin)) and p.pins.get(str(com)):
+                    out.append(f"Bc{p.ref}{i}{j} {n[p.pins[str(com)]]} {n[p.pins[str(pin)]]} I=(V({n[p.pins[str(com)]]})-V({n[p.pins[str(pin)]]}))*(1e-9+(1+{way}*V(k{p.ref}))/2*10)")
+        return out
 
     def two(self, p):
         return self.node[p.pins["1"]], self.node[p.pins["2"]]
@@ -350,6 +379,19 @@ class Circuit:
         if m == "mcu" and case.running:                     # a running USB device shows itself with 1.5 k on D+
             for net in {net for _, net in self.names[r]} & self.usb_plus():
                 out.append(f"Rusb{r} {n[net]} {n[self.net(r, c['supply'])]} 1500")
+        if m == "opto":                                     # a lamp and a transistor that sees it. Its weakest: what must switch has to do so with the least light
+            for i, (a, k, col, em) in enumerate(c["channels"]):
+                if all(str(q) in p.pins for q in (a, k, col, em)):
+                    A, K, C_, E = (n[p.pins[str(q)]] for q in (a, k, col, em))
+                    out += self._diode(f"{r}o{i}", A, K, c["vf"])
+                    out.append(f"B{r}t{i} {C_} {E} I={c['ctr']:g}*max(0,I(Vd{r}o{i}))*tanh(max(0,V({C_})-V({E}))/0.1)" if C_ != E else f"* {r}{i}")
+        if m == "sink":                                     # an array of transistors to ground, each with a diode to COM
+            com = n[self.net(r, c["com"])] if c.get("com") and self.net(r, c["com"]) else None
+            for i, (gate, o_) in enumerate(c["channels"]):
+                if str(gate) in p.pins and str(o_) in p.pins:
+                    g, o = n[p.pins[str(gate)]], n[p.pins[str(o_)]]
+                    out += [f"R{r}i{i} {g} 0 {number(c.get('input', '100k')):g}", f"B{r}s{i} {o} 0 I=(1+tanh(20*(V({g})-{c['on'] - 0.3:g})))/2*V({o})/{c['ohm']:g}"]
+                    out += self._diode(f"{r}c{i}", o, com, (0.6, 0.01, 1.2, 0.3)) if com else []
         if m == "highside":                                 # a resistance until the current reaches its limit. Its lowest limit has to be enough to work, its highest is what an accident gets
             x = {q.name: n[p.pins[q.number]] for q in p.sym.pins if q.number in p.pins}
             top = self.limit(p) * (1 + (-1 if case.works or case.jam else 1) * spread(c, self.limit(p)))
@@ -780,6 +822,18 @@ def judge(b, c, case, v):
             q = {x.name: v[p.pins[x.number]] for x in p.sym.pins if x.number in p.pins}
             back = (q["B"] - q["E"]) * (1 if m == "pnp" else -1)
             add(f"{p.ref} ({p.value}) base to emitter, backwards", back, k["vebo"], "V", back <= k["vebo"])
+        if m == "opto":
+            for i, (a, z, col, em) in enumerate(k["channels"]):
+                if all(str(q) in p.pins for q in (a, z, col, em)):
+                    lamp, ce = abs(v[""].get(f"vd{p.ref}o{i}#branch".lower(), 0.0)), volt(p.ref, str(col)) - volt(p.ref, str(em))
+                    add(f"{p.ref} ({p.value}) lamp", lamp, k["amps"], "A", lamp <= k["amps"])
+                    add(f"{p.ref} ({p.value}) collector to emitter", ce, k["vce"], "V", -5 <= ce <= k["vce"])
+                    if "vr" in k:
+                        back = volt(p.ref, str(z)) - volt(p.ref, str(a))
+                        add(f"{p.ref} ({p.value}) lamp, backwards", back, k["vr"], "V", back <= k["vr"])
+        if m == "relay":
+            x = abs(volt(p.ref, str(k["coil"]["pins"][0])) - volt(p.ref, str(k["coil"]["pins"][1])))
+            add(f"{p.ref} ({p.value}) coil", x, k["coil"]["most"], "V", x <= k["coil"]["most"])
         if m == "button" and case.pressed == p.ref:
             i = abs(v[p.pins["1"]] - v[p.pins["2"]]) / 0.1 * 1000
             wet = c.cat[p.ref].get("wet", 1.0)
@@ -862,7 +916,7 @@ def _met(b, c, p, q):
         return have >= number(q["between"]["min"]) * 0.99, f"{have * 1e9:.3g} nF from {x} to {y}"
     if "cap" in q:
         net = c.rail_of(p) if q["cap"]["pin"] == "output" else c.net(p.ref, q["cap"]["pin"])
-        there = [k for k in b.parts.values() if re.match(r"C\d", k.ref) and k.assemble != "none" and set(k.pins.values()) == {net, "GND"}]
+        there = [k for k in b.parts.values() if re.match(r"C\d", k.ref) and k.assemble != "none" and net in k.pins.values() and set(k.pins.values()) - {net} <= b.grounds]
         near = [k for k in there if k.group == p.group or any(z.ref == p.ref for z in k.near)]          # what stands at the other end of the board is of no use here
         have, all_ = sum(number(k.value) for k in near), sum(number(k.value) for k in there)
         return number(q["cap"]["min"]) * 0.99 <= have and (all_ if b.nets[net].kind != "power" else have) <= number(q["cap"].get("max", "1")) * 1.01, f"{have * 1e6:.3g} uF beside it on {net}"

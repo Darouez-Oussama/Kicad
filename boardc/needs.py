@@ -74,8 +74,8 @@ def kind(b, q):
     if not net or "amps" not in q:
         return ""
     if net.kind == "power":
-        return "rail" if q["minus"] == "GND" else "switch"
-    return "high" if q["minus"] == "GND" else "bridge"
+        return "rail" if q["minus"] in b.grounds else "switch"
+    return "high" if q["minus"] in b.grounds else "bridge"
 
 
 def before(b, net):
@@ -125,6 +125,15 @@ def paper(b):
         if k in ("switch", "bridge", "high") and (least := [b.sure[n] for n in (before(b, q["plus"]), before(b, q["minus"])) if n in b.sure]):
             amps, why = min(least)
             out.append((q["start"] <= amps, f"{q['at']} starts with {q['start']:g} A, and the driver is sure to give {amps:.3g} A: {why}", q["start"] / amps, q))
+    from .bench import card
+    for p in b.parts.values():                               # what a relay switches is an electrical thing, too
+        k = card(b, p) if p.assemble != "none" else None
+        if k and k["model"] == "relay":
+            on = {p.pins[str(q)] for c in k["contacts"] for q in c if q and str(q) in p.pins}
+            on |= {n for f in b.parts.values() if f.ref[0] == "F" and on & set(f.pins.values()) for n in f.pins.values()}
+            for q in b.outside:
+                if q.get("amps") and on & set(b.parts[q["ref"]].pins.values()):
+                    out.append((q["start"] <= k["amps"], f"{q['at']} takes {q['start']:g} A at the start, and a contact of {p.ref} carries {k['amps']:g} A", q["start"] / k["amps"], q))
     for nets, amps, why in b.shares:
         those = [q for q in b.outside if kind(b, q) in ("switch", "bridge", "high") and {before(b, q["plus"]), before(b, q["minus"])} & set(nets)]
         need = sum(q["start"] for q in those)

@@ -5,6 +5,7 @@ judges the copper that will be etched and not what the router believes it drew.
   fast nets      is there unbroken ground under the track, and a ground via beside each layer change?
   pairs          length and skew, measured along the copper from pad to pad
   heat           a two-dimensional solution of the board as a cooling fin"""
+import functools
 import heapq
 import math
 from collections import defaultdict
@@ -411,9 +412,10 @@ def signals(board, cu, names):
     two = len(cu.layers) == 2
     ref = {"F.Cu": cu.layers[1], "B.Cu": cu.layers[-2], **({} if two else {l: board.stack.beside(l) for l in board.stack.signal if l not in ("F.Cu", "B.Cu")})}
     supply = board.stack.power                              # the layer where a track may find a supply below it instead of ground
-    gnd = {l: cu.raster("GND", l, g) for l in set(ref.values())}
+    grounds = [names.get(n, n) for n in board.grounds]
+    gnd = {l: functools.reduce(np.logical_or, [cu.raster(n, l, g) for n in grounds]) for l in set(ref.values())}
     power = {} if two else {n: cu.raster(names.get(n, n), supply, g) for n in (m.name for m in board.nets.values() if m.kind == "power") if any(l == supply for l, _ in cu.fills.get(names.get(n, n), []))}
-    holes = np.array([(v[0], v[1]) for v in cu.vias.get("GND", [])] or [(1e9, 1e9)])
+    holes = np.array([(v[0], v[1]) for v in (q for n in grounds for q in cu.vias.get(n, []))] or [(1e9, 1e9)])
     rows = []
     for n in board.nets.values():
         if not n.edge_ns or n.kind == "switch":
@@ -526,6 +528,7 @@ def vias_in(cu, p, q):
 def footing(p):
     """The area through which a part's heat enters the board: where its pads are, not its courtyard (a radio module's holds a bare antenna)."""
     pts = [turn(q.x + sx * q.w / 2, q.y + sy * q.h / 2, p.rot) for q in p.fp.pads if q.number for sx in (-1, 1) for sy in (-1, 1)]
+    pts = pts or [(0.0, 0.0)]                                # a hole without copper
     return p.x + min(a for a, _ in pts), p.y + min(b for _, b in pts), p.x + max(a for a, _ in pts), p.y + max(b for _, b in pts)
 
 

@@ -359,6 +359,12 @@ class Router:
         self.areas = {}                                      # as KiCad will pour them, if somebody knows
         self.none = np.zeros((1, 1), np.bool_)
         self.buf = np.zeros((size // 4, 4), np.int32)
+        self.shore, self.walls = {}, {}
+        if board.islands:
+            from . import islands
+            home = islands.where(board)
+            self.shore = islands.depth(board, self.ny, self.nx, G)
+            self.side = {self.code[n]: i for n, i in home.items()} | {-(i + 2): home.get(p, 0) for i, (p, _) in enumerate(self.pairs)}
         self._obstacles()
 
     # --- static obstacles ------------------------------------------------------------------
@@ -373,7 +379,7 @@ class Router:
                 ang = math.radians(q.angle + p.rot)
                 through = q.kind in ("thru_hole", "np_thru_hole")
                 sides = [0, 1] if through or "*.Cu" in q.layers else [0] if "F.Cu" in q.layers else [1] if "B.Cu" in q.layers else []
-                w, h, clr = q.w, q.h, self.clr
+                w, h, clr = q.w, q.h, max(self.clr, p.fp.clearance + SLACK if p.fp.clearance else 0)
                 if q.kind == "np_thru_hole":
                     net, clr = -1, lim["hole_copper"] + SLACK
                     sides = [0, 1]
@@ -531,11 +537,20 @@ class Router:
             self.run = 1
             self.stamp[:] = 0
         dc = np.ones((2, 4))
-        end = _search(self.blk, self.occ, self.hist if not hard else self.flat, code, k, kn, kv, zone, lcost, dc, pres, hard, np.array(src, np.int64).reshape(-1, 3),
+        hist = self.hist if not hard else self.flat
+        if self.shore:                                       # a wall in the middle of the gap: every net stays on its side
+            i = self.side.get(code, 0)
+            half = float(max(self.hs[k], self.hs[kv]))
+            if (i, half) not in self.walls:
+                self.walls[i, half] = np.where(self.shore[i] < half, 1e4, 0).astype(np.float32)
+            hist = hist + self.walls[i, half]
+        end = _search(self.blk, self.occ, hist, code, k, kn, kv, zone, lcost, dc, pres, hard, np.array(src, np.int64).reshape(-1, 3),
                       np.array(tgt, np.int64).reshape(-1, 3), self.none if plane is None else plane, self.novia, self.cost, self.came, self.stamp, self.run, self.heap, self.keys, via, bend)
         if end < 0:
             return None
         n = _trace(self.blk, self.occ, code, k, kn, zone, self.came, end, self.stamp, self.run, hard, self.buf)
+        if self.shore and (self.shore[self.side.get(code, 0)][self.buf[:n, 1], self.buf[:n, 2]] < -0.05).any():
+            return None
         return self.buf[:n][::-1].copy()
 
     # --- wires -------------------------------------------------------------------------------------------------
@@ -976,7 +991,7 @@ class Router:
 
     def _mainland(self, log, extra, laps=5):
         """Vias of other nets can cut a supply area in pieces, although each of its own vias stands inside it. What is not on the main piece gets another way to it."""
-        whole = {n: m for n, m in self.planes.items() if n != "GND"}
+        whole = {n: m for n, m in self.planes.items() if n not in self.b.grounds}
         for lap in range(laps + 1):
             lost = []
             for w in (w for w in self.wires if w["kind"] == "plane" and w["net"] in whole and w.get("ashore")):
@@ -1003,7 +1018,7 @@ class Router:
 
     def _harmless(self, spots):
         """Ground vias that leave every supply area in one piece."""
-        rails = [w for w in self.wires if w["kind"] == "plane" and w["net"] != "GND" and w.get("ashore")]
+        rails = [w for w in self.wires if w["kind"] == "plane" and w["net"] not in self.b.grounds and w.get("ashore")]
 
         def whole(vias):
             for w in rails:
@@ -1167,7 +1182,7 @@ class Router:
         kv, code, out = self._k(self.classes[self.b.nets[net].cls].via / 2), self.code[net], []
 
         def free(y, x):
-            if not (0 <= y < self.ny and 0 <= x < self.nx) or self.novia[y, x]:
+            if not (0 <= y < self.ny and 0 <= x < self.nx) or self.novia[y, x] or net in self.planes and not self.planes[net][y, x]:
                 return False
             return all(self.blk[kv, l, y, x] in (0, code) and self.occ[kv, l, y, x] == 0 for l in (0, 1))
 

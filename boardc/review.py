@@ -206,8 +206,8 @@ def _tables(bad, hide, placed=True):
     if extras := [p for p in b.parts.values() if p.note.startswith("Needs")]:
         t += ["", "## Bought separately", "", "From the order sheet. Not soldered, so in no parts list.", "", *[f"- {p.ref}: {p.note}." for p in extras]]
     if placed:
-        t += ["", "## Placement", "", "Millimetres from the top left corner, y down, seen from the top.", "", "| Part | x | y | Turned | Cable leaves to |", "|---|---|---|---|---|"]
-        t += [f"| {p.ref} | {p.x:.1f} | {p.y:.1f} | {p.rot:g}° | {p.edge} |" for p in b.parts.values()]
+        t += ["", "## Placement", "", "Millimetres from the top left corner, y down, seen from the top.", "", "| Part | x | y | Turned | Side | Cable leaves to |", "|---|---|---|---|---|---|"]
+        t += [f"| {p.ref} | {p.x:.1f} | {p.y:.1f} | {p.rot:g}° | {p.side} | {p.edge} |" for p in b.parts.values()]
         t += ["", "## Distances that were asked for", "", "| Pin | To | Is | Wanted |", "|---|---|---|---|"] + [f"| {a} | {z} | {d:.1f} mm | {m:g} mm |" for a, z, d, m, _ in place.near_report(b)]
     for name, g in b.groups.items():
         if g["notes"] and name not in hide:

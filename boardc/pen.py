@@ -19,7 +19,7 @@ import runpy
 
 import numpy as np
 
-from . import calc, place, planes, route, rules
+from . import calc, islands, place, route, rules
 from .model import DesignError
 from .place import pad_xy, turn
 from .route import Track, Via
@@ -183,12 +183,12 @@ class Pen:
             raise DesignError(f"{len(lost)} parts have no place yet: " + ", ".join(f"{r} ({b.parts[r].value})" for r in lost[:30]))
         b.keep = dict(parts={r: list(q) for r, q in self.at.items()}, picks=self._picks(), info={"drawn": True})
         place.apply(b, b.keep)
-        self.classes = rules.compile_rules(b, {"GND": True, **{n: True for n in self.rails()}})
+        self.classes = rules.compile_rules(b, {**{n: True for n in self.b.grounds}, **{n: True for n in self.rails()}})
 
     def lands(self, net, x, y, margin=0.35):
         """Does a via of this net meet its plane here? The supply area that was drawn last wins, and a pour on the other side counts too."""
-        if net == "GND":
-            return True
+        if net in self.b.grounds:
+            return not self.b.islands or islands.room(self.b, islands.where(self.b).get(net, 0), x, y) > self.lim["via"] / 2
         top = next((n for n, q in reversed(self.flat) if _within(q, x, y)), None)
         if top == net and not any(n != net and _within(q, x, y, margin) for n, q in self.flat[max(i for i, (n, q) in enumerate(self.flat) if n == net and _within(q, x, y)) + 1:]):
             return any(n == net and _inner(q, x, y, margin) for n, q in self.flat)
@@ -267,7 +267,7 @@ class Pen:
         full = self.width(net)
         P = self._points(net, pts)
         first = next((q for q in P if isinstance(q, tuple)), None)
-        on = layer or "F.Cu"
+        on = layer or self._side(pts[0]) or "F.Cu"
         if on not in self.b.stack.signal:
             raise DesignError(f"{net}: {on} is a plane on {self.b.stack.name}. Tracks go on {', '.join(self.b.stack.signal)}")
         a, how = first, None
@@ -291,6 +291,12 @@ class Pen:
             a, how = q, None
         self._map = None
         return a[:2]
+
+    def _side(self, at):
+        """The bottom, for a wire that begins at a pad of a part down there."""
+        name = at[0] if isinstance(at, tuple) else at
+        p = self.b.parts.get(name.partition(".")[0]) if isinstance(name, str) else None
+        return "B.Cu" if p and p.side == "bottom" and p.sides == 2 else ""
 
     def _via(self, net, x, y, why=""):
         self.vias.append(Via(net, round(x, 4), round(y, 4), self.lim["via"], self.lim["drill"], why))
@@ -396,8 +402,8 @@ class Pen:
         lost = []
         for net in nets:
             n = self.b.nets[net]
-            for p, num, x, y, w, h, ang, rr in self._smd(net):
-                have = self._vias_of(net, x, y, w, h, ang)
+            for p, num, x, y, w, h, ang, rr, on in self._smd(net):
+                have = self._vias_of(net, x, y, w, h, ang, on)
                 amps = p.draws.get(net, 0.0) if n.kind != "ground" else 0.0
                 if n.source and p.ref == n.source[0]:
                     amps = max(amps, n.amps)
@@ -405,13 +411,13 @@ class Pen:
                     amps = 1.0
                 need = min(6, calc.vias_for(max(amps, 0.05) * 1.3, self.lim["drill"], max(n.dT, 10)))
                 for _ in range(max(0, need - have)):
-                    spot = self._spot(net, x, y, w, h, ang, reach)
+                    spot = self._spot(net, x, y, w, h, ang, reach, on)
                     if spot is None:
                         if have == 0:
                             lost.append(f"{p.ref}.{num}")
                         break
                     neck = min(max(self.width(net), 0.3), min(w, h), 1.0)
-                    self.tracks.append(Track(net, "F.Cu", round(x, 4), round(y, 4), *spot, neck))
+                    self.tracks.append(Track(net, on, round(x, 4), round(y, 4), *spot, neck))
                     self._via(net, *spot, "into the plane")
                     have += 1
         return lost
@@ -419,21 +425,21 @@ class Pen:
     def _smd(self, net):
         for p, num in self.b.on(net):
             for q in p.fp.pads:
-                if q.number == num and q.kind == "smd" and "F.Cu" in q.layers and not route.cooling_pad(p, q) and not any(o.number == num and o.kind == "thru_hole" for o in p.fp.pads):
+                if q.number == num and q.kind == "smd" and {"F.Cu", "B.Cu"} & set(q.layers) and not route.cooling_pad(p, q) and not any(o.number == num and o.kind == "thru_hole" for o in p.fp.pads):
                     u, v = turn(q.x, q.y, p.rot)
-                    yield p, num, p.x + u, p.y + v, q.w, q.h, math.radians(q.angle + p.rot), q.rr
+                    yield p, num, p.x + u, p.y + v, q.w, q.h, math.radians(q.angle + p.rot), q.rr, "F.Cu" if "F.Cu" in q.layers else "B.Cu"
 
-    def _vias_of(self, net, x, y, w, h, ang):
+    def _vias_of(self, net, x, y, w, h, ang, on="F.Cu"):
         """Vias that this pad reaches along its own wires, without passing another pad."""
         inside = lambda a, b: abs((a - x) * math.cos(ang) - (b - y) * math.sin(ang)) <= w / 2 + 0.02 and abs((a - x) * math.sin(ang) + (b - y) * math.cos(ang)) <= h / 2 + 0.02
-        mine = [t for t in self.tracks if t.net == net and t.layer == "F.Cu"]
+        mine = [t for t in self.tracks if t.net == net and t.layer == on]
         seen, front = set(), []
         for i, t in enumerate(mine):
             if inside(t.x0, t.y0) or inside(t.x1, t.y1):
                 seen.add(i)
                 front.append(i)
         for q in self.b.pours:                                       # a pad in a pour has the vias of the pour
-            if q["net"] == net and q["layer"] == "F.Cu" and _within(q["points"], x, y):
+            if q["net"] == net and q["layer"] == on and _within(q["points"], x, y):
                 near = sum(1 for v in self.vias if v.net == net and _within(q["points"], v.x, v.y))
                 if near:
                     return near
@@ -455,7 +461,7 @@ class Pen:
                 n += 1
         return n
 
-    def _spot(self, net, x, y, w, h, ang, reach):
+    def _spot(self, net, x, y, w, h, ang, reach, on="F.Cu"):
         r = self.lim["via"] / 2
         best = None
         for k in range(24):
@@ -467,7 +473,7 @@ class Pen:
                 u, v = round(x + far * c, 3), round(y + far * s, 3)
                 if best and far >= best[0]:
                     break
-                if self.lands(net, u, v) and self.map().via_fits(net, u, v) and self.map().line_fits(net, "F.Cu", x, y, u, v, min(max(self.width(net), 0.3), min(w, h), 1.0)):
+                if self.lands(net, u, v) and self.map().via_fits(net, u, v) and self.map().line_fits(net, on, x, y, u, v, min(max(self.width(net), 0.3), min(w, h), 1.0)):
                     best = (far, u, v)
                     break
         return best[1:] if best else None
@@ -520,7 +526,7 @@ class Pen:
     def faults(self):
         """What does not fit, with its place: (kind, text, x, y). Exact for tracks, vias and pads. KiCad has the last word."""
         self.ready()
-        out = [("overlap", t, None, None) for t in place.overlaps(self.b)]
+        out = [("overlap", t, None, None) for t in place.overlaps(self.b)] + [("gap", t, None, None) for t in islands.astray(self.b)]
         out += self.map().clashes()
         out += self.map().loose()
         out += self.opens()
@@ -755,7 +761,7 @@ class Map:
         flat = {n for n, _ in pen.flat}
         for net in pen.b.nets.values():
             idx = np.nonzero(self.pad_net == net.name)[0]
-            if len(idx) < 2 or net.name == "GND" and len(pen.b.layers) > 2 and not len(idx):
+            if len(idx) < 2 or net.kind == "ground" and len(pen.b.layers) > 2 and not len(idx):
                 continue
             T = [t for t in pen.tracks if t.net == net.name]
             V = [v for v in pen.vias if v.net == net.name]
@@ -785,11 +791,11 @@ class Map:
                         join(me, P0 + j)
                 for m in np.nonzero(self.to_pads(np.array([[v.x, v.y]]), idx)[0] < v.d / 2 - 0.01)[0]:
                     join(me, m)
-                if net.name == "GND" or net.name in flat and next((n for n, q in reversed(pen.flat) if _within(q, v.x, v.y)), None) == net.name:
+                if net.kind == "ground" or net.name in flat and next((n for n, q in reversed(pen.flat) if _within(q, v.x, v.y)), None) == net.name:
                     join(me, len(items))
             for k, i in enumerate(idx):
                 x, y, hole = self.pad[i][0], self.pad[i][1], self.pad[i][7]
-                if net.name == "GND" or hole and next((n for n, q in reversed(pen.flat) if _within(q, x, y)), None) == net.name:
+                if net.kind == "ground" or hole and next((n for n, q in reversed(pen.flat) if _within(q, x, y)), None) == net.name:
                     join(k, len(items))
             for q in pen.b.pours:
                 if q["net"] == net.name:
