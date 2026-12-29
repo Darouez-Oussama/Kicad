@@ -41,21 +41,23 @@ def entry(b, out, v, amps, edge="W", slide=(), connector="MKDS 1,5/2-5,08", bulk
         prot = f
     else:
         prot = j
-    fet = next((k for k in ("AO4407A", "AO4421") if catalogue.part(k)["vds"] >= 2 * v[1] and catalogue.part(k)["vds"] >= (0 if zener else top)), None)
-    if not fet:
+    fits = [k for k in ("AO4407A", "AO4421", "SQD50P06-15L_GE3") if (c := catalogue.part(k))["vds"] >= 2 * v[1] and c["vds"] >= (0 if zener else top)]
+    if not fits:
         raise DesignError(f"no transistor in the catalogue stands a source of {v[1]:g} V that is turned round")
+    fet = next((k for k in fits if amps ** 2 * catalogue.part(k)["rds"] * 1.5 <= catalogue.part(k).get("heat", 0.8)), fits[-1])
+    g_, s_, d_ = ("1", "3", "2") if "GDS" in catalogue.part(fet)["symbol"] else ("4", "1", "5")
     q = catalogue.part(fet)
     inner = _cutoff(b, out, fused, v, top, amps, prot, "2" if fuse else "1", zener, tvs) if zener else fused
-    m = add(b, "Q", fet, {"D": inner, "S": out, "G": gate}, near=at(prot, "2" if fuse else "1", 9, 2, mine="5"))
+    m = add(b, "Q", fet, {"D": inner, "S": out, "G": gate}, near=at(prot, "2" if fuse else "1", 9, 2, mine=d_))
     # The TVS stands behind the MOSFET. In front of it, a reversed source would drive it forward and blow the fuse that the MOSFET could have saved.
-    add(b, "D", t["mpn"], {"K": out, "A": "GND"}, near=at(m, "1", 7, 3, why="clamp close to the entry"))
+    add(b, "D", t["mpn"], {"K": out, "A": "GND"}, near=at(m, s_, 7, 3, why="clamp close to the entry"))
     b.calc("MOSFET voltage when a source is reversed onto charged capacitors", 2 * v[1], "V", None, q["vds"], "V_source + V_capacitors", q["about"])
-    R(b, "10k", gate, "GND", near=at(m, "4", 4, 3))
+    R(b, "10k", gate, "GND", near=at(m, g_, 4, 3))
     if top > 0.9 * q["vgs"]:
         add(b, "D", "BZT52C12", {"K": out, "A": gate}, near=at(m, "3", 4, 3), value="12V")
         b.note(f"Zener on the gate: the TVS lets {top:g} V through and the gate survives {q['vgs']:g} V.")
     hot = q["rds"] * 1.5
-    b.calc("Reverse-polarity MOSFET heat", amps ** 2 * hot, "W", None, 0.8, "I^2 * R_DS(on) * 1.5 (hot)", q["about"])
+    b.calc("Reverse-polarity MOSFET heat", amps ** 2 * hot, "W", None, q.get("heat", 0.8), "I^2 * R_DS(on) * 1.5 (hot)", q["about"])
     b.calc("Reverse-polarity MOSFET junction", calc.junction(b.ambient[1] + b.board_rise, amps ** 2 * hot, q["theta"]), "C", None, 125,
            "T_ambient + board rise + P * theta_JA", f"{fet}, 1 in^2 copper")
     m.watts = amps ** 2 * hot
@@ -67,7 +69,7 @@ def entry(b, out, v, amps, edge="W", slide=(), connector="MKDS 1,5/2-5,08", bulk
         if catalogue.part(bulk)["volts"] < top:
             bulk = "RVT1J101M1010"
         k = catalogue.part(bulk)
-        add(b, "C", bulk, {"1": out, "2": "GND"}, value=f"100u {k['volts']:g}V", near=at(m, "1", 14, 2, why="bulk at the entry"))
+        add(b, "C", bulk, {"1": out, "2": "GND"}, value=f"100u {k['volts']:g}V", near=at(m, s_, 14, 2, why="bulk at the entry"))
         b.calc("Bulk capacitor voltage", top, "V", None, k["volts"], "TVS clamp", k["about"])
     # The MOSFET stays on until the capacitors behind it are empty. A supply that is turned round before that drives up to 97 A through it and pulls this rail below ground.
     for value in ("4.7k", "4.7k") if bulk else ("22k",):
@@ -151,12 +153,12 @@ def buck(b, vin, out, amps, key="AP63205WU-7", inductor="FNR5040S4R7MT"):
 
 
 def wide(b, vin, out, volts, amps):
-    """Synchronous buck for 3.3 or 5 V out of anything up to 60 V: 24 V of a machine, a battery of four to twelve cells. LMR38010 at 1 MHz, up to 0.7 A."""
-    key, coil = "LMR38010SDDAR", "FNR5040S150MT"
+    """Synchronous buck for 3.3, 5 or 12 V out of anything up to 60 V: 24 V of a machine, a battery of four to twelve cells. LMR38010 at 1 MHz, up to 0.7 A."""
+    key, coil = "LMR38010SDDAR", "FNR5040S150MT" if volts < 8 else "FNR5040S330MT"
     k, ind = catalogue.part(key), catalogue.part(coil)
-    low = {3.3: "43.2k", 5.0: "24.9k"}.get(float(volts))
+    low = {3.3: "43.2k", 5.0: "24.9k", 12.0: "9.09k"}.get(float(volts))
     if not low:
-        raise DesignError(f"wide() makes 3.3 or 5 V, not {volts:g}. Its divider is two lines: copy the block into board.py")
+        raise DesignError(f"wide() makes 3.3, 5 or 12 V, not {volts:g}. Its divider is two lines: copy the block into board.py")
     b.group(f"{volts:g} V converter, {amps:g} A", "Power")
     work, tag = b.nets[vin].work or b.nets[vin].v, out.strip("+")
     sw, bst, fb, rt = f"SW_{tag}", f"BST_{tag}", f"FB_{tag}", f"RT_{tag}"
@@ -165,7 +167,7 @@ def wide(b, vin, out, volts, amps):
     b.net(bst, kind="switch", v=(0, b.nets[vin].v[1] + 5), edge_ns=5)
     b.net(fb, kind="analog", weight=1.5), b.net(rt, kind="analog")
     u = add(b, "U", key, {"VIN": vin, "EN": vin, "GND": "GND", "EP": "GND", "SW": sw, "BOOT": bst, "FB": fb, "RT/SYNC": rt}, nc={"PG": "nobody asks"}, gap=0.4)
-    l = add(b, "L", coil, {"1": sw, "2": out}, value="15u", near=at(u, "SW", 4, 8, why="short switch node"))
+    l = add(b, "L", coil, {"1": sw, "2": out}, value=f"{ind['henry'] * 1e6:g}u", near=at(u, "SW", 4, 8, why="short switch node"))
     high = b.nets[vin].v[1] > 40
     C(b, "4.7u", vin, near=at(u, "VIN", 3, 14, why="input loop"), size="1206")
     if high:                                                 # half of it is gone at this voltage
@@ -178,6 +180,7 @@ def wide(b, vin, out, volts, amps):
     b.nets[out].source, b.nets[sw].source = (l.ref, "2"), (u.ref, "SW")
     l.draws[sw] = amps
     r = calc.buck(work, volts, amps, 1e6, ind["henry"] * 0.8, sum(number("22u") * calc.x7r_left(volts, 25, "0805") for _ in outs) * 0.8)
+    b.calc(f"{key} lowest input", work[0], "V", volts * 1.2, None, "lowest source voltage", "duty at most 80 %, TI LMR38010 p. 14: 190 ns off in each microsecond")
     b.calc(f"{key} input, surge", b.nets[vin].v[1], "V", None, k["vin"][1], "TVS clamp", k["about"])
     b.calc(f"{key} output current", amps, "A", None, 0.7, "sum of loads", "lowest current limit 0.9 A, less half of the ripple", why="p. 5: the low side limits at 0.9 A at least")
     b.calc("Inductor ripple", r["ripple"], "A", None, 0.45, "Vo (1 - Vo/Vin) / (0.8 L f)", "20 to 45 % of 1 A is usual", rule=True)

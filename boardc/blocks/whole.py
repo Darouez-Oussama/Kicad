@@ -55,8 +55,11 @@ def stray_wire(b):
     for j in [p for p in b.parts.values() if p.mpn.startswith("MKDS") or "MKDS" in p.footprint]:
         out = {n for n in j.pins.values() if b.nets[n].kind not in ("power", "ground", "switch")}
         rows = []
+        inner = {n for n in b.nets if n not in out and n not in jumper and b.nets[n].kind == "signal" and (at := [p for p in b.parts.values() if n in p.pins.values()]) and len(at) > 2 and all(p.ref[0] == "R" for p in at)}
         for r in b.parts.values():
             ends = list(r.pins.values())
+            if inner & set(ends):                            # resistors that share the voltage: the block has worked that out, and the bench measures it
+                continue
             if r.ref[0] == "R" and any(e in out or jumper.get(e) in out for e in ends):
                 try:
                     rating = catalogue.part(r.mpn).get("watts")

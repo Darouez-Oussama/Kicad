@@ -194,7 +194,7 @@ def known(b, lock, checks):
     miss = sorted({f"{p.value} ({p.ref})" for p in b.parts.values() if p.assemble == "jlc" and not p.lcsc})
     unread = sorted({f"{p.lcsc} {p.value}" for p in b.parts.values() if p.assemble == "jlc" and p.lcsc and jlcpart.key(p) not in lock})
     wrong = sorted({f"{p.lcsc} {p.value}: {lock[jlcpart.key(p)]['note'] or 'pads do not fit'}" for p in b.parts.values() if p.lcsc and jlcpart.key(p) in lock and not lock[jlcpart.key(p)]["ok"] and p.assemble == "jlc"})
-    alien = sorted({f"{p.ref} {p.lcsc}: {why}" for p in b.parts.values() if p.lcsc and jlcpart.key(p) in lock for why in [jlcpart.same_part(p, lock[jlcpart.key(p)]["mpn"])] if why})
+    alien = sorted({f"{p.ref} {p.lcsc}: {why}" for p in b.parts.values() if p.lcsc and jlcpart.key(p) in lock for why in [jlcpart.same_part(p, lock[jlcpart.key(p)]["mpn"], lock[jlcpart.key(p)].get("says"))] if why})
     c = Check
     checks.append(c("Parts", "Each order code is the part it should be", "fail" if alien else "pass", "; ".join(alien[:10]) or "maker's name or coded value read from every record"))
     checks.append(c("Parts", "Every machine-placed part has an order code", "fail" if miss else "pass", "; ".join(miss[:12]) + ". `boardc stock` finds resistors and capacitors, `boardc learn` everything else" if miss else "yes"))

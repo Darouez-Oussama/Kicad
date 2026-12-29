@@ -16,6 +16,7 @@
 #   pins     { in = "VIN", out = "SW" } of a regulator whose pins have other names than those of this library
 #   fb       { pin = "FB", volts = 1.0 } the reference of an adjustable regulator. The bench works out the voltage from the two resistors, so a wrong one shows
 #   outputs  of a bridge: drop and ohm of a transistor that is on, survives: amps for so many seconds, protected: it ends a short by itself, diodes: volts of its body diodes at 1 A
+#   driver   a gate driver: channels = [{ in = 2, out = 7, ref = 6, boot = true }], supply, on: volts that surely switch an input. low = true: an inverted input. interlock = "p. 5": why both are never on
 #   draft    true: a machine read it out of the PDF (boardc learn) and nobody has compared it yet. The circuit is not finished with it
 #   vth, vf, rds, leak   always the end of the range that is guaranteed, never the typical value. vth: the highest, because the transistor has to switch on
 #   asks     demands. Each has a check that the tool can do, or needs an answer in the block: b.answer("part", "id", "how it is met")
@@ -53,6 +54,16 @@ asks = [
     { id = "boot", text = "100 nF from BST to SW, p. 2 and 14", between = { pins = ["BST", "SW"], min = "100n" } },
     { id = "output", text = "at least 22 uF at the output, p. 14", cap = { pin = "FB", min = "22u" } },
 ]
+
+["SQD50P06-15L_GE3"]
+doc = "Vishay SQD50P06-15L, p. 1 and 2"
+model = "pmos"
+vds = 60.0
+vgs = 20.0
+vth = -2.5
+rds = 0.026                                 # hot, 125 C
+watts = 1.5
+computed = { watts = "75 K above the board through 50 K/W" }
 
 [LMR38010SDDAR]
 doc = "TI LMR38010, p. 3, 4, 5, 11, 15, 19 and 21"
@@ -206,6 +217,14 @@ model = "tvs2"
 vbr = [26.2, 26.2]
 slope = 2.2                             # ohm: 44 V at 8 A
 watts = 0.225
+
+[PESD2CANFD36LT-QR]
+doc = "Nexperia PESD2CANFD36LT-Q, p. 2 and 4"
+model = "tvs2"
+vbr = [37.0, 37.0]
+slope = 0.8
+watts = 0.225
+computed = { watts = "the sheet gives none: as the NUP2105L in the same case" }
 
 [PSM712-LF-T7]
 doc = "ProTek PSM712, p. 2"

@@ -53,8 +53,11 @@ class Model(unittest.TestCase):
     def test_capacitor_rating(self):
         b = small()
         b.rail("V", (9, 60), 0.1)
+        p = C(b, "22u", "V")                                 # not the one at hand, which stands 25 V: a better one, that has no order code yet and so stops the build
+        self.assertEqual((p.value, p.volts, p.lcsc), ("22u 100V", 100.0, ""))
+        b.rail("HOT", (9, 3000), 0.1)
         with self.assertRaises(DesignError):
-            C(b, "22u", "V")
+            C(b, "22u", "HOT")
 
 
 class Blocks(unittest.TestCase):

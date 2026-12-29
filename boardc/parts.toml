@@ -84,6 +84,19 @@ vgs = 20.0
 rds = 0.040
 theta = 75.0
 
+["SQD50P06-15L_GE3"]
+symbol = "Transistor_FET:Q_PMOS_GDS"
+footprint = "Package_TO_SOT_SMD:TO-252-2"
+lcsc = "C3281500"
+maker = "Vishay"
+seen = "jlc"
+about = "P-channel MOSFET 60 V 50 A, 15.5 mohm at -10 V, DPAK"
+vds = 60.0
+vgs = 20.0
+rds = 0.0155
+theta = 50.0
+heat = 1.4             # W: 70 K above the board on one square inch of copper
+
 [LMR38010SDDAR]
 symbol = "boardc:LMR38010SDDA"
 lcsc = "C5219310"
@@ -93,6 +106,17 @@ about = "Synchronous step-down converter 4.2-80 V, 1 A, 200 kHz to 2.2 MHz"
 vin = [4.2, 80.0]
 amps = 1.0
 theta = 42.9
+
+[FNR5040S330MT]
+symbol = "Device:L"
+footprint = "Inductor_SMD:L_Changjiang_FNR5040S"
+lcsc = "C167973"
+maker = "cjiang"
+seen = "jlc"
+about = "33 uH shielded inductor, 5 x 5 x 4 mm"
+henry = 33e-6
+isat = 1.35            # the lower of the two ratings in the listing (1.35 A and 1.45 A)
+dcr = 0.244
 
 [FNR5040S150MT]
 symbol = "Device:L"
@@ -280,6 +304,8 @@ ripple = 2.3
 "1" = "C3099"
 "2" = "C99547"
 "5" = "C48467"
+"7" = "C99548"
+"10" = "C44479"
 
 ["LED red 0603"]
 symbol = "Device:LED"
@@ -469,6 +495,16 @@ seen = "jlc"
 about = "TVS for the two lines of a CAN bus, 24 V standoff, 44 V at 8 A, 30 pF"
 hold = 24.0
 lets = 44.0
+
+[PESD2CANFD36LT-QR]
+symbol = "Power_Protection:NUP2105L"     # same pinout: 1 and 2 lines, 3 common
+footprint = "Package_TO_SOT_SMD:SOT-23"
+lcsc = "C7327370"
+maker = "Nexperia"
+seen = "jlc"
+about = "TVS for the two lines of a CAN bus, 36 V standoff, 47 V at 16 A for 100 ns, 9 pF"
+hold = 36.0
+lets = 50.0                              # 47 V of breakdown at most and 3.2 A through 0.8 ohm
 
 [SN65HVD233DR]
 symbol = "Interface_CAN_LIN:SN65HVD233"

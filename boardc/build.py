@@ -118,7 +118,7 @@ def prove(b, candidates, log, again=None, most=4, laps=3):
     """A placement is accepted when it routes completely and the finished copper keeps every limit. Otherwise the next one is tried.
 
     again(lap) searches for new candidates when all of these fail. Leaves the best one on the board and returns its faults."""
-    best, always, tried = None, None, 0
+    best, always, tried, routed = None, None, 0, 0
     for lap in range(laps):
         if again and len(candidates) > 1:
             candidates = _cool(b, candidates, log)
@@ -126,7 +126,7 @@ def prove(b, candidates, log, again=None, most=4, laps=3):
         for sol in sorted(candidates, key=lambda s: far[id(s)] > 0)[:most]:           # stable: the cheapest first among equals
             place.apply(b, sol)
             left = do_route(b, log, extra=60 if again is None or len(candidates) == 1 else 14)
-            lost = [f"no way for {n}" for n in b.routing["lost"]]
+            lost = [f"no way for {n}" for n in b.routing.get("lost", [])]
             faults, warns = (lost or [f"{left} connections open"], []) if left else _faults(b, log)
             score = (left, 0 if left else len(faults), len(warns), len(b.routing["vias"]))
             if best is None or score < best[0]:
@@ -134,13 +134,15 @@ def prove(b, candidates, log, again=None, most=4, laps=3):
             if not faults and not warns:
                 break
             tried += 1
-            always = set(faults) if always is None else always & set(faults)
+            if not left:                                     # open connections do come from the placement, and say nothing about the rest
+                routed += 1
+                always = set(faults) if always is None else always & set(faults)
             log(("  not accepted: " if faults else "  good, and another one may be better: ") + "; ".join((faults or warns)[:4]) + (f" and {len(faults) - 4} more" if len(faults) > 4 else ""))
-            if tried >= 3 and always:
+            if routed >= 2 and always:
                 break
         if not best[3] or again is None or lap == laps - 1:
             break
-        if tried >= 3 and always:                            # word for word the same each time, so it does not come from the placement
+        if routed >= 2 and always:                            # word for word the same each time, so it does not come from the placement
             log(f"  the same on every placement, so none will cure it: {'; '.join(sorted(always)[:3])}. Look at board.py")
             break
         log("  searching new placements")
@@ -217,6 +219,19 @@ def _own_symbols(b, out):
     if found:
         rows = "".join(f'  (lib (name "{lib}")(type "KiCad")(uri "${{KIPRJMOD}}/{path.name}")(options "")(descr ""))\n' for lib, path in sorted(found.items()))
         (out / "sym-lib-table").write_text(f"(sym_lib_table\n  (version 7)\n{rows})\n", encoding="utf-8")
+    drawn = {}                                               # and the same for footprints
+    for name in {p.footprint for p in b.parts.values() if p.footprint}:
+        lib, _, fp = name.partition(":")
+        path = next((q for root in (*library_paths(), OWN) if (q := Path(root) / f"{lib}.pretty" / f"{fp}.kicad_mod").exists()), None)
+        if path:
+            drawn[lib] = [*drawn.get(lib, []), path]
+    for lib, paths in drawn.items():
+        (out / f"{lib}.pretty").mkdir(exist_ok=True)
+        for path in paths:
+            (out / f"{lib}.pretty" / path.name).write_bytes(path.read_bytes())
+    if drawn:
+        rows = "".join(f'  (lib (name "{lib}")(type "KiCad")(uri "${{KIPRJMOD}}/{lib}.pretty")(options "")(descr ""))\n' for lib in sorted(drawn))
+        (out / "fp-lib-table").write_text(f"(fp_lib_table\n  (version 7)\n{rows})\n", encoding="utf-8")
 
 
 def write(b, log):

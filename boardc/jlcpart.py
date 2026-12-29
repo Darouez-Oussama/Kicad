@@ -97,7 +97,7 @@ def measure(rec, footprint, pins, polar, spare=()):
         E[n].append((x, y))
     E = {n: mid(v) for n, v in E.items() if n}
     note = ""
-    merged = _merged(set(K), set(E), pins, names)
+    merged = _merged(set(K), set(E), pins, names) or _covered(fp, theirs, K, E, pins, names)
     if merged:                                           # power packages: one drain pad here, four and a cooling pad there
         return dict(**facts, footprint=footprint, **_onto(fp, theirs, K, E, merged), pads=len(E), names_differ=[])
     if polar and len(K) == 2 and len(E) == 2:           # pad 1 of KiCad is the cathode of a diode and the plus of a capacitor
@@ -174,6 +174,22 @@ def _merged(ours, theirs, pins, names):
     return {**to, **{k: k for k in set(to.values())}} if len(ours - set(to.values())) >= 3 else {}
 
 
+def _covered(fp, theirs, K, E, pins, names):
+    """The same, told by where they lie: every pad that only they number stands on one large pad of ours. Power packages have one drain here, and five there."""
+    extra, one = set(E) - set(K), [n for n in K if n in E]
+    if not extra or not set(K) < set(E) or len(one) < 3:
+        return {}
+    big = max((q for q in fp.pads if q.number and q.kind != "np_thru_hole"), key=lambda q: q.w * q.h).number
+    single = [n for n in one if n != big]
+    if len(single) < 3:
+        return {}
+    says = {clean(names.get(n, "")) for n in extra} - {"", *extra, clean(pins.get(big, "")), "EP", "PAD", "NC"}
+    if says & {clean(v) for v in pins.values()}:             # they call one of these pads by the name of another pin: another part in the same case
+        return {}
+    to = {**{n: big for n in extra}, big: big}
+    return to if _onto(fp, theirs, K, E, to)["ok"] else {}
+
+
 def _onto(fp, theirs, K, E, merged):
     """Fit the pads that are single on both sides, then every merged one has to land on its big pad."""
     one = [n for n in K if n not in merged]
@@ -203,20 +219,33 @@ def _extra():
     return library_paths()
 
 
-def same_part(p, mpn):
+def same_part(p, mpn, says=None):
     """Is the part behind the order code the part we mean? Returns a complaint, or ''.
 
-    Chips: the maker's name must agree. Resistors and capacitors: the value is read out of the maker's code."""
+    Chips: the maker's name must agree. Resistors and capacitors: the value is read out of the maker's code, or where that tells nothing it is `says`, from the listing."""
     squash = lambda t: re.sub(r"[^A-Z0-9]", "", t.upper())
     if p.symbol in ("Device:R", "Device:C") and "/" not in p.mpn and " " in p.mpn:
         want = _number(p.value)
         got = _coded(mpn, p.symbol[-1])
+        got = says if got is None else got
         if got is None:
             return f"cannot read a value from {mpn!r}"
         return "" if abs(got - want) <= 0.011 * max(want, 1e-15) else f"{mpn} is {got:.3g}, not {p.value}"
     a, b = squash(p.mpn), squash(mpn)
     n = min(len(a), len(b))
     return "" if n >= 4 and a[:n] == b[:n] else f"the code belongs to {mpn}, not to {p.mpn}"
+
+
+def _listed(code):
+    """What JLCPCB's catalogue says about the value of a resistor or capacitor. None when it cannot be asked."""
+    from . import learn
+    try:
+        row = next((r for r in learn.search(code, 5)[1] if r["componentCode"] == code), {})
+    except (OSError, ValueError, KeyError):
+        return None
+    text = next((str(a["attribute_value_name"]) for a in row.get("attributes") or [] if a["attribute_name_en"] in ("Resistance", "Capacitance")), "")
+    m = re.match(r"([\d.]+)\s*([pnuµμmkM]?)(?:Ω|F|ohm)", text)
+    return _number(m[1] + m[2].replace("µ", "u").replace("μ", "u")) if m else None
 
 
 def _number(text):
@@ -227,10 +256,11 @@ def _number(text):
 def _coded(mpn, kind):
     """Value hidden in a passive's order name: 0603WAF1002T5E -> 10000, CL21A106KAYNNNE -> 10e-6."""
     if kind == "R":
-        m = re.search(r"W[A-Z\d]F(\d{3})([\dJKL])T[5C]E", mpn)           # 0402WGF, 0603WAF, 0805W8F, 1206W4F
+        m = re.search(r"W[A-Z\d]F(\d{3})([\dJKL])T[45C]E", mpn)          # 0402WGF, 0603WAF, 0805W8F, 1206W4F, 25121WF
         if m:
             return int(m[1]) * {"J": 0.1, "K": 0.01, "L": 0.001}.get(m[2]) if m[2] in "JKL" else int(m[1]) * 10.0 ** int(m[2])
-        return None
+        m = re.search(r"(?<!\d)(\d{0,3})R(\d{2,3})(?=\D|$)", mpn)          # shunts: R010, 0R01
+        return float(f"0.{m[2]}") if m and not int(m[1] or 0) else None          # 2R010 may be 2 W and 10 mohm: the catalogue knows
     m = re.search(r"(?:^CL\d{2}[A-Z]|X7R|X5R|X7R\d?B{1,2}|NPO|COG)\D{0,3}?(\d{3})(?=[A-Z]|$)", mpn) or re.search(r"^\d{4}[A-Z]{1,2}(\d{3})[A-Z]\d{3}", mpn) or re.search(r"[A-Z](\d{3})$", mpn) or re.search(r"[A-Z\d](\d{3})[JKM][A-Z\d]*$", mpn)
     return int(m[1][:2]) * 10.0 ** int(m[1][2]) * 1e-12 if m else None
 
@@ -273,6 +303,8 @@ def survey(board, log=print, shared=False):
             log(f"  {p.lcsc} ({p.value}): record not understood, {type(e).__name__} {e}")
             continue
         m["on"] = time.strftime("%Y-%m-%d")
+        if p.symbol in ("Device:R", "Device:C") and _coded(m["mpn"], p.symbol[-1]) is None:
+            m["says"] = _listed(p.lcsc)
         mine[key(p)] = known[key(p)] = m
         log(f"  {p.lcsc} {m['mpn']}: {'ok' if m['ok'] else 'CHECK'}, turn {m['rot']}, worst pad {m['worst']} mm {m['note']}" + (f", names differ {m['names_differ'][:4]}" if m["names_differ"] else ""))
     if mine:

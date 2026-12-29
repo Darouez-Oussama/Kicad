@@ -85,8 +85,14 @@ def _digits(ohm):
 def chip(kind, size, value, volts=0.0):
     """(order code, rated volts, name) of an ordinary resistor or ceramic capacitor, the one with the fullest shelf. "" where there is none."""
     x = bench.number(value)
-    if kind == "R":
-        name = {"0402": "0402WGF{}TCE", "0603": "0603WAF{}T5E", "0805": "0805W8F{}T5E", "1206": "1206W4F{}T5E"}[size].format(_digits(x) if x else "0000")
+    if kind == "R" and 0 < x < 0.5:                          # a shunt: every maker has his own names, so by its attributes
+        rows, watts = [], {"0805": 0.125, "1206": 0.25, "2010": 0.5, "2512": 1.0}.get(size, 0)
+        for r in search(f"{size} {x * 1000:g}mΩ {'2W' if size == '2512' else ''}".strip(), 40)[1]:
+            said = {a["attribute_name_en"]: str(a["attribute_value_name"]) for a in r.get("attributes") or []}
+            if said.get("Resistance") == f"{x * 1000:g}mΩ" and r.get("componentSpecificationEn") == size and "Sense" in said.get("Type", "") and "±1%" in said.get("Tolerance", ""):
+                rows.append(r)
+    elif kind == "R":
+        name = {"0402": "0402WGF{}TCE", "0603": "0603WAF{}T5E", "0805": "0805W8F{}T5E", "1206": "1206W4F{}T5E", "1210": "1210W2F{}T5E", "2010": "2010W2F{}T4E", "2512": "25121WF{}T4E"}[size].format(_digits(x) if x else "0000")
         rows = [r for r in search(name, 5)[1] if r["componentModelEn"].upper() == name.upper()]
     else:
         text = next(f"{x / m:.4g}{u}F" for u, m in (("u", 1e-6), ("n", 1e-9), ("p", 1e-12)) if x >= m * 0.999)
@@ -109,8 +115,13 @@ def stock(b):
     path, out = b.folder / "stock.toml", []
     have = tomllib.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     for p in b.parts.values():
-        size = re.search(r"_(0402|0603|0805|1206)_", p.footprint)
-        if not re.match(r"[RC]\d", p.ref) or p.lcsc or p.assemble != "jlc" or not size or p.value in have.get(p.ref[0] + size[1], {}):
+        size = re.search(r"_(0402|0603|0805|1206|1210|1812|2010|2512)_", p.footprint)
+        if not re.match(r"[RC]\d", p.ref) or p.lcsc or p.assemble != "jlc":
+            continue
+        if not size:
+            out.append(f"{p.ref} ({p.value}): not a chip of a usual size. Look for it with `boardc find`, and learn it")
+            continue
+        if p.value in have.get(p.ref[0] + size[1], {}):
             continue
         need = 1.25 * max((max(map(abs, b.nets[n].v)) for n in p.pins.values()), default=0) if p.ref[0] == "C" else 0.0
         if " " in p.value and p.ref[0] == "C":
@@ -283,7 +294,7 @@ def pins_in(label, names):
     out = []
     for p in names:
         q = _plain(p)
-        if len(q) > 1 and q not in GROUND and any(_same(p, w) and w == w.upper() or re.fullmatch(r"[A-Z_]+x", w) and re.fullmatch(re.escape(w[:-1]) + r"\d", q) for w in words):
+        if len(q) > 1 and q not in GROUND and any(_same(p, w) and w == w.upper() or re.fullmatch(r"[A-Z_]+x", w) and re.fullmatch(re.escape(w[:-1]) + r"[\dA-H]", q) for w in words):
             out.append(p)
     return out
 
@@ -315,10 +326,10 @@ def recipes(path, most=8):
 
 # --- the draft ---------------------------------------------------------------------------------------------------------------------------
 
-def guess_model(sym, shelf=""):
+def guess_model(sym, shelf="", said=""):
     lib = sym.partition(":")[0]
     kind = next((m for pat, m in MODELS if re.search(pat, lib)), None) or next((m for pat, m in SHELVES if re.search(pat, shelf)), "load")
-    if kind == "nmos" and re.search(r"(?i)p-?(channel|mos)", library.symbol(sym, library_paths()).props.get("Description", "") + library.symbol(sym, library_paths()).props.get("ki_keywords", "")):
+    if kind == "nmos" and re.search(r"(?i)p-?(channel|mos)", said + library.symbol(sym, library_paths()).props.get("Description", "") + library.symbol(sym, library_paths()).props.get("ki_keywords", "")):
         kind = "pmos"
     return kind
 
@@ -336,7 +347,7 @@ def limits(table, section, names, supply=""):
         if where != section:
             continue
         # a transient is no limit for a steady state, and "BOOT to SW" is not a voltage to ground
-        odd = re.search(r"(?i)transient|\bns\b|pulse|peak|surge", label) or (m := re.search(r"\bto\s+([A-Z][A-Z0-9]+)", label)) and not re.search(r"GND|VSS|EP$|PAD", m[1])
+        odd = re.search(r"(?i)transient|\d-?\s?ns\b|pulse|peak|surge|respect to", label) or (m := re.search(r"\bto\s+([A-Z][A-Z0-9]+)", label)) and not re.search(r"GND|VSS|EP$|PAD", m[1])
         odd = odd or re.search(r"(?i)current|dissipation|temperature|\bESD\b|human body|charged|latch", label)
         volts = unit == "V" or not unit and least             # the V often stands once, for several rows
         hit = [] if odd or not volts else pins_in(label, names)
@@ -356,7 +367,7 @@ def draft(name, row, sym, path):
     """(text for parts.toml, text for cards.toml, remarks for the designer)"""
     s = library.symbol(sym, library_paths())
     names, remarks = list(dict.fromkeys(q.name for q in s.pins if q.name and q.name != "~")), []
-    kind, foot = guess_model(sym, (row or {}).get("componentTypeEn") or ""), s.props.get("Footprint", "")
+    kind, foot = guess_model(sym, (row or {}).get("componentTypeEn") or "", facts(row) if row else ""), s.props.get("Footprint", "")
     feeds = [q.name for q in s.pins if library.feeds(q)]
     supply = next((n for n in feeds if re.fullmatch(r"VDD|VCC|VIN|VM|VS|V\+|3V3|IOVDD", n)), feeds[0] if feeds else "")
     code, maker = (row or {}).get("componentCode", ""), (row or {}).get("componentBrandEn", "")
@@ -423,6 +434,8 @@ def convert(code, folder):
             kicad.run(what, "upgrade", "--force", at)
         except kicad.GateError:
             pass
+    text = (lib / "own.kicad_sym").read_text(encoding="utf-8")          # their drawings state no pin types, and KiCad then complains about every wire. The card says what a pin is
+    (lib / "own.kicad_sym").write_text(re.sub(r"\(pin unspecified\b", "(pin passive", text), encoding="utf-8")
     add_library(lib)
     _names.cache_clear()
     library._packed.cache_clear()
@@ -463,6 +476,8 @@ def learn(name, folder=None):
             break
     if path:
         text = paged(path)
+        if sum(map(len, text)) >= 800 and len(re.findall(r"(?i)voltage|current|temperature|电压|电流", " ".join(text[:4]))) < 3:
+            out.append(f"  its text is scrambled, so nothing below comes from it. Look at the pages as pictures: pdftoppm -r 90 -png -f 1 -l 3 {path} page")
         out.append(f"datasheet {path}, {len(text) - 1} pages" + ("" if speaks_of(text, name) else f". **It does not speak of {base(name)}**: a relative's sheet. Get the right one, put it at that place, and call this again"))
         if sum(map(len, text)) < 800:
             out.append("  it is a scan, so nothing could be read from it")

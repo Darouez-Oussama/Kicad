@@ -137,19 +137,32 @@ def ethernet(b, mcu, vdd, edge="S", slide=(), sheet="Ethernet"):
 
 def _bus_guard(b, j, a, z, key, chip):
     """Both bus lines clamped at the terminal. The clamp must stand the supply beside it, and the transceiver must stand what the clamp lets through."""
+    top = _highest(b)
+    if top > catalogue.part(key)["hold"]:                    # a 24 V supply is charged with 28 V, and its wire lies beside the bus
+        key = "PESD2CANFD36LT-QR"
     k = catalogue.part(key)
-    add(b, "D", key, {"1": a, "2": z, "3": "GND"}, near=[at(j, "1", 9, 4, why="surge protection at the terminal"), at(j, "2", 9, 4, mine="2")], value=key.split("-")[0].removesuffix("LT1G"))
+    add(b, "D", key, {"1": a, "2": z, "3": "GND"}, near=[at(j, "1", 9, 4, why="surge protection at the terminal"), at(j, "2", 9, 4, mine="2")], value=key.split("-")[0].removesuffix("LT1G").removesuffix("LT"))
     b.note(f"The TVS takes ESD and surges on the cable. A steady voltage above {k['hold']:g} V on a bus wire burns it.")
     b.calc("Surge that the TVS lets through to the bus pins", k["lets"], "V", None, chip["bus"], "clamping voltage at the rated surge", chip["about"], why="so no resistors are needed between them, which would cost bus level")
-    top = max([n.work[1] for n in b.nets.values() if n.work] + [12.0])
     b.calc("Steady voltage that a bus wire may touch, termination off", min(k["hold"], chip["bus"]), "V", top, None, "the smaller of TVS standoff and transceiver rating", f"at least the {top:g} V that lies on the next terminal or in a vehicle")
+
+
+def _highest(b):
+    return max([n.work[1] for n in b.nets.values() if n.work] + [12.0])
 
 
 def _terminator(b, j, a, z, name):
     """120 ohm that a jumper cap puts across the bus."""
-    mid = f"{name}_TERM"
+    mid, key, top = f"{name}_TERM", "RC2512FK-7W120RL", _highest(b)          # large, because a wire in the wrong clamp puts the supply across it
     b.net(mid, v=b.nets[a].v, weight=0.6)
-    add(b, "R", "RC2512FK-7W120RL", {"1": a, "2": mid}, value="120", near=at(j, "1", 14, 2))          # large, because a wire in the wrong clamp puts the supply across it
+    if top ** 2 / 120 <= 0.9 * catalogue.part(key)["watts"]:
+        add(b, "R", key, {"1": a, "2": mid}, value="120", near=at(j, "1", 14, 2))
+    else:                                                    # four in a square are 120 ohm again, and each gets a quarter of the heat
+        b.net(f"{name}_MID", v=b.nets[a].v, weight=0.6)
+        first = add(b, "R", key, {"1": a, "2": f"{name}_MID"}, value="120", near=at(j, "1", 14, 2))
+        for pair in ((a, f"{name}_MID"), (f"{name}_MID", mid), (f"{name}_MID", mid)):
+            add(b, "R", key, dict(zip("12", pair)), value="120", near=at(first, "2", 10, 1, mine="2" if pair[0] == a else "1"))
+        b.calc(f"{name} termination with the supply across it", top ** 2 / 120 / 4, "W", None, 0.9 * catalogue.part(key)["watts"], f"({top:g} V)^2 / 120 / 4", "four resistors of 2 W")
     jp = add(b, "JP", "PZ254V-11-02P", {"1": mid, "2": z}, value="120R", near=at(j, "2", 16, 1, mine="2"))
     jp.note = "Needs a 2.54 mm jumper cap, fitted only on the two boards at the ends of the bus"
 

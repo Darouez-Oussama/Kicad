@@ -181,7 +181,9 @@ class Circuit:
     def nominal(self, q):
         """The voltage that a load is made for: the highest of the supply it hangs on."""
         z = self.b.nets[q["plus"]]
-        if z.kind != "power":                                # behind a bridge: what feeds the bridge
+        if leg := self.leg(self.behind.get(q["plus"], q["plus"])):
+            z = self.b.nets[leg[2]]
+        elif z.kind != "power":                                # behind a bridge: what feeds the bridge
             z = self.b.nets[self.net(h.ref, "IN")] if (h := self.highside(q["plus"])) else next((self.b.nets[self.net(r, k["supply"])] for r, k in self.card.items() if k and k["model"] == "bridge" and self.behind.get(q["plus"], q["plus"]) in {n for _, n in self.names[r]}), z)
         return (z.work or z.v)[1]
 
@@ -231,6 +233,36 @@ class Circuit:
                 if pin and p.pins.get(str(pin)) and p.pins.get(str(com)):
                     out.append(f"Bc{p.ref}{i}{j} {n[p.pins[str(com)]]} {n[p.pins[str(pin)]]} I=(V({n[p.pins[str(com)]]})-V({n[p.pins[str(pin)]]}))*(1e-9+(1+{way}*V(k{p.ref}))/2*10)")
         return out
+
+    def told(self, p, case):
+        """Whether this transistor has to conduct for the load to do its work."""
+        wires, d, s = dict(case.wires), self.net(p.ref, "D"), self.net(p.ref, "S")
+        for net, i in ((s, 0), (d, 1)):
+            if (leg := self.leg(net)) and (i or d == leg[2]):
+                return wires.get(leg[i], 0) > 1
+        return d == next(z["minus"] for z, _ in self.loads if z["at"] == case.works)
+
+    @functools.cache
+    def leg(self, net):
+        """(net that switches this output to the supply, net that switches it to ground, the supply) of a half bridge of two transistors and a gate driver. None if it is no such thing."""
+        b, found = self.b, {}
+        chip = {n for ref, k in self.card.items() if k and k["model"] == "mcu" for _, n in self.names[ref] if b.nets[n].kind not in ("power", "ground")} | {n for c in b.choices for n in c.nets}
+        through = lambda n: {n} | {m for r in b.parts.values() if re.match(r"R\d", r.ref) and n in r.pins.values() for m in r.pins.values() if b.nets[m].kind not in ("power", "ground")}
+        for p in b.parts.values():
+            if (self.card[p.ref] or {}).get("model") != "nmos":
+                continue
+            d, s, g = (self.net(p.ref, q) for q in "DSG")
+            way = "high" if s == net and b.nets[d].kind == "power" else "low" if d == net else None
+            for r, k in self.card.items() if way else ():
+                if k and k["model"] == "driver":
+                    for ch in k["channels"]:
+                        if b.parts[r].pins.get(str(ch["out"])) in through(g):
+                            into = through(b.parts[r].pins.get(str(ch["in"])))
+                            found[way] = next(iter(sorted(into & chip)), None)
+                            found.setdefault("ref", r)
+            if way == "high":
+                found["rail"] = d
+        return (found["high"], found["low"], found["rail"], found["ref"]) if found.get("high") and found.get("low") else None
 
     def two(self, p):
         return self.node[p.pins["1"]], self.node[p.pins["2"]]
@@ -392,6 +424,13 @@ class Circuit:
                     g, o = n[p.pins[str(gate)]], n[p.pins[str(o_)]]
                     out += [f"R{r}i{i} {g} 0 {number(c.get('input', '100k')):g}", f"B{r}s{i} {o} 0 I=(1+tanh(20*(V({g})-{c['on'] - 0.3:g})))/2*V({o})/{c['ohm']:g}"]
                     out += self._diode(f"{r}c{i}", o, com, (0.6, 0.01, 1.2, 0.3)) if com else []
+        if m == "driver":                                   # a gate driver: each output stands on its own reference, and lifts the gate from there
+            for i, ch in enumerate(c["channels"]):
+                g, o, ref = (n[p.pins[str(ch[q])]] if str(ch[q]) in p.pins else None for q in ("in", "out", "ref"))
+                if g and o and ref:
+                    up = f"(1+tanh(20*(V({g})-{c['on'] - 0.2:g})))/2"
+                    vcc = n[self.net(r, c["supply"])]
+                    out += [f"R{r}g{i} {g} 0 {number(c.get('input', '100k')):g}", f"B{r}d{i} g{r}{i} {ref} V={'(1-' + up + ')' if ch.get('low') else up}*max(0,V({vcc})-{0.7 if ch.get('boot') else 0:g})", f"Ro{r}d{i} g{r}{i} {o} 5"]
         if m == "highside":                                 # a resistance until the current reaches its limit. Its lowest limit has to be enough to work, its highest is what an accident gets
             x = {q.name: n[p.pins[q.number]] for q in p.sym.pins if q.number in p.pins}
             top = self.limit(p) * (1 + (-1 if case.works or case.jam else 1) * spread(c, self.limit(p)))
@@ -695,6 +734,12 @@ def cases(b, c):
                 out.append(Case(f"the plus wire of {q['at']} touches ground, or its two wires each other, while it is on", "accident", all_hi, wires=((drive, up),), ties=((q["plus"], "GND"),), touch=q["at"], group=group))
             if q.get("coil"):
                 out.append(Case(f"{q['at']} has just been switched off", "accident", all_hi, wires=((drive, 0.0),), kick=q["at"], group=group))
+        elif how == "bridge" and (one := c.leg(c.behind.get(q["plus"], q["plus"]))) and (two := c.leg(c.behind.get(q["minus"], q["minus"]))):
+            up = 0.97 * min((b.nets[c.net(r, k["supply"])].v[0] for r, k in c.card.items() if k and k["model"] == "mcu"), default=3.2)
+            still = [(g, 0.0) for ref, k in c.card.items() if k and k["model"] == "driver" for ch in k["channels"] if (g := b.parts[ref].pins.get(str(ch["in"])))]
+            for way, (x, y) in (("forward", (one, two)), ("backward", (two, one))):
+                on = {x[0], y[1]}
+                out.append(Case(f"{q['at']} runs {way}, {say(low)}", "normal", low, works=q["at"], wires=tuple({**dict(still), **{g: up for g in on}}.items()), group=group))
         elif how == "bridge":
             for way, (x, y) in (("forward", ("high", "low")), ("backward", ("low", "high"))):
                 out.append(Case(f"{q['at']} runs {way}, {say(low)}", "normal", low, works=q["at"], drive={c.behind.get(q["plus"], q["plus"]): x, c.behind.get(q["minus"], q["minus"]): y}, group=group))
@@ -814,7 +859,7 @@ def judge(b, c, case, v):
             q = {x.name: v[p.pins[x.number]] for x in p.sym.pins if x.number in p.pins}
             add(f"{p.ref} ({p.value}) gate", q["G"] - q["S"], k["vgs"], "V", abs(q["G"] - q["S"]) <= k["vgs"])
             add(f"{p.ref} ({p.value}) drain to source", q["D"] - q["S"], k["vds"], "V", abs(q["D"] - q["S"]) <= k["vds"])
-            if case.works and "on" in k and c.net(p.ref, "D") == next(z["minus"] for z, _ in c.loads if z["at"] == case.works):
+            if case.works and "on" in k and c.told(p, case):
                 add(f"{p.ref} ({p.value}) gate, to be surely on", q["G"] - q["S"], k["on"], "V", q["G"] - q["S"] >= k["on"], 0)
             w = abs(q["D"] - q["S"]) * c.current(p, v)
             add(f"{p.ref} ({p.value}) heat", w, k["watts"], "W", w <= k["watts"])
@@ -1094,6 +1139,14 @@ def principles(b, c):
                     ok = net not in raw or net in b.bare
                     out.append(Demand(p.ref, "every board", "limited", f"a short to ground at {p.value} {p.labels.get(pin, pin)} is limited", ok, b.bare.get(net) or (f"a regulator makes {net} and limits it" if ok else
                                       f"{net} comes straight from the source. Use a switch that limits the current, or b.stands({net!r}, why)")))
+    legs = {net: leg for net in b.nets if b.nets[net].kind == "switch" and (leg := c.leg(net))}
+    for net, (_, _, _, ref) in legs.items():
+        k = c.card[ref]
+        out.append(Demand(ref, b.parts[ref].mpn, "together", f"the two transistors at {net} are never on at the same time", bool(k.get("interlock")), k.get("interlock") or
+                          "this driver does what it is told: its inputs need dead time in hardware, on complementary outputs of one timer. Say so with b.answer(), or take a driver with an interlock"))
+        ends = {g["net"] for g in b.guards}
+        out.append(Demand(ref, b.parts[ref].mpn, "short", f"a short at {net} ends before the transistors do", bool(ends), f"{', '.join(sorted(ends))} switches off in time" if ends else
+                          "nothing looks at the current. A comparator on the shunt that acts on the timer's break input, as b.guard(net, volts, seconds)"))
     words = lambda t: {w for w in re.split(r"[^A-Z0-9]+", t.upper()) if len(w) > 2}
     for q, how in c.loads:                                   # firmware goes by the names of the pins
         for p in b.parts.values():
