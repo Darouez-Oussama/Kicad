@@ -211,6 +211,7 @@ class Board:
         self._group, self._count = "", {}
         self.net("GND", kind="ground", v=(0, 0))
         self.accept("drc", "silk_over_copper", "", "ink on a pad: the Gerber export removes ink over every solder mask opening", optional=True)
+        self.accept("erc", "pin_to_pin", "Open emitter and Power output", "the emitter of an optical sensor or an optocoupler on a supply or on ground, where it belongs", optional=True)
         if holes:
             self._mounting(holes)
 

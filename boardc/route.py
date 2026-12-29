@@ -385,7 +385,7 @@ class Router:
                     sides = [0, 1]
                 for l in sides:
                     _stamp_pad(self.blk, self.hs, l, x, y, w, h, r, ang, clr, net, self.ny, self.nx)
-                if q.kind == "smd" and "F.Cu" in q.layers and min(q.w, q.h) < 2.0:
+                if q.kind == "smd" and {"F.Cu", "B.Cu"} & set(q.layers) and min(q.w, q.h) < 2.0:
                         self._disc_rect(x, y, w, h, ang, lim["drill"] / 2 + 0.05)
                 if through:                            # vias keep their distance from every other hole, also on their own net
                     self._disc_rect(x, y, w, h, ang, max(0.0, max(q.drill, q.drill_h) / 2 + lim["drill"] / 2 + lim["hole_hole"] + 0.05 - min(w, h) / 2))
