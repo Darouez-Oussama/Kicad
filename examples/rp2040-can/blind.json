@@ -1,0 +1,64 @@
+{
+ "state": "9a69bcb145c263da",
+ "design": "31caef80be7651d3",
+ "made": 8,
+ "noticed": 6,
+ "mistakes": [
+  {
+   "ref": "D801",
+   "kind": "turned",
+   "text": "D801 (PWR, Status LEDs) turned round",
+   "block": "",
+   "by": "D801 (PWR) can light up, D801 (PWR), all supplies on"
+  },
+  {
+   "ref": "R801",
+   "kind": "forgotten",
+   "text": "R801 (220, Status LEDs) forgotten, so that LED_PWR_K and GND are one wire",
+   "block": "",
+   "by": "D801 (PWR) current, VBUS 4.4 V, in reset"
+  },
+  {
+   "ref": "R801",
+   "kind": "value",
+   "text": "R801 (220, Status LEDs) ten times larger",
+   "block": "",
+   "by": ""
+  },
+  {
+   "ref": "R801",
+   "kind": "value",
+   "text": "R801 (220, Status LEDs) ten times smaller",
+   "block": "",
+   "by": "D801 (PWR) current, VBUS 4.4 V, in reset"
+  },
+  {
+   "ref": "D802",
+   "kind": "turned",
+   "text": "D802 (BUS, Status LEDs) turned round",
+   "block": "",
+   "by": "D802 (BUS) can light up, D802 (BUS), LED_BUS high"
+  },
+  {
+   "ref": "R802",
+   "kind": "forgotten",
+   "text": "R802 (220, Status LEDs) forgotten, so that LED_BUS_K and GND are one wire",
+   "block": "",
+   "by": "D802 (BUS) is not overdriven, D802 (BUS), LED_BUS high"
+  },
+  {
+   "ref": "R802",
+   "kind": "value",
+   "text": "R802 (220, Status LEDs) ten times larger",
+   "block": "",
+   "by": ""
+  },
+  {
+   "ref": "R802",
+   "kind": "value",
+   "text": "R802 (220, Status LEDs) ten times smaller",
+   "block": "",
+   "by": "D802 (BUS) is not overdriven, D802 (BUS), LED_BUS high"
+  }
+ ]
+}

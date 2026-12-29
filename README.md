@@ -38,7 +38,7 @@ files, and runs `boardc`. Without Claude: `boardc new boards/mine`, edit, `board
 <!-- TABLE -->
 | Board | | Parts | Layers | Description | Checks passed | Reviews |
 |---|---|---|---|---|---|---|
-| [diffdrive-eth](examples/diffdrive-eth) | STM32F407, L298N, two encoders, Ethernet, USB-C | 184 | 4 | 31 lines | 288 of 288 | 16 |
+| [diffdrive-eth](examples/diffdrive-eth) | STM32F407, L298N, two encoders, Ethernet, USB-C | 184 | 4 | 31 lines | 289 of 289 | 16 |
 | [esp32s3-rs485](examples/esp32s3-rs485) | ESP32-S3, RS-485, Qwiic, USB-C, 9-14.5 V or USB | 61 | 2 | 20 lines | 122 of 122 | 15 |
 | [rp2040-can](examples/rp2040-can) | RP2040, CAN, USB-C | 53 | 4 | 15 lines | 103 of 103 | 14 |
 | [stm32g4-sensor](examples/stm32g4-sensor) | STM32G431, four 0-10 V inputs, CAN, Qwiic | 78 | 2 | 16 lines | 132 of 132 | 13 |
@@ -73,9 +73,12 @@ of those do no harm. Each build prints the list for your own circuits.
 pages, as a draft that has to be compared by hand. [A board with three chips that this tool had never seen](tests/boards/motor-one/board.py) is among the
 tests: it passes everything, up to the order folder.
 
-**Not only small boards of one kind.** Parts on both sides, inputs and relays with a ground of their own behind a gap, supplies up to 30 V and batteries up to 60 V with an input of your own, 2 oz copper, half
+**Not only small boards of one kind.** Parts on both sides, inputs and relays with a ground of their own behind a gap, supplies up to 30 V, 2 oz copper, half
 bridges with a gate driver: [isolated inputs and relays](tests/boards/field-io/board.py), [a three-phase motor driver](tests/boards/foc-one/board.py) and [sensors on the bottom](tests/boards/line-follower/board.py) are
 among the tests.
+
+**It knows where it stands.** `boardc next` looks at the files of a board and names what is finished, the first thing that is missing, and the next command. It is right after a break, after an edit in KiCad, and for an
+agent that has never seen the board.
 
 **You may draw in KiCad.** `boardc adopt` reads back what you moved, drew or deleted there, writes it into `layout.py` as lines, and proves that nothing was lost.
 

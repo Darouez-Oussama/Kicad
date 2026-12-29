@@ -1,0 +1,64 @@
+{
+ "state": "dd227f97de3964fa",
+ "design": "cd49c166e71c2b9d",
+ "made": 8,
+ "noticed": 6,
+ "mistakes": [
+  {
+   "ref": "D1201",
+   "kind": "turned",
+   "text": "D1201 (PWR, Status LEDs) turned round",
+   "block": "",
+   "by": "D1201 (PWR) can light up, D1201 (PWR), all supplies on"
+  },
+  {
+   "ref": "R1201",
+   "kind": "forgotten",
+   "text": "R1201 (220, Status LEDs) forgotten, so that LED_PWR_K and GND are one wire",
+   "block": "",
+   "by": "D1201 (PWR) current, VIN 9 V, in reset"
+  },
+  {
+   "ref": "R1201",
+   "kind": "value",
+   "text": "R1201 (220, Status LEDs) ten times larger",
+   "block": "",
+   "by": ""
+  },
+  {
+   "ref": "R1201",
+   "kind": "value",
+   "text": "R1201 (220, Status LEDs) ten times smaller",
+   "block": "",
+   "by": "D1201 (PWR) current, VIN 9 V, in reset"
+  },
+  {
+   "ref": "D1202",
+   "kind": "turned",
+   "text": "D1202 (RUN, Status LEDs) turned round",
+   "block": "",
+   "by": "D1202 (RUN) can light up, D1202 (RUN), LED_RUN high"
+  },
+  {
+   "ref": "R1202",
+   "kind": "forgotten",
+   "text": "R1202 (220, Status LEDs) forgotten, so that LED_RUN_K and GND are one wire",
+   "block": "",
+   "by": "D1202 (RUN) is not overdriven, D1202 (RUN), LED_RUN high"
+  },
+  {
+   "ref": "R1202",
+   "kind": "value",
+   "text": "R1202 (220, Status LEDs) ten times larger",
+   "block": "",
+   "by": ""
+  },
+  {
+   "ref": "R1202",
+   "kind": "value",
+   "text": "R1202 (220, Status LEDs) ten times smaller",
+   "block": "",
+   "by": "D1202 (RUN) is not overdriven, D1202 (RUN), LED_RUN high"
+  }
+ ]
+}

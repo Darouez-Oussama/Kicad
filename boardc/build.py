@@ -325,11 +325,9 @@ def write(b, log):
                 w.zone(net, layer, [(min(max(x, m), W - m), min(max(y, m), H - m)) for x, y in ring], f"{net} {layer}", priority=0)
     for i, (net, layer, ring) in enumerate(r.get("areas", []), 1):
         w.zone(net, layer, ring, f"{net} {layer} {i}", priority=i, solid=True)
-    box = lambda z: (min(x for x, _ in z["points"]), min(y for _, y in z["points"]), max(x for x, _ in z["points"]), max(y for _, y in z["points"]))
     rank = []
     for z in b.pours:                                        # areas that meet need different priorities: the one drawn last wins
-        x0, y0, x1, y1 = box(z)
-        rank.append(max([19] + [r for r, q in zip(rank, b.pours) if q["layer"] == z["layer"] and (o := box(q))[0] <= x1 and o[2] >= x0 and o[1] <= y1 and o[3] >= y0]) + 1)
+        rank.append(max([19] + [r for r, q in zip(rank, b.pours) if q["layer"] == z["layer"] and planes.meet(q["points"], z["points"])]) + 1)
         w.zone(z["net"], z["layer"], z["points"], z.get("name", z["net"]), priority=rank[-1], solid=True)
     w.write(pro.file("pcb"))
     pro.file("pro").write_text(json.dumps(pcb.project(b, r["classes"], names), indent=2) + "\n")

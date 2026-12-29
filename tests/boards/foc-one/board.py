@@ -31,7 +31,7 @@ for x in "ABC":
     C(b, "4.7u", vm, near=at(h, "5", 5, 6, why="commutation loop"), size="1206")
     b.nets[f"PH_{x}"].source = (h.ref, "S")
 b.group("Current trip", "Motor")
-s = b.part("R", "Device:R_Shunt", "10m 1% 2W", "Resistor_SMD:R_Shunt_Vishay_WSK2512_6332Metric_T1.19mm", {"1": "SHUNT", "2": "SHUNT_K", "3": "GND_K", "4": "GND"}) if False else R(b, "0.01", "SHUNT", "GND", size="2512")
+s = R(b, "0.01", "SHUNT", "GND", size="2512")
 b.nets["SHUNT"].source = (s.ref, "1")
 R(b, "100", "SHUNT", "TRIP", near=at(mcu.part, "@TRIP", 6, 5, mine="2")), C(b, "1n", "TRIP", near=at(mcu.part, "@TRIP", 5, 5))
 b.net("TRIP", kind="analog")

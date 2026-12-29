@@ -1,0 +1,36 @@
+{
+ "state": "e9e690df5e87f0f5",
+ "design": "9918ecc351985dc2",
+ "made": 4,
+ "noticed": 3,
+ "mistakes": [
+  {
+   "ref": "D1301",
+   "kind": "turned",
+   "text": "D1301 (RUN, Status LED) turned round",
+   "block": "",
+   "by": "D1301 (RUN) can light up, D1301 (RUN), LED_RUN high"
+  },
+  {
+   "ref": "R1301",
+   "kind": "forgotten",
+   "text": "R1301 (220, Status LED) forgotten, so that LED_RUN_K and GND are one wire",
+   "block": "",
+   "by": "D1301 (RUN) is not overdriven, D1301 (RUN), LED_RUN high"
+  },
+  {
+   "ref": "R1301",
+   "kind": "value",
+   "text": "R1301 (220, Status LED) ten times larger",
+   "block": "",
+   "by": ""
+  },
+  {
+   "ref": "R1301",
+   "kind": "value",
+   "text": "R1301 (220, Status LED) ten times smaller",
+   "block": "",
+   "by": "D1301 (RUN) is not overdriven, D1301 (RUN), LED_RUN high"
+  }
+ ]
+}

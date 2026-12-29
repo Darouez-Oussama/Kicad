@@ -1,0 +1,92 @@
+{
+ "state": "d3302355ec89cc24",
+ "design": "1f15274a2e26c0b8",
+ "made": 12,
+ "noticed": 9,
+ "mistakes": [
+  {
+   "ref": "D2101",
+   "kind": "turned",
+   "text": "D2101 (PWR, Status LEDs) turned round",
+   "block": "",
+   "by": "D2101 (PWR) can light up, D2101 (PWR), all supplies on"
+  },
+  {
+   "ref": "R2101",
+   "kind": "forgotten",
+   "text": "R2101 (220, Status LEDs) forgotten, so that LED_PWR_K and GND are one wire",
+   "block": "",
+   "by": "D2101 (PWR) current, VMOT 9 V, no VBUS, in reset"
+  },
+  {
+   "ref": "R2101",
+   "kind": "value",
+   "text": "R2101 (220, Status LEDs) ten times larger",
+   "block": "",
+   "by": ""
+  },
+  {
+   "ref": "R2101",
+   "kind": "value",
+   "text": "R2101 (220, Status LEDs) ten times smaller",
+   "block": "",
+   "by": "D2101 (PWR) current, VMOT 9 V, no VBUS, in reset"
+  },
+  {
+   "ref": "D2102",
+   "kind": "turned",
+   "text": "D2102 (RUN, Status LEDs) turned round",
+   "block": "",
+   "by": "D2102 (RUN) can light up, D2102 (RUN), LED_RUN high"
+  },
+  {
+   "ref": "R2102",
+   "kind": "forgotten",
+   "text": "R2102 (220, Status LEDs) forgotten, so that LED_RUN_K and GND are one wire",
+   "block": "",
+   "by": "D2102 (RUN) is not overdriven, D2102 (RUN), LED_RUN high"
+  },
+  {
+   "ref": "R2102",
+   "kind": "value",
+   "text": "R2102 (220, Status LEDs) ten times larger",
+   "block": "",
+   "by": ""
+  },
+  {
+   "ref": "R2102",
+   "kind": "value",
+   "text": "R2102 (220, Status LEDs) ten times smaller",
+   "block": "",
+   "by": "D2102 (RUN) is not overdriven, D2102 (RUN), LED_RUN high"
+  },
+  {
+   "ref": "D2103",
+   "kind": "turned",
+   "text": "D2103 (FAULT, Status LEDs) turned round",
+   "block": "",
+   "by": "D2103 (FAULT) can light up, D2103 (FAULT), LED_FAULT high"
+  },
+  {
+   "ref": "R2103",
+   "kind": "forgotten",
+   "text": "R2103 (680, Status LEDs) forgotten, so that LED_FAULT_K and GND are one wire",
+   "block": "",
+   "by": "D2103 (FAULT) is not overdriven, D2103 (FAULT), LED_FAULT high"
+  },
+  {
+   "ref": "R2103",
+   "kind": "value",
+   "text": "R2103 (680, Status LEDs) ten times larger",
+   "block": "",
+   "by": "D2103 (FAULT) can light up, D2103 (FAULT), LED_FAULT high"
+  },
+  {
+   "ref": "R2103",
+   "kind": "value",
+   "text": "R2103 (680, Status LEDs) ten times smaller",
+   "block": "",
+   "by": ""
+  }
+ ]
+}

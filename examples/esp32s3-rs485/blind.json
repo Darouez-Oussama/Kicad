@@ -1,0 +1,64 @@
+{
+ "state": "fc4eca5eadecd4e9",
+ "design": "7290710f25f1d8da",
+ "made": 8,
+ "noticed": 6,
+ "mistakes": [
+  {
+   "ref": "D901",
+   "kind": "turned",
+   "text": "D901 (PWR, Status LEDs) turned round",
+   "block": "",
+   "by": "D901 (PWR) can light up, D901 (PWR), all supplies on"
+  },
+  {
+   "ref": "R901",
+   "kind": "forgotten",
+   "text": "R901 (220, Status LEDs) forgotten, so that LED_PWR_K and GND are one wire",
+   "block": "",
+   "by": "D901 (PWR) current, VIN 9 V, no VBUS, in reset"
+  },
+  {
+   "ref": "R901",
+   "kind": "value",
+   "text": "R901 (220, Status LEDs) ten times larger",
+   "block": "",
+   "by": ""
+  },
+  {
+   "ref": "R901",
+   "kind": "value",
+   "text": "R901 (220, Status LEDs) ten times smaller",
+   "block": "",
+   "by": "D901 (PWR) current, VIN 9 V, no VBUS, in reset"
+  },
+  {
+   "ref": "D902",
+   "kind": "turned",
+   "text": "D902 (NET, Status LEDs) turned round",
+   "block": "",
+   "by": "D902 (NET) can light up, D902 (NET), LED_NET high"
+  },
+  {
+   "ref": "R902",
+   "kind": "forgotten",
+   "text": "R902 (220, Status LEDs) forgotten, so that LED_NET_K and GND are one wire",
+   "block": "",
+   "by": "D902 (NET) is not overdriven, D902 (NET), LED_NET high"
+  },
+  {
+   "ref": "R902",
+   "kind": "value",
+   "text": "R902 (220, Status LEDs) ten times larger",
+   "block": "",
+   "by": ""
+  },
+  {
+   "ref": "R902",
+   "kind": "value",
+   "text": "R902 (220, Status LEDs) ten times smaller",
+   "block": "",
+   "by": "D902 (NET) is not overdriven, D902 (NET), LED_NET high"
+  }
+ ]
+}

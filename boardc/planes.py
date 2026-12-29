@@ -232,6 +232,18 @@ def widened(b, net, tracks, grow, g=0.2):
     return out
 
 
+def meet(P, Q):
+    """Do two outlines touch or overlap?"""
+    from .pen import _within
+    side = lambda a, b, c: (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+    for a, b in zip(P, [*P[1:], P[0]]):
+        for c, d in zip(Q, [*Q[1:], Q[0]]):
+            if max(a[0], b[0]) >= min(c[0], d[0]) and max(c[0], d[0]) >= min(a[0], b[0]) and max(a[1], b[1]) >= min(c[1], d[1]) and max(c[1], d[1]) >= min(a[1], b[1]):
+                if side(a, b, c) * side(a, b, d) <= 0 and side(c, d, a) * side(c, d, b) <= 0:
+                    return True
+    return _within(Q, *P[0]) or _within(P, *Q[0])
+
+
 def outlines(mask, g=G):
     """Boundary polygons of a raster area, as lists of (x, y) in mm. Holes are cut by neighbouring areas, so only outer rims."""
     ny, nx = mask.shape

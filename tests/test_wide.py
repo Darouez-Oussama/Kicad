@@ -161,6 +161,12 @@ class Heavy(unittest.TestCase):
         self.assertIn(part(b, "MOTOR").ref, found)
         self.assertFalse([r for r in found if r[0] in "CRU"])
 
+    def test_areas_that_meet(self):
+        box = lambda x, y, w, h: [(x, y), (x + w, y), (x + w, y + h), (x, y + h)]
+        ell = [(0, 0), (10, 0), (10, 2), (2, 2), (2, 10), (0, 10)]
+        for other, want in ((box(5, 1, 3, 3), True), (box(4, 4, 3, 3), False), (box(0.5, 0.5, 1, 1), True), (box(10, 0, 3, 3), True), (box(11, 0, 3, 3), False)):
+            self.assertEqual((planes.meet(ell, other), planes.meet(other, ell)), (want, want), other)
+
     def test_an_area_along_a_wire(self):
         b = Board("w", size=(40, 30), stackup="JLC04161H-7628", title="t", ambient=(0, 40))
         b.group("g", "s")

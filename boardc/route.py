@@ -534,7 +534,7 @@ class Router:
     def _dive(self, w):
         """What a change of layer costs this wire. One via carries about 1 A, so 4 A need six of them, and the room for six."""
         i = self.b.nets[w["net"]].amps / calc.via_amps(self.b.stack.limits["drill"], 20)
-        return 14.0 * (math.ceil(1.3 * i) if i > 2 else 1)
+        return 14.0 * (math.ceil(1.3 * i) if i > 3.1 else 1)          # below that, _thicken() in build.py adds the vias that are missing
 
     def _path(self, code, k, kn, kv, zone, lcost, src, tgt, pres, hard, plane=None, via=14.0, bend=0.35):
         self.run += 1
