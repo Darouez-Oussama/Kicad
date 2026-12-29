@@ -126,8 +126,9 @@ def prove(b, candidates, log, again=None, most=4, laps=3):
         for sol in sorted(candidates, key=lambda s: far[id(s)] > 0)[:most]:           # stable: the cheapest first among equals
             place.apply(b, sol)
             left = do_route(b, log, extra=60 if again is None or len(candidates) == 1 else 14)
-            faults, warns = ([f"{left} connections open"], []) if left else _faults(b, log)
-            score = (left, len(faults), len(warns), len(b.routing["vias"]))
+            lost = [f"no way for {n}" for n in b.routing["lost"]]
+            faults, warns = (lost or [f"{left} connections open"], []) if left else _faults(b, log)
+            score = (left, 0 if left else len(faults), len(warns), len(b.routing["vias"]))
             if best is None or score < best[0]:
                 best = (score, sol, b.routing, faults)
             if not faults and not warns:
@@ -198,7 +199,7 @@ def do_route(b, log, rounds=40, budget=200, extra=60):
     tracks, vias = r.result()
     lim = b.stack.limits
     vias += [route.Via(n, x, y, lim["via"], lim["drill"], why) for n, q in stitches.items() for x, y, why in q]
-    b.routing = dict(router=r, tracks=tracks, vias=vias, classes=classes, masks=masks, plane_width=widths, open=left)
+    b.routing = dict(router=r, tracks=tracks, vias=vias, classes=classes, masks=masks, plane_width=widths, open=left, lost=sorted({w["net"] for w in r.wires if w["open"]}))
     return left
 
 

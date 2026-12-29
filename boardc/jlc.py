@@ -24,6 +24,7 @@ class Stackup:
     mask_er: float = 3.8
     filled: bool = False         # vias are filled and capped at no extra cost, so they may stand in any pad
     twin: str = ""               # the same outer layers on another number of layers: a second quote
+    oz: int = 1                  # outer copper. Above 1 the prepreg is JLCPCB's choice, so no impedance is promised
 
     @property
     def layers(self):
@@ -64,7 +65,14 @@ LIMITS_2 = dict(track=0.127, clearance=0.127, drill=0.30, via=0.60, ring=0.15, e
                 jlc="track/space 0.10 mm (we use 0.127), copper to routed edge 0.2 mm (0.3), via hole spacing 0.2 mm (0.25), hole to track 0.2 mm, hole plating 18 um. "
                     "Holes under 0.2 mm, or of 0.2 to 0.25 mm with a pad under 0.45 mm, cost more: we use 0.3 / 0.6 mm. Text 1.0 mm high, lines 0.15 mm")
 
+# Thick copper is etched wider, and thin gaps close: 0.16 mm on two layers, 0.15 on more, 0.254 mm of ring round the holes of parts, 0.2 mm between pads.
+THICK = dict(track=0.18, clearance=0.16, drill=0.30, via=0.60, ring=0.15, edge=0.30, hole_hole=0.25, hole_copper=0.20, fab_drill=0.20, pad_ring=0.254,
+             jlc="2 oz outer copper: track/space 0.16 mm on two layers and 0.15 on more (we use 0.18 / 0.16), 0.254 mm of ring round every hole of a part, 0.2 mm between pads. Read on 2026-12-29")
+
 STACKUPS = {
+    "JLC2-1.6-2oz": Stackup("JLC2-1.6-2oz", (Copper("F.Cu", 70, 1.5, 4.5, "FR-4 core"), Copper("B.Cu", 70)), {}, THICK, oz=2),
+    "JLC4-1.6-2oz": Stackup("JLC4-1.6-2oz", (Copper("F.Cu", 70, 0.2104, 4.4, "7628 prepreg"), Copper("In1.Cu", 15.2, 1.065, 4.6, "core"), Copper("In2.Cu", 15.2, 0.2104, 4.4, "7628 prepreg"), Copper("B.Cu", 70)),
+                            {"In1.Cu": "GND", "In2.Cu": "power"}, THICK, oz=2),
     "JLC04161H-7628": Stackup("JLC04161H-7628", (
         Copper("F.Cu", 35, 0.2104, 4.4, "7628 prepreg"), Copper("In1.Cu", 15.2, 1.065, 4.6, "core"),
         Copper("In2.Cu", 15.2, 0.2104, 4.4, "7628 prepreg"), Copper("B.Cu", 35)),

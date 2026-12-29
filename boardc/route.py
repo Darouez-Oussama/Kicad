@@ -328,14 +328,14 @@ def piercing(p, q, lim):
 
 
 class Router:
-    def __init__(self, board, classes, planes, clearance=0.15, seed=1):
+    def __init__(self, board, classes, planes, clearance=None, seed=1):
         """planes: {net: boolean raster of where its plane is, or True for everywhere}."""
         self.b, self.classes = board, classes
         W, H = board.size
         self.ny, self.nx = int(round(H / G)) + 1, int(round(W / G)) + 1
         self.L = 2
         self.names = {"F.Cu": 0, "B.Cu": 1}
-        self.clr = clearance + SLACK
+        self.clr = (clearance or max(0.15, board.stack.limits["clearance"])) + SLACK
         self.pairs = self._find_pairs()
         # distinct half widths
         hs = {round(c.width / 2, 4) for c in classes.values()} | {round(c.neck / 2, 4) for c in classes.values()}

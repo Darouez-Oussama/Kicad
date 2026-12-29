@@ -86,6 +86,9 @@ def run(board, pro, log=print, rules=True, layout_only=False):
         add("Copper", f"Gap round {q.name}", mm >= q.gap - 0.11, f"{mm:.1f} mm on {layer} at ({x:.0f}, {y:.0f}) is the narrowest place", f"{q.gap:g} mm: {q.why}")
     want = list(board.layers)
     add("Layout", "The file really has the ordered layers", cu.layers == want, f"{len(cu.layers)} copper layers: {', '.join(cu.layers)}", f"{len(want)}")
+    if least := board.stack.limits.get("pad_ring"):
+        thin = sorted({f"{p.ref} ({(min(q.w, q.h) - q.drill) / 2:.2f} mm)" for p in board.parts.values() if p.assemble != "none" for q in p.fp.pads if q.kind == "thru_hole" and q.number and q.drill >= 0.45 and (min(q.w, q.h) - q.drill_h) / 2 < least - 1e-6})
+        add("Layout", "Rings round the holes of parts for thick copper", not thin, ", ".join(thin[:8]) or "all wide enough", f"{least:g} mm, JLCPCB for {board.stack.oz} oz")
     tall = sum(cu.t.values()) + sum(c.below_mm for c in board.stack.copper)
     add("Layout", "Board thickness", 1.4 < tall < 1.75, f"{tall:.2f} mm from the stackup in the file", "1.6 mm nominal")
     supply = physics.supplies(board, cu, board.net_names)

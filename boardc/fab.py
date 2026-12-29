@@ -228,8 +228,8 @@ def order_page(board, out, rows, lock, n, bad, guessed, checks, commit):
         t += ["> **Do not order.** These checks failed:", *[f"> - {c.area}: {c.name}: {c.detail}" for c in fails], ""]
     t += [f"Upload `{board.name}-rev{board.rev}-gerbers.zip` at jlcpcb.com, then set:", "", "| Field | Value | Why |", "|---|---|---|",
           f"| Layers | {len(board.layers)} | |", f"| Dimensions | {W:g} x {H:g} mm | the page should read the same from the Gerbers |", "| PCB thickness | 1.6 mm | the stackup was calculated for it |",
-          "| Outer copper | 1 oz | track widths were calculated for it |",
-          *([f"| Specify stackup | {s.name} | impedances were solved on this one: another prepreg changes them |"] if len(board.layers) > 2 else []),
+          f"| Outer copper | {s.oz} oz | track widths were calculated for it |",
+          *([f"| Specify stackup | {s.name} | impedances were solved on this one: another prepreg changes them |"] if len(board.layers) > 2 and s.oz == 1 else ["| Specify stackup | No | nothing on this board needs a controlled impedance |"] if len(board.layers) > 2 else []),
           f"| Min via hole / pad | {hole:g} / {ring:g} mm | {'free of charge at this size' if hole >= 0.3 or ring >= 0.45 else 'this size costs extra'} |",
           f"| Surface finish | {'ENIG' if len(board.layers) > 2 else 'HASL lead-free'} | {'flat pads for the 0.5 mm pitch parts' if len(board.layers) > 2 else 'cheapest that solders well at this pitch'} |",
           "| Via covering | Epoxy Filled & Capped | JLCPCB fills vias at no extra cost from six layers up |" if s.filled else "| Via covering | Tented | no via stands in a small pad, so filling them would only cost money |", "| Confirm production file | Yes | a person looks before it is etched |", "", "Limits used in this design, to compare with JLCPCB's capability page today:", "", f"> {lim['jlc']}", "",

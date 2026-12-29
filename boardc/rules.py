@@ -37,14 +37,14 @@ def step_up(w):
 def compile_rules(board, planes=()):
     """Give every net a class. planes: nets that live on an inner layer, whose tracks are only short taps."""
     lim, stack = board.stack.limits, board.stack
-    thin = 0.15
-    clr = 0.15
+    thin = max(0.15, lim["track"])
+    clr = max(0.15, lim["clearance"])
     classes = {}
     h, er = stack.reference("F.Cu")
-    controlled = len(stack.layers) > 2
+    controlled = len(stack.layers) > 2 and stack.oz == 1
 
     def put(net, name, why, **kw):
-        base = dict(width=thin, neck=min(kw.get("width", thin), 0.2), clearance=clr, via=lim["via"], drill=lim["drill"])
+        base = dict(width=thin, neck=min(kw.get("width", thin), max(0.2, thin)), clearance=clr, via=lim["via"], drill=lim["drill"])
         base.update(kw)
         c = classes.setdefault(name, NetClass(name, **base))
         if why not in c.why:
