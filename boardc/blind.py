@@ -8,11 +8,14 @@ A mistake counts as noticed when anything speaks up that was silent before: the 
 seconds. Only what the designer wired in board.py is tried, unless everything is asked for: inside a block of the library the block's own arithmetic stands behind the values, as long
 as nobody changes the block. Not every line is a fault that matters. A pull-down of 100 k does the work of one of 10 k. But it is the designer who says so, and not the tool."""
 import copy
+import hashlib
+import json
 import multiprocessing
 import os
 import re
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
+from pathlib import Path
 
 from . import bench, build, needs
 from .model import DesignError, eng
@@ -180,6 +183,26 @@ def look(folder, every=False, workers=0):
     with ProcessPoolExecutor(n, mp_context=multiprocessing.get_context("spawn"), initializer=_start, initargs=(folder,)) as pool:
         for m, by in zip(every, pool.map(_try, every, chunksize=max(1, min(8, len(every) // (4 * n))))):
             m.by = by
+    return every
+
+
+def _state(b):
+    """What the answer depends on: the circuit, what is known about its parts, what was asked for, and the checks themselves."""
+    here = Path(__file__).parent
+    files = [*(b.folder / f for f in ("expect.toml", "cards.toml", "parts.toml", "stock.toml")), *(here / f for f in ("blind.py", "bench.py", "habits.py", "needs.py", "expect.py", "islands.py", "cards.toml", "parts.toml"))]
+    drawn = json.dumps([(p.ref, p.value, p.mpn, p.volts, p.watts, sorted(p.pins.items()), sorted(p.nc)) for p in b.parts.values()] + [(n.name, n.kind, n.v, n.amps) for n in b.nets.values()], default=str)
+    return hashlib.sha256(b"".join(p.read_bytes() for p in files if p.exists()) + b.key.encode() + drawn.encode()).hexdigest()[:16]
+
+
+def known(b):
+    """The same as look(), kept in blind.json beside board.py until something changes. `boardc next` and the reviewer see there that somebody looked."""
+    path, state = b.folder / "blind.json", _state(b)
+    old = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    if old.get("state") == state:
+        return [Mistake(**m) for m in old["mistakes"]]
+    every = look(b.folder)
+    path.write_text(json.dumps(dict(state=state, design=b.key, made=len(every), noticed=sum(bool(m.by) for m in every), mistakes=[dict(ref=m.ref, kind=m.kind, text=m.text, block=m.block, by=m.by) for m in every]),
+                               indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     return every
 
 

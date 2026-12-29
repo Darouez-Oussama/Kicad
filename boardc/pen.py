@@ -871,16 +871,49 @@ class Helper(route.Router):
             for l in (0, 1):
                 route._stamp_pad(self.blk, self.hs, l, v.x, v.y, v.d, v.d, v.d / 2, 0.0, self.clr, -1, self.ny, self.nx)
             self._disc_rect(v.x, v.y, v.d, v.d, 0.0, max(0.0, v.drill + pen.lim["hole_hole"] + 0.02 - v.d / 2))
-        from PIL import Image, ImageDraw
         for q in pen.b.pours:
             if q["layer"] in side:
-                im = Image.new("1", (self.nx, self.ny))
-                ImageDraw.Draw(im).polygon([(x / G, y / G) for x, y in q["points"]], fill=1, outline=1)
-                self.blk[:, side[q["layer"]]][:, np.array(im)] = -1
+                on = self._inside(q)
+                part = self.blk[:, side[q["layer"]]]
+                part[:, on] = np.where(part[:, on] == 0, self.code[q["net"]], part[:, on]) if q["net"] in self.todo else -1          # its own area is open to a net, and shut for all others
+
+    def _inside(self, q):
+        from PIL import Image, ImageDraw
+        im = Image.new("1", (self.nx, self.ny))
+        ImageDraw.Draw(im).polygon([(x / route.G, y / route.G) for x, y in q["points"]], fill=1, outline=1)
+        return np.array(im)
 
     def _wires(self):
         super()._wires()
         self.wires = [w for w in self.wires if set(w["net"].split("/")) & self.todo]
+        for w in self.wires:
+            if w["kind"] == "net":
+                self._joined(w)
+
+    def _joined(self, w):
+        """Pads that an area joins already are one pad for the router, and may be reached anywhere on them."""
+        mine = [(q, self._inside(q)) for q in self.pen.b.pours if q["net"] == w["net"] and q["layer"] in ("F.Cu", "B.Cu")]
+        if not mine:
+            return
+        sheet = list(range(len(mine)))                       # areas that touch, or that a via joins, are one
+
+        def find(i):
+            while sheet[i] != i:
+                i = sheet[i]
+            return i
+        holes = [self.cell(v.x, v.y) for v in self.pen.vias if v.net == w["net"]] + [self.cell(d["x"], d["y"]) for d in w["pads"] if d["th"]]
+        for i, (a, on) in enumerate(mine):
+            for j in range(i):
+                b, other = mine[j]
+                both = on & other
+                if both.any() if a["layer"] == b["layer"] else any(both[c] for c in holes):
+                    sheet[find(i)] = find(j)
+        groups, alone = {}, []
+        for d in w["pads"]:
+            c = self.cell(d["x"], d["y"])
+            on = next((i for i, (q, m) in enumerate(mine) if m[c] and (d["th"] or (q["layer"] == "B.Cu") == bool(d["back"]))), None)
+            groups.setdefault(find(on), []).append(d) if on is not None else alone.append(d)
+        w["pads"] = [{**g[0], "cells": [c for d in g for c in d["cells"]]} for g in groups.values()] + alone
 
     def _pierce(self):
         self.pierced, self._pierced_at = [], {}

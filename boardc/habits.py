@@ -5,6 +5,7 @@ pull-up all passed. That made the library the safe choice and not the best one. 
 
 Each is a demand like those of the cards. Where one does not apply, b.answer("U3", "decouple", "why, in a sentence") says so, and the reviewer reads the reason."""
 import itertools
+import math
 import re
 
 from . import islands, library, mcu
@@ -21,7 +22,7 @@ def demands(b, c):
     out = []
     for text in islands.problems(b):
         out.append(Demand("", "every board", "isolated", "every separate circuit has its place", False, text))
-    for rule in (decoupled, crystals, pulled_up, names_agree, debugger, sources):
+    for rule in (decoupled, crystals, pulled_up, names_agree, debugger, sources, half_bridges, seen):
         for ref, part, id_, text, ok, how in rule(b, c):
             told = None if ok else b.answers.get((ref, id_)) or b.answers.get((part, id_))
             out.append(Demand(ref, part, id_, text, ok or bool(told), told or how))
@@ -197,6 +198,89 @@ def _drivers(b, c, p):
                 if q.ref != p.ref and re.match(r"(R|Q|JP)\d", q.ref) and net in q.pins.values():
                     todo += [(n, d + 1) for n in q.pins.values()]
     return out[:3]
+
+
+def half_bridges(b, c):
+    """Two transistors, a gate driver, and what the maker of every such driver asks for in his application notes. The bench sees switches: whether they switch in time is arithmetic."""
+    out = []
+    legs = {net: leg for net in b.nets if b.nets[net].kind == "switch" and (leg := c.leg(net))}
+    res = lambda x, y: next((number(r.value) for r in b.parts.values() if re.match(r"R\d", r.ref) and set(r.pins.values()) == {x, y}), None)
+    ends = {g["net"]: g for g in b.guards}
+
+    def add(ref, id_, text, ok, how):
+        out.append((ref, b.parts[ref].mpn, id_, text, ok, how))
+    for ref, k in c.card.items():
+        if not k or k["model"] != "driver":
+            continue
+        pins, mine = b.parts[ref].pins, [half for net in legs for half in c.halves[net].values() if half["driver"] == ref]
+        lost = [str(ch["out"]) for ch in k["channels"] if str(ch["out"]) in pins and not any(h["out"] == ch["out"] for h in mine)]
+        add(ref, "used", "every output that is wired drives one of two transistors", not lost, f"{', '.join(pins[n] for n in lost)}: no half bridge was found there" if lost else f"{len(mine)} transistors")
+    for net, (up, down, rail, ref) in legs.items():
+        k, half = c.card[ref], c.halves[net]
+        hi, lo = half["high"], half["low"]
+        add(ref, "together", f"the two transistors at {net} are never on at the same time", bool(k.get("interlock")), k.get("interlock") or
+            "this driver does what it is told: its inputs need dead time in hardware, on complementary outputs of one timer. Say so with b.answer(), or take a driver with an interlock")
+        add(ref, "pair", f"both transistors at {net} hang on the same half of the driver", hi.get("pair") == lo.get("pair"),
+            f"half {hi.get('pair')}" if hi.get("pair") == lo.get("pair") else f"the upper one on half {hi.get('pair')}, the lower one on half {lo.get('pair')}: what keeps the two apart inside the driver no longer works")
+        for h, name in ((hi, "upper"), (lo, "lower")):
+            q = b.parts[h["q"]]
+            gate, source, card = c.net(q.ref, "G"), c.net(q.ref, "S"), c.card[q.ref]
+            at, wire = b.parts[ref].pins[str(h["ref"])], b.parts[ref].pins[str(h["out"])]
+            shunt = 0.0 if at == source else res(at, source)
+            add(ref, f"return-{net}-{name}", f"the {name} gate at {net} is measured against its own source", shunt is not None and shunt <= 0.5,
+                f"pin {h['ref']} is on {at}, and the source on {source}" + (f", {shunt:g} ohm apart" if shunt else ""))
+            hold = res(gate, source)
+            add(q.ref, f"idle-{gate}", f"{q.ref} stays off while its driver has no supply", hold is not None and 1e3 <= hold <= 220e3,
+                f"{hold:g} ohm from gate to source" if hold else "nothing holds the gate: 1 k to 220 k from gate to source, or the voltage that rises at its drain opens it")
+            if "qg" in card and "dead" in k:
+                ohm = (res(wire, gate) or 0.0) if wire != gate else 0.0
+                volts = (b.nets[c.net(ref, k["supply"])].work or b.nets[c.net(ref, k["supply"])].v)[1]
+                t = card["qg"] * max(ohm / volts, 1 / k.get("strong", 1.0)) + card["qg"] * ohm / volts
+                add(q.ref, f"dead-{gate}", f"{q.ref} is off before the other one goes on", t <= k["dead"], f"{t * 1e9:.0f} ns for {card['qg'] * 1e9:g} nC through {ohm:g} ohm, and {k['dead'] * 1e9:.0f} ns of dead time")
+            if h.get("boot") and "qg" in card:
+                boot = next((n for names, n in c.names[ref] if n != at and any(set(p.pins.values()) == {n, at} and p.ref[0] == "C" for p in b.parts.values())), None)
+                farad = sum(number(p.value.split()[0]) for p in b.parts.values() if p.ref[0] == "C" and set(p.pins.values()) == {boot, at}) if boot else 0.0
+                sag = card["qg"] / farad if farad else math.inf
+                add(ref, f"boot-{net}", f"the bootstrap capacitor at {net} gives the gate its charge and keeps its voltage", sag <= 0.5, f"it sags by {sag:.2g} V of 0.5 V at each switching")
+        near = [p for p in b.parts.values() if p.ref[0] == "C" and rail in p.pins.values() and set(p.pins.values()) & {*b.grounds, c.net(lo["q"], "S")} and any(n.ref in (hi["q"], lo["q"]) for n in p.near)]
+        farad = sum(number(p.value.split()[0]) for p in near)
+        add(hi["q"], "loop", f"a ceramic capacitor stands beside the two transistors at {net}", farad >= 0.9e-6,
+            f"{farad * 1e6:g} uF" if near else f"none from {rail} to ground with near= at {hi['q']}: the current jumps between the two in nanoseconds, and every centimetre of wire answers with a voltage")
+        tell = {n: next((m for m in c.names if (c.card[m] or {}).get("model") == "mcu" and any(x == n for _, x in c.names[m])), None) for n in (up, down)}
+        if tell[up] and tell[up] == tell[down]:
+            chip = b.parts[tell[up]]
+            does = {n: {f for q in chip.sym.pins if chip.pins.get(q.number) == n for f in (q.name, *q.alternates)} for n in (up, down)}
+            timer = [(m[1], m[2]) for f in does[up] if (m := re.fullmatch(r"(TIM\d+)_CH(\d)", f)) and f"{m[1]}_CH{m[2]}N" in does[down]]
+            if any(re.match(r"TIM\d+_CH\dN?$", f) for d in does.values() for f in d):
+                add(ref, f"timer-{net}", f"{up} and {down} are the two outputs of one timer channel", bool(timer), f"{timer[0][0]} channel {timer[0][1]} and its complement" if timer else
+                    f"{up} can be {', '.join(sorted(f for f in does[up] if f.startswith('TIM'))[:4]) or 'no timer'}, {down} {', '.join(sorted(f for f in does[down] if f.startswith('TIM'))[:4]) or 'no timer'}")
+        g = next(iter(ends.values()), None)
+        add(ref, "short", f"a short at {net} ends before the transistors do", bool(g), f"{', '.join(sorted(ends))} switches off in time" if g else
+            "nothing looks at the current. A comparator on the shunt that acts on the timer's break input, as b.guard(net, volts, seconds)")
+        ohm = next((x for n in b.grounds if g and (x := res(g["net"], n))), None)
+        if g and ohm and "peak" in c.card[lo["q"]]:
+            amps = g["level"] / ohm
+            most = c.card[lo["q"]]["peak"] / 4
+            add(ref, "trip", "the limit is a current that the transistors survive", amps <= most, f"{g['level']:g} V on {ohm * 1e3:g} mohm is {amps:.3g} A, and a quarter of their pulse rating is {most:g} A")
+    return out
+
+
+def seen(b, c):
+    """A guard is only one when the chip that acts on it sees the net, in time."""
+    chips = {n for ref, k in c.card.items() if k and k["model"] in ("mcu", "load") for _, n in c.names[ref]} | {n for ch in b.choices for n in ch.nets} | {n for p in b.parts.values() if p.ref[0] == "U" for n in p.pins.values()}
+    out = []
+    for g in b.guards:
+        rows = [(0.0, g["net"])] if g["net"] in chips else []
+        for r in b.parts.values():
+            if re.match(r"R\d", r.ref) and g["net"] in r.pins.values():
+                far = next((n for n in r.pins.values() if n != g["net"]), None)
+                if far in chips and b.nets[far].kind not in ("power", "ground"):
+                    farad = sum(number(p.value.split()[0]) for p in b.parts.values() if p.ref[0] == "C" and far in p.pins.values() and set(p.pins.values()) & b.grounds)
+                    rows.append((number(r.value.split()[0]) * farad, far))
+        t, net = min(rows, default=(math.inf, ""))
+        out.append(("", "every board", "guard", f"what ends a short on {g['net']} sees it in time", t * 3 <= g["seconds"],
+                          f"through {net}, {t * 3e6:.2g} us of {g['seconds'] * 1e6:g} us" if rows else "no chip is connected to that net, directly or through one resistor"))
+    return out
 
 
 def lights(b, c, failed):

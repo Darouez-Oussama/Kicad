@@ -37,7 +37,7 @@ def finish(b, pro, lock, rules=True, offline=False, force=False):
     drawn(b, pro, checks, offline)
     good = gates.show(checks)
     if any(not v["block"] and any(p.group == g for p in b.parts.values() if p.assemble != "none") for g, v in b.groups.items()):
-        said = blind.lines(blind.look(b.folder))             # what the figures above cannot say
+        said = blind.lines(blind.known(b))             # what the figures above cannot say
         print("blind: " + "\n".join(l for l in said[:16] if l) + (f"\n  and {len(said) - 16} more: `boardc blind`" if len(said) > 16 else ""))
     from . import report, review
     report.write(b, pro, checks, extra, b.folder / "report.html", lock)
@@ -249,10 +249,7 @@ def cmd_blind(a):
     b = build.load(a.board)
     if not bench.run(b).ok:
         raise build.Stop("the circuit is not finished yet: `boardc bench` first. What is wrong already would hide what goes unnoticed")
-    every = blind.look(b.folder, a.all)
-    print("\n".join(blind.lines(every)))
-    if not a.all:                                            # so that `boardc next` and the reviewer know that somebody looked, and at which design
-        (b.folder / "blind.json").write_text(json.dumps(dict(design=b.key, made=len(every), noticed=sum(bool(m.by) for m in every), unnoticed=[m.text for m in every if not m.by and not m.block]), indent=1) + "\n")
+    print("\n".join(blind.lines(blind.look(b.folder, True) if a.all else blind.known(b))))
     return 0
 
 

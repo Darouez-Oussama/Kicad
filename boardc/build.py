@@ -59,7 +59,8 @@ def fingerprint(b):
     parts = [(p.ref, p.footprint, sorted(p.labels.items()), sorted(p.pins.items()), p.edge, p.slide, p.fixed, p.gap, p.overhang, [(n.pin, n.ref, n.other, n.mm, n.weight) for n in p.near], sorted(p.draws.items())) for p in b.parts.values()]
     nets = [(n.name, n.kind, n.amps, n.weight, n.mate) for n in b.nets.values()]
     picks = [(c.ref, c.nets, len(c.options)) for c in b.choices]
-    return hashlib.sha256(json.dumps([b.size, parts, nets, picks, b.apart, *([sorted(b.homes.items())] if b.homes else []), *([[(q.nets, q.boxes, q.gap) for q in b.islands]] if b.islands else [])], default=str).encode()).hexdigest()[:16]
+    below = [p.ref for p in b.parts.values() if p.side == "bottom"]
+    return hashlib.sha256(json.dumps([b.size, parts, nets, picks, b.apart, *([sorted(b.homes.items())] if b.homes else []), *([[(q.nets, q.boxes, q.gap) for q in b.islands]] if b.islands else []), *([below] if below else [])], default=str).encode()).hexdigest()[:16]
 
 
 def try_out(b, log=print):
@@ -141,11 +142,11 @@ def prove(b, candidates, log, again=None, most=4, laps=3):
                 routed += 1
                 always = set(faults) if always is None else always & set(faults)
             log(("  not accepted: " if faults else "  good, and another one may be better: ") + "; ".join((faults or warns)[:4]) + (f" and {len(faults) - 4} more" if len(faults) > 4 else ""))
-            if routed >= 2 and always:
+            if routed >= 3 and always:
                 break
         if not best[3] or again is None or lap == laps - 1:
             break
-        if routed >= 2 and always:                            # word for word the same each time, so it does not come from the placement
+        if routed >= 3 and always:                            # word for word the same each time, so it does not come from the placement
             log(f"  the same on every placement, so none will cure it: {'; '.join(sorted(always)[:3])}. Look at board.py")
             break
         log("  searching new placements")
@@ -324,8 +325,12 @@ def write(b, log):
                 w.zone(net, layer, [(min(max(x, m), W - m), min(max(y, m), H - m)) for x, y in ring], f"{net} {layer}", priority=0)
     for i, (net, layer, ring) in enumerate(r.get("areas", []), 1):
         w.zone(net, layer, ring, f"{net} {layer} {i}", priority=i, solid=True)
-    for z in b.pours:
-        w.zone(z["net"], z["layer"], z["points"], z.get("name", z["net"]), priority=20, solid=True)
+    box = lambda z: (min(x for x, _ in z["points"]), min(y for _, y in z["points"]), max(x for x, _ in z["points"]), max(y for _, y in z["points"]))
+    rank = []
+    for z in b.pours:                                        # areas that meet need different priorities: the one drawn last wins
+        x0, y0, x1, y1 = box(z)
+        rank.append(max([19] + [r for r, q in zip(rank, b.pours) if q["layer"] == z["layer"] and (o := box(q))[0] <= x1 and o[2] >= x0 and o[1] <= y1 and o[3] >= y0]) + 1)
+        w.zone(z["net"], z["layer"], z["points"], z.get("name", z["net"]), priority=rank[-1], solid=True)
     w.write(pro.file("pcb"))
     pro.file("pro").write_text(json.dumps(pcb.project(b, r["classes"], names), indent=2) + "\n")
     pro.file("dru").write_text(pcb.design_rules(b, r["classes"], names))

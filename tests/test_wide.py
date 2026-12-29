@@ -100,7 +100,16 @@ class HalfBridges(unittest.TestCase):
         def no_bootstrap(b): del b.parts[next(p.ref for p in b.parts.values() if set(p.pins.values()) == {"BST_A", "PH_A"})]
         def gate_of_the_neighbour(b): x, y = (next(p for p in b.parts.values() if p.value == "10" and n in p.pins.values()) for n in ("GL_A", "GL_B")); x.pins, y.pins = {**x.pins, "2": y.pins["2"]}, {**y.pins, "2": x.pins["2"]}
         def nobody_watches_the_current(b): b.guards.clear()
-        for damage in (no_bootstrap, gate_of_the_neighbour, nobody_watches_the_current):
+        def slow_gate(b): next(p for p in b.parts.values() if p.value == "10" and "GL_A" in p.pins.values()).value = "100"
+        def open_gate(b): del b.parts[next(p.ref for p in b.parts.values() if set(p.pins.values()) == {"GHR_B", "PH_B"})]
+        def no_capacitor_at_the_bridge(b): del b.parts[next(p.ref for p in b.parts.values() if p.ref[0] == "C" and p.group == "Phase A")]
+        def upper_input_on_the_lower_output(b): u = part(b, "DRV8300DRGER"); u.pins["22"], u.pins["1"] = u.pins["1"], u.pins["22"]
+        def driver_measures_from_the_wrong_net(b): u = part(b, "DRV8300DRGER"); u.pins["18"], u.pins["20"] = u.pins["20"], u.pins["18"]
+        def a_transistor_forgotten(b): del b.parts[next(p.ref for p in b.parts.values() if p.mpn == "CSD19532Q5B" and "PH_C" in p.pins.values())]
+        def shunt_of_a_tenth(b): part(b, "0.01").value = "0.001"
+        def trip_that_nobody_sees(b): del b.parts[next(p.ref for p in b.parts.values() if set(p.pins.values()) == {"SHUNT", "TRIP"})]
+        for damage in (no_bootstrap, gate_of_the_neighbour, nobody_watches_the_current, slow_gate, open_gate, no_capacitor_at_the_bridge, upper_input_on_the_lower_output,
+                       driver_measures_from_the_wrong_net, a_transistor_forgotten, shunt_of_a_tenth, trip_that_nobody_sees):
             b = build.load(BOARDS / "foc-one")
             damage(b)
             self.assertNotEqual(said(b), "", damage.__name__)
@@ -173,7 +182,7 @@ class Heavy(unittest.TestCase):
                 mock.patch.object(build, "save_placement", lambda b, s: None):
             b.folder = Path(d)
             self.assertEqual(build.prove(b, [{"n": i} for i in range(4)], lambda s: None, again=lambda lap: [{"n": 9}]), ["library missing"])
-        self.assertEqual(len(tried), 3)                      # the first was not routed and proves nothing, then twice the same
+        self.assertEqual(len(tried), 4)                      # the first was not routed and proves nothing, then three times the same
 
 
 class ByHand(unittest.TestCase):
@@ -240,6 +249,21 @@ class Names(unittest.TestCase):
             self.assertLessEqual(set(names), {q.number for q in library.footprint(s.props["Footprint"]).pads})
 
 
+class Memory(unittest.TestCase):
+    def test_mistakes_are_tried_again_when_a_value_changes(self):
+        from boardc import blind
+        with tempfile.TemporaryDirectory() as d:
+            folder = Path(d) / "motor-one"
+            shutil.copytree(BOARDS / "motor-one", folder)
+            b, calls = build.load(folder), []
+            with mock.patch.object(blind, "look", lambda f: calls.append(1) or [blind.Mistake("R1", "value", "R1 ten times larger")]):
+                self.assertEqual([m.text for m in blind.known(b)], [m.text for m in blind.known(b)])
+                self.assertEqual(len(calls), 1)
+                part(b, "43.2k 1% 0603").value = "4.32k"
+                blind.known(b)
+                self.assertEqual(len(calls), 2)
+
+
 class Next(unittest.TestCase):
     def test_every_stage_names_the_next_step(self):
         with tempfile.TemporaryDirectory() as d:
@@ -269,6 +293,23 @@ class Next(unittest.TestCase):
 
 
 class Drawing(unittest.TestCase):
+    def test_areas_join_pads_for_the_router(self):
+        """It looked half a minute for wires that the areas had made unnecessary, and called them open."""
+        b = Board("t", size=(40, 30), stackup="JLC04161H-7628", title="t", ambient=(0, 40))
+        b.group("g", "s")
+        rs = [R(b, "1k", "SIG", "GND") for _ in range(3)]
+        p = pen.Pen(b)
+        p.place(**{r.ref: (10 + 6 * i, 15, 90) for i, r in enumerate(rs)}, **{r: (3 + 5 * i, 3) for i, r in enumerate(b.parts) if r not in {x.ref for x in rs}})
+        x, y = p.xy(f"{rs[0].ref}.1")[:2]
+        p.area("SIG", "F.Cu", (x - 1, y - 0.6), (x + 7, y + 0.6))
+        self.assertEqual(p.route("SIG", log=lambda s: None), [])
+        self.assertFalse([t for t in p.opens() if "SIG" in t[1]])
+        self.assertTrue(all(min(t.x0, t.x1) > x + 4 for t in p.tracks if t.net == "SIG"))
+
+    def test_the_motor_driver_as_it_was_drawn(self):
+        b = build.load(BOARDS / "foc-one")
+        self.assertEqual([t for _, t, _, _ in pen.draw(b, lambda s: None).faults()], [])
+
     def test_a_wire_that_runs_through_a_pad_is_joined(self):
         """Adopting a board joined the pieces of a wire, and three pads in a row counted as open."""
         b = Board("t", size=(40, 30), stackup="JLC04161H-7628", title="t", ambient=(0, 40))

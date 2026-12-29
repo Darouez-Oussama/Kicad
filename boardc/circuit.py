@@ -424,7 +424,7 @@ def pack(b, again=False):
     (folder / "DESIGN.md").write_text(review._tables(bad, hide, placed=False), encoding="utf-8")
     (folder / "CALCULATIONS.md").write_text(review._calcs(b, None, hide, skip), encoding="utf-8")
     (folder / "CARDS.md").write_text(_cards(b, new, skip), encoding="utf-8")
-    (folder / "BENCH.md").write_text(_bench(r, skip, blind._together([m for m in blind.look(b.folder) if not m.by])), encoding="utf-8")
+    (folder / "BENCH.md").write_text(_bench(r, skip, blind._together([m for m in blind.known(b) if not m.by])), encoding="utf-8")
     real = review._names(b, bad, fault, subj)
     keys = b.folder / "review" / "keys"
     keys.mkdir(parents=True, exist_ok=True)

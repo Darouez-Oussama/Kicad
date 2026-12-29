@@ -37,8 +37,8 @@ R(b, "100", "SHUNT", "TRIP", near=at(mcu.part, "@TRIP", 6, 5, mine="2")), C(b, "
 b.net("TRIP", kind="analog")
 b.guard("SHUNT", 0.2, 3e-6)
 b.note("TRIP goes to a comparator of the STM32G4 whose output is the break input of the timer: 20 A switch all six transistors off within 3 us, without firmware. Set it up before the first pulse.")
-j = b.part("J", "Connector:Screw_Terminal_01x03", "MOTOR", "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal", {"1": "PH_A", "2": "PH_B", "3": "PH_C"},
-           labels={"1": "A", "2": "B", "3": "C"}, edge="E", slide=(8, 62), face="S", assemble="hand", mpn="1715734")
+j = b.part("J", "Connector:Screw_Terminal_01x03", "MOTOR", "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal", {"1": "PH_C", "2": "PH_B", "3": "PH_A"},
+           labels={"1": "C", "2": "B", "3": "A"}, edge="E", slide=(8, 62), face="S", assemble="hand", mpn="1715734")
 mcu.fix({"PA8": "INH_A", "PA9": "INH_B", "PA10": "INH_C", "PA7": "INL_A", "PB0": "INL_B", "PB1": "INL_C", "PA1": "TRIP"})
 b.chose("gate driver", "DRV8300DRGER", {"IR2101STRPBF": "one leg each, wants 3 V at its inputs and has no interlock", "DRV8301DCAR": "three times the price, and its converter is not needed"})
 

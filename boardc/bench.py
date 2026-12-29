@@ -9,6 +9,7 @@
 Each situation is solved as a circuit by ngspice, which comes with KiCad. What the parts stand comes from their cards (cards.toml). Except for the plug, it is
 a steady-state picture: how fast a fuse or a trip has to be is compared with its own figures."""
 import fnmatch
+import collections
 import functools
 import itertools
 import math
@@ -105,7 +106,7 @@ class Case:
 class Circuit:
     def __init__(self, b):
         self.guess = {}
-        self.halves = {}                                     # switched net -> which half of its driver each of its two transistors hangs on
+        self.halves = {}                                     # switched net -> its upper and lower transistor, each with its channel of the driver
         self.b = b
         self.node = {n: "0" for n in b.grounds}              # grounds that are kept apart: each side is measured against its own
         for i, n in enumerate(b.nets, 1):
@@ -115,6 +116,8 @@ class Circuit:
         self.names = {p.ref: self._pins(p) for p in b.parts.values()}
         self.behind = _behind_fuses(b)       # a net behind a fuse -> the net before it
         self.loads = [(q, k) for q in [*b.outside, *self._coils()] if q.get("amps") and (k := needs.kind(b, q)) in ("switch", "bridge", "high")]
+        many = collections.Counter(q["at"] for q, _ in self.loads)             # three windings on one terminal are three loads, and each has its own name
+        self.loads = [({**q, "at": f"{q['at']} {'-'.join(map(str, q['between']))}"} if many[q["at"]] > 1 and q.get("between") else q, k) for q, k in self.loads]
         self.state = {}
         self.seen = {}                       # diodes in the circuit: name -> nodes, to read their currents afterwards
 
@@ -260,7 +263,7 @@ class Circuit:
                         if b.parts[r].pins.get(str(ch["out"])) in through(g):
                             into = through(b.parts[r].pins.get(str(ch["in"])))
                             found[way] = next(iter(sorted(into & chip)), None)
-                            self.halves.setdefault(net, {})[way] = ch.get("pair")
+                            self.halves.setdefault(net, {})[way] = dict(q=p.ref, driver=r, **ch)
                             found.setdefault("ref", r)
             if way == "high":
                 found["rail"] = d
@@ -1141,17 +1144,6 @@ def principles(b, c):
                     ok = net not in raw or net in b.bare
                     out.append(Demand(p.ref, "every board", "limited", f"a short to ground at {p.value} {p.labels.get(pin, pin)} is limited", ok, b.bare.get(net) or (f"a regulator makes {net} and limits it" if ok else
                                       f"{net} comes straight from the source. Use a switch that limits the current, or b.stands({net!r}, why)")))
-    legs = {net: leg for net in b.nets if b.nets[net].kind == "switch" and (leg := c.leg(net))}
-    for net, (_, _, _, ref) in legs.items():
-        k = c.card[ref]
-        out.append(Demand(ref, b.parts[ref].mpn, "together", f"the two transistors at {net} are never on at the same time", bool(k.get("interlock")), k.get("interlock") or
-                          "this driver does what it is told: its inputs need dead time in hardware, on complementary outputs of one timer. Say so with b.answer(), or take a driver with an interlock"))
-        half = c.halves.get(net, {})
-        out.append(Demand(ref, b.parts[ref].mpn, "pair", f"both transistors at {net} hang on the same half of the driver", half.get("high") == half.get("low"),
-                          f"half {half.get('high')}" if half.get("high") == half.get("low") else f"the upper one on half {half.get('high')}, the lower one on half {half.get('low')}: what keeps the two apart inside the driver no longer works"))
-        ends = {g["net"] for g in b.guards}
-        out.append(Demand(ref, b.parts[ref].mpn, "short", f"a short at {net} ends before the transistors do", bool(ends), f"{', '.join(sorted(ends))} switches off in time" if ends else
-                          "nothing looks at the current. A comparator on the shunt that acts on the timer's break input, as b.guard(net, volts, seconds)"))
     words = lambda t: {w for w in re.split(r"[^A-Z0-9]+", t.upper()) if len(w) > 2}
     for q, how in c.loads:                                   # firmware goes by the names of the pins
         for p in b.parts.values():

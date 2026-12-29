@@ -12,8 +12,28 @@ said = "assumed"
 
 [[outside]]
 at = "MOTOR"
-what = "brushless motor, two of its three windings"
+what = "brushless motor, windings A and B"
 between = ["A", "B"]
+amps = 4.0
+start = 4.0
+least = 17.0
+coil = true
+said = "assumed"
+
+[[outside]]
+at = "MOTOR"
+what = "brushless motor, windings B and C"
+between = ["B", "C"]
+amps = 4.0
+start = 4.0
+least = 17.0
+coil = true
+said = "assumed"
+
+[[outside]]
+at = "MOTOR"
+what = "brushless motor, windings C and A"
+between = ["C", "A"]
 amps = 4.0
 start = 4.0
 least = 17.0

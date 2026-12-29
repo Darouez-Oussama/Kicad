@@ -16,7 +16,7 @@
 #   pins     { in = "VIN", out = "SW" } of a regulator whose pins have other names than those of this library
 #   fb       { pin = "FB", volts = 1.0 } the reference of an adjustable regulator. The bench works out the voltage from the two resistors, so a wrong one shows
 #   outputs  of a bridge: drop and ohm of a transistor that is on, survives: amps for so many seconds, protected: it ends a short by itself, diodes: volts of its body diodes at 1 A
-#   driver   a gate driver: channels = [{ in = 2, out = 7, ref = 6, boot = true, pair = "A" }], where the two of a pair belong to one half bridge, supply, on: volts that surely switch an input. low = true: an inverted input. interlock = "p. 5": why both are never on
+#   driver   a gate driver: channels = [{ in = 2, out = 7, ref = 6, boot = true, pair = "A" }], where the two of a pair belong to one half bridge, supply, on: volts that surely switch an input. low = true: an inverted input. dead: its shortest dead time in s. interlock = "p. 5": why both are never on
 #   draft    true: a machine read it out of the PDF (boardc learn) and nobody has compared it yet. The circuit is not finished with it
 #   vth, vf, rds, leak   always the end of the range that is guaranteed, never the typical value. vth: the highest, because the transistor has to switch on
 #   asks     demands. Each has a check that the tool can do, or needs an answer in the block: b.answer("part", "id", "how it is met")
@@ -64,6 +64,8 @@ channels = [{ in = "22", out = "19", ref = "18", boot = true, pair = "A" }, { in
 on = 2.0
 input = "120k"
 interlock = "p. 16: both off when both inputs are high, and 215 ns of dead time"
+dead = 150e-9                               # s, the shortest, with DT open
+strong = 0.75                               # A, typical. It decides how fast a gate moves, and no maker guarantees it
 abs = { GVDD = [-0.3, 21.5], MODE = [-0.3, "GVDD+0.3"], DT = [-0.3, "GVDD+0.3"], "SH?" = [-22.0, 110.0], "GL?" = [-0.3, "GVDD+0.3"] }
 run = { GVDD = [5.0, 20.0] }
 asks = [
@@ -82,6 +84,8 @@ vth = 3.2
 rds = 0.0057
 on = 6.0
 watts = 3.1
+peak = 400.0                                # A, pulsed
+qg = 62e-9                                  # C, at 10 V
 
 ["SQD50P06-15L_GE3"]
 doc = "Vishay SQD50P06-15L, p. 1 and 2"
