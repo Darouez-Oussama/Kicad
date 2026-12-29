@@ -6,4 +6,4 @@ from .io import analog_in, imu, probe  # noqa: F401
 from .loads import load_switch, supply_sense  # noqa: F401
 from .mcu import crystal, esp32s3, rp2040, stm32, swd  # noqa: F401
 from .motor import Schmitt, drv8833, encoder, l298  # noqa: F401
-from .power import buck, diode_or, entry, ldo  # noqa: F401
+from .power import buck, diode_or, entry, ldo, wide  # noqa: F401

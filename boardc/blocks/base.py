@@ -47,10 +47,15 @@ def C(b, value, a, z="GND", near=None, size=None, **kw):
         bigger = {"0603": "0805", "0805": "1206"}.get(size)
         if bigger and catalogue.chip("C", bigger, value)[1] >= top * 1.25:
             return C(b, value, a, z, near, bigger, **kw)
-        raise DesignError(f"{value} {size} on {a}: rated {volts} V, needs {top * 1.25:.0f} V")
+        need = next((v for v in (50, 100, 250, 630, 1000, 2000) if v >= top * 1.25), None)          # a part of its own, whose order code `boardc stock` finds
+        if not need or " " in value:
+            raise DesignError(f"{value} {size} on {a}: rated {volts} V, needs {top * 1.25:.0f} V")
+        return C(b, f"{value} {need}V", a, z, near, size, **kw)
     p = b.part("C", "Device:C", value, FP["C"].format(METRIC[size]), {"1": a, "2": z}, near=near or (), lcsc=code, **kw)
     p.seen, p.volts = seen, volts
-    p.mpn = p.mpn or f"{value} {volts:g}V {size}"
+    if not volts and " " in value:
+        p.volts = number(value.split()[1])                   # what it was asked for, until somebody has found it
+    p.mpn = p.mpn or f"{value.split()[0]} {p.volts:g}V {size}"
     return p
 
 

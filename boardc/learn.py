@@ -113,6 +113,8 @@ def stock(b):
         if not re.match(r"[RC]\d", p.ref) or p.lcsc or p.assemble != "jlc" or not size or p.value in have.get(p.ref[0] + size[1], {}):
             continue
         need = 1.25 * max((max(map(abs, b.nets[n].v)) for n in p.pins.values()), default=0) if p.ref[0] == "C" else 0.0
+        if " " in p.value and p.ref[0] == "C":
+            need = max(need, float(re.sub(r"[^\d.]", "", p.value.split()[1]) or 0))
         code, volts, name = chip(p.ref[0], size[1], p.value.split()[0], need)
         if not code:
             out.append(f"{p.value} in {size[1]}: nothing suitable in stock" + (f" for {need:.0f} V" if need else "") + ". Another size, or a value of the E24 or E96 series")

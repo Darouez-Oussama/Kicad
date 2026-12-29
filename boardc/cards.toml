@@ -54,6 +54,21 @@ asks = [
     { id = "output", text = "at least 22 uF at the output, p. 14", cap = { pin = "FB", min = "22u" } },
 ]
 
+[LMR38010SDDAR]
+doc = "TI LMR38010, p. 3, 4, 5, 11, 15, 19 and 21"
+model = "buck"
+abs = { VIN = [-0.3, 85.0], EN = [-0.3, "VIN+0.3"], FB = [-0.3, 5.5], "RT/SYNC" = [-0.3, 5.5], SW = [-0.3, 85.0] }
+run = { VIN = [4.2, 80.0] }
+pins = { in = "VIN", out = "SW" }
+limit = 0.9
+fb = { pin = "FB", volts = 1.0 }
+asks = [
+    { id = "input", text = "4.7 uF or more at VIN, p. 21", cap = { pin = "VIN", min = "4.7u" } },
+    { id = "boot", text = "100 nF from BOOT to SW, p. 15", between = { pins = ["BOOT", "SW"], min = "100n" } },
+    { id = "output", text = "2 x 22 uF at 1 MHz, p. 19", cap = { pin = "output", min = "44u" } },
+    { id = "rt", text = "RT sets the frequency and may not float, p. 11", res = { pin = "RT/SYNC", lo = 11000, hi = 150000, to = "GND" } },
+]
+
 [LDL1117S33R]
 doc = "ST DS11675 (LDL1117), p. 8 to 10"
 model = "ldo"
@@ -88,6 +103,16 @@ vth = -3.0
 rds = 0.038                                 # at 5 V, which every supply of these boards exceeds
 watts = 1.1
 
+[AO4421]
+doc = "AOS AO4421, p. 1 and 2"
+model = "pmos"
+vds = 60.0
+vgs = 20.0
+vth = -3.0
+rds = 0.070                                 # hot, 125 C
+watts = 1.1
+computed = { watts = "as the AO4407A in the same case, on this copper" }
+
 [SMBJ15A]
 doc = "SMBJ series, p. 2"
 model = "tvs"
@@ -100,6 +125,13 @@ doc = "Littelfuse SMBJ series, p. 2"
 model = "tvs"
 vbr = 18.9
 slope = 0.4                             # ohm: 27.6 V at 21.8 A
+watts = 1.0
+
+[SMBJ30A]
+doc = "SMBJ series, p. 3"
+model = "tvs"
+vbr = 33.3
+slope = 1.22                            # ohm: 48.4 V at 12.4 A
 watts = 1.0
 
 [SMBJ33A]

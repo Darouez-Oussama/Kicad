@@ -11,14 +11,13 @@ def entry(b, out, v, amps, edge="W", slide=(), connector="MKDS 1,5/2-5,08", bulk
     b.group(f"Power entry {v[0]:g}-{v[1]:g} V", "Power")
     raw, fused, gate = f"{out}_IN", f"{out}_F", f"{out}_GATE"
     zener = next((z for z in CUTS if _cut(z)[0] >= v[1] * 1.05), None) if cutoff else None
-    if cutoff and not zener:
-        raise DesignError(f"the cut-off is made for sources up to 14.5 V, not for {v[1]:g} V. Choose its parts, or say with cutoff=False and b.limit() what a wrong source does")
-    for tvs in ("SMBJ15A", "SMBJ17A", "SMBJ33A"):
+    stand = v[1] if zener or not cutoff else max(v[1], 25.2)          # above 14.5 V nothing is cut off: the whole board is made for the highest source with such wires
+    for tvs in ("SMBJ15A", "SMBJ17A", "SMBJ30A", "SMBJ33A"):
         t = catalogue.part(tvs)
-        if t["standoff"] >= v[1] and (not zener or bench.cards()[tvs]["vbr"] > _cut(zener)[1]):
+        if t["standoff"] >= stand and (not zener or bench.cards()[tvs]["vbr"] > _cut(zener)[1]):
             break
     else:
-        raise DesignError(f"no TVS in the catalogue stands off {v[1]} V")
+        raise DesignError(f"no TVS in the catalogue stands off {stand:g} V. For more, draw your own input: tests/boards has examples")
     top = t["clamp"]
     b.net(raw, kind="power", v=(v[0], top), amps=amps)
     b.net(fused, kind="power", v=(v[0], top), amps=amps)
@@ -28,7 +27,8 @@ def entry(b, out, v, amps, edge="W", slide=(), connector="MKDS 1,5/2-5,08", bulk
     b.calc(f"{connector} contact current", amps, "A", None, catalogue.part(connector)["amps"] * 0.7, "worst trunk current", "connector rating, 70 % used")
     if fuse:
         stock = {float(k): v for k, v in catalogue.table()["fuses"].items()}
-        rating = next((f for f in sorted(stock) if f * 0.75 >= amps), None)
+        melts, inrush = bench.cards()["fuse451"]["i2t"], 120e-6 * v[1] ** 2 / (2 * 0.25) if bulk else 0.0
+        rating = next((f for f in sorted(stock) if f * 0.75 >= amps and inrush <= 0.22 * melts.get(f"{f:g}", 0)), None)
         if not rating:
             raise DesignError(f"{amps} A needs a bigger fuse than the block knows")
         f = b.part("F", "Device:Fuse", f"{rating:g}A fast 2410", "Fuse:Fuse_Littelfuse-NANO2-451_453",
@@ -36,14 +36,17 @@ def entry(b, out, v, amps, edge="W", slide=(), connector="MKDS 1,5/2-5,08", bulk
         f.seen = "jlc"
         b.calc("Fuse loading", amps / rating, "", None, 0.75, "I / I_rated", "Littelfuse: run at 75 % or less at 25 C")
         if bulk:
-            b.calc("Fuse and the charging of the bulk capacitor", 120e-6 * v[1] ** 2 / (2 * 0.25), "A2s", None, 0.22 * 0.5, "C V^2 / (2 R), 120 uF through 0.25 ohm", "22 % of the melting I2t of the smallest fuse, 0.5 A2s, for 100 000 pulses")
+            b.calc("Fuse and the charging of the bulk capacitor", inrush, "A2s", None, 0.22 * melts[f"{rating:g}"], "C V^2 / (2 R), 120 uF through 0.25 ohm", f"22 % of the melting I2t of this fuse, {melts[f'{rating:g}']:g} A2s, for 100 000 pulses")
         b.nets[raw].fuse = b.nets[fused].fuse = b.nets[out].fuse = rating
         prot = f
     else:
         prot = j
-    q = catalogue.part("AO4407A")
-    inner = _cutoff(b, out, fused, v, top, amps, prot, "2" if fuse else "1", zener, tvs) if cutoff else fused
-    m = add(b, "Q", "AO4407A", {"D": inner, "S": out, "G": gate}, near=at(prot, "2" if fuse else "1", 9, 2, mine="5"))
+    fet = next((k for k in ("AO4407A", "AO4421") if catalogue.part(k)["vds"] >= 2 * v[1] and catalogue.part(k)["vds"] >= (0 if zener else top)), None)
+    if not fet:
+        raise DesignError(f"no transistor in the catalogue stands a source of {v[1]:g} V that is turned round")
+    q = catalogue.part(fet)
+    inner = _cutoff(b, out, fused, v, top, amps, prot, "2" if fuse else "1", zener, tvs) if zener else fused
+    m = add(b, "Q", fet, {"D": inner, "S": out, "G": gate}, near=at(prot, "2" if fuse else "1", 9, 2, mine="5"))
     # The TVS stands behind the MOSFET. In front of it, a reversed source would drive it forward and blow the fuse that the MOSFET could have saved.
     add(b, "D", t["mpn"], {"K": out, "A": "GND"}, near=at(m, "1", 7, 3, why="clamp close to the entry"))
     b.calc("MOSFET voltage when a source is reversed onto charged capacitors", 2 * v[1], "V", None, q["vds"], "V_source + V_capacitors", q["about"])
@@ -54,19 +57,21 @@ def entry(b, out, v, amps, edge="W", slide=(), connector="MKDS 1,5/2-5,08", bulk
     hot = q["rds"] * 1.5
     b.calc("Reverse-polarity MOSFET heat", amps ** 2 * hot, "W", None, 0.8, "I^2 * R_DS(on) * 1.5 (hot)", q["about"])
     b.calc("Reverse-polarity MOSFET junction", calc.junction(b.ambient[1] + b.board_rise, amps ** 2 * hot, q["theta"]), "C", None, 125,
-           "T_ambient + board rise + P * theta_JA", "AO4407A, 1 in^2 copper")
+           "T_ambient + board rise + P * theta_JA", f"{fet}, 1 in^2 copper")
     m.watts = amps ** 2 * hot
     b.nets[raw].source, b.nets[fused].source, b.nets[out].source = (j.ref, "1"), (prot.ref, "2" if fuse else "1"), (m.ref, "S")
     if fuse:
         f.draws[raw] = amps
     m.draws[inner] = amps
     if bulk:
+        if catalogue.part(bulk)["volts"] < top:
+            bulk = "RVT1J101M1010"
         k = catalogue.part(bulk)
-        add(b, "C", bulk, {"1": out, "2": "GND"}, value="100u 35V", near=at(m, "1", 14, 2, why="bulk at the entry"))
+        add(b, "C", bulk, {"1": out, "2": "GND"}, value=f"100u {k['volts']:g}V", near=at(m, "1", 14, 2, why="bulk at the entry"))
         b.calc("Bulk capacitor voltage", top, "V", None, k["volts"], "TVS clamp", k["about"])
     # The MOSFET stays on until the capacitors behind it are empty. A supply that is turned round before that drives up to 97 A through it and pulls this rail below ground.
     for value in ("4.7k", "4.7k") if bulk else ("22k",):
-        R(b, value, out, "GND")
+        R(b, value, out, "GND", size="1206" if v[1] > 15 else "0603")
     b.note("Wait two seconds before you turn a supply round. The capacitors have to be empty first, or the MOSFET cannot block.")
     b.note(f"Source {v[0]:g} to {v[1]:g} V, {amps:g} A. Surges are clamped at {top:g} V, so everything on {out} is rated above that.")
     return out
@@ -142,6 +147,47 @@ def buck(b, vin, out, amps, key="AP63205WU-7", inductor="FNR5040S4R7MT"):
            "T_ambient + board rise + P * theta_JA, 88 % efficiency", "theta_JA is a catalogue figure")
     u.draws[vin] = amps * vo / eff / work[0]
     b.note(f"L = 4.7 uH: ripple {r['ripple']:.2f} A, peak {r['peak']:.2f} A. Duty {r['duty_max']:.0%} at the lowest input.")
+    return out
+
+
+def wide(b, vin, out, volts, amps):
+    """Synchronous buck for 3.3 or 5 V out of anything up to 60 V: 24 V of a machine, a battery of four to twelve cells. LMR38010 at 1 MHz, up to 0.7 A."""
+    key, coil = "LMR38010SDDAR", "FNR5040S150MT"
+    k, ind = catalogue.part(key), catalogue.part(coil)
+    low = {3.3: "43.2k", 5.0: "24.9k"}.get(float(volts))
+    if not low:
+        raise DesignError(f"wide() makes 3.3 or 5 V, not {volts:g}. Its divider is two lines: copy the block into board.py")
+    b.group(f"{volts:g} V converter, {amps:g} A", "Power")
+    work, tag = b.nets[vin].work or b.nets[vin].v, out.strip("+")
+    sw, bst, fb, rt = f"SW_{tag}", f"BST_{tag}", f"FB_{tag}", f"RT_{tag}"
+    b.rail(out, (volts * 0.975, volts * 1.025), amps)
+    b.net(sw, kind="switch", v=(-1, b.nets[vin].v[1]), amps=amps, edge_ns=5, weight=2.0)
+    b.net(bst, kind="switch", v=(0, b.nets[vin].v[1] + 5), edge_ns=5)
+    b.net(fb, kind="analog", weight=1.5), b.net(rt, kind="analog")
+    u = add(b, "U", key, {"VIN": vin, "EN": vin, "GND": "GND", "EP": "GND", "SW": sw, "BOOT": bst, "FB": fb, "RT/SYNC": rt}, nc={"PG": "nobody asks"}, gap=0.4)
+    l = add(b, "L", coil, {"1": sw, "2": out}, value="15u", near=at(u, "SW", 4, 8, why="short switch node"))
+    high = b.nets[vin].v[1] > 40
+    C(b, "4.7u", vin, near=at(u, "VIN", 3, 14, why="input loop"), size="1206")
+    if high:                                                 # half of it is gone at this voltage
+        C(b, "4.7u", vin, near=at(u, "VIN", 4, 10, why="input loop"), size="1206")
+    C(b, "100n", vin, near=at(u, "VIN", 2.2, 14, why="input loop"), size="0603")
+    C(b, "100n", bst, sw, near=at(u, "BOOT", 3, 8), size="0603")
+    outs = [C(b, "22u", out, near=at(l, "2", 5, 6, why="output loop")) for _ in range(3 if volts < 4 else 2)]
+    R(b, "100k", out, fb, near=at(u, "FB", 4, 6, mine="2")), R(b, low, fb, "GND", near=at(u, "FB", 4, 6))
+    R(b, "25.5k", rt, "GND", near=at(u, "RT/SYNC", 4, 5))
+    b.nets[out].source, b.nets[sw].source = (l.ref, "2"), (u.ref, "SW")
+    l.draws[sw] = amps
+    r = calc.buck(work, volts, amps, 1e6, ind["henry"] * 0.8, sum(number("22u") * calc.x7r_left(volts, 25, "0805") for _ in outs) * 0.8)
+    b.calc(f"{key} input, surge", b.nets[vin].v[1], "V", None, k["vin"][1], "TVS clamp", k["about"])
+    b.calc(f"{key} output current", amps, "A", None, 0.7, "sum of loads", "lowest current limit 0.9 A, less half of the ripple", why="p. 5: the low side limits at 0.9 A at least")
+    b.calc("Inductor ripple", r["ripple"], "A", None, 0.45, "Vo (1 - Vo/Vin) / (0.8 L f)", "20 to 45 % of 1 A is usual", rule=True)
+    b.calc("Inductor peak against saturation", r["peak"], "A", None, ind["isat"] * 0.9, "I + ripple / 2", ind["about"])
+    b.calc("On time at the highest input", volts / work[1] / 1e6 * 1e9, "ns", 75, None, "Vo / (Vin f)", "TI LMR38010 p. 14: typically 75 ns. Below that it lowers the frequency by itself, which costs ripple", rule=True)
+    b.calc("Output voltage", 1.0 * (1 + 100e3 / number(low)), "V", volts * 0.985, volts * 1.015, f"1 V x (1 + 100k / {low})", "TI LMR38010 p. 5 and 19")
+    loss = amps * volts * (1 / 0.80 - 1)
+    u.watts, l.watts = max(0.05, loss - amps ** 2 * ind["dcr"]), amps ** 2 * ind["dcr"]
+    b.calc(f"{key} junction", calc.junction(b.ambient[1] + b.board_rise, u.watts, k["theta"]), "C", None, 125, "T_ambient + board rise + P * theta_JA, 80 % efficiency", "TI LMR38010 p. 5")
+    u.draws[vin] = amps * volts / 0.80 / work[0]
     return out
 
 

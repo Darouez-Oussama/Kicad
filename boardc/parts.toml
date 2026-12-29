@@ -72,6 +72,49 @@ vgs = 25.0
 rds = 0.014
 theta = 75.0
 
+[AO4421]
+symbol = "Transistor_FET:FDS9435A"       # same pinout: 1-3 source, 4 gate, 5-8 drain
+footprint = "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
+lcsc = "C33484"
+maker = "AOS"
+seen = "jlc"
+about = "P-channel MOSFET 60 V 6.2 A, 40 mohm at -10 V"
+vds = 60.0
+vgs = 20.0
+rds = 0.040
+theta = 75.0
+
+[LMR38010SDDAR]
+symbol = "boardc:LMR38010SDDA"
+lcsc = "C5219310"
+maker = "Texas Instruments"
+seen = "jlc"
+about = "Synchronous step-down converter 4.2-80 V, 1 A, 200 kHz to 2.2 MHz"
+vin = [4.2, 80.0]
+amps = 1.0
+theta = 42.9
+
+[FNR5040S150MT]
+symbol = "Device:L"
+footprint = "Inductor_SMD:L_Changjiang_FNR5040S"
+lcsc = "C167969"
+maker = "cjiang"
+seen = "jlc"
+about = "15 uH shielded inductor, 5 x 5 x 4 mm"
+henry = 15e-6
+isat = 2.05            # the lower of the two ratings in the listing (2.05 A and 2.2 A)
+dcr = 0.112
+
+["RVT1J101M1010"]
+symbol = "Device:C_Polarized"
+footprint = "Capacitor_SMD:CP_Elec_10x10.5"
+lcsc = "C28241"
+maker = "Honor Elec"
+seen = "jlc"
+about = "Aluminium electrolytic 100 uF 63 V, 10 x 10 mm"
+volts = 63.0
+farad = 100e-6
+
 [SMBJ15A]
 symbol = "Device:D_Zener"
 footprint = "Diode_SMD:D_SMB"
@@ -111,6 +154,16 @@ seen = "jlc"
 about = "TVS 17 V standoff, 27.6 V clamp at 21.8 A, 600 W"
 standoff = 17.0
 clamp = 27.6
+
+[SMBJ30A]
+symbol = "Device:D_Zener"
+footprint = "Diode_SMD:D_SMB"
+lcsc = "C113998"
+maker = "MDD"
+seen = "jlc"
+about = "TVS 30 V standoff, 48.4 V clamp at 12.4 A, 600 W"
+standoff = 30.0
+clamp = 48.4
 
 [SMBJ33A]
 symbol = "Device:D_Zener"
@@ -806,6 +859,9 @@ farad = 100e-6
 
 # --- chip passives: value -> order code. JLCPCB "basic" parts where one exists (no feeder fee).
 [R0603]
+"24.9k" = "C25962"
+"25.5k" = "C22920"
+"43.2k" = "C23053"
 "0" = "C21189"
 "10" = "C22859"
 "33" = "C23140"
@@ -850,7 +906,7 @@ farad = 100e-6
 "470k" = "C23178"
 
 [R0603.seen]
-jlc = ["10", "33", "49.9", "120", "220", "270", "390", "499", "680", "1k", "1.5k", "2.2k", "4.7k", "5.1k", "10k", "12.1k", "22k", "27", "1M", "470k"]
+jlc = ["24.9k", "25.5k", "43.2k", "10", "33", "49.9", "120", "220", "270", "390", "499", "680", "1k", "1.5k", "2.2k", "4.7k", "5.1k", "10k", "12.1k", "22k", "27", "1M", "470k"]
 
 [C0603]
 "12p" = "C38523"
@@ -908,11 +964,18 @@ jlc = ["4.7u", "10u", "22u"]
 
 [C1206]
 "4.7u" = "C29823"
+"4.7u 100V" = "C237304"
 "10u" = "C13585"
 
 [C1206.volts]
+"4.7u 100V" = 100
 "4.7u" = 50
 "10u" = 50
 
 [C1206.seen]
-jlc = ["10u"]
+jlc = ["4.7u 100V", "10u"]
+
+[R1206]
+"4.7k" = "C17936"
+[R1206.seen]
+jlc = ["4.7k"]

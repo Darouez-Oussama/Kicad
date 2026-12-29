@@ -231,7 +231,7 @@ def _coded(mpn, kind):
         if m:
             return int(m[1]) * {"J": 0.1, "K": 0.01, "L": 0.001}.get(m[2]) if m[2] in "JKL" else int(m[1]) * 10.0 ** int(m[2])
         return None
-    m = re.search(r"(?:^CL\d{2}[A-Z]|X7R|X5R|X7R\d?B{1,2}|NPO|COG)\D{0,3}?(\d{3})(?=[A-Z]|$)", mpn) or re.search(r"^\d{4}[A-Z]{1,2}(\d{3})[A-Z]\d{3}", mpn) or re.search(r"[A-Z](\d{3})$", mpn)
+    m = re.search(r"(?:^CL\d{2}[A-Z]|X7R|X5R|X7R\d?B{1,2}|NPO|COG)\D{0,3}?(\d{3})(?=[A-Z]|$)", mpn) or re.search(r"^\d{4}[A-Z]{1,2}(\d{3})[A-Z]\d{3}", mpn) or re.search(r"[A-Z](\d{3})$", mpn) or re.search(r"[A-Z\d](\d{3})[JKM][A-Z\d]*$", mpn)
     return int(m[1][:2]) * 10.0 ** int(m[1][2]) * 1e-12 if m else None
 
 
